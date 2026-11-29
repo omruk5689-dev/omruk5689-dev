@@ -42,6 +42,8 @@ The card above is my avatar run through a small Python script. It is the only po
 
 ### tools I use
 
+I'm comfortable with the usual bench setup: a soldering iron, hot air, a logic analyzer, and a 3D printer that complains more than it prints.
+
 - **PCB design:** EasyEDA Pro, schematic capture, multi-layer layout, 3D preview, BOM and Gerber export
 - **Firmware:** C, C++, Arduino IDE, PlatformIO, ESP-IDF, QMK, STM32, I2C, SPI, UART, CAN
 - **Hardware:** STM32F1/F7, RP2040/RP2350, ESP32, ATmega328P, IMUs, barometers, USB-C, power supplies
@@ -50,10 +52,10 @@ The card above is my avatar run through a small Python script. It is the only po
 
 ### what I'm working on
 
-- Writing the firmware for STAR-FLIGHT and figuring out the CAN bus
+- Writing the firmware for STAR-FLIGHT and losing a little sleep over the CAN bus
 - Making OMER.EXE feel more like a game and less like a normal portfolio
-- Getting better at firmware architecture and debugging
-- Trying not to start another PCB before the current one is finished
+- Getting better at firmware architecture, which is a nice way of saying I keep rewriting the same state machine
+- Trying not to start another PCB before the current one is finished. I'm losing.
 
 ### find me
 
@@ -61,4 +63,4 @@ The card above is my avatar run through a small Python script. It is the only po
 - GitHub: you're already here
 - Projects: [repositories](https://github.com/omruk5689-dev?tab=repositories)
 
-Most of my repositories have photos and build notes. If you have a question about a board, open an issue in that repo.
+Most of my repositories have photos and build notes. If you have a question about a board, a weird sensor, or why your I2C bus is stuck, open an issue in that repo.
