@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="820" height="650" viewBox="0 0 588 466" role="img" aria-label="Animated binary portrait of Omer with a roaming cursor, falling bits, and a slow scan line">
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="682" viewBox="0 0 588 466" role="img" aria-label="Animated binary portrait of Omer with a roaming cursor, falling bits, and a slow scan line">
     <title>Omer's binary portrait</title>
     <desc>A finer 96 by 37 binary portrait of Omer, lit by a soft green glow. A glowing cursor roams across the face, leaving a trail and ripples while binary rain, a slow scan line, and a quiet pulse move around it.</desc>
   <defs>
@@ -138,10 +138,11 @@
     .ambient { animation: ambientFloat ease-in-out infinite alternate; }
     @keyframes ambientFloat { from { opacity: .1; transform: translateY(0); } to { opacity: .34; transform: translateY(-5px); } }
 
-    .phrase { opacity: 0; animation: phraseCycle 18s ease-in-out infinite; }
+    .phrase { opacity: 0; animation: phraseCycle 24s ease-in-out infinite; }
     .phrase:first-of-type { opacity: 1; }
     .phrase:nth-of-type(2) { animation-delay: 6s; }
     .phrase:nth-of-type(3) { animation-delay: 12s; }
+    .phrase:nth-of-type(4) { animation-delay: 18s; }
     @keyframes phraseCycle {
       0%, 3% { opacity: 0; }
       8%, 30% { opacity: 1; }
@@ -245,7 +246,7 @@
       <circle class="meter-dot" cx="489.0" cy="24" r="2.1" fill="#2ea043"/>
       <circle class="meter-dot" cx="497.5" cy="24" r="2.1" fill="#2ea043"/>
       <circle class="meter-dot" cx="506.0" cy="24" r="2.1" fill="#2ea043"/>
-      <g class="eq" fill="#2ea043">
+      <g class="eq" fill="#2ea043" transform="translate(-405,16)">
         <rect x="516" y="18" width="2.4" height="6" rx="1.2">
           <animate attributeName="height" values="2.1;6;2.1" keyTimes="0;.5;1" dur="1.2s" repeatCount="indefinite"/>
           <animate attributeName="y" values="21.9;18;21.9" keyTimes="0;.5;1" dur="1.2s" repeatCount="indefinite"/>
@@ -1474,6 +1475,7 @@
       <text class="phrase" x="558" y="446" fill="#484f58">the 1s are the important bits</text>
       <text class="phrase" x="558" y="446" fill="#2ea043">the 0s keep it honest</text>
       <text class="phrase" x="558" y="446" fill="#39d353">still compiling</text>
+      <text class="phrase" x="558" y="446" fill="#56d4dd">shipped with a bodge wire</text>
     </g>
     </g>
   </g>
