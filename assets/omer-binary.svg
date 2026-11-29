@@ -1072,34 +1072,64 @@
       <path class="corner" d="M 546 420 L 558 420 L 558 408" fill="none" stroke="#7ee787" stroke-width="1.2" style="animation-delay:.9s"/>
       <text class="corner-label" x="542" y="414" text-anchor="end" fill="#2ea043" font-family="'Courier New', Courier, monospace" font-size="6.5" font-weight="700" style="animation-delay:.9s">1100</text>
     <g class="ripples" pointer-events="none">
-      <circle cx="162.5" cy="168.2" r="0" fill="none" stroke="#7ee787" stroke-width="1">
-        <animate attributeName="r" values="0;0;18" keyTimes="0;0.08;0.22" dur="12s" begin="2.4s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" values="0;0;.7;0" keyTimes="0;0.08;0.12;0.22" dur="12s" begin="2.4s" repeatCount="indefinite"/>
+      <circle cx="172.0" cy="175.5" r="0" fill="none" stroke="#7ee787" stroke-width="1">
+        <animate attributeName="r" values="0;0;18" keyTimes="0;0.08;0.22" dur="16s" begin="3.2s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;0;.7;0" keyTimes="0;0.08;0.12;0.22" dur="16s" begin="3.2s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="172.0" cy="175.5" r="0" fill="none" stroke="#7ee787" stroke-width=".7">
+        <animate attributeName="r" values="0;0;11" keyTimes="0;0.08;0.22" dur="16s" begin="3.55s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;0;.45;0" keyTimes="0;0.08;0.12;0.22" dur="16s" begin="3.55s" repeatCount="indefinite"/>
       </circle>
     </g>
     <g class="ripples" pointer-events="none">
-      <circle cx="399.6" cy="149.6" r="0" fill="none" stroke="#7ee787" stroke-width="1">
-        <animate attributeName="r" values="0;0;18" keyTimes="0;0.08;0.22" dur="12s" begin="5.4s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" values="0;0;.7;0" keyTimes="0;0.08;0.12;0.22" dur="12s" begin="5.4s" repeatCount="indefinite"/>
+      <circle cx="390.0" cy="157.6" r="0" fill="none" stroke="#7ee787" stroke-width="1">
+        <animate attributeName="r" values="0;0;18" keyTimes="0;0.08;0.22" dur="16s" begin="7.2s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;0;.7;0" keyTimes="0;0.08;0.12;0.22" dur="16s" begin="7.2s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="390.0" cy="157.6" r="0" fill="none" stroke="#7ee787" stroke-width=".7">
+        <animate attributeName="r" values="0;0;11" keyTimes="0;0.08;0.22" dur="16s" begin="7.55s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;0;.45;0" keyTimes="0;0.08;0.12;0.22" dur="16s" begin="7.55s" repeatCount="indefinite"/>
       </circle>
     </g>
     <g class="ripples" pointer-events="none">
-      <circle cx="422.2" cy="341.9" r="0" fill="none" stroke="#7ee787" stroke-width="1">
-        <animate attributeName="r" values="0;0;18" keyTimes="0;0.08;0.22" dur="12s" begin="7.8s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" values="0;0;.7;0" keyTimes="0;0.08;0.12;0.22" dur="12s" begin="7.8s" repeatCount="indefinite"/>
+      <circle cx="414.7" cy="340.4" r="0" fill="none" stroke="#7ee787" stroke-width="1">
+        <animate attributeName="r" values="0;0;18" keyTimes="0;0.08;0.22" dur="16s" begin="10.4s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;0;.7;0" keyTimes="0;0.08;0.12;0.22" dur="16s" begin="10.4s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="414.7" cy="340.4" r="0" fill="none" stroke="#7ee787" stroke-width=".7">
+        <animate attributeName="r" values="0;0;11" keyTimes="0;0.08;0.22" dur="16s" begin="10.75s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;0;.45;0" keyTimes="0;0.08;0.12;0.22" dur="16s" begin="10.75s" repeatCount="indefinite"/>
+      </circle>
+    </g>
+    <g class="ripples" pointer-events="none">
+      <circle cx="242.1" cy="357.7" r="0" fill="none" stroke="#7ee787" stroke-width="1">
+        <animate attributeName="r" values="0;0;18" keyTimes="0;0.08;0.22" dur="16s" begin="14.4s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;0;.7;0" keyTimes="0;0.08;0.12;0.22" dur="16s" begin="14.4s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="242.1" cy="357.7" r="0" fill="none" stroke="#7ee787" stroke-width=".7">
+        <animate attributeName="r" values="0;0;11" keyTimes="0;0.08;0.22" dur="16s" begin="14.75s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;0;.45;0" keyTimes="0;0.08;0.12;0.22" dur="16s" begin="14.75s" repeatCount="indefinite"/>
       </circle>
     </g>
     <g class="cursor-trail" pointer-events="none">
-      <circle r="2.6" fill="#7ee787" opacity="0.38"/>
-      <animateMotion path="M 150 330 C 100 230 150 130 260 130 S 440 140 470 240 S 430 350 320 350 S 180 390 150 330" dur="12s" repeatCount="indefinite" begin="0.18s" keyPoints="0;0.18;0.18;0.44;0.44;0.70;0.70;0.90;0.90;1" keyTimes="0;0.10;0.20;0.30;0.45;0.55;0.65;0.78;0.90;1" calcMode="linear"/>
+      <circle r="2.8" fill="#7ee787" opacity="0.4"/>
+      <animateMotion path="M 170 320 C 120 250 140 160 240 145 C 340 130 430 150 455 230 C 480 315 410 365 330 355 C 250 345 205 385 170 320" dur="16s" repeatCount="indefinite" begin="0.16s" keyPoints="0;0.18;0.18;0.44;0.44;0.70;0.70;0.90;0.90;1" keyTimes="0;0.10;0.20;0.30;0.45;0.55;0.65;0.78;0.90;1" calcMode="linear"/>
     </g>
     <g class="cursor-trail" pointer-events="none">
-      <circle r="2.1" fill="#7ee787" opacity="0.24"/>
-      <animateMotion path="M 150 330 C 100 230 150 130 260 130 S 440 140 470 240 S 430 350 320 350 S 180 390 150 330" dur="12s" repeatCount="indefinite" begin="0.36s" keyPoints="0;0.18;0.18;0.44;0.44;0.70;0.70;0.90;0.90;1" keyTimes="0;0.10;0.20;0.30;0.45;0.55;0.65;0.78;0.90;1" calcMode="linear"/>
+      <circle r="2.3" fill="#7ee787" opacity="0.3"/>
+      <animateMotion path="M 170 320 C 120 250 140 160 240 145 C 340 130 430 150 455 230 C 480 315 410 365 330 355 C 250 345 205 385 170 320" dur="16s" repeatCount="indefinite" begin="0.32s" keyPoints="0;0.18;0.18;0.44;0.44;0.70;0.70;0.90;0.90;1" keyTimes="0;0.10;0.20;0.30;0.45;0.55;0.65;0.78;0.90;1" calcMode="linear"/>
     </g>
     <g class="cursor-trail" pointer-events="none">
-      <circle r="1.6" fill="#7ee787" opacity="0.14"/>
-      <animateMotion path="M 150 330 C 100 230 150 130 260 130 S 440 140 470 240 S 430 350 320 350 S 180 390 150 330" dur="12s" repeatCount="indefinite" begin="0.54s" keyPoints="0;0.18;0.18;0.44;0.44;0.70;0.70;0.90;0.90;1" keyTimes="0;0.10;0.20;0.30;0.45;0.55;0.65;0.78;0.90;1" calcMode="linear"/>
+      <circle r="1.9" fill="#7ee787" opacity="0.22"/>
+      <animateMotion path="M 170 320 C 120 250 140 160 240 145 C 340 130 430 150 455 230 C 480 315 410 365 330 355 C 250 345 205 385 170 320" dur="16s" repeatCount="indefinite" begin="0.48s" keyPoints="0;0.18;0.18;0.44;0.44;0.70;0.70;0.90;0.90;1" keyTimes="0;0.10;0.20;0.30;0.45;0.55;0.65;0.78;0.90;1" calcMode="linear"/>
+    </g>
+    <g class="cursor-trail" pointer-events="none">
+      <circle r="1.5" fill="#7ee787" opacity="0.15"/>
+      <animateMotion path="M 170 320 C 120 250 140 160 240 145 C 340 130 430 150 455 230 C 480 315 410 365 330 355 C 250 345 205 385 170 320" dur="16s" repeatCount="indefinite" begin="0.64s" keyPoints="0;0.18;0.18;0.44;0.44;0.70;0.70;0.90;0.90;1" keyTimes="0;0.10;0.20;0.30;0.45;0.55;0.65;0.78;0.90;1" calcMode="linear"/>
+    </g>
+    <g class="cursor-trail" pointer-events="none">
+      <circle r="1.1" fill="#7ee787" opacity="0.1"/>
+      <animateMotion path="M 170 320 C 120 250 140 160 240 145 C 340 130 430 150 455 230 C 480 315 410 365 330 355 C 250 345 205 385 170 320" dur="16s" repeatCount="indefinite" begin="0.80s" keyPoints="0;0.18;0.18;0.44;0.44;0.70;0.70;0.90;0.90;1" keyTimes="0;0.10;0.20;0.30;0.45;0.55;0.65;0.78;0.90;1" calcMode="linear"/>
     </g>
     <g class="ghost-cursor" pointer-events="none">
       <circle r="94" fill="url(#cursorLight)" opacity=".45"/>
@@ -1108,7 +1138,7 @@
         <animate attributeName="opacity" values=".38;.08;.38" dur="4.6s" repeatCount="indefinite"/>
       </circle>
       <path d="M0 0 L0 15 L4.2 11 L7.2 17.5 L9.6 16.5 L6.8 10.2 L11.8 10.2 Z" fill="#f0fff4" stroke="#0d1117" stroke-width="1" filter="url(#cursorShadow)"/>
-      <animateMotion path="M 150 330 C 100 230 150 130 260 130 S 440 140 470 240 S 430 350 320 350 S 180 390 150 330" dur="12s" repeatCount="indefinite" keyPoints="0;0.18;0.18;0.44;0.44;0.70;0.70;0.90;0.90;1" keyTimes="0;0.10;0.20;0.30;0.45;0.55;0.65;0.78;0.90;1" calcMode="linear"/>
+      <animateMotion path="M 170 320 C 120 250 140 160 240 145 C 340 130 430 150 455 230 C 480 315 410 365 330 355 C 250 345 205 385 170 320" dur="16s" repeatCount="indefinite" keyPoints="0;0.18;0.18;0.44;0.44;0.70;0.70;0.90;0.90;1" keyTimes="0;0.10;0.20;0.30;0.45;0.55;0.65;0.78;0.90;1" calcMode="linear"/>
     </g>
     </g>
     <g clip-path="url(#railClip)" mask="url(#railMask)">
