@@ -173,7 +173,7 @@
     <circle cx="44" cy="24" r="5" fill="#ffbd2e"/>
     <circle class="rec" cx="62" cy="24" r="5" fill="#27c93f"/>
     <text x="86" y="29" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#8b949e">omer.bin<tspan class="bin-cursor" fill="#7ee787">_</tspan></text>
-    <text x="558" y="29" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#484f58">80 x 31</text>
+    <text x="558" y="29" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#484f58">96 x 37</text>
       <circle class="meter-dot" cx="472.0" cy="24" r="2.1" fill="#2ea043"/>
       <circle class="meter-dot" cx="480.5" cy="24" r="2.1" fill="#2ea043"/>
       <circle class="meter-dot" cx="489.0" cy="24" r="2.1" fill="#2ea043"/>
@@ -275,72 +275,84 @@
         </text>
       </g>
     </g>
-    <g font-family="'Courier New', Courier, monospace" font-size="11" font-weight="700">
+    <g font-family="'Courier New', Courier, monospace" font-size="9" font-weight="700">
       <g class="bin-zeros" opacity=".55">
-    <text x="30" y="60" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">000000000000000    0000000000000000000000000000000000000000000000000000000000000</text>
-    <text x="30" y="72" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">000000000000             0000000000000000000000000000000000000000000000000000000</text>
-    <text x="30" y="84" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">00000000000   00000000                 00000000000000000000000000000000000000000</text>
-    <text x="30" y="96" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000   00000000000000     000            000000000000000000000000000000000</text>
-    <text x="30" y="108" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000  0000000000000       0000000000           000000000000000000000000000</text>
-    <text x="30" y="120" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000  0000000000      000000000000000000000           00000000000000000000</text>
-    <text x="30" y="132" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000  0000000     0000000000000000000000000000000          000000000000000</text>
-    <text x="30" y="144" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000  00000    00000000000000000000000000000000000000000       00000000000</text>
-    <text x="30" y="156" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000   000   00 000000000000000000000000000000000000000000000    000000000</text>
-    <text x="30" y="168" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">00000000000  000       0000000000000000000000000000000000000000000000   00000000</text>
-    <text x="30" y="180" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">00000000000   000    0000000000000000000000000000000000000000000000000  00000000</text>
-    <text x="30" y="192" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">000000000000  000   0          00000000  0000000000000000000     00000  00000000</text>
-    <text x="30" y="204" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">00000000000    0               0   000         0000000000              000000000</text>
-    <text x="30" y="216" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">00000000000    000  00000000000    0000          000000    00000      0000000000</text>
-    <text x="30" y="228" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">000000000000       00000000000       0000000    0000000             000000000000</text>
-    <text x="30" y="240" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000000   00000000000000000000000000000000000000           000000000000000</text>
-    <text x="30" y="252" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">00000000000000    00000000000000000000000000000 0000000        00000000000000000</text>
-    <text x="30" y="264" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">00000000000  00   0000000000000000000000000000000000000       000000000000000000</text>
-    <text x="30" y="276" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000  000       000000000000000000000000000000              00000000000000</text>
-    <text x="30" y="288" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000000  0000          0000000000000     0    0     000000    000   000000</text>
-    <text x="30" y="300" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000000000000000                                 0000000000   0        000</text>
-    <text x="30" y="312" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000000000000000                                  00000000  000000000   00</text>
-    <text x="30" y="324" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000000000    00                             0     0000000000000000000  00</text>
-    <text x="30" y="336" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000000000   00                    0        00     000000000000000000   00</text>
-    <text x="30" y="348" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">00000000000000000   0                              000   00000000000000000   000</text>
-    <text x="30" y="360" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">00000000000000000   000                            0000 0000000000000000000   00</text>
-    <text x="30" y="372" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">000000000000000000  000000                          000  0000000000000000000   0</text>
-    <text x="30" y="384" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">000000000000000000  000000000       00              000  0000000000000000000   0</text>
-    <text x="30" y="396" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">00000000000000000   000000000000000000               00   00000000000000000   00</text>
-    <text x="30" y="408" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">00000000000000000  000000000000000000                000  00000000000000     000</text>
-    <text x="30" y="420" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000000000   00000000000000000                 000  000000000        00000</text>
+    <text x="30" y="60" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000</text>
+    <text x="30" y="70" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">000000000000000             00000000000000000000000000000000000000000000000000000000000000000000</text>
+    <text x="30" y="80" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">00000000000000    00000          00        00000000000000000000000000000000000000000000000000000</text>
+    <text x="30" y="90" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000000   0000000000000                   000000000000000000000000000000000000000000000000</text>
+    <text x="30" y="100" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">000000000000   000000000000000000     000000              00000000000000000000000000000000000000</text>
+    <text x="30" y="110" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">000000000000   000000000000000        0000000000000             00000000000000000000000000000000</text>
+    <text x="30" y="120" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">000000000000   000000000000      0000000000000000000000000             0000000000000000000000000</text>
+    <text x="30" y="130" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">000000000000  0000000000      00000000000000000000000000000000000            0000000000000000000</text>
+    <text x="30" y="140" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">000000000000   000000     00000000000000000000000000000000000000000000000        000000000000000</text>
+    <text x="30" y="150" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">000000000000   0000    0000000000000000000000000000000000000000000000000000000      000000000000</text>
+    <text x="30" y="160" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000000  0000        000000000000000000000000000000000000000000000000000000     0000000000</text>
+    <text x="30" y="170" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000000   0000       00000000000000000000000000000000000000000000000000000000    000000000</text>
+    <text x="30" y="180" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000000   00000    00000000000000000000000000000000000000000000000000000000000   000000000</text>
+    <text x="30" y="190" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">00000000000000   000   000           00000000000000000000000000000000000000  0000000   000000000</text>
+    <text x="30" y="200" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">000000000000000   00                 0     000        000000000000000          0000   0000000000</text>
+    <text x="30" y="210" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000000    000    0        00000    0000             00000000      000000      00000000000</text>
+    <text x="30" y="220" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000000     00    0000000000000       00000          0000000   000000        0000000000000</text>
+    <text x="30" y="230" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">000000000000000        00000000000000       0000000000    00000000               000000000000000</text>
+    <text x="30" y="240" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000000000   0000000000000000000000000000000000000000000000            0000000000000000000</text>
+    <text x="30" y="250" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000000000     000000000000000000000000000000000   000000000          00000000000000000000</text>
+    <text x="30" y="260" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">000000000000000000   0000000000000000000000000000000000000000000000      00000000000000000000000</text>
+    <text x="30" y="270" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000000   00       00000000000000000000000000000000000000               000000000000000000</text>
+    <text x="30" y="280" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000000000            0000000000000000000000000000000000                   000000000000000</text>
+    <text x="30" y="290" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000000000 0000000              0000000000        0      0    0000000000    00     0000000</text>
+    <text x="30" y="300" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">00000000000000000000000000                                     0  0000000000000  0          0000</text>
+    <text x="30" y="310" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">00000000000000000000000000                                     00000000000000  00000000000    00</text>
+    <text x="30" y="320" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">00000000000000000000    000                            0            00000000000000 00000000   00</text>
+    <text x="30" y="330" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000000000000     00                                  000     00000000000000000000000   00</text>
+    <text x="30" y="340" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000000000000    000                       000         00     0000000000000000000000   000</text>
+    <text x="30" y="350" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">000000000000000000000   00                                   0000  0000000000000000000000    000</text>
+    <text x="30" y="360" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">000000000000000000000   0000                                  0000 00000000000000000000000    00</text>
+    <text x="30" y="370" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000000000000000  0000000                               000   000000000000000000000000  00</text>
+    <text x="30" y="380" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000000000000000  0000000000          00                0000   00000000000000000000000  00</text>
+    <text x="30" y="390" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">000000000000000000000   0000000000000   00000                  000   0000000000000000000000   00</text>
+    <text x="30" y="400" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">000000000000000000000  0000000000000000000000                  0000  00000000000000000000    000</text>
+    <text x="30" y="410" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">00000000000000000000   000000000000000000000                   0000  0000000000000          0000</text>
+    <text x="30" y="420" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="#15221a">0000000000000000000   000000000000000000000                     000   0000000000          000000</text>
       </g>
       <g class="bin-ones">
-    <text x="30" y="60" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">               1111                                                             </text>
-    <text x="30" y="72" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">            1111111111111                                                       </text>
-    <text x="30" y="84" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">           111        11111111111111111                                         </text>
-    <text x="30" y="96" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">          111              11111   111111111111                                 </text>
-    <text x="30" y="108" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">          11             1111111          11111111111                           </text>
-    <text x="30" y="120" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">          11          111111                     11111111111                    </text>
-    <text x="30" y="132" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">          11       11111                               1111111111               </text>
-    <text x="30" y="144" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">          11     1111                                         1111111           </text>
-    <text x="30" y="156" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">          111   111  1                                             1111         </text>
-    <text x="30" y="168" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">           11   1111111                                              111        </text>
-    <text x="30" y="180" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">           111   1111                                                 11        </text>
-    <text x="30" y="192" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">            11   111 1111111111        11                   11111     11        </text>
-    <text x="30" y="204" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">           1111 111111111111111 111   111111111          11111111111111         </text>
-    <text x="30" y="216" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">           1111   11           1111    1111111111      1111     111111          </text>
-    <text x="30" y="228" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">            1111111           1111111       1111       1111111111111            </text>
-    <text x="30" y="240" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">             111                                      11111111111               </text>
-    <text x="30" y="252" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">              1111                             1       11111111                 </text>
-    <text x="30" y="264" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">           11  111                                     1111111                  </text>
-    <text x="30" y="276" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">          11   1111111                              11111111111111              </text>
-    <text x="30" y="288" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">             11    1111111111             11111 1111 11111      1111   111      </text>
-    <text x="30" y="300" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                      111111111111111111111111111111111          111 11111111   </text>
-    <text x="30" y="312" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                      1111111111111111111111111111111111        11         111  </text>
-    <text x="30" y="324" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                1111  11111111111111111111111111111 11111                   11  </text>
-    <text x="30" y="336" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                111  11111111111111111111 11111111  11111                  111  </text>
-    <text x="30" y="348" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                 111 111111111111111111111111111111   111                 111   </text>
-    <text x="30" y="360" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                 111   1111111111111111111111111111    1                   111  </text>
-    <text x="30" y="372" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                  11      11111111111111111111111111   11                   111 </text>
-    <text x="30" y="384" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                  11         1111111  11111111111111   11                   111 </text>
-    <text x="30" y="396" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                 111                  111111111111111  111                 111  </text>
-    <text x="30" y="408" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                 11                  1111111111111111   11              11111   </text>
-    <text x="30" y="420" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                111                 11111111111111111   11         11111111     </text>
+    <text x="30" y="60" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                                                                                                </text>
+    <text x="30" y="70" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">               1111111111111                                                                    </text>
+    <text x="30" y="80" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">              1111     1111111111  11111111                                                     </text>
+    <text x="30" y="90" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">             111             1111111111111111111                                                </text>
+    <text x="30" y="100" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">            111                  11111      11111111111111                                      </text>
+    <text x="30" y="110" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">            111               11111111             1111111111111                                </text>
+    <text x="30" y="120" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">            111            111111                         1111111111111                         </text>
+    <text x="30" y="130" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">            11          111111                                   111111111111                   </text>
+    <text x="30" y="140" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">            111      11111                                               11111111               </text>
+    <text x="30" y="150" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">            111    1111                                                       111111            </text>
+    <text x="30" y="160" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">             11    11111111                                                      11111          </text>
+    <text x="30" y="170" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">             111    1111111                                                        1111         </text>
+    <text x="30" y="180" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">             111     1111                                                           111         </text>
+    <text x="30" y="190" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">              111   111   11111111111                                      11       111         </text>
+    <text x="30" y="200" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">               111  11111111111111111 11111   11111111               1111111111    111          </text>
+    <text x="30" y="210" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">             1111   1111 11111111     1111    1111111111111        111111      111111           </text>
+    <text x="30" y="220" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">             11111  1111             1111111     1111111111       111      11111111             </text>
+    <text x="30" y="230" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">               11111111              1111111          1111        111111111111111               </text>
+    <text x="30" y="240" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                111                                              111111111111                   </text>
+    <text x="30" y="250" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                11111                                 111         1111111111                    </text>
+    <text x="30" y="260" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                  111                                              111111                       </text>
+    <text x="30" y="270" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">             111  1111111                                      111111111111111                  </text>
+    <text x="30" y="280" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                111111111111                                  1111111111111111111               </text>
+    <text x="30" y="290" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                1       11111111111111          11111111 111111 1111          1111  11111       </text>
+    <text x="30" y="300" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                          1111111111111111111111111111111111111 11             11 1111111111    </text>
+    <text x="30" y="310" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                          1111111111111111111111111111111111111              11           1111  </text>
+    <text x="30" y="320" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                    1111   1111111111111111111111111111 111111111111              1        111  </text>
+    <text x="30" y="330" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                   11111  1111111111111111111111111111111111   11111                       111  </text>
+    <text x="30" y="340" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                   1111   11111111111111111111111   111111111  11111                      111   </text>
+    <text x="30" y="350" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                     111  11111111111111111111111111111111111    11                      1111   </text>
+    <text x="30" y="360" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                     111    1111111111111111111111111111111111    1                       1111  </text>
+    <text x="30" y="370" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                      11       1111111111111111111111111111111   111                        11  </text>
+    <text x="30" y="380" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                      11          1111111111  1111111111111111    111                       11  </text>
+    <text x="30" y="390" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                     111             111     111111111111111111   111                      111  </text>
+    <text x="30" y="400" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                     11                      111111111111111111    11                    1111   </text>
+    <text x="30" y="410" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                    111                     1111111111111111111    11             1111111111    </text>
+    <text x="30" y="420" xml:space="preserve" textLength="528" lengthAdjust="spacingAndGlyphs" fill="url(#ink)">                   111                     111111111111111111111   111          1111111111      </text>
       </g>
     </g>
     <g clip-path="url(#artClip)">

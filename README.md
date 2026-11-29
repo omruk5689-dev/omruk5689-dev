@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./assets/omer-binary.svg?v=28" width="820" alt="Animated binary portrait of Omer with a glowing cursor over falling zeros and ones">
+  <img src="./assets/omer-binary.svg?v=29" width="820" alt="Animated binary portrait of Omer with a glowing cursor over falling zeros and ones">
   <br>
   <sub>me, rendered in bits</sub>
 </div>
