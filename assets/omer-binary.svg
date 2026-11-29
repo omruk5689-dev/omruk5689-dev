@@ -213,6 +213,7 @@
       .face-glow { animation: none; opacity: .45; }
       .scan-bar, .scan-bar-soft { animation: none; display: none; }
       .glitch { animation: none; display: none; }
+      .cursor-halo { display: none; }
     }
   </style>
   <g clip-path="url(#card)">
@@ -1101,7 +1102,11 @@
       <animateMotion path="M 150 330 C 100 230 150 130 260 130 S 440 140 470 240 S 430 350 320 350 S 180 390 150 330" dur="12s" repeatCount="indefinite" begin="0.54s" keyPoints="0;0.18;0.18;0.44;0.44;0.70;0.70;0.90;0.90;1" keyTimes="0;0.10;0.20;0.30;0.45;0.55;0.65;0.78;0.90;1" calcMode="linear"/>
     </g>
     <g class="ghost-cursor" pointer-events="none">
-      <circle r="84" fill="url(#cursorLight)" opacity=".5"/>
+      <circle r="94" fill="url(#cursorLight)" opacity=".45"/>
+      <circle class="cursor-halo" r="18" fill="none" stroke="#7ee787" stroke-width=".9" opacity=".35">
+        <animate attributeName="r" values="16;26;16" dur="4.6s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values=".38;.08;.38" dur="4.6s" repeatCount="indefinite"/>
+      </circle>
       <path d="M0 0 L0 15 L4.2 11 L7.2 17.5 L9.6 16.5 L6.8 10.2 L11.8 10.2 Z" fill="#f0fff4" stroke="#0d1117" stroke-width="1" filter="url(#cursorShadow)"/>
       <animateMotion path="M 150 330 C 100 230 150 130 260 130 S 440 140 470 240 S 430 350 320 350 S 180 390 150 330" dur="12s" repeatCount="indefinite" keyPoints="0;0.18;0.18;0.44;0.44;0.70;0.70;0.90;0.90;1" keyTimes="0;0.10;0.20;0.30;0.45;0.55;0.65;0.78;0.90;1" calcMode="linear"/>
     </g>
