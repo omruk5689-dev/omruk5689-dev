@@ -7,7 +7,7 @@
 <h1 align="center">Hi, I'm Omer</h1>
 
 <p align="center">
-  <b>18</b> &nbsp;·&nbsp; PCB design &nbsp;·&nbsp; embedded firmware
+  <b>18</b> &nbsp;·&nbsp; PCBs, firmware, and the occasional bodge wire
 </p>
 
 <p align="center">
@@ -18,9 +18,11 @@
 
 ---
 
-I'm 18 and I build hardware in my free time. I design the PCB, write the firmware, and 3D print a case when the project needs one. I like the part where an idea goes from a schematic to a board that actually works. It usually takes a few revisions and the odd bodge wire, but that's part of the process.
+I'm 18 and I make hardware in my spare time. Most of what I know came from starting a board, getting it wrong, and ordering a second revision with one wire already soldered on. I like the part where a schematic stops being a drawing and turns into something that blinks, spins, or flies.
 
-I work mainly in EasyEDA Pro and C/C++. I've built flight controllers, macropads, development boards, and a flight computer for model rockets. MACROPeX was one of the first PCBs I designed, and it's still one of my favorite projects because I learned most of the process while making it.
+I mostly work in EasyEDA Pro and C/C++. I've built flight controllers, macropads, development boards, and a flight computer for model rockets. MACROPeX is still one of my favorites because it was the first PCB I took all the way from schematic to a case that actually closed.
+
+The card above is my avatar run through a small Python script. It is the only portrait of me where the eyes are made of ones.
 
 <details>
 <summary>the original avatar</summary>
