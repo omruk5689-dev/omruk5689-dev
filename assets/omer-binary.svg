@@ -79,6 +79,15 @@
       <stop offset=".35" stop-color="#fff" stop-opacity=".01"/>
       <stop offset="1" stop-color="#fff" stop-opacity="0"/>
     </linearGradient>
+    <linearGradient id="scanBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7ee787" stop-opacity="0"/>
+      <stop offset=".2" stop-color="#7ee787" stop-opacity=".45"/>
+      <stop offset=".8" stop-color="#56d4dd" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#7ee787" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="scanGlow" x="-10%" y="-300%" width="120%" height="700%">
+      <feGaussianBlur stdDeviation="2"/>
+    </filter>
   </defs>
   <style>
     .bin-zeros { animation: dataPulse 7s ease-in-out infinite; }
@@ -171,6 +180,14 @@
     .face-glow { animation: faceBreathe 9s ease-in-out infinite; }
     @keyframes faceBreathe { 0%, 100% { opacity: .35; } 50% { opacity: .7; } }
 
+    .scan-bar, .scan-bar-soft { animation: scanDown 12s linear infinite; }
+    @keyframes scanDown {
+      0% { transform: translateY(48px); opacity: 0; }
+      8% { opacity: .32; }
+      92% { opacity: .32; }
+      100% { transform: translateY(420px); opacity: 0; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .bin-zeros, .bin-ones, .bin-cursor, .rain, .card-glow, .rec, .card-boot, .pool-glow, .pool-dash, .border-sweep, .meter-dot, .ambient, .phrase, .spark, .header-ticker, .pulse-ring, .dust, .readout text, .corner, .corner-label { animation: none; }
       .rain, .pool-dash, .border-sweep, .spark, .ghost-cursor, .cursor-trail, .ripples, .header-ticker, .pulse-ring { display: none; }
@@ -184,6 +201,7 @@
       .readout text:first-child { opacity: 1; }
       .corner, .corner-label { opacity: .3; }
       .face-glow { animation: none; opacity: .45; }
+      .scan-bar, .scan-bar-soft { animation: none; display: none; }
     }
   </style>
   <g clip-path="url(#card)">
@@ -985,6 +1003,8 @@
 
       <rect x="28" y="48" width="532" height="26" fill="url(#fadeTop)" pointer-events="none"/>
       <rect x="28" y="394" width="532" height="26" fill="url(#fadeBottom)" pointer-events="none"/>
+      <rect class="scan-bar" x="28" y="0" width="532" height="1.2" fill="url(#scanBar)" filter="url(#scanGlow)" pointer-events="none"/>
+      <rect class="scan-bar-soft" x="28" y="0" width="532" height="9" fill="url(#scanBar)" pointer-events="none"/>
       <g transform="translate(294,234)" pointer-events="none">
         <g class="pulse-ring" font-family="'Courier New', Courier, monospace" font-size="8" font-weight="700" fill="#7ee787">
           <circle r="48" fill="none" stroke="#39d353" stroke-width=".8" stroke-dasharray="1 7" opacity=".7"/>
