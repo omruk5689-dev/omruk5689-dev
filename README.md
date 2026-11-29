@@ -1,7 +1,7 @@
 <div align="center">
-  <img src="./assets/omer-binary.svg?v=38" width="820" alt="Animated binary portrait of Omer with a glowing cursor over falling zeros and ones">
+  <img src="./assets/omer-binary.svg?v=39" width="820" alt="Animated binary portrait of Omer with a glowing cursor over a finer grid of falling zeros and ones">
   <br>
-  <sub>me, rendered in bits</sub>
+  <sub>me, rendered in bits — still debugging the face</sub>
 </div>
 
 <h1 align="center">Hi, I'm Omer</h1>
