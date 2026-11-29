@@ -34,11 +34,11 @@ The card above is my avatar run through a small Python script. It is the only po
 
 | project | what it is |
 | :--- | :--- |
-| **[B2-stealth-FC](https://github.com/omruk5689-dev/B2-stealth-FC)** | STM32F722 flight controller for RC planes. It has an ICM-20689 IMU, DJI O4 support, and plenty of UARTs. |
-| **[STAR-FLIGHT](https://github.com/omruk5689-dev/STAR-FLIGHT)** | RP2350 flight computer for model rockets. It has an IMU, barometer, CAN bus, and onboard flash logging. |
-| **[MACROPeX](https://github.com/omruk5689-dev/MACROPeX)** | Open-source RP2040 macropad with 9 keys, 3 encoders, RGB, and remappable firmware. |
-| **[PIXO](https://github.com/omruk5689-dev/PIXO)** | Small ATmega328P dev board with USB-C and an onboard CH340C. It's my take on the Arduino Uno. |
-| **[DK-32](https://github.com/omruk5689-dev/DK-32)** | ESP32 dev board shaped like a Batarang. I wanted to see if I could fit a working board into that shape. |
+| **[B2-stealth-FC](https://github.com/omruk5689-dev/B2-stealth-FC)** | An STM32F722 flight controller for RC planes. ICM-20689 IMU, DJI O4 support, and enough UARTs to keep me busy. It taught me how much work goes into a clean power section. |
+| **[STAR-FLIGHT](https://github.com/omruk5689-dev/STAR-FLIGHT)** | An RP2350 flight computer for model rockets. IMU, barometer, CAN bus, and onboard flash logging. The first board where I cared more about the data than the blinkenlights. |
+| **[MACROPeX](https://github.com/omruk5689-dev/MACROPeX)** | An open-source RP2040 macropad with 9 keys, 3 encoders, RGB, and remappable firmware. My first proper PCB, and still the one on my desk. |
+| **[PIXO](https://github.com/omruk5689-dev/PIXO)** | A small ATmega328P dev board with USB-C and a CH340C. My take on the Uno, mostly because I wanted something that fit on a breadboard without hanging off the edge. |
+| **[DK-32](https://github.com/omruk5689-dev/DK-32)** | An ESP32 dev board shaped like a Batarang. I wanted to see if the shape could survive a real layout. It did, more or less. |
 
 ### tools I use
 
