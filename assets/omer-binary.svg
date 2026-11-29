@@ -62,6 +62,15 @@
     <mask id="railMask" maskUnits="userSpaceOnUse" x="0" y="44" width="588" height="374">
       <rect x="0" y="44" width="588" height="374" fill="url(#railFade)"/>
     </mask>
+    <radialGradient id="faceGlow" cx=".5" cy=".46" r=".58">
+      <stop offset="0" stop-color="#39d353" stop-opacity=".22"/>
+      <stop offset=".55" stop-color="#2ea043" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#2ea043" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx=".5" cy=".45" r=".72">
+      <stop offset=".45" stop-color="#0d1117" stop-opacity="0"/>
+      <stop offset="1" stop-color="#0d1117" stop-opacity=".58"/>
+    </radialGradient>
   </defs>
   <style>
     .bin-zeros { animation: dataPulse 7s ease-in-out infinite; }
@@ -151,6 +160,9 @@
     .corner-label { opacity: .25; animation: cornerPulse 4.8s ease-in-out infinite; }
     @keyframes cornerPulse { 0%, 100% { opacity: .18; } 50% { opacity: .8; } }
 
+    .face-glow { animation: faceBreathe 9s ease-in-out infinite; }
+    @keyframes faceBreathe { 0%, 100% { opacity: .35; } 50% { opacity: .7; } }
+
     @media (prefers-reduced-motion: reduce) {
       .bin-zeros, .bin-ones, .bin-cursor, .rain, .card-glow, .rec, .card-boot, .pool-glow, .pool-dash, .border-sweep, .meter-dot, .ambient, .phrase, .spark, .header-ticker, .pulse-ring, .dust, .readout text, .corner, .corner-label { animation: none; }
       .rain, .pool-dash, .border-sweep, .spark, .ghost-cursor, .cursor-trail, .ripples, .header-ticker, .pulse-ring { display: none; }
@@ -163,6 +175,7 @@
       .readout text { opacity: 0; }
       .readout text:first-child { opacity: 1; }
       .corner, .corner-label { opacity: .3; }
+      .face-glow { animation: none; opacity: .45; }
     }
   </style>
   <g clip-path="url(#card)">
@@ -186,6 +199,7 @@
       </g>
     </g>
     <g clip-path="url(#artClip)">
+      <ellipse class="face-glow" cx="294" cy="238" rx="236" ry="192" fill="url(#faceGlow)"/>
       <g class="rain" style="animation-duration:17.1s;animation-delay:-1.4s;opacity:0.34">
         <text x="63.0" y="0" text-anchor="middle" font-family="'Courier New', Courier, monospace" font-size="9" font-weight="700">
           <tspan x="63.0" dy="0" fill="#1f6f3a" fill-opacity="0.08">1</tspan>
@@ -1181,6 +1195,7 @@
         </text>
       </g>
     </g>
+    <rect x="0" y="0" width="588" height="466" fill="url(#vignette)" pointer-events="none"/>
     <rect class="card-glow" x="3" y="3" width="582" height="460" rx="14" fill="none" stroke="#7ee787" stroke-width="1.5" filter="url(#cardGlow)"/>
     <rect class="border-sweep" x="1.4" y="1.4" width="585.2" height="463.2" rx="14.6" fill="none" stroke="#7ee787" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="80 1995" filter="url(#sweepGlow)"/>
     <g font-family="'Courier New', Courier, monospace" font-size="8" font-weight="700">
