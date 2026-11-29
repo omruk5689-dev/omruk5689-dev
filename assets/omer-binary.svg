@@ -218,6 +218,7 @@
       .glitch { animation: none; display: none; }
       .cursor-halo { display: none; }
       .sway { animation: none; }
+      .eq { display: none; }
     }
   </style>
   <g clip-path="url(#card)">
@@ -236,6 +237,24 @@
       <circle class="meter-dot" cx="489.0" cy="24" r="2.1" fill="#2ea043"/>
       <circle class="meter-dot" cx="497.5" cy="24" r="2.1" fill="#2ea043"/>
       <circle class="meter-dot" cx="506.0" cy="24" r="2.1" fill="#2ea043"/>
+      <g class="eq" fill="#2ea043">
+        <rect x="516" y="18" width="2.4" height="6" rx="1.2">
+          <animate attributeName="height" values="2.1;6;2.1" keyTimes="0;.5;1" dur="1.2s" repeatCount="indefinite"/>
+          <animate attributeName="y" values="21.9;18;21.9" keyTimes="0;.5;1" dur="1.2s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="521" y="16" width="2.4" height="8" rx="1.2">
+          <animate attributeName="height" values="2.8;8;2.8" keyTimes="0;.5;1" dur="1.05s" begin=".12s" repeatCount="indefinite"/>
+          <animate attributeName="y" values="21.2;16;21.2" keyTimes="0;.5;1" dur="1.05s" begin=".12s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="526" y="20" width="2.4" height="4" rx="1.2">
+          <animate attributeName="height" values="1.4;4;1.4" keyTimes="0;.5;1" dur="1.35s" begin=".24s" repeatCount="indefinite"/>
+          <animate attributeName="y" values="22.6;20;22.6" keyTimes="0;.5;1" dur="1.35s" begin=".24s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="531" y="17" width="2.4" height="7" rx="1.2">
+          <animate attributeName="height" values="2.45;7;2.45" keyTimes="0;.5;1" dur="1.15s" begin=".36s" repeatCount="indefinite"/>
+          <animate attributeName="y" values="21.55;17;21.55" keyTimes="0;.5;1" dur="1.15s" begin=".36s" repeatCount="indefinite"/>
+        </rect>
+      </g>
     <g clip-path="url(#tickerClip)" mask="url(#tickerMask)">
       <g class="header-ticker" opacity=".55" font-family="'Courier New', Courier, monospace" font-size="8.5" font-weight="700" letter-spacing=".5" fill="#2ea043">
         <text x="190" y="26" textLength="280" lengthAdjust="spacingAndGlyphs">01001111010011010100010101010010 01001111010011010100010101010010</text>
