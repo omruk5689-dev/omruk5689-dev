@@ -1457,6 +1457,7 @@
     <rect x="0" y="0" width="588" height="466" fill="url(#scanlines)" opacity=".5" pointer-events="none"/>
     <rect x="0" y="0" width="588" height="466" fill="url(#screenSheen)" pointer-events="none"/>
     <rect x="0" y="0" width="588" height="466" fill="url(#vignette)" pointer-events="none"/>
+    <text x="294" y="459" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="7.5" letter-spacing=".7" fill="#30363d" pointer-events="none">LIVE CURSOR :: omruk5689-dev.github.io/omruk5689-dev</text>
     <rect class="card-glow" x="3" y="3" width="582" height="460" rx="14" fill="none" stroke="#7ee787" stroke-width="1.5" filter="url(#cardGlow)"/>
     <rect class="border-sweep" x="1.4" y="1.4" width="585.2" height="463.2" rx="14.6" fill="none" stroke="#7ee787" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="80 1995" filter="url(#sweepGlow)"/>
     <g font-family="'Courier New', Courier, monospace" font-size="8" font-weight="700">
