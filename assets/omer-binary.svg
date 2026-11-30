@@ -38,6 +38,11 @@
     <filter id="cursorShadow" x="-80%" y="-80%" width="260%" height="260%">
       <feDropShadow dx="0" dy="0" stdDeviation="2.6" flood-color="#7ee787" flood-opacity=".9"/>
     </filter>
+    <radialGradient id="cursorLightCyan">
+      <stop offset="0" stop-color="#c8ffd4" stop-opacity=".55"/>
+      <stop offset=".45" stop-color="#56d4dd" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#56d4dd" stop-opacity="0"/>
+    </radialGradient>
     <radialGradient id="cursorLight">
       <stop offset="0" stop-color="#7ee787" stop-opacity=".45"/>
       <stop offset=".55" stop-color="#39d353" stop-opacity=".14"/>
@@ -1302,6 +1307,7 @@
     </g>
     <g class="ghost-cursor" pointer-events="none">
       <circle r="124" fill="url(#cursorLight)" opacity=".5"/>
+      <circle r="52" fill="url(#cursorLightCyan)" opacity=".55"/>
       <circle class="cursor-halo" r="23" fill="none" stroke="#7ee787" stroke-width=".9" opacity=".35">
         <animate attributeName="r" values="21;34;21" dur="4.6s" repeatCount="indefinite"/>
         <animate attributeName="opacity" values=".38;.08;.38" dur="4.6s" repeatCount="indefinite"/>
