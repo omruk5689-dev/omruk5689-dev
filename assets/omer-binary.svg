@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="760" viewBox="0 0 588 466" role="img" aria-label="Animated close-up binary portrait of Omer with a roaming cursor, falling bits, and a slow scan line">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="760" viewBox="0 0 588 466" role="img" aria-label="Animated close-up binary portrait of Omer with a roaming cursor, falling bits, and a slow scan line; the live page lets the cursor follow your pointer">
     <title>Omer's binary portrait</title>
-    <desc>A close-up 96 by 37 binary portrait of Omer, lit by a soft green glow. A glowing cursor roams across the larger face, leaving a trail and ripples while binary rain, a slow scan line, and a quiet pulse move around it.</desc>
+    <desc>A close-up 96 by 37 binary portrait of Omer, lit by a soft green glow. A glowing cursor roams across the larger face, leaving a trail and ripples while binary rain, a slow scan line, and a quiet pulse move around it. On the live page the same cursor follows your pointer.</desc>
   <defs>
     <linearGradient id="ink" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#7ee787"/>
@@ -218,8 +218,9 @@
     @keyframes swayX { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
 
     @media (prefers-reduced-motion: reduce) {
+      .live-dot { animation: none; opacity: .8; }
       .bin-zeros, .bin-ones, .bin-cursor, .rain, .card-glow, .rec, .card-boot, .pool-glow, .pool-dash, .border-sweep, .meter-dot, .ambient, .phrase, .spark, .header-ticker, .pulse-ring, .dust, .readout text, .corner, .corner-label { animation: none; }
-      .rain, .pool-dash, .border-sweep, .spark, .ghost-cursor, .cursor-trail, .ripples, .header-ticker, .pulse-ring { display: none; }
+      .rain, .pool-dash, .border-sweep, .spark, .ghost-cursor, .cursor-trail, .ripples, .header-ticker, .pulse-ring, .frame-corners { display: none; }
       .card-glow { opacity: .22; }
       .meter-dot { opacity: .35; }
       .ambient { opacity: .18; }
