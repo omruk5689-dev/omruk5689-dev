@@ -1197,6 +1197,12 @@
         </text>
       </g>
 
+      <g class="frame-corners" fill="none" stroke="#2ea043" stroke-width="1.1" opacity=".55" pointer-events="none">
+        <path d="M14 61 V51 H24"/>
+        <path d="M564 51 H574 V61"/>
+        <path d="M14 415 V425 H24"/>
+        <path d="M564 425 H574 V415"/>
+      </g>
       <rect x="12" y="48" width="564" height="26" fill="url(#fadeTop)" pointer-events="none"/>
       <rect x="12" y="394" width="564" height="26" fill="url(#fadeBottom)" pointer-events="none"/>
       <rect class="scan-bar" x="12" y="0" width="564" height="1.2" fill="url(#scanBar)" filter="url(#scanGlow)" pointer-events="none"/>
