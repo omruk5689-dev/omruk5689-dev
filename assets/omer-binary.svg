@@ -280,8 +280,8 @@
       </g>
     <g clip-path="url(#tickerClip)" mask="url(#tickerMask)">
       <g class="header-ticker" opacity=".55" font-family="'Courier New', Courier, monospace" font-size="8.5" font-weight="700" letter-spacing=".5" fill="#2ea043">
-        <text x="190" y="26" textLength="280" lengthAdjust="spacingAndGlyphs">01001111010011010100010101010010 01001111010011010100010101010010</text>
-        <text x="470" y="26" textLength="280" lengthAdjust="spacingAndGlyphs">01001111010011010100010101010010 01001111010011010100010101010010</text>
+        <text x="190" y="26" textLength="280" lengthAdjust="spacingAndGlyphs">01001111 01001101 01000101 01010010 01001111 01001101 01000101 01010010</text>
+        <text x="470" y="26" textLength="280" lengthAdjust="spacingAndGlyphs">01001111 01001101 01000101 01010010 01001111 01001101 01000101 01010010</text>
       </g>
     </g>
     <g clip-path="url(#artClip)">
