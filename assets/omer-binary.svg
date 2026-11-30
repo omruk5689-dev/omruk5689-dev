@@ -145,11 +145,12 @@
     .ambient { animation: ambientFloat ease-in-out infinite alternate; }
     @keyframes ambientFloat { from { opacity: .1; transform: translateY(0); } to { opacity: .34; transform: translateY(-5px); } }
 
-    .phrase { opacity: 0; animation: phraseCycle 24s ease-in-out infinite; }
+    .phrase { opacity: 0; animation: phraseCycle 30s ease-in-out infinite; }
     .phrase:first-of-type { opacity: 1; }
     .phrase:nth-of-type(2) { animation-delay: 6s; }
     .phrase:nth-of-type(3) { animation-delay: 12s; }
     .phrase:nth-of-type(4) { animation-delay: 18s; }
+    .phrase:nth-of-type(5) { animation-delay: 24s; }
     @keyframes phraseCycle {
       0%, 3% { opacity: 0; }
       8%, 30% { opacity: 1; }
@@ -1489,6 +1490,7 @@
       <text class="phrase" x="558" y="446" fill="#2ea043">the 0s keep it honest</text>
       <text class="phrase" x="558" y="446" fill="#39d353">still compiling</text>
       <text class="phrase" x="558" y="446" fill="#56d4dd">shipped with a bodge wire</text>
+      <text class="phrase" x="558" y="446" fill="#7ee787">your cursor is the cursor on the live page</text>
     </g>
     </g>
   </g>
