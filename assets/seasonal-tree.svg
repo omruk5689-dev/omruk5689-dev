@@ -49,7 +49,16 @@
     .s-autumn { animation: seasonAutumn 25s linear infinite; }
     @keyframes seasonAutumn { 0% { opacity: 0; } 56% { opacity: 0; } 60% { opacity: 1; } 76% { opacity: 1; } 80% { opacity: 0; } 100% { opacity: 0; } }
     .s-spring { animation: seasonSpring 25s linear infinite; }
-    @keyframes seasonSpring { 0% { opacity: 0; } 76% { opacity: 0; } 80% { opacity: 1; } 96% { opacity: 1; } 100% { opacity: 0; } }</style>
+    @keyframes seasonSpring { 0% { opacity: 0; } 76% { opacity: 0; } 80% { opacity: 1; } 96% { opacity: 1; } 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .cloud, .sun-glow, .water-shimmer, .sun-reflect, .canopy-sway, .swing, .bird, .star, .firefly, .rain, .snow, .leaf, .petal { animation: none !important; }
+      .season, .season-label, .season-dot, .weather, .swing-snow { animation: none !important; }
+      .s-summer { opacity: 1; }
+      .s-winter, .s-monsoon, .s-autumn, .s-spring { opacity: 0; }
+      .weather { display: none; }
+      .swing { transform: rotate(-2deg); }
+      .canopy-sway { transform: none; }
+    }</style>
   <rect width="960" height="900" rx="26" fill="#07110c"/>
   
   <path d="M 60 430 L 270 66 L 690 66 L 900 430 L 690 794 L 270 794 Z" fill="#0a1810"/>
