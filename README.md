@@ -1,6 +1,6 @@
 <div align="center">
   <a href="https://omruk5689-dev.github.io/omruk5689-dev/">
-    <img src="./assets/omer-binary.svg?v=54" width="960" alt="Animated close-up binary portrait of Omer with a glowing cursor. Click to open the live page where the cursor follows your mouse.">
+    <img src="./assets/seasonal-tree.svg?v=1" width="960" alt="A large hexagonal pixel-art scene with a tree, a pond, a wooden swing, and a grassy bank. The scene crossfades through summer, winter, monsoon, autumn, and spring.">
   </a>
   <br>
   <sub>me, rendered in bits — <a href="https://omruk5689-dev.github.io/omruk5689-dev/">click the card</a> to steer the cursor yourself</sub>
