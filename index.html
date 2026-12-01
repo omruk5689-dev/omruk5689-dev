@@ -189,7 +189,18 @@
     letter-spacing: 0.13em;
     text-transform: uppercase;
     white-space: nowrap;
-    transition: color 0.2s, border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .season-pill:focus-visible {
+    outline: 2px solid var(--accent, #7ee787);
+    outline-offset: 2px;
+  }
+
+  .season-pill:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
   }
 
   .season-pill i {
@@ -201,6 +212,7 @@
     opacity: 0.5;
   }
 
+  .season-pill[data-season="auto"] { --accent: #c9d1d9; }
   .season-pill[data-season="summer"] { --accent: #7ee787; }
   .season-pill[data-season="winter"] { --accent: #cfe8ff; }
   .season-pill[data-season="monsoon"] { --accent: #56d4dd; }
@@ -294,7 +306,6 @@
 
   @media (prefers-reduced-motion: reduce) {
     .kicker .dot { animation: none; }
-    .season-pill { transition: none; }
   }
 </style>
 </head>
@@ -313,8 +324,8 @@
     <p class="kicker"><span class="dot" aria-hidden="true"></span> one tree · five seasons</p>
     <h1>A small world that <span class="accent">keeps changing</span>.</h1>
     <p>
-      Summer, winter, monsoon, autumn, spring. The card above cycles through all five
-      every 25 seconds, with a one-second crossfade between each.
+      Summer, winter, monsoon, autumn, spring. The card below cycles through all five
+      every 25 seconds, with a one-second crossfade between each. Pick a season below to hold it.
     </p>
   </section>
 
@@ -325,12 +336,13 @@
       </object>
     </div>
 
-    <div class="legend" role="group" aria-label="Season cycle">
-      <span class="season-pill" data-season="summer"><i></i>summer</span>
-      <span class="season-pill" data-season="winter"><i></i>winter</span>
-      <span class="season-pill" data-season="monsoon"><i></i>monsoon</span>
-      <span class="season-pill" data-season="autumn"><i></i>autumn</span>
-      <span class="season-pill" data-season="spring"><i></i>spring</span>
+    <div class="legend" role="group" aria-label="Season controls">
+      <button class="season-pill" type="button" data-season="auto" aria-pressed="true"><i></i>auto</button>
+      <button class="season-pill" type="button" data-season="summer" aria-pressed="false"><i></i>summer</button>
+      <button class="season-pill" type="button" data-season="winter" aria-pressed="false"><i></i>winter</button>
+      <button class="season-pill" type="button" data-season="monsoon" aria-pressed="false"><i></i>monsoon</button>
+      <button class="season-pill" type="button" data-season="autumn" aria-pressed="false"><i></i>autumn</button>
+      <button class="season-pill" type="button" data-season="spring" aria-pressed="false"><i></i>spring</button>
     </div>
 
     <div class="clock" aria-live="off">
@@ -341,13 +353,13 @@
   </section>
 
   <div class="under">
-    <span class="hint">The card cycles on its own. The clock keeps time with it.</span>
+    <span class="hint">Click a season to hold it. Auto lets the card cycle.</span>
     <span><a href="https://github.com/omruk5689-dev/omruk5689-dev">source</a> &middot; <a href="https://github.com/omruk5689-dev">back to GitHub</a></span>
   </div>
 </main>
 
 <footer class="foot">
-  <p>One SVG, five palettes, and a 25-second loop. No tracking, no analytics, just weather.</p>
+  <p>One SVG, five palettes, and a 25-second loop. Hold a season or let it run. No tracking, no analytics, just weather.</p>
 </footer>
 
 <script>
@@ -371,23 +383,80 @@
   const countEl = document.getElementById("countdown");
   const barEl = document.getElementById("progress");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const AUTO = "auto";
 
   let start = performance.now();
-  let held = reduced;
-  const heldSeason = "summer";
+  let frozen = reduced ? "summer" : AUTO;
+  let styleEl = null;
+
+  if (reduced) {
+    const autoBtn = document.querySelector('.season-pill[data-season="auto"]');
+    if (autoBtn) {
+      autoBtn.disabled = true;
+      autoBtn.title = "Auto cycle is off because reduced motion is on.";
+    }
+  }
+
+  function svgDoc() {
+    try {
+      return scene.contentDocument || null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function installFreezeStyle() {
+    const doc = svgDoc();
+    if (!doc || !doc.documentElement) return false;
+    if (styleEl && styleEl.parentNode === doc.documentElement) return true;
+
+    styleEl = doc.createElementNS("http://www.w3.org/2000/svg", "style");
+    const rules = [];
+    for (const season of SEASONS) {
+      rules.push(
+        `svg[data-season="${season}"] .s-${season} { animation: none !important; opacity: 1 !important; }`
+      );
+      for (const other of SEASONS) {
+        if (other !== season) {
+          rules.push(
+            `svg[data-season="${season}"] .s-${other} { animation: none !important; opacity: 0 !important; }`
+          );
+        }
+      }
+    }
+    styleEl.textContent = rules.join("\n");
+    doc.documentElement.appendChild(styleEl);
+    return true;
+  }
 
   function show(season) {
     document.documentElement.style.setProperty("--season", COLORS[season]);
     nowEl.textContent = season;
+  }
+
+  function paintButtons() {
     for (const pill of pills) {
-      pill.classList.toggle("is-current", pill.dataset.season === season);
+      const active = frozen === AUTO
+        ? pill.dataset.season === AUTO
+        : pill.dataset.season === frozen;
+      pill.classList.toggle("is-current", active);
+      pill.setAttribute("aria-pressed", String(active));
     }
   }
 
   function tick() {
-    if (held) {
-      show(heldSeason);
-      nextEl.textContent = SEASONS[(SEASONS.indexOf(heldSeason) + 1) % SEASONS.length];
+    if (frozen !== AUTO) {
+      show(frozen);
+      const next = SEASONS[(SEASONS.indexOf(frozen) + 1) % SEASONS.length];
+      nextEl.textContent = next;
+      countEl.textContent = "held";
+      barEl.style.width = "100%";
+      return;
+    }
+
+    if (reduced) {
+      show("summer");
+      nextEl.textContent = "winter";
       countEl.textContent = "held";
       barEl.style.width = "100%";
       return;
@@ -405,11 +474,49 @@
     barEl.style.width = (within / SLOT) * 100 + "%";
   }
 
-  scene.addEventListener("load", () => {
-    start = performance.now();
+  function applyFrozen() {
+    paintButtons();
+    const doc = svgDoc();
+    if (doc && doc.documentElement) {
+      if (frozen === AUTO) {
+        doc.documentElement.removeAttribute("data-season");
+      } else {
+        doc.documentElement.setAttribute("data-season", frozen);
+      }
+    }
+    if (frozen === AUTO) {
+      start = performance.now();
+    }
     tick();
+  }
+
+  function hold(season) {
+    if (season === AUTO && frozen === AUTO) return;
+    frozen = season;
+    applyFrozen();
+  }
+
+  for (const pill of pills) {
+    pill.addEventListener("click", () => hold(pill.dataset.season));
+  }
+
+  scene.addEventListener("load", () => {
+    installFreezeStyle();
+    start = performance.now();
+    if (frozen === AUTO) {
+      tick();
+    } else {
+      applyFrozen();
+    }
   });
 
+  setTimeout(() => {
+    if (installFreezeStyle() && frozen !== AUTO) {
+      applyFrozen();
+    }
+  }, 1200);
+
+  paintButtons();
   setInterval(tick, 100);
   tick();
 })();
