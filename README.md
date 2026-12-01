@@ -3,7 +3,7 @@
     <img src="./assets/seasonal-tree.svg?v=1" width="960" alt="A large hexagonal pixel-art scene with a tree, a pond, a wooden swing, and a grassy bank. The scene crossfades through summer, winter, monsoon, autumn, and spring.">
   </a>
   <br>
-  <sub>me, rendered in bits — <a href="https://omruk5689-dev.github.io/omruk5689-dev/">click the card</a> to steer the cursor yourself</sub>
+  <sub>one tree, five seasons — <a href="https://omruk5689-dev.github.io/omruk5689-dev/">click the card</a> to hold a season or let it cycle</sub>
 </div>
 
 <h1 align="center">Hi, I'm Omer</h1>
@@ -24,7 +24,7 @@ I'm 18 and I make hardware in my spare time. Most of what I know came from start
 
 I mostly work in EasyEDA Pro and C/C++. I've built flight controllers, macropads, development boards, and a flight computer for model rockets. MACROPeX is still one of my favorites because it was the first PCB I took all the way from schematic to a case that actually closed.
 
-The card above is my avatar run through a small Python script. GitHub serves it as an image, so the cursor has to roam on its own there. On the [live page](https://omruk5689-dev.github.io/omruk5689-dev/) it follows your mouse.
+The card above is a pixel-art scene I built as a single SVG. A tree, a pond, and a swing move through summer, winter, monsoon, autumn, and spring; each season holds for five seconds and then crossfades into the next. GitHub serves it as an image, so the weather runs on its own. On the [live page](https://omruk5689-dev.github.io/omruk5689-dev/) you can hold a season and watch the clock.
 
 <details>
 <summary>the original avatar</summary>
