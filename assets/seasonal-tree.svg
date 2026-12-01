@@ -2,7 +2,45 @@
   <title>One tree, five seasons</title>
   <desc>A hexagonal pixel-art landscape: a big tree on a grassy bank beside a pond, with a wooden swing hanging over the water. Summer fades into winter, then monsoon, autumn, and spring, each with its own sky, water, leaves, weather, and glowing season label.</desc>
   <defs><clipPath id="hexClip"><path d="M 66 430 L 273 72 L 687 72 L 894 430 L 687 788 L 273 788 Z"/></clipPath></defs>
-  <style>    .s-summer { animation: seasonSummer 25s linear infinite; }
+  <style>
+    .cloud { animation: cloudDrift 44s ease-in-out infinite alternate; }
+    @keyframes cloudDrift { from { transform: translateX(-14px); } to { transform: translateX(22px); } }
+    .sun-glow { animation: sunPulse 6s ease-in-out infinite; }
+    @keyframes sunPulse { 0%, 100% { opacity: .12; } 50% { opacity: .28; } }
+    .water-shimmer { animation: shimmer 7s ease-in-out infinite alternate; }
+    @keyframes shimmer { from { transform: translateX(-8px); opacity: .35; } to { transform: translateX(10px); opacity: .7; } }
+    .sun-reflect { animation: reflect 5s ease-in-out infinite; }
+    @keyframes reflect { 0%, 100% { opacity: .25; } 50% { opacity: .7; } }
+    .canopy-sway { animation: canopySway 9s ease-in-out infinite alternate; transform-origin: 330px 430px; }
+    @keyframes canopySway { from { transform: translateX(-3px) rotate(-0.35deg); } to { transform: translateX(4px) rotate(0.35deg); } }
+    .swing { animation: swingSway 5.2s ease-in-out infinite; transform-origin: 536px 420px; }
+    @keyframes swingSway { 0%, 100% { transform: rotate(-3.2deg); } 50% { transform: rotate(3.2deg); } }
+    .bird { animation: birdFloat 4.5s ease-in-out infinite alternate; }
+    @keyframes birdFloat { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+    .star { animation: twinkle 4s ease-in-out infinite; }
+    @keyframes twinkle { 0%, 100% { opacity: .25; } 50% { opacity: .9; } }
+    .firefly { animation: fireflyFloat 4s ease-in-out infinite; }
+    @keyframes fireflyFloat { 0%, 100% { transform: translate(0, 0); opacity: .15; } 50% { transform: translate(8px, -12px); opacity: 1; } }
+    .rain { animation: rainfall 1.2s linear infinite; }
+    @keyframes rainfall { from { transform: translateY(-90px); } to { transform: translateY(780px); } }
+    .snow { animation: snowFall 8s linear infinite; }
+    @keyframes snowFall { 0% { transform: translate(0, -80px); } 100% { transform: translate(24px, 800px); } }
+    .leaf { animation: leafFall 6s linear infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes leafFall {
+      0% { transform: translate(0, -80px) rotate(0deg); opacity: 0; }
+      8% { opacity: .95; }
+      50% { transform: translate(34px, 380px) rotate(180deg); opacity: .95; }
+      100% { transform: translate(-8px, 800px) rotate(360deg); opacity: 0; }
+    }
+    .petal { animation: petalFall 7s linear infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes petalFall {
+      0% { transform: translate(0, -70px) rotate(0deg); opacity: 0; }
+      10% { opacity: .95; }
+      50% { transform: translate(-26px, 360px) rotate(160deg); opacity: .95; }
+      100% { transform: translate(20px, 800px) rotate(320deg); opacity: 0; }
+    }
+
+    .s-summer { animation: seasonSummer 25s linear infinite; }
     @keyframes seasonSummer { 0% { opacity: 1; } 16% { opacity: 1; } 20% { opacity: 0; } 96% { opacity: 0; } 100% { opacity: 1; } }
     .s-winter { animation: seasonWinter 25s linear infinite; }
     @keyframes seasonWinter { 0% { opacity: 0; } 16% { opacity: 0; } 20% { opacity: 1; } 36% { opacity: 1; } 40% { opacity: 0; } 100% { opacity: 0; } }
