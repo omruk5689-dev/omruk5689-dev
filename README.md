@@ -1,12 +1,8 @@
 <div align="center">
   <a href="https://omruk5689-dev.github.io/omruk5689-dev/">
-    <img src="./assets/seasonal-tree.svg?v=1" width="960" alt="A large hexagonal pixel-art scene with a tree, a pond, a wooden swing, and a grassy bank. The scene crossfades through summer, winter, monsoon, autumn, and spring.">
+    <img src="./assets/seasonal-tree.svg?v=2" width="960" alt="A rectangular pixel-art landscape built from hexagonal tiles: a large tree, a pond, and a wooden swing through five seasonal palettes.">
   </a>
-  <br>
-  <sub>one tree, five seasons — <a href="https://omruk5689-dev.github.io/omruk5689-dev/">click the card</a> to hold a season or let it cycle</sub>
 </div>
-
-<h1 align="center">Hi, I'm Omer</h1>
 
 <p align="center">
   <b>18</b> &nbsp;·&nbsp; PCBs, firmware, and the occasional bodge wire
@@ -24,7 +20,7 @@ I'm 18 and I make hardware in my spare time. Most of what I know came from start
 
 I mostly work in EasyEDA Pro and C/C++. I've built flight controllers, macropads, development boards, and a flight computer for model rockets. MACROPeX is still one of my favorites because it was the first PCB I took all the way from schematic to a case that actually closed.
 
-The card above is a pixel-art scene I built as a single SVG. A tree, a pond, and a swing move through summer, winter, monsoon, autumn, and spring; each season holds for five seconds and then crossfades into the next. GitHub serves it as an image, so the weather runs on its own. On the [live page](https://omruk5689-dev.github.io/omruk5689-dev/) you can hold a season and watch the clock.
+The card above is a single SVG built from hexagonal tiles. A tree, a pond, and a swing cycle through five palettes every 25 seconds; GitHub serves it as an image, so it keeps moving on its own. On the [live page](https://omruk5689-dev.github.io/omruk5689-dev/) you can hold a palette and let it run.
 
 <details>
 <summary>the original avatar</summary>
