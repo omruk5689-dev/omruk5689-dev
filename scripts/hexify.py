@@ -37,8 +37,8 @@ def hex_cells(width: int, height: int, radius: float, margin: int = 2):
     cols = int(width / col_step) + margin
     rows = int(height / row_step) + margin
     cells = []
-    for j in range(rows):
-        for i in range(cols):
+    for j in range(-1, rows):
+        for i in range(-1, cols):
             cx = radius + i * col_step
             cy = rh + j * row_step + (i % 2) * row_step / 2
             if -radius <= cx <= width + radius and -rh <= cy <= height + rh:
@@ -65,12 +65,13 @@ def sample_groups(
         (-radius * SAMPLE_SCALE * 0.6, -h * SAMPLE_SCALE),
         (radius * SAMPLE_SCALE * 0.6, h * SAMPLE_SCALE),
     ]
+    pad = max(2, int(round(radius * 0.3)))
     samples = []
     for cx, cy in cells:
         acc = [0, 0, 0]
         for dx, dy in offsets:
-            x = min(width - 1, max(0, int(cx + dx)))
-            y = min(height - 1, max(0, int(cy + dy)))
+            x = min(width - 1 - pad, max(pad, int(cx + dx)))
+            y = min(height - 1 - pad, max(pad, int(cy + dy)))
             pixel = pixels[x, y]
             acc[0] += pixel[0]
             acc[1] += pixel[1]

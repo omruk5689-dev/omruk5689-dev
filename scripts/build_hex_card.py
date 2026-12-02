@@ -11,6 +11,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from PIL import Image
+
 import hexify
 
 W, H = 960, 800
@@ -64,6 +66,12 @@ def ensure_sources(source_dir: Path) -> None:
             check=True,
         )
         svg.unlink()
+        image = Image.open(png).convert("RGB")
+        image.quantize(
+            colors=128,
+            method=Image.Quantize.MEDIANCUT,
+            dither=Image.Dither.NONE,
+        ).save(png, optimize=True)
 
 
 def season_group(season: str, source_dir: Path) -> str:
