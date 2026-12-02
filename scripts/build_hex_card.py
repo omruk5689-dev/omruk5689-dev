@@ -216,6 +216,12 @@ STYLE = """
       50% { transform: translate(-26px, 390px) rotate(160deg); opacity: .95; }
       100% { transform: translate(20px, 820px) rotate(320deg); opacity: 0; }
     }
+    .hello {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 30px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+    }
     @media (prefers-reduced-motion: reduce) {
       .season, .sun-glow, .swing, .firefly, .snow, .rain, .leaf, .petal { animation: none !important; }
       .season { opacity: 0; }
@@ -273,6 +279,7 @@ def build_card(source_dir: Path, preview: str | None = None) -> str:
     {swing_group()}
   </g>
   <rect x="1.5" y="1.5" width="{W - 3}" height="{H - 3}" rx="24.5" fill="none" stroke="url(#frame)" stroke-width="3" opacity=".85"/>
+  <text class="hello" x="34" y="57" fill="#f2fbf4" stroke="#07110c" stroke-width="4" paint-order="stroke" opacity=".97">hi omer</text>
 </svg>'''
 
 
