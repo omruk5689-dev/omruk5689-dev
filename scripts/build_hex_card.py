@@ -82,8 +82,9 @@ def season_group(season: str, source_dir: Path) -> str:
         for cx, cy in groups[color]:
             parts.append(f'<use href="#h" x="{cx:.1f}" y="{cy:.1f}"/>')
         parts.append("</g>")
-    parts.append("</g></g>")
+    parts.append("</g>")
     parts.append(weather(season))
+    parts.append("</g>")
     return "".join(parts)
 
 
