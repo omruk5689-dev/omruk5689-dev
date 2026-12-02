@@ -21,6 +21,25 @@ DEFAULT_SOURCES = HERE / "sources"
 DEFAULT_OUT = ROOT / "assets" / "seasonal-tree.svg"
 RADIUS = 10.0
 COLORS = 32
+SOURCE_W, SOURCE_H = 880, 740
+SOURCE_X, SOURCE_Y = 40, 60
+SCALE_X = W / SOURCE_W
+SCALE_Y = H / SOURCE_H
+SWING_RECTS = [
+    (516, 424, 4, 192, "#3b2a1b"),
+    (556, 414, 4, 202, "#3b2a1b"),
+    (516, 424, 2, 192, "#6b4a2f"),
+    (556, 414, 2, 202, "#6b4a2f"),
+    (500, 616, 80, 12, "#8a5a2b"),
+    (500, 616, 80, 4, "#b07a3e"),
+    (500, 624, 80, 4, "#5f3a1b"),
+    (512, 418, 12, 10, "#4a3020"),
+    (552, 408, 12, 10, "#4a3020"),
+]
+
+
+def source_to_card(x: float, y: float) -> tuple[float, float]:
+    return (x - SOURCE_X) * SCALE_X, (y - SOURCE_Y) * SCALE_Y
 
 
 def ensure_sources(source_dir: Path) -> None:
@@ -67,6 +86,37 @@ def season_group(season: str, source_dir: Path) -> str:
     return "".join(parts)
 
 
+def swing_group() -> str:
+    """Build the swing from smaller hex tiles so it can still sway."""
+    radius = 4.2
+    rh, col_step, row_step = hexify.hex_metrics(radius)
+    x0, y0 = source_to_card(490, 400)
+    x1, y1 = source_to_card(590, 640)
+    cols = int((x1 - x0) / col_step) + 2
+    rows = int((y1 - y0) / row_step) + 2
+    colors = {}
+    for row in range(rows):
+        for col in range(cols):
+            cx = x0 + radius + col * col_step
+            cy = y0 + rh + row * row_step + (col % 2) * row_step / 2
+            sx = cx / SCALE_X + SOURCE_X
+            sy = cy / SCALE_Y + SOURCE_Y
+            color = None
+            for rx, ry, rw, rh_rect, fill in SWING_RECTS:
+                if rx <= sx <= rx + rw and ry <= sy <= ry + rh_rect:
+                    color = fill
+            if color is not None:
+                colors.setdefault(color, []).append((cx, cy))
+    parts = ['<g class="swing">']
+    for color in sorted(colors):
+        parts.append(f'<g fill="{color}">')
+        for cx, cy in colors[color]:
+            parts.append(f'<use href="#h4" x="{cx:.1f}" y="{cy:.1f}"/>')
+        parts.append("</g>")
+    parts.append("</g>")
+    return "".join(parts)
+
+
 STYLE = """
     .season { opacity: 0; animation: seasonFade 25s linear infinite; }
     .s-summer { opacity: 1; animation-delay: 0s; }
@@ -83,11 +133,14 @@ STYLE = """
     }
     .sun-glow { animation: sunPulse 6s ease-in-out infinite; }
     @keyframes sunPulse { 0%, 100% { opacity: .45; } 50% { opacity: .8; } }
+    .swing { animation: swingSway 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0; }
+    @keyframes swingSway { 0%, 100% { transform: rotate(-3.2deg); } 50% { transform: rotate(3.2deg); } }
     @media (prefers-reduced-motion: reduce) {
-      .season, .sun-glow { animation: none !important; }
+      .season, .sun-glow, .swing { animation: none !important; }
       .season { opacity: 0; }
       .s-summer { opacity: 1; }
       .s-winter, .s-monsoon, .s-autumn, .s-spring { opacity: 0; }
+      .swing { transform: rotate(-2deg); }
     }
 """
 
@@ -108,6 +161,7 @@ def build_card(source_dir: Path, preview: str | None = None) -> str:
   <desc>A rectangular pixel-art landscape made of hexagonal tiles. A large tree stands on a bank beside a pond, with a wooden swing. Summer fades into winter, monsoon, autumn, and spring.</desc>
   <defs>
     <path id="h" d="{hexify.hex_path(RADIUS)}"/>
+    <path id="h4" d="{hexify.hex_path(4.2)}"/>
     <clipPath id="cardClip"><rect width="{W}" height="{H}" rx="26"/></clipPath>
     <radialGradient id="sunGlow" cx=".5" cy=".5" r=".5">
       <stop offset="0" stop-color="#ffd166" stop-opacity=".55"/>
@@ -130,6 +184,7 @@ def build_card(source_dir: Path, preview: str | None = None) -> str:
     {body}
     <rect width="{W}" height="{H}" fill="url(#vignette)"/>
     <circle class="sun-glow" cx="700" cy="190" r="150" fill="url(#sunGlow)"/>
+    {swing_group()}
   </g>
   <rect x="1.5" y="1.5" width="{W - 3}" height="{H - 3}" rx="24.5" fill="none" stroke="url(#frame)" stroke-width="3" opacity=".85"/>
 </svg>'''
