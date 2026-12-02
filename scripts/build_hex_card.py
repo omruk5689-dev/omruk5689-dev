@@ -83,7 +83,65 @@ def season_group(season: str, source_dir: Path) -> str:
             parts.append(f'<use href="#h" x="{cx:.1f}" y="{cy:.1f}"/>')
         parts.append("</g>")
     parts.append("</g></g>")
+    parts.append(weather(season))
     return "".join(parts)
+
+
+def weather(season: str) -> str:
+    """Hex-shaped weather that lives inside the season group."""
+    if season == "summer":
+        parts = []
+        for i in range(12):
+            x = 120 + (i * 67 + 29) % 720
+            y = 360 + (i * 97 + 63) % 250
+            parts.append(
+                f'<g transform="translate({x},{y})"><g class="firefly" style="animation-duration:{3.2 + (i % 4) * 0.5:.1f}s;animation-delay:-{i * 0.45:.1f}s">'
+                f'<use href="#hh" fill="#fff1a8" opacity=".9"/></g></g>'
+            )
+        return "".join(parts)
+    if season == "winter":
+        parts = []
+        for i in range(34):
+            x = 40 + (i * 71 + 13) % 880
+            y = 20 + (i * 53 + 31) % 100
+            parts.append(
+                f'<g transform="translate({x},{y})"><g class="snow" style="animation-duration:{7 + (i % 5):.1f}s;animation-delay:-{i * 0.37:.2f}s">'
+                f'<use href="#hs" fill="#ffffff" opacity=".85"/></g></g>'
+            )
+        return "".join(parts)
+    if season == "monsoon":
+        parts = []
+        for i in range(40):
+            x = 30 + (i * 67 + 41) % 900
+            y = (i * 37 + 11) % 120
+            parts.append(
+                f'<g transform="translate({x},{y})"><g class="rain" style="animation-duration:{1.1 + (i % 5) * 0.1:.1f}s;animation-delay:-{i * 0.11:.2f}s">'
+                f'<use href="#drop" fill="#c8e8f2" opacity=".55"/></g></g>'
+            )
+        return "".join(parts)
+    if season == "autumn":
+        colors = ["#d97b2b", "#f2b23e", "#b3541e", "#ffd166"]
+        parts = []
+        for i in range(20):
+            x = 40 + (i * 83 + 23) % 880
+            y = 20 + (i * 41 + 51) % 100
+            parts.append(
+                f'<g transform="translate({x},{y})"><g class="leaf" style="animation-duration:{5.4 + (i % 5) * 0.5:.1f}s;animation-delay:-{i * 0.55:.1f}s">'
+                f'<use href="#hl" fill="{colors[i % len(colors)]}" opacity=".9"/></g></g>'
+            )
+        return "".join(parts)
+    if season == "spring":
+        colors = ["#ffd1e3", "#f49ac1", "#ffffff", "#ff9ec4"]
+        parts = []
+        for i in range(24):
+            x = 40 + (i * 79 + 17) % 880
+            y = 20 + (i * 43 + 37) % 100
+            parts.append(
+                f'<g transform="translate({x},{y})"><g class="petal" style="animation-duration:{6.4 + (i % 5) * 0.5:.1f}s;animation-delay:-{i * 0.5:.1f}s">'
+                f'<use href="#hl" fill="{colors[i % len(colors)]}" opacity=".9"/></g></g>'
+            )
+        return "".join(parts)
+    return ""
 
 
 def swing_group() -> str:
@@ -135,11 +193,35 @@ STYLE = """
     @keyframes sunPulse { 0%, 100% { opacity: .45; } 50% { opacity: .8; } }
     .swing { animation: swingSway 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0; }
     @keyframes swingSway { 0%, 100% { transform: rotate(-3.2deg); } 50% { transform: rotate(3.2deg); } }
+    .firefly { animation: fireflyFloat 4s ease-in-out infinite; }
+    @keyframes fireflyFloat {
+      0%, 100% { opacity: .1; transform: translate(0, 0); }
+      50% { opacity: .95; transform: translate(8px, -12px); }
+    }
+    .snow { animation: snowFall 8s linear infinite; }
+    @keyframes snowFall { 0% { transform: translate(0, -90px); } 100% { transform: translate(24px, 820px); } }
+    .rain { animation: rainfall 1.2s linear infinite; }
+    @keyframes rainfall { 0% { transform: translateY(-100px); } 100% { transform: translateY(820px); } }
+    .leaf { animation: leafFall 6s linear infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes leafFall {
+      0% { transform: translate(0, -90px) rotate(0deg); opacity: 0; }
+      8% { opacity: .95; }
+      50% { transform: translate(34px, 390px) rotate(180deg); opacity: .95; }
+      100% { transform: translate(-8px, 820px) rotate(360deg); opacity: 0; }
+    }
+    .petal { animation: petalFall 7s linear infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes petalFall {
+      0% { transform: translate(0, -90px) rotate(0deg); opacity: 0; }
+      10% { opacity: .95; }
+      50% { transform: translate(-26px, 390px) rotate(160deg); opacity: .95; }
+      100% { transform: translate(20px, 820px) rotate(320deg); opacity: 0; }
+    }
     @media (prefers-reduced-motion: reduce) {
-      .season, .sun-glow, .swing { animation: none !important; }
+      .season, .sun-glow, .swing, .firefly, .snow, .rain, .leaf, .petal { animation: none !important; }
       .season { opacity: 0; }
       .s-summer { opacity: 1; }
       .s-winter, .s-monsoon, .s-autumn, .s-spring { opacity: 0; }
+      .firefly, .snow, .rain, .leaf, .petal { display: none; }
       .swing { transform: rotate(-2deg); }
     }
 """
@@ -162,6 +244,10 @@ def build_card(source_dir: Path, preview: str | None = None) -> str:
   <defs>
     <path id="h" d="{hexify.hex_path(RADIUS)}"/>
     <path id="h4" d="{hexify.hex_path(4.2)}"/>
+    <path id="hh" d="{hexify.hex_path(3)}"/>
+    <path id="hs" d="{hexify.hex_path(2.5)}"/>
+    <path id="hl" d="{hexify.hex_path(4)}"/>
+    <path id="drop" d="M -1.6 -10 L 1.6 -10 L 1.6 10 L 0 13 L -1.6 10 Z"/>
     <clipPath id="cardClip"><rect width="{W}" height="{H}" rx="26"/></clipPath>
     <radialGradient id="sunGlow" cx=".5" cy=".5" r=".5">
       <stop offset="0" stop-color="#ffd166" stop-opacity=".55"/>
