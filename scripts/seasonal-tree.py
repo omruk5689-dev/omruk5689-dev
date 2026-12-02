@@ -159,7 +159,7 @@ PALETTES = {
         "mushroom_dot": "#fff3d6",
     },
     "spring": {
-        "sky": ["#7ec8e3", "#a9e2f3", "#d8f6ff", "#eefcff", "#fff6fb"],
+        "sky": ["#5fa8d8", "#7fc0e8", "#a8e0f4", "#d8f6ff", "#fff6fb"],
         "sun": ["#fffbe0", "#fff1a8", "#ffd166"],
         "sun_glow": "#ffd1e3",
         "cloud": ["#ffffff", "#ffe3f1", "#ffc9e3"],
