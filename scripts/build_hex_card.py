@@ -197,6 +197,27 @@ def cloud_bank(season: str) -> str:
     return "".join(parts)
 
 
+BIRD_COLORS = {"summer": "#2b4654", "spring": "#5a4650"}
+
+
+def birds(season: str) -> str:
+    if season not in BIRD_COLORS:
+        return ""
+    color = BIRD_COLORS[season]
+    parts = []
+    for i in range(3):
+        x = 570 + i * 34
+        y = 228 + (i % 2) * 26
+        duration = 31 + i * 6
+        delay = -i * 11
+        parts.append(
+            f'<g transform="translate({x},{y})"><g class="bird" style="animation-duration:{duration}s;animation-delay:{delay}s">'
+            f'<g fill="{color}" opacity=".8"><use href="#hs" x="-6" y="-5"/><use href="#hs" x="5" y="-5"/><use href="#hs" x="0" y="1"/></g>'
+            f'</g></g>'
+        )
+    return "".join(parts)
+
+
 def weather(season: str) -> str:
     """Hex-shaped weather that lives inside the season group."""
     if season == "summer":
@@ -208,7 +229,7 @@ def weather(season: str) -> str:
                 f'<g transform="translate({x},{y})"><g class="firefly" style="animation-duration:{3.2 + (i % 4) * 0.5:.1f}s;animation-delay:-{i * 0.45:.1f}s">'
                 f'<use href="#hh" fill="#fff1a8" opacity=".9"/></g></g>'
             )
-        return "".join(parts)
+        return "".join(parts) + birds(season)
     if season == "winter":
         parts = []
         for i in range(34):
@@ -250,7 +271,7 @@ def weather(season: str) -> str:
                 f'<g transform="translate({x},{y})"><g class="petal" style="animation-duration:{6.4 + (i % 5) * 0.5:.1f}s;animation-delay:-{i * 0.5:.1f}s">'
                 f'<use href="#hl" fill="{colors[i % len(colors)]}" opacity=".9"/></g></g>'
             )
-        return "".join(parts)
+        return "".join(parts) + birds(season)
     return ""
 
 
@@ -352,26 +373,49 @@ STYLE = """
     .swing-snow { opacity: 0; animation: seasonFade 25s linear infinite; animation-delay: -20s; }
     .firefly { animation: fireflyFloat 4s ease-in-out infinite; }
     @keyframes fireflyFloat {
-      0%, 100% { opacity: .1; transform: translate(0, 0); }
-      50% { opacity: .95; transform: translate(8px, -12px); }
+      0%, 100% { opacity: .08; transform: translate(0, 0) scale(.85); }
+      32% { opacity: .9; transform: translate(-4px, -8px) scale(1.05); }
+      64% { opacity: .45; transform: translate(7px, -14px) scale(.95); }
     }
     .snow { animation: snowFall 8s linear infinite; }
-    @keyframes snowFall { 0% { transform: translate(0, -90px); } 100% { transform: translate(24px, 820px); } }
+    @keyframes snowFall {
+      0% { transform: translate(0, -90px); opacity: 0; }
+      8% { opacity: .9; }
+      35% { transform: translate(16px, 280px); }
+      68% { transform: translate(-9px, 560px); opacity: .85; }
+      100% { transform: translate(20px, 820px); opacity: 0; }
+    }
     .rain { animation: rainfall 1.2s linear infinite; }
-    @keyframes rainfall { 0% { transform: translateY(-100px); } 100% { transform: translateY(820px); } }
+    @keyframes rainfall {
+      0% { transform: translate(0, -100px); opacity: 0; }
+      12% { opacity: .6; }
+      100% { transform: translate(-74px, 820px); opacity: .25; }
+    }
     .leaf { animation: leafFall 6s linear infinite; transform-box: fill-box; transform-origin: center; }
     @keyframes leafFall {
       0% { transform: translate(0, -90px) rotate(0deg); opacity: 0; }
       8% { opacity: .95; }
-      50% { transform: translate(34px, 390px) rotate(180deg); opacity: .95; }
-      100% { transform: translate(-8px, 820px) rotate(360deg); opacity: 0; }
+      28% { transform: translate(38px, 220px) rotate(100deg); }
+      52% { transform: translate(14px, 410px) rotate(190deg); opacity: .95; }
+      76% { transform: translate(-18px, 620px) rotate(280deg); }
+      100% { transform: translate(12px, 820px) rotate(380deg); opacity: 0; }
     }
     .petal { animation: petalFall 7s linear infinite; transform-box: fill-box; transform-origin: center; }
     @keyframes petalFall {
       0% { transform: translate(0, -90px) rotate(0deg); opacity: 0; }
       10% { opacity: .95; }
-      50% { transform: translate(-26px, 390px) rotate(160deg); opacity: .95; }
-      100% { transform: translate(20px, 820px) rotate(320deg); opacity: 0; }
+      30% { transform: translate(-34px, 220px) rotate(90deg); }
+      54% { transform: translate(-8px, 420px) rotate(175deg); opacity: .95; }
+      78% { transform: translate(28px, 630px) rotate(270deg); }
+      100% { transform: translate(-10px, 820px) rotate(350deg); opacity: 0; }
+    }
+    .bird { animation: birdGlide 36s linear infinite; }
+    @keyframes birdGlide {
+      0% { transform: translate(-40px, 24px); opacity: 0; }
+      12% { opacity: .8; }
+      50% { transform: translate(36px, 2px); opacity: .8; }
+      88% { opacity: .55; }
+      100% { transform: translate(128px, -12px); opacity: 0; }
     }
     .hello {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
@@ -380,11 +424,11 @@ STYLE = """
       letter-spacing: 1.5px;
     }
     @media (prefers-reduced-motion: reduce) {
-      .season, .sun-glow, .cloud-bank, .swing, .swing-shadow, .swing-snow, .firefly, .snow, .rain, .leaf, .petal { animation: none !important; }
+      .season, .sun-glow, .cloud-bank, .swing, .swing-shadow, .swing-snow, .firefly, .snow, .rain, .leaf, .petal, .bird { animation: none !important; }
       .season { opacity: 0; }
       .s-summer { opacity: 1; }
       .s-winter, .s-monsoon, .s-autumn, .s-spring { opacity: 0; }
-      .firefly, .snow, .rain, .leaf, .petal, .swing-snow { display: none; }
+      .firefly, .snow, .rain, .leaf, .petal, .bird, .swing-snow { display: none; }
       .swing { transform: rotate(-2deg); }
       .swing-shadow { transform: translateX(-4px); opacity: .3; }
     }
