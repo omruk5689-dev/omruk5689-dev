@@ -140,7 +140,7 @@ PALETTES = {
         "water_deep": "#3a5b78",
         "water_light": "#d5e3e6",
         "shore": "#c9a869",
-        "canopy": ["#6f2411", "#a83c18", "#d96a22", "#f7a23b", "#ffd977"],
+        "canopy": ["#6f2411", "#a83c18", "#d96a22", "#ef8f2c", "#f4b64e"],
         "trunk": "#553824",
         "trunk_light": "#765033",
         "trunk_dark": "#362216",
@@ -977,7 +977,7 @@ def canopy(season, pal):
     if season == "winter":
         return ""
     cells = canopy_cells(season)
-    tint_strength = {"summer": 0.38, "monsoon": 0.32, "autumn": 1.1, "spring": 0.58}[season]
+    tint_strength = {"summer": 0.38, "monsoon": 0.32, "autumn": 0.72, "spring": 0.5}[season]
     colored = {}
     for (x, y), (closest, best) in cells.items():
         tint = CANOPY_CLUMPS[closest][4]
