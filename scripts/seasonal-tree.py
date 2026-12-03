@@ -713,27 +713,30 @@ FRONT_BRANCHES = [
 ]
 
 CANOPY_CLUMPS = [
-    (330, 170, 170, 95, 0),
-    (180, 225, 135, 95, -1),
-    (470, 230, 145, 90, 1),
-    (95, 300, 105, 90, -1),
-    (255, 300, 145, 95, 0),
-    (395, 315, 135, 90, 1),
-    (540, 295, 110, 80, 1),
-    (645, 335, 85, 60, 2),
-    (330, 365, 155, 85, 0),
-    (175, 390, 105, 70, -1),
-    (440, 405, 105, 70, 1),
-    (65, 225, 75, 60, -1),
-    (570, 205, 85, 65, 1),
-    (130, 325, 80, 55, 0),
-    (230, 150, 95, 60, -1),
-    (370, 145, 95, 60, 1),
-    (500, 175, 80, 55, 1),
-    (115, 435, 75, 50, -1),
-    (255, 455, 75, 45, 0),
-    (390, 460, 70, 40, 1),
-    (520, 440, 60, 40, 1),
+    (328, 180, 145, 82, 0),
+    (190, 238, 120, 85, -1),
+    (462, 245, 128, 80, 1),
+    (85, 305, 95, 78, -1),
+    (250, 310, 120, 82, 0),
+    (390, 325, 115, 78, 1),
+    (535, 305, 92, 70, 1),
+    (640, 342, 72, 52, 2),
+    (320, 378, 138, 72, 0),
+    (170, 402, 88, 58, -1),
+    (432, 414, 92, 58, 1),
+    (58, 235, 58, 48, -1),
+    (560, 215, 66, 50, 1),
+    (118, 335, 64, 46, 0),
+    (222, 158, 74, 48, -1),
+    (370, 132, 80, 48, 1),
+    (486, 172, 66, 46, 1),
+    (330, 108, 80, 38, 0),
+    (110, 440, 62, 38, -1),
+    (248, 462, 62, 34, 0),
+    (382, 468, 58, 30, 1),
+    (510, 448, 52, 30, 1),
+    (566, 145, 55, 40, 1),
+    (420, 105, 55, 35, 1),
 ]
 
 
@@ -868,10 +871,18 @@ def draw_trunk(season, pal):
         out.append(R(210, 752, 120, 10, "#ffffff", 'opacity=".8"'))
     return "".join(out)
 
+CANOPY_GAPS = [
+    (214, 268, 48, 38),
+    (432, 238, 42, 30),
+    (326, 398, 30, 24),
+    (568, 332, 28, 22),
+]
+
+
 def canopy_cells(season):
     cells = {}
-    for y in range(70, 505, 10):
-        for x in range(0, 735, 10):
+    for y in range(70, 512, 10):
+        for x in range(-10, 740, 10):
             px, py = x + 5, y + 5
             best = 99.0
             closest = 0
@@ -881,14 +892,25 @@ def canopy_cells(season):
                     best = v
                     closest = index
             if best > 1:
+                # Ragged leaf tips occasionally push past the clump edge.
+                if best > 1.18 or hash01(x, y, 621) > 0.16:
+                    continue
+            if best > 0.9 and hash01(x, y, 611) > 0.38:
                 continue
-            if best > 0.9 and hash01(x, y, 611) > 0.5:
+            if best > 0.76 and hash01(x, y, 612) > 0.78:
                 continue
-            if best > 0.72 and hash01(x, y, 612) > 0.86:
+            if 0.5 < best < 0.96 and hash01(x, y, 613) < 0.02:
                 continue
-            if 0.55 < best < 0.94 and hash01(x, y, 613) < 0.012:
+            # A few irregular windows let the sky and branches show through.
+            gap = False
+            for gx, gy, grx, gry in CANOPY_GAPS:
+                v = ((px - gx) / grx) ** 2 + ((py - gy) / gry) ** 2
+                if v < 1 and hash01(x, y, 622) > 0.32 + v * 0.45:
+                    gap = True
+                    break
+            if gap:
                 continue
-            cells[(x, y)] = closest
+            cells[(x, y)] = (closest, best)
     return cells
 
 
@@ -896,24 +918,32 @@ def canopy(season, pal):
     if season == "winter":
         return ""
     cells = canopy_cells(season)
-    tint_strength = {"summer": 0.18, "monsoon": 0.22, "autumn": 0.95, "spring": 0.42}[season]
+    tint_strength = {"summer": 0.38, "monsoon": 0.32, "autumn": 1.1, "spring": 0.58}[season]
     colored = {}
-    for (x, y), closest in cells.items():
+    for (x, y), (closest, best) in cells.items():
         tint = CANOPY_CLUMPS[closest][4]
-        light = (
-            0.5 * (1 - (y - 70) / 440)
-            + 0.3 * ((x - 30) / 700)
-            + 0.16 * (hash01(x, y, 614) - 0.5)
-            + 0.1 * (hash01(x // 50, y // 50, 615) - 0.5)
-            - (0.16 if y > 425 else 0)
+        base = (
+            0.12
+            + 0.54 * (1 - (y - 70) / 450) ** 0.9
+            + 0.24 * (max(0.0, (x - 10) / 700)) ** 0.85
         )
-        if light < 0.24:
+        vein = 0.13 * (hash01(x // 110, y // 110, 614) - 0.5)
+        dapple = 0.07 * (hash01(x // 46, y // 46, 615) - 0.5)
+        fine = 0.035 * (hash01(x, y, 616) - 0.5)
+        underside = 0.15 if y > 440 else 0.0
+        cx, cy, rx, ry, tint = CANOPY_CLUMPS[closest]
+        lower = max(0.0, (y + 5 - cy) / max(1.0, ry))
+        contour = 0.18 * lower * smoothstep((best - 0.4) / 0.55)
+        edge = 0.08 if best > 0.82 and not (x > 320 or y < 250) else 0.0
+        rim = 0.18 if best > 0.78 and (x > 300 or y < 250) else 0.0
+        light = base + vein + dapple + fine - underside - contour - edge + rim
+        if light < 0.22:
             index = 0
-        elif light < 0.44:
+        elif light < 0.40:
             index = 1
-        elif light < 0.66:
+        elif light < 0.60:
             index = 2
-        elif light < 0.84:
+        elif light < 0.80:
             index = 3
         else:
             index = 4
@@ -924,30 +954,52 @@ def canopy(season, pal):
         cs = {cell for cell, cc in colored.items() if cc == color}
         for x, y, w, h in merge_runs(cs):
             out.append(R(x, y, w, h, color))
-    sparkle = []
-    for x, y in sorted(cells):
-        if hash01(x, y, 616) < 0.035:
-            sparkle.append(R(x + 2, y, 6, 4, pal["canopy"][4], 'opacity=".55"'))
-    out.append("".join(sparkle))
+    # Leafy texture: small lit shelves and darker pockets, grouped in patches.
+    for i in range(34):
+        x = 30 + int(hash01(i, 1, 617) * 64) * 10
+        y = 90 + int(hash01(i, 2, 618) * 38) * 10
+        if (x, y) not in cells:
+            continue
+        color = pal["canopy"][4] if i % 3 else pal["canopy"][3]
+        out.append(R(x, y, 20 if i % 2 else 10, 4, color, 'opacity=".45"'))
+    for i in range(26):
+        x = 30 + int(hash01(i, 3, 619) * 62) * 10
+        y = 330 + int(hash01(i, 4, 620) * 14) * 10
+        if (x, y) not in cells:
+            continue
+        out.append(R(x, y, 10, 8, pal["canopy"][0], 'opacity=".38"'))
+    # A few protruding tufts soften the silhouette.
+    for i in range(16):
+        angle = hash01(i, 5, 623) * math.tau
+        source = CANOPY_CLUMPS[i % len(CANOPY_CLUMPS)]
+        x = int((source[0] + math.cos(angle) * source[2] * 1.02) / 10) * 10
+        y = int((source[1] + math.sin(angle) * source[3] * 1.02) / 10) * 10
+        if -10 <= x <= 720 and 60 <= y <= 520:
+            out.append(R(x, y, 10, 10, pal["canopy"][3], 'opacity=".85"'))
+            out.append(R(x + 2, y + 2, 6, 6, pal["canopy"][4], 'opacity=".55"'))
     if season == "spring":
         blossoms = []
         for (x, y) in cells:
-            if hash01(x, y, 617) < 0.05:
+            if hash01(x, y, 624) < 0.055:
                 blossoms.append(R(x + 2, y - 2, 6, 6, "#fff0f6", 'opacity=".9"'))
         out.append("".join(blossoms))
     if season == "autumn":
         fringe = []
-        for i in range(30):
-            x = 40 + int(hash01(i, 7, 618) * 60) * 10
-            y = 420 + int(hash01(i, 8, 619) * 9) * 10
-            fringe.append(R(x, y, 10, 6, pal["canopy"][i % 4]))
+        for i in range(38):
+            x = 20 + int(hash01(i, 7, 625) * 64) * 10
+            y = 400 + int(hash01(i, 8, 626) * 11) * 10
+            if (x, y) not in cells and hash01(i, 9, 627) < 0.7:
+                continue
+            fringe.append(R(x, y, 10, 8, pal["canopy"][i % 4], 'opacity=".9"'))
         out.append("".join(fringe))
     return f'<g class="canopy-sway">{"".join(out)}</g>'
 
 
 def draw_tree(season, pal):
     back = draw_roots(season, pal) + draw_branches(season, pal, back=True) + draw_trunk(season, pal)
-    over = draw_branches(season, pal, back=False)
+    # Only the tips of a few inner branches break the canopy silhouette.
+    over = draw_branch([(604, 356), (622, 342), (638, 326)], 14, 8, pal, season)
+    over += draw_branch([(682, 346), (704, 334), (722, 320)], 12, 6, pal, season)
     return back, over
 
 
