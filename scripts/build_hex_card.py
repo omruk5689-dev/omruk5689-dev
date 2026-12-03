@@ -33,10 +33,14 @@ SWING_RECTS = [
     (788, 324, 30, 12, "#3b2a1b"),
     (662, 338, 24, 5, "#6b4a2f"),
     (790, 326, 24, 5, "#6b4a2f"),
-    (674, 346, 6, 242, "#2f2114"),
-    (802, 334, 6, 254, "#2f2114"),
-    (676, 346, 2, 242, "#6b4a2f"),
-    (804, 334, 2, 254, "#6b4a2f"),
+    (672, 346, 9, 242, "#2f2114"),
+    (800, 334, 9, 254, "#2f2114"),
+    (674, 346, 3, 242, "#7a5430"),
+    (802, 334, 3, 254, "#7a5430"),
+    (672, 536, 9, 10, "#6b4a2f"),
+    (800, 536, 9, 10, "#6b4a2f"),
+    (672, 548, 9, 8, "#2f2114"),
+    (800, 548, 9, 8, "#2f2114"),
     # Seat frame.
     (646, 580, 172, 30, "#4a3020"),
     (650, 584, 164, 22, "#8a5a2b"),
@@ -46,11 +50,13 @@ SWING_RECTS = [
     (668, 586, 28, 3, "#6b4a2f"),
     (714, 596, 34, 3, "#6b4a2f"),
     (768, 588, 30, 3, "#6b4a2f"),
-    # Rope plates and bolts.
-    (668, 584, 12, 12, "#8b949e"),
-    (796, 584, 12, 12, "#8b949e"),
-    (670, 586, 4, 4, "#c9d1d9"),
-    (798, 586, 4, 4, "#c9d1d9"),
+    # Rope cleats and knots.
+    (666, 582, 14, 14, "#2f2114"),
+    (794, 582, 14, 14, "#2f2114"),
+    (668, 584, 10, 10, "#7a5430"),
+    (796, 584, 10, 10, "#7a5430"),
+    (670, 586, 4, 4, "#c9a06a"),
+    (798, 586, 4, 4, "#c9a06a"),
 ]
 
 SWING_SNOW_RECTS = [
@@ -269,15 +275,19 @@ def swing_group() -> str:
                     color = fill
             if color is not None:
                 colors.setdefault(color, []).append((cx, cy))
-    parts = ['<g class="swing">']
-    # A soft shadow on the pond travels with the seat.
+    parts = []
+    # A feathered seat shadow stays on the water while the swing moves.
     shadow = []
-    for row in range(3):
-        for col in range(30):
-            cx = source_to_card(660 + col * 5.4, 622 + row * 7)[0]
-            cy = source_to_card(660 + col * 5.4, 622 + row * 7)[1]
+    for row in range(4):
+        half = (68, 78, 70, 52)[row]
+        cy = 620 + row * 7
+        for col in range(-half, half + 1, 6):
+            if abs(col) > half - 8 and _tile_hash(col, row, 71) > 0.42:
+                continue
+            cx = 740 + col
             shadow.append(f'<use href="#h4" x="{cx:.1f}" y="{cy:.1f}"/>')
-    parts.append(f'<g fill="#07110c" opacity=".2">{"".join(shadow)}</g>')
+    parts.append(f'<g class="swing-shadow" fill="#07110c" opacity=".34">{"".join(shadow)}</g>')
+    parts.append('<g class="swing">')
     for color in sorted(colors):
         parts.append(f'<g fill="{color}">')
         for cx, cy in colors[color]:
@@ -326,6 +336,13 @@ STYLE = """
     .sun-glow { animation: sunPulse 6s ease-in-out infinite; }
     @keyframes sunPulse { 0%, 100% { opacity: .45; } 50% { opacity: .8; } }
     .swing { animation: swingSway 7.4s cubic-bezier(.45,.05,.55,.95) infinite; transform-box: fill-box; transform-origin: 50% 0; }
+    .swing-shadow { animation: swingShadow 7.4s cubic-bezier(.45,.05,.55,.95) infinite; }
+    @keyframes swingShadow {
+      0%, 100% { transform: translateX(-7px); opacity: .28; }
+      27% { transform: translateX(4px); opacity: .36; }
+      54% { transform: translateX(7px); opacity: .32; }
+      79% { transform: translateX(-1px); opacity: .3; }
+    }
     @keyframes swingSway {
       0%, 100% { transform: rotate(-2.6deg); }
       27% { transform: rotate(1.5deg); }
@@ -363,12 +380,13 @@ STYLE = """
       letter-spacing: 1.5px;
     }
     @media (prefers-reduced-motion: reduce) {
-      .season, .sun-glow, .cloud-bank, .swing, .swing-snow, .firefly, .snow, .rain, .leaf, .petal { animation: none !important; }
+      .season, .sun-glow, .cloud-bank, .swing, .swing-shadow, .swing-snow, .firefly, .snow, .rain, .leaf, .petal { animation: none !important; }
       .season { opacity: 0; }
       .s-summer { opacity: 1; }
       .s-winter, .s-monsoon, .s-autumn, .s-spring { opacity: 0; }
       .firefly, .snow, .rain, .leaf, .petal, .swing-snow { display: none; }
       .swing { transform: rotate(-2deg); }
+      .swing-shadow { transform: translateX(-4px); opacity: .3; }
     }
 """
 
