@@ -1054,11 +1054,55 @@ def canopy(season, pal):
     return f'<g class="canopy-sway">{"".join(out)}</g>'
 
 
+def leaf_clump(cx, cy, rx, ry, pal, seed, tint=0):
+    out = []
+    for x, y in pixel_cells(cx, cy, rx, ry, step=10, seed=seed, keep=0.84):
+        v = ((x + 5 - cx) / rx) ** 2 + ((y + 5 - cy) / ry) ** 2
+        light = (1 - v) + 0.12 * (hash01(x, y, seed + 1) - 0.5)
+        index = 2 if light < 0.4 else 3
+        if light > 0.78:
+            index = 4
+        index = max(0, min(4, index + tint))
+        out.append(R(x, y, 10, 10, pal["canopy"][index], 'opacity=".94"'))
+    return "".join(out)
+
+
 def draw_tree(season, pal):
     back = draw_roots(season, pal) + draw_branches(season, pal, back=True) + draw_trunk(season, pal)
-    # Only the tips of a few inner branches break the canopy silhouette.
-    over = draw_branch([(604, 356), (622, 342), (638, 326)], 14, 8, pal, season)
-    over += draw_branch([(682, 346), (704, 334), (722, 320)], 12, 6, pal, season)
+    # The old limb carrying the swing stays visible in front of the leaves.
+    limb = [(330, 396), (388, 382), (450, 384), (512, 372), (574, 374), (636, 358), (700, 350), (762, 340), (820, 336)]
+    over = draw_branch(limb, 42, 16, pal, season)
+    for start, end in [
+        ((452, 384), (462, 356)),
+        ((574, 374), (586, 344)),
+        ((700, 350), (716, 322)),
+        ((762, 340), (778, 310)),
+        ((512, 372), (522, 400)),
+        ((636, 358), (648, 386)),
+    ]:
+        over += draw_branch([start, end], 12, 5, pal, season)
+    # Leaf shelves break up the long limb and give it weight.
+    if season != "winter":
+        for i, (cx, cy, rx, ry) in enumerate([
+            (430, 372, 44, 24),
+            (528, 364, 38, 22),
+            (614, 356, 36, 20),
+            (704, 346, 34, 19),
+            (778, 335, 28, 16),
+        ]):
+            over += leaf_clump(cx, cy, rx, ry, pal, 701 + i, 0)
+        for i in range(16):
+            x = 360 + int(hash01(i, 11, 702) * 44) * 10
+            y = 370 + int(hash01(i, 12, 703) * 7) * 10
+            color = pal["grass_light"] if i % 2 else pal["grass_dark"]
+            over += R(x, y, 8, 5, color, 'opacity=".42"')
+    else:
+        for x, y, w in [(412, 362, 42), (514, 350, 38), (612, 337, 36), (712, 326, 32), (786, 320, 26)]:
+            over += R(x, y, w, 7, "#ffffff", 'opacity=".92"')
+            over += R(x + 6, y + 7, w - 14, 4, "#d8e9f6", 'opacity=".7"')
+        for x, y in [(470, 380), (566, 368), (670, 354), (752, 343)]:
+            over += R(x, y, 4, 10, "#e8f5ff", 'opacity=".82"')
+            over += R(x + 1, y + 10, 2, 4, "#ffffff", 'opacity=".65"')
     return back, over
 
 
