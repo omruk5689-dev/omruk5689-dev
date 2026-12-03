@@ -1152,6 +1152,14 @@ def draw_details(season, pal):
     out.append(draw_bush(132, 610, pal, season, 0.9))
     out.append(draw_bush(858, 606, pal, season, 0.8))
     out.append(draw_bush(56, 560, pal, season, 0.6))
+    # Midground grass softens the tree base and pond rim.
+    for i in range(28):
+        x = 160 + int(hash01(i, 24, 646) * 34) * 10
+        if in_pond(x, 756):
+            continue
+        h = 18 + int(hash01(i, 25, 647) * 4) * 10
+        color = pal["grass_dark"] if i % 2 else pal["grass"]
+        out.append(R(x, 776 - h, 4, h, color, 'opacity=".78"'))
     # Reeds around the pond.
     reeds = [(534, 640), (512, 688), (900, 648), (922, 706), (500, 744), (872, 780), (630, 608)]
     for i, (x, y) in enumerate(reeds):
@@ -1175,33 +1183,79 @@ def draw_details(season, pal):
     return "".join(out)
 
 
-def draw_foreground(season, pal):
-    out = []
-    blades = []
-    for i in range(72):
-        x = int(hash01(i, 13, 631) * 30) * 10
-        if x > 260:
-            continue
-        base_y = 800 - int(hash01(i, 14, 632) * 5) * 10
-        h = 30 + int(hash01(i, 15, 633) * 5) * 10
-        w = 3 if i % 3 else 5
-        color = pal["grass_dark"] if i % 4 else pal["grass"]
-        out.append(R(x, base_y - h, w, h, color, 'opacity=".9"'))
-        if i % 5 == 0:
-            out.append(R(x + w, base_y - h + 10, 3, 8, color, 'opacity=".7"'))
-    for i in range(30):
-        x = 700 + int(hash01(i, 16, 634) * 26) * 10
-        base_y = 810
-        h = 24 + int(hash01(i, 17, 635) * 4) * 10
-        color = pal["reed"] if season != "winter" else pal["grass_dark"]
-        out.append(R(x, base_y - h, 4, h, color, 'opacity=".85"'))
-    if season == "winter":
-        for i in range(24):
-            x = int(hash01(i, 18, 636) * 94) * 10
-            y = 720 + int(hash01(i, 19, 637) * 7) * 10
-            out.append(R(x, y, 16, 4, "#ffffff", 'opacity=".7"'))
+def blade(x, base_y, height, width, color, lean=0, opacity=0.9):
+    mid = base_y - height // 2
+    out = [
+        R(x, mid, width, height // 2, color, f'opacity="{opacity}"'),
+        R(x + lean, mid - height // 2, max(2, width - 2), height // 2, color, f'opacity="{opacity}"'),
+    ]
+    if abs(lean) > 2:
+        out.append(R(x + lean, mid - height // 2 - 8, max(2, width - 4), 8, color, f'opacity="{opacity}"'))
     return "".join(out)
 
+
+def fern(x, y, scale, color, snow=False):
+    out = []
+    stem_h = int(70 * scale)
+    for i in range(7):
+        sy = y - i * 10 * scale
+        out.append(R(x + i * 3 * scale, sy - 10, 5, 12, color))
+        span = int((26 - i * 2) * scale)
+        out.append(R(x - span, sy, span, 5, color, 'opacity=".9"'))
+        out.append(R(x + 5 + i * 3 * scale, sy, span, 5, color, 'opacity=".9"'))
+        if snow and i % 2 == 0:
+            out.append(R(x - span, sy - 3, span, 3, "#ffffff", 'opacity=".8"'))
+    out.append(R(x + 10 * scale, y - stem_h, 3, 10, color))
+    return "".join(out)
+
+
+def cattail(x, y, height, color, head):
+    out = [R(x, y - height, 3, height, color), R(x + 2, y - height, 2, height // 2, lighten(color, 0.2), 'opacity=".5"')]
+    out.append(R(x - 2, y - height, 8, 14, head))
+    out.append(R(x, y - height - 4, 4, 6, head, 'opacity=".85"'))
+    return "".join(out)
+
+
+def draw_foreground(season, pal):
+    out = []
+    dry = season == "winter"
+    back_color = mix_hex(pal["grass_dark"], pal["grass"], 0.35)
+    dark_color = darken(pal["grass_dark"], 0.2)
+    # Layered banks of grass frame the bottom corners.
+    for i in range(58):
+        x = int(hash01(i, 13, 631) * 30) * 10
+        base_y = 806
+        h = 40 + int(hash01(i, 14, 632) * 7) * 10
+        w = 5 if i % 3 else 8
+        lean = -8 + int(hash01(i, 15, 633) * 3) * 4
+        out.append(blade(x, base_y, h, w, back_color, lean=lean, opacity=0.8))
+    for i in range(30):
+        x = int(hash01(i, 16, 634) * 22) * 10
+        base_y = 812
+        h = 55 + int(hash01(i, 17, 635) * 8) * 10
+        w = 7 + (i % 3) * 2
+        lean = -6 + int(hash01(i, 18, 636) * 4) * 3
+        out.append(blade(x, base_y, h, w, dark_color, lean=lean, opacity=0.95))
+    if dry:
+        for i in range(18):
+            x = int(hash01(i, 19, 637) * 26) * 10
+            y = 780 - int(hash01(i, 20, 638) * 4) * 10
+            out.append(blade(x, 808, 32 + (i % 4) * 8, 3, "#8fa4b4", lean=3, opacity=0.75))
+            out.append(R(x - 1, 808 - 32 - (i % 4) * 8, 6, 3, "#ffffff", 'opacity=".75"'))
+    out.append(fern(58, 770, 1.25, dark_color, snow=dry))
+    out.append(fern(922, 790, 1.0, dark_color, snow=dry))
+    out.append(fern(238, 806, 0.8, back_color, snow=dry))
+    # Cattails around the near edge of the pond.
+    reeds = [(902, 786, 96), (926, 796, 118), (952, 784, 84), (876, 800, 72)]
+    for i, (x, y, h) in enumerate(reeds):
+        color = "#8a6a4a" if dry else pal["reed"]
+        head = "#7a5a3a" if dry else "#5a3a22"
+        out.append(cattail(x, y, h, color, head))
+        if dry:
+            out.append(R(x - 2, y - h - 5, 8, 4, "#ffffff", 'opacity=".8"'))
+    # A darker lip along the bottom edge.
+    out.append(R(0, 792, W, 8, darken(pal["grass_dark"], 0.38), 'opacity=".8"'))
+    return "".join(out)
 
 def build_season_layer(season, pal, with_tree=True, with_details=True):
     parts = [
