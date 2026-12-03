@@ -28,15 +28,37 @@ SOURCE_X, SOURCE_Y = 0, 0
 SCALE_X = W / SOURCE_W
 SCALE_Y = H / SOURCE_H
 SWING_RECTS = [
-    (674, 342, 5, 250, "#3b2a1b"),
-    (802, 334, 5, 258, "#3b2a1b"),
-    (674, 342, 2, 250, "#6b4a2f"),
-    (802, 334, 2, 258, "#6b4a2f"),
-    (662, 588, 154, 18, "#8a5a2b"),
-    (662, 588, 154, 5, "#b07a3e"),
-    (662, 601, 154, 5, "#5f3a1b"),
-    (668, 338, 16, 12, "#4a3020"),
-    (798, 330, 16, 12, "#4a3020"),
+    # Branch wraps and two ropes.
+    (660, 336, 30, 12, "#3b2a1b"),
+    (788, 324, 30, 12, "#3b2a1b"),
+    (662, 338, 24, 5, "#6b4a2f"),
+    (790, 326, 24, 5, "#6b4a2f"),
+    (674, 346, 6, 242, "#2f2114"),
+    (802, 334, 6, 254, "#2f2114"),
+    (676, 346, 2, 242, "#6b4a2f"),
+    (804, 334, 2, 254, "#6b4a2f"),
+    # Seat frame.
+    (646, 580, 172, 30, "#4a3020"),
+    (650, 584, 164, 22, "#8a5a2b"),
+    (650, 584, 164, 6, "#b07a3e"),
+    (650, 600, 164, 6, "#5f3a1b"),
+    (650, 592, 164, 3, "#6b4a2f"),
+    (668, 586, 28, 3, "#6b4a2f"),
+    (714, 596, 34, 3, "#6b4a2f"),
+    (768, 588, 30, 3, "#6b4a2f"),
+    # Rope plates and bolts.
+    (668, 584, 12, 12, "#8b949e"),
+    (796, 584, 12, 12, "#8b949e"),
+    (670, 586, 4, 4, "#c9d1d9"),
+    (798, 586, 4, 4, "#c9d1d9"),
+]
+
+SWING_SNOW_RECTS = [
+    (650, 580, 164, 5, "#ffffff"),
+    (674, 342, 8, 10, "#ffffff"),
+    (802, 330, 8, 10, "#ffffff"),
+    (662, 336, 24, 4, "#ffffff"),
+    (790, 324, 24, 4, "#ffffff"),
 ]
 
 
@@ -154,11 +176,11 @@ def weather(season: str) -> str:
 
 
 def swing_group() -> str:
-    """Build the swing from smaller hex tiles so it can still sway."""
+    """Build the swing from small hex tiles so it can still sway."""
     radius = 4.2
     rh, col_step, row_step = hexify.hex_metrics(radius)
-    x0, y0 = source_to_card(640, 320)
-    x1, y1 = source_to_card(830, 620)
+    x0, y0 = source_to_card(620, 310)
+    x1, y1 = source_to_card(840, 650)
     cols = int((x1 - x0) / col_step) + 2
     rows = int((y1 - y0) / row_step) + 2
     colors = {}
@@ -169,20 +191,44 @@ def swing_group() -> str:
             sx = cx / SCALE_X + SOURCE_X
             sy = cy / SCALE_Y + SOURCE_Y
             color = None
-            for rx, ry, rw, rh_rect, fill in SWING_RECTS:
-                if rx <= sx <= rx + rw and ry <= sy <= ry + rh_rect:
+            for rx, ry, rw, rect_h, fill in SWING_RECTS:
+                if rx <= sx <= rx + rw and ry <= sy <= ry + rect_h:
                     color = fill
             if color is not None:
                 colors.setdefault(color, []).append((cx, cy))
     parts = ['<g class="swing">']
+    # A soft shadow on the pond travels with the seat.
+    shadow = []
+    for row in range(3):
+        for col in range(30):
+            cx = source_to_card(660 + col * 5.4, 622 + row * 7)[0]
+            cy = source_to_card(660 + col * 5.4, 622 + row * 7)[1]
+            shadow.append(f'<use href="#h4" x="{cx:.1f}" y="{cy:.1f}"/>')
+    parts.append(f'<g fill="#07110c" opacity=".2">{"".join(shadow)}</g>')
     for color in sorted(colors):
         parts.append(f'<g fill="{color}">')
         for cx, cy in colors[color]:
             parts.append(f'<use href="#h4" x="{cx:.1f}" y="{cy:.1f}"/>')
         parts.append("</g>")
+    snow = {}
+    for row in range(rows):
+        for col in range(cols):
+            cx = x0 + radius + col * col_step
+            cy = y0 + rh + row * row_step + (col % 2) * row_step / 2
+            sx = cx / SCALE_X + SOURCE_X
+            sy = cy / SCALE_Y + SOURCE_Y
+            for rx, ry, rw, rect_h, fill in SWING_SNOW_RECTS:
+                if rx <= sx <= rx + rw and ry <= sy <= ry + rect_h:
+                    snow.setdefault(fill, []).append((cx, cy))
+    snow_parts = []
+    for color in sorted(snow):
+        snow_parts.append(f'<g fill="{color}">')
+        for cx, cy in snow[color]:
+            snow_parts.append(f'<use href="#h4" x="{cx:.1f}" y="{cy:.1f}"/>')
+        snow_parts.append("</g>")
+    parts.append(f'<g class="swing-snow s-winter">{"".join(snow_parts)}</g>')
     parts.append("</g>")
     return "".join(parts)
-
 
 STYLE = """
     .season { opacity: 0; animation: seasonFade 25s linear infinite; }
@@ -200,8 +246,14 @@ STYLE = """
     }
     .sun-glow { animation: sunPulse 6s ease-in-out infinite; }
     @keyframes sunPulse { 0%, 100% { opacity: .45; } 50% { opacity: .8; } }
-    .swing { animation: swingSway 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0; }
-    @keyframes swingSway { 0%, 100% { transform: rotate(-3.2deg); } 50% { transform: rotate(3.2deg); } }
+    .swing { animation: swingSway 7.4s cubic-bezier(.45,.05,.55,.95) infinite; transform-box: fill-box; transform-origin: 50% 0; }
+    @keyframes swingSway {
+      0%, 100% { transform: rotate(-2.6deg); }
+      27% { transform: rotate(1.5deg); }
+      54% { transform: rotate(2.2deg); }
+      79% { transform: rotate(-.8deg); }
+    }
+    .swing-snow { opacity: 0; animation: seasonFade 25s linear infinite; animation-delay: -20s; }
     .firefly { animation: fireflyFloat 4s ease-in-out infinite; }
     @keyframes fireflyFloat {
       0%, 100% { opacity: .1; transform: translate(0, 0); }
@@ -232,11 +284,11 @@ STYLE = """
       letter-spacing: 1.5px;
     }
     @media (prefers-reduced-motion: reduce) {
-      .season, .sun-glow, .swing, .firefly, .snow, .rain, .leaf, .petal { animation: none !important; }
+      .season, .sun-glow, .swing, .swing-snow, .firefly, .snow, .rain, .leaf, .petal { animation: none !important; }
       .season { opacity: 0; }
       .s-summer { opacity: 1; }
       .s-winter, .s-monsoon, .s-autumn, .s-spring { opacity: 0; }
-      .firefly, .snow, .rain, .leaf, .petal { display: none; }
+      .firefly, .snow, .rain, .leaf, .petal, .swing-snow { display: none; }
       .swing { transform: rotate(-2deg); }
     }
 """
