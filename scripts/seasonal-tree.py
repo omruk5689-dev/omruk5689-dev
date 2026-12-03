@@ -316,7 +316,7 @@ def sky_stops(pal, bands=30, horizon=650):
 
 def draw_sky(season, pal):
     horizon = 650
-    bands = sky_stops(pal, 34, horizon)
+    bands = sky_stops(pal, 46, horizon)
     out = []
     for i, (y, color) in enumerate(bands):
         next_y = bands[i + 1][0] if i + 1 < len(bands) else horizon
@@ -350,7 +350,7 @@ SUN_POS = {
 def draw_sun(season, pal):
     cx, cy, radius = SUN_POS[season]
     out = []
-    for scale, opacity in [(5.2, 0.05), (3.7, 0.07), (2.4, 0.1), (1.5, 0.14)]:
+    for scale, opacity in [(6.0, 0.025), (4.8, 0.03), (3.8, 0.038), (3.0, 0.048), (2.3, 0.06), (1.7, 0.08), (1.25, 0.1)]:
         out.append(
             f'<circle cx="{cx}" cy="{cy}" r="{radius * scale:.0f}" fill="{pal["sun_glow"]}" opacity="{opacity}"/>'
         )
@@ -385,6 +385,21 @@ def draw_sun(season, pal):
     return "".join(out)
 
 
+def draw_cirrus(season, pal):
+    out = []
+    for i in range(8):
+        x = int(hash01(i, 1, 421) * 880) // 10 * 10
+        y = 80 + int(hash01(i, 2, 422) * 22) * 10
+        w = 80 + int(hash01(i, 3, 423) * 12) * 10
+        color = mix_hex(pal["cloud"][0], pal["sky"][2], 0.42)
+        for j in range(0, w, 20):
+            if hash01(x + j, y, 424) < 0.28:
+                continue
+            out.append(R(x + j, y + (j // 20) % 2 * 10, 20, 6, color, 'opacity=".28"'))
+        out.append(R(x + 20, y + 10, max(20, w - 60), 4, mix_hex(color, pal["sky"][2], 0.35), 'opacity=".22"'))
+    return "".join(out)
+
+
 def draw_stars(season):
     if season != "winter":
         return ""
@@ -406,18 +421,19 @@ def draw_aurora(season, pal):
         return ""
     out = []
     ribbons = [
-        (70, 130, "#48e0b0", 0.13, 0.8),
-        (130, 210, "#5f9fff", 0.1, 2.7),
+        (60, "#48e0b0", 0.075, 0.8),
+        (120, "#5f9fff", 0.06, 2.7),
+        (30, "#9a7fff", 0.045, 4.4),
     ]
-    for base, height, color, opacity, phase in ribbons:
-        for i, x in enumerate(range(40, 930, 20)):
-            wave = math.sin(x / 150 + phase) * 38 + math.sin(x / 53 + phase * 2) * 13
-            top = base + wave
-            h = height + math.sin(x / 91 + phase) * 45
-            out.append(R(x, top, 20, h, color, f'opacity="{opacity:.2f}"'))
-            out.append(R(x + 10, top + 20, 10, h * 0.55, mix_hex(color, pal["sky"][0], 0.4), f'opacity="{opacity * 0.65:.2f}"'))
+    for band, (base, color, opacity, phase) in enumerate(ribbons):
+        for x in range(0, W, 10):
+            if hash01(x, band, 432) < 0.24:
+                continue
+            top = base + 36 * math.sin(x / 160 + phase) + 14 * math.sin(x / 47 + phase * 2)
+            height = 46 + 34 * math.sin(x / 91 + phase * 1.4) + 18 * math.sin(x / 173 + band)
+            out.append(R(x, top, 10, height, color, f'opacity="{opacity:.3f}"'))
+            out.append(R(x, top + height - 8, 10, 8, mix_hex(color, "#ffffff", 0.35), f'opacity="{opacity * 1.6:.3f}"'))
     return "".join(out)
-
 
 def ridge_points(base, amp, phase, seed, step=20):
     points = []
@@ -476,19 +492,23 @@ def draw_ridges(season, pal):
         f'<path d="{step_polygon(near, 720)}" fill="{pal["hill_near"]}"/>',
         f'<path d="{step_line(near)}" fill="none" stroke="{pal["hill_near_rim"]}" stroke-width="8" opacity=".58"/>',
     ]
-    for i in range(16):
-        x = 20 + int(hash01(i, 1, 451) * 92) * 10
+    for i in range(24):
+        x = 10 + int(hash01(i, 1, 451) * 93) * 10
         y = ridge_y(mid, x) - 10
-        out.append(pine(x, y - 20, 0.45 + hash01(i, 2, 452) * 0.35, mix_hex(pal["pine"], pal["hill_mid"], 0.42), snow=(season == "winter")))
-    for i in range(12):
+        out.append(pine(x, y - 20, 0.4 + hash01(i, 2, 452) * 0.38, mix_hex(pal["pine"], pal["hill_mid"], 0.42), snow=(season == "winter")))
+    for i in range(18):
         x = 20 + int(hash01(i, 3, 453) * 92) * 10
         y = ridge_y(near, x) - 10
         out.append(pine(x, y - 20, 0.55 + hash01(i, 4, 454) * 0.4, pal["pine"], snow=(season == "winter")))
     if season == "winter":
         for ridge in (far, mid, near):
-            for (x, y) in ridge:
-                if hash01(x, y, 455) > 0.74:
-                    out.append(R(x - 10, y - 6, 30, 6, "#f4faff", 'opacity=".9"'))
+            for i in range(1, len(ridge) - 1):
+                x, y = ridge[i]
+                if y < ridge[i - 1][1] - 8 and y < ridge[i + 1][1] - 8 and hash01(x, y, 456) > 0.3:
+                    out.append(R(x - 10, y - 4, 40, 8, "#f4faff", 'opacity=".92"'))
+                    out.append(R(x, y + 4, 20, 6, "#dcebf8", 'opacity=".55"'))
+                elif hash01(x, y, 455) > 0.88:
+                    out.append(R(x, y - 4, 20, 5, "#f4faff", 'opacity=".7"'))
         out.append(R(0, 410, W, 90, "#dcebf8", 'opacity=".12"'))
     if season == "monsoon":
         out.append(R(0, 470, W, 110, "#d8ece4", 'opacity=".1"'))
@@ -551,7 +571,13 @@ def draw_land(season, pal):
     for x, y, w, h, color, opacity in patches:
         out.append(R(x, y, w, h, color, f'opacity="{opacity}"'))
     if season == "winter":
-        out.append(R(0, 575, W, 210, "#ffffff", 'opacity=".38"'))
+        out.append(R(0, 575, W, 215, "#ffffff", 'opacity=".34"'))
+        for i in range(18):
+            x = int(hash01(i, 21, 643) * 94) * 10
+            y = 600 + int(hash01(i, 22, 644) * 16) * 10
+            w = 40 + int(hash01(i, 23, 645) * 10) * 10
+            out.append(R(x, y, w, 8, "#c3d8e6", 'opacity=".55"'))
+        out.append(R(120, 688, 200, 22, "#bfd5e4", 'opacity=".5"'))
     out.append(draw_grass_texture(season, pal))
     return "".join(out)
 
@@ -746,7 +772,7 @@ def draw_branch(points, width0, width1, pal, season):
     for i, (start, end) in enumerate(zip(points, points[1:])):
         t = (i + 0.5) / max(1, segments)
         width = round((width0 + (width1 - width0) * t) / 2) * 2
-        d = step_path([start, end])
+        d = line_path([start, end])
         out.append(
             f'<path d="{d}" fill="none" stroke="{pal["trunk"]}" stroke-width="{width}" stroke-linecap="square" stroke-linejoin="miter"/>'
         )
@@ -757,10 +783,10 @@ def draw_branch(points, width0, width1, pal, season):
             out.append(
                 f'<path d="{d}" fill="none" stroke="{pal["trunk_dark"]}" stroke-width="4" stroke-linecap="square" opacity=".4" transform="translate(2,3)"/>'
             )
-        if season == "winter":
-            out.append(
-                f'<path d="{d}" fill="none" stroke="#ffffff" stroke-width="{max(4, width // 3)}" stroke-linecap="square" opacity=".95" transform="translate(0,-6)"/>'
-            )
+        if season == "winter" and width >= 20 and hash01(points[0][0], i, 631) < 0.38:
+            mx = round((start[0] + end[0]) / 2 / 10) * 10
+            my = round((start[1] + end[1]) / 2 / 10) * 10
+            out.append(R(mx - 10, my - width // 2 - 6, 26, 6, "#ffffff", 'opacity=".9"'))
     return "".join(out)
 
 
@@ -866,9 +892,9 @@ def draw_trunk(season, pal):
             color = pal["grass_light"] if hash01(i, 7, 607) > 0.55 else pal["grass_dark"]
             out.append(R(x, y, 8 + (i % 3) * 4, 6, color, 'opacity=".38"'))
     if season == "winter":
-        for y, left, right in TRUNK_ROWS[::2]:
-            out.append(R(left + 2, y, 7, 20, "#ffffff", 'opacity=".82"'))
-        out.append(R(210, 752, 120, 10, "#ffffff", 'opacity=".8"'))
+        for y, left, right in TRUNK_ROWS[::4]:
+            out.append(R(left + 2, y, 5, 20, "#ffffff", 'opacity=".6"'))
+        out.append(R(214, 734, 110, 8, "#ffffff", 'opacity=".7"'))
     return "".join(out)
 
 CANOPY_GAPS = [
@@ -1147,6 +1173,7 @@ def draw_foreground(season, pal):
 def build_season_layer(season, pal, with_tree=True, with_details=True):
     parts = [
         draw_sky(season, pal),
+        draw_cirrus(season, pal),
         draw_aurora(season, pal),
         draw_stars(season),
         draw_sun(season, pal),
