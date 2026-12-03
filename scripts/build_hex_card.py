@@ -23,20 +23,20 @@ DEFAULT_SOURCES = HERE / "sources"
 DEFAULT_OUT = ROOT / "assets" / "seasonal-tree.svg"
 RADIUS = 10.0
 COLORS = 32
-SOURCE_W, SOURCE_H = 880, 740
-SOURCE_X, SOURCE_Y = 40, 60
+SOURCE_W, SOURCE_H = 960, 800
+SOURCE_X, SOURCE_Y = 0, 0
 SCALE_X = W / SOURCE_W
 SCALE_Y = H / SOURCE_H
 SWING_RECTS = [
-    (516, 424, 4, 192, "#3b2a1b"),
-    (556, 414, 4, 202, "#3b2a1b"),
-    (516, 424, 2, 192, "#6b4a2f"),
-    (556, 414, 2, 202, "#6b4a2f"),
-    (500, 616, 80, 12, "#8a5a2b"),
-    (500, 616, 80, 4, "#b07a3e"),
-    (500, 624, 80, 4, "#5f3a1b"),
-    (512, 418, 12, 10, "#4a3020"),
-    (552, 408, 12, 10, "#4a3020"),
+    (674, 342, 5, 250, "#3b2a1b"),
+    (802, 334, 5, 258, "#3b2a1b"),
+    (674, 342, 2, 250, "#6b4a2f"),
+    (802, 334, 2, 258, "#6b4a2f"),
+    (662, 588, 154, 18, "#8a5a2b"),
+    (662, 588, 154, 5, "#b07a3e"),
+    (662, 601, 154, 5, "#5f3a1b"),
+    (668, 338, 16, 12, "#4a3020"),
+    (798, 330, 16, 12, "#4a3020"),
 ]
 
 
@@ -157,8 +157,8 @@ def swing_group() -> str:
     """Build the swing from smaller hex tiles so it can still sway."""
     radius = 4.2
     rh, col_step, row_step = hexify.hex_metrics(radius)
-    x0, y0 = source_to_card(490, 400)
-    x1, y1 = source_to_card(590, 640)
+    x0, y0 = source_to_card(640, 320)
+    x1, y1 = source_to_card(830, 620)
     cols = int((x1 - x0) / col_step) + 2
     rows = int((y1 - y0) / row_step) + 2
     colors = {}

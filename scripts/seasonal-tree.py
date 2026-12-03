@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Generate the seasonal hexagon pixel-art card as an SVG."""
+"""Paint the textless seasonal landscape that the hex card samples.
+
+Everything here is drawn in the card's native 960x800 space. The hex pass in
+build_hex_card.py handles the final tile treatment, so this module can spend
+its time on shape, light, and atmosphere.
+"""
 from __future__ import annotations
 
 import math
-from pathlib import Path
+from functools import lru_cache
 
-W, H = 960, 900
-HEX = "M 60 430 L 270 66 L 690 66 L 900 430 L 690 794 L 270 794 Z"
-SCENE_CLIP = "M 66 430 L 273 72 L 687 72 L 894 430 L 687 788 L 273 788 Z"
+W, H = 960, 800
+SEASONS = ["summer", "winter", "monsoon", "autumn", "spring"]
 
 PALETTES = {
     "summer": {
@@ -35,9 +39,6 @@ PALETTES = {
         "trunk": "#6b4a2f",
         "trunk_light": "#8a6440",
         "trunk_dark": "#4a3020",
-        "label": "#8ee08f",
-        "dot": "#7ee787",
-        "flower": ["#ff6b8a", "#ffd166", "#ffffff"],
         "bird": "#2f4f5f",
         "reed": "#2f7d3b",
         "lily": "#3f9b4a",
@@ -46,6 +47,7 @@ PALETTES = {
         "rock_dark": "#5f6a72",
         "mushroom": "#e05a4e",
         "mushroom_dot": "#ffe9d6",
+        "flower": ["#ff6b8a", "#ffd166", "#ffffff"],
     },
     "winter": {
         "sky": ["#141f38", "#243554", "#40597a", "#7288a8", "#c9d9e8"],
@@ -72,9 +74,6 @@ PALETTES = {
         "trunk": "#5a3f2a",
         "trunk_light": "#7a5a3e",
         "trunk_dark": "#3b291b",
-        "label": "#d7e6f0",
-        "dot": "#cfe8ff",
-        "flower": ["#ffffff", "#ffffff", "#ffffff"],
         "bird": "#5f6a72",
         "reed": "#8a6a4a",
         "lily": "#bcd9e8",
@@ -83,6 +82,7 @@ PALETTES = {
         "rock_dark": "#8aa0ad",
         "mushroom": "#c96a5e",
         "mushroom_dot": "#ffffff",
+        "flower": ["#ffffff", "#ffffff", "#ffffff"],
     },
     "monsoon": {
         "sky": ["#1f3f4f", "#2f5f6f", "#4f7f8f", "#8fbfc0", "#f4e6b0"],
@@ -109,9 +109,6 @@ PALETTES = {
         "trunk": "#5a3f2a",
         "trunk_light": "#7a5a3e",
         "trunk_dark": "#3b291b",
-        "label": "#7fb8c9",
-        "dot": "#56d4dd",
-        "flower": ["#d7e6ea", "#a7bdc7", "#ffffff"],
         "bird": "#35434f",
         "reed": "#4f9a63",
         "lily": "#2f7d4a",
@@ -120,6 +117,7 @@ PALETTES = {
         "rock_dark": "#4a555e",
         "mushroom": "#b55a4e",
         "mushroom_dot": "#e8d6c6",
+        "flower": ["#d7e6ea", "#a7bdc7", "#ffffff"],
     },
     "autumn": {
         "sky": ["#4a3f6f", "#6f5f8f", "#9f7f9f", "#d9a88f", "#ffe6b0"],
@@ -146,9 +144,6 @@ PALETTES = {
         "trunk": "#5f3f28",
         "trunk_light": "#7f5a36",
         "trunk_dark": "#3f2918",
-        "label": "#f2b23e",
-        "dot": "#ffb347",
-        "flower": ["#f2b23e", "#d97b2b", "#fff3d6"],
         "bird": "#5a3f2a",
         "reed": "#8a6a3a",
         "lily": "#7a8a3a",
@@ -157,6 +152,7 @@ PALETTES = {
         "rock_dark": "#5f5244",
         "mushroom": "#c96a3e",
         "mushroom_dot": "#fff3d6",
+        "flower": ["#f2b23e", "#d97b2b", "#fff3d6"],
     },
     "spring": {
         "sky": ["#5fa8d8", "#7fc0e8", "#a8e0f4", "#d8f6ff", "#fff6fb"],
@@ -183,9 +179,6 @@ PALETTES = {
         "trunk": "#6b4a2f",
         "trunk_light": "#8a6440",
         "trunk_dark": "#4a3020",
-        "label": "#f49ac1",
-        "dot": "#ff9ec4",
-        "flower": ["#ff9ec4", "#ffffff", "#ffd1e3"],
         "bird": "#4f6f7f",
         "reed": "#3f8f4f",
         "lily": "#5f9f7a",
@@ -194,101 +187,13 @@ PALETTES = {
         "rock_dark": "#5f6a72",
         "mushroom": "#e05a4e",
         "mushroom_dot": "#ffe9d6",
+        "flower": ["#ff9ec4", "#ffffff", "#ffd1e3"],
     },
 }
 
-SEASONS = ["summer", "winter", "monsoon", "autumn", "spring"]
-
-POND_ROWS = [
-    (600, 460, 660),
-    (620, 420, 720),
-    (640, 400, 760),
-    (660, 390, 780),
-    (680, 390, 780),
-    (700, 400, 770),
-    (720, 420, 750),
-    (740, 460, 720),
-    (760, 520, 660),
-]
-
-FAR_POINTS = [
-    (40, 500), (100, 460), (160, 480), (220, 430), (280, 460),
-    (340, 420), (400, 455), (460, 425), (520, 465), (580, 435),
-    (640, 470), (700, 440), (760, 475), (820, 450), (880, 485), (920, 465),
-]
-MID_POINTS = [
-    (40, 535), (100, 510), (160, 525), (220, 490), (280, 515),
-    (340, 480), (400, 510), (460, 485), (520, 515), (580, 490),
-    (640, 520), (700, 495), (760, 525), (820, 500), (880, 530), (920, 515),
-]
-NEAR_POINTS = [
-    (40, 565), (100, 550), (160, 560), (220, 540), (280, 555),
-    (340, 535), (400, 555), (460, 540), (520, 560), (580, 545),
-    (640, 565), (700, 550), (760, 565), (820, 550), (880, 570), (920, 560),
-]
-
-TRUNK_ROWS = [
-    (680, 270, 390),
-    (660, 280, 380),
-    (640, 285, 375),
-    (620, 290, 370),
-    (600, 295, 365),
-    (580, 298, 362),
-    (560, 300, 360),
-    (540, 302, 358),
-    (520, 304, 356),
-    (500, 306, 354),
-    (480, 308, 352),
-    (460, 310, 350),
-    (440, 312, 348),
-    (420, 314, 346),
-    (400, 316, 344),
-    (380, 318, 342),
-]
-
-BRANCHES = [
-    # left main
-    ([(330, 500), (300, 490), (270, 480), (240, 460), (210, 440), (190, 420), (180, 400)], 26),
-    # right main / swing branch
-    ([(330, 490), (360, 480), (390, 470), (420, 460), (450, 450), (480, 440), (510, 430), (540, 420), (570, 410), (590, 400)], 26),
-    # upper left
-    ([(330, 460), (310, 440), (290, 420), (270, 400), (250, 380), (230, 360), (220, 340)], 22),
-    # upper right
-    ([(330, 450), (350, 430), (370, 410), (390, 390), (410, 370), (430, 350), (440, 330)], 22),
-    # top left
-    ([(330, 420), (315, 400), (300, 380), (290, 360), (280, 340), (280, 320)], 18),
-    # top right
-    ([(330, 410), (345, 390), (360, 370), (375, 350), (390, 330), (400, 310)], 18),
-    # center
-    ([(330, 400), (330, 370), (330, 340), (330, 310), (330, 290)], 18),
-    # lower left
-    ([(300, 520), (280, 510), (260, 500), (240, 490), (220, 480)], 18),
-    # lower right
-    ([(360, 520), (380, 510), (400, 500), (420, 490), (440, 480)], 18),
-    # twigs
-    ([(250, 460), (240, 490), (230, 510)], 10),
-    ([(210, 440), (190, 460), (180, 480)], 10),
-    ([(450, 450), (460, 480), (470, 500)], 10),
-    ([(540, 420), (550, 450), (560, 470)], 10),
-    ([(270, 400), (250, 390), (230, 380)], 10),
-    ([(250, 380), (240, 350), (230, 330)], 10),
-    ([(390, 390), (410, 390), (430, 380)], 10),
-    ([(410, 370), (430, 370), (450, 360)], 10),
-    ([(300, 380), (280, 370), (260, 360)], 10),
-    ([(360, 370), (380, 360), (400, 350)], 10),
-    ([(330, 340), (310, 330), (290, 320)], 10),
-    ([(330, 320), (350, 310), (370, 300)], 10),
-    ([(360, 480), (370, 500), (380, 520)], 10),
-    ([(300, 490), (290, 510), (280, 530)], 10),
-    ([(430, 350), (450, 340), (470, 330)], 10),
-    ([(230, 360), (210, 350), (190, 340)], 10),
-    ([(400, 310), (420, 300), (440, 290)], 10),
-    ([(280, 320), (260, 310), (240, 300)], 10),
-]
-
 
 def R(x, y, w, h, fill, extra=""):
-    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}"{(" " + extra) if extra else ""}/>'
+    return f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" fill="{fill}"{(" " + extra) if extra else ""}/>'
 
 
 def hash01(x, y, seed=0):
@@ -297,7 +202,37 @@ def hash01(x, y, seed=0):
     return ((n ^ (n >> 16)) & 0xFFFFFF) / 0xFFFFFF
 
 
-def merge_runs(cells):
+@lru_cache(maxsize=4096)
+def _rgb(value):
+    value = value.lstrip("#")
+    return int(value[0:2], 16), int(value[2:4], 16), int(value[4:6], 16)
+
+
+def mix_hex(a, b, t):
+    t = max(0.0, min(1.0, t))
+    ar, ag, ab = _rgb(a)
+    br, bg, bb = _rgb(b)
+    return "#%02x%02x%02x" % (
+        round(ar + (br - ar) * t),
+        round(ag + (bg - ag) * t),
+        round(ab + (bb - ab) * t),
+    )
+
+
+def darken(color, amount):
+    return mix_hex(color, "#07110c", amount)
+
+
+def lighten(color, amount):
+    return mix_hex(color, "#ffffff", amount)
+
+
+def smoothstep(t):
+    t = max(0.0, min(1.0, t))
+    return t * t * (3 - 2 * t)
+
+
+def merge_runs(cells, cell=10):
     runs = []
     for y in sorted({c[1] for c in cells}):
         xs = sorted(x for x, yy in cells if yy == y)
@@ -305,12 +240,12 @@ def merge_runs(cells):
             continue
         start = prev = xs[0]
         for x in xs[1:]:
-            if x == prev + 20:
+            if x == prev + cell:
                 prev = x
             else:
-                runs.append((start, y, prev + 20 - start, 20))
+                runs.append((start, y, prev + cell - start, cell))
                 start = prev = x
-        runs.append((start, y, prev + 20 - start, 20))
+        runs.append((start, y, prev + cell - start, cell))
     return runs
 
 
@@ -345,124 +280,487 @@ def step_polygon(pts, bottom):
     return d
 
 
+def pixel_cells(cx, cy, rx, ry, step=10, seed=0, keep=1.0):
+    cells = []
+    for y in range(int((cy - ry) // step) * step, int(cy + ry) + step, step):
+        for x in range(int((cx - rx) // step) * step, int(cx + rx) + step, step):
+            px, py = x + step / 2, y + step / 2
+            v = ((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2
+            if v > 1:
+                continue
+            if v > 0.72 and hash01(x, y, seed) > keep:
+                continue
+            cells.append((x, y))
+    return cells
+
+
+def sky_stops(pal, bands=30, horizon=650):
+    stops = pal["sky"]
+    out = []
+    for i in range(bands):
+        y = round(i * horizon / bands)
+        t = smoothstep((y / horizon) ** 0.92)
+        pos = t * (len(stops) - 1)
+        index = min(int(pos), len(stops) - 2)
+        color = mix_hex(stops[index], stops[index + 1], pos - index)
+        out.append((y, color))
+    return out
+
+
+def draw_sky(season, pal):
+    horizon = 650
+    bands = sky_stops(pal, 34, horizon)
+    out = []
+    for i, (y, color) in enumerate(bands):
+        next_y = bands[i + 1][0] if i + 1 < len(bands) else horizon
+        out.append(R(0, y, W, next_y - y + 1, color))
+        if i + 1 < len(bands):
+            neighbor = bands[i + 1][1]
+            for x in range(0, W, 20):
+                if hash01(x, i, 401) > 0.58:
+                    out.append(R(x, next_y - 10, 20, 10, neighbor))
+                if hash01(x, i, 402) > 0.76:
+                    out.append(R(x, next_y, 20, 10, color))
+    # A soft band of haze sits just above the first ridge.
+    haze = mix_hex(pal["sky"][-1], pal["hill_far"], 0.25)
+    out.append(R(0, 455, W, 170, haze, 'opacity=".28"'))
+    if season == "monsoon":
+        out.append(R(0, 330, W, 290, "#1d4652", 'opacity=".22"'))
+    if season == "autumn":
+        out.append(R(0, 390, W, 250, "#ffb36b", 'opacity=".12"'))
+    return "".join(out)
+
+
+SUN_POS = {
+    "summer": (770, 158, 56),
+    "winter": (778, 176, 48),
+    "monsoon": (628, 150, 46),
+    "autumn": (792, 192, 60),
+    "spring": (728, 150, 52),
+}
+
+
+def draw_sun(season, pal):
+    cx, cy, radius = SUN_POS[season]
+    out = []
+    for scale, opacity in [(5.2, 0.05), (3.7, 0.07), (2.4, 0.1), (1.5, 0.14)]:
+        out.append(
+            f'<circle cx="{cx}" cy="{cy}" r="{radius * scale:.0f}" fill="{pal["sun_glow"]}" opacity="{opacity}"/>'
+        )
+    colors = pal["sun"]
+    if season == "monsoon":
+        colors = [mix_hex(c, "#dbe9e4", 0.35) for c in colors]
+    step = 10
+    for y in range(cy - radius, cy + radius + step, step):
+        for x in range(cx - radius, cx + radius + step, step):
+            px, py = x + 5, y + 5
+            d = math.hypot(px - cx, py - cy) / radius
+            if d > 1:
+                continue
+            if d > 0.82 and hash01(x, y, 411) > 0.55:
+                continue
+            if d < 0.55:
+                color = colors[0]
+            elif d < 0.82:
+                color = colors[1]
+            else:
+                color = colors[2]
+            out.append(R(x, y, step, step, color))
+    if season == "winter":
+        for x, y in [(cx - 22, cy - 18), (cx + 12, cy - 4), (cx - 6, cy + 20), (cx + 24, cy + 24)]:
+            out.append(R(x, y, 8, 8, "#b9cede", 'opacity=".6"'))
+    if season not in ("monsoon", "winter"):
+        for i in range(8):
+            angle = i * math.pi / 4
+            x = round((cx + math.cos(angle) * (radius + 24)) / 10) * 10
+            y = round((cy + math.sin(angle) * (radius + 24)) / 10) * 10
+            out.append(R(x, y, 10, 10, pal["sun"][1], 'opacity=".28"'))
+    return "".join(out)
+
+
+def draw_stars(season):
+    if season != "winter":
+        return ""
+    out = []
+    for y in range(60, 430, 20):
+        for x in range(20, 950, 20):
+            h = hash01(x, y, 431)
+            if h > 0.055:
+                continue
+            size = 2 if h < 0.015 else 3
+            out.append(
+                f'<circle cx="{x + 5}" cy="{y + 5}" r="{size}" fill="#f4f9ff" opacity="{0.45 + h * 8:.2f}"/>'
+            )
+    return "".join(out)
+
+
+def draw_aurora(season, pal):
+    if season != "winter":
+        return ""
+    out = []
+    ribbons = [
+        (70, 130, "#48e0b0", 0.13, 0.8),
+        (130, 210, "#5f9fff", 0.1, 2.7),
+    ]
+    for base, height, color, opacity, phase in ribbons:
+        for i, x in enumerate(range(40, 930, 20)):
+            wave = math.sin(x / 150 + phase) * 38 + math.sin(x / 53 + phase * 2) * 13
+            top = base + wave
+            h = height + math.sin(x / 91 + phase) * 45
+            out.append(R(x, top, 20, h, color, f'opacity="{opacity:.2f}"'))
+            out.append(R(x + 10, top + 20, 10, h * 0.55, mix_hex(color, pal["sky"][0], 0.4), f'opacity="{opacity * 0.65:.2f}"'))
+    return "".join(out)
+
+
+def ridge_points(base, amp, phase, seed, step=20):
+    points = []
+    for x in range(0, W + step, step):
+        wave = (
+            0.58 * math.sin(x / 143 + phase)
+            + 0.28 * math.sin(x / 57 + phase * 1.8)
+            + 0.14 * math.sin(x / 27 + seed)
+        )
+        y = base - amp * wave
+        if hash01(x, seed, 441) > 0.9:
+            y -= 18
+        points.append((x, int(round(y / 10) * 10)))
+    return points
+
+
+def ridge_y(points, x):
+    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+        if x0 <= x <= x1:
+            if x1 == x0:
+                return y0
+            return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+    return points[-1][1]
+
+
+def pine(x, y, scale, color, snow=None):
+    c = scale
+    out = [
+        R(x + 10 * c, y + 30 * c, 10 * c, 16 * c, color),
+        R(x + 4 * c, y + 18 * c, 22 * c, 8 * c, color),
+        R(x + 7 * c, y + 10 * c, 16 * c, 8 * c, color),
+        R(x + 10 * c, y, 10 * c, 12 * c, color),
+    ]
+    if snow:
+        out += [
+            R(x + 10 * c, y, 10 * c, 3 * c, "#ffffff"),
+            R(x + 7 * c, y + 10 * c, 16 * c, 3 * c, "#ffffff"),
+            R(x + 4 * c, y + 18 * c, 22 * c, 3 * c, "#ffffff"),
+        ]
+    return "".join(out)
+
+
+def draw_ridges(season, pal):
+    back = ridge_points(420, 52, 2.2, 3)
+    far = ridge_points(455, 46, 0.9, 7)
+    mid = ridge_points(505, 38, 1.5, 11)
+    near = ridge_points(548, 28, 0.4, 17)
+    back_color = mix_hex(pal["hill_far"], pal["sky"][-1], 0.56)
+    out = [
+        f'<path d="{step_polygon(back, 660)}" fill="{back_color}" opacity=".72"/>',
+        f'<path d="{step_line(back)}" fill="none" stroke="{pal["hill_far_rim"]}" stroke-width="6" opacity=".28"/>',
+        f'<path d="{step_polygon(far, 680)}" fill="{pal["hill_far"]}"/>',
+        f'<path d="{step_line(far)}" fill="none" stroke="{pal["hill_far_rim"]}" stroke-width="8" opacity=".55"/>',
+        f'<path d="{step_polygon(mid, 700)}" fill="{pal["hill_mid"]}"/>',
+        f'<path d="{step_line(mid)}" fill="none" stroke="{pal["hill_mid_rim"]}" stroke-width="8" opacity=".6"/>',
+        f'<path d="{step_polygon(near, 720)}" fill="{pal["hill_near"]}"/>',
+        f'<path d="{step_line(near)}" fill="none" stroke="{pal["hill_near_rim"]}" stroke-width="8" opacity=".58"/>',
+    ]
+    for i in range(16):
+        x = 20 + int(hash01(i, 1, 451) * 92) * 10
+        y = ridge_y(mid, x) - 10
+        out.append(pine(x, y - 20, 0.45 + hash01(i, 2, 452) * 0.35, mix_hex(pal["pine"], pal["hill_mid"], 0.42), snow=(season == "winter")))
+    for i in range(12):
+        x = 20 + int(hash01(i, 3, 453) * 92) * 10
+        y = ridge_y(near, x) - 10
+        out.append(pine(x, y - 20, 0.55 + hash01(i, 4, 454) * 0.4, pal["pine"], snow=(season == "winter")))
+    if season == "winter":
+        for ridge in (far, mid, near):
+            for (x, y) in ridge:
+                if hash01(x, y, 455) > 0.74:
+                    out.append(R(x - 10, y - 6, 30, 6, "#f4faff", 'opacity=".9"'))
+        out.append(R(0, 410, W, 90, "#dcebf8", 'opacity=".12"'))
+    if season == "monsoon":
+        out.append(R(0, 470, W, 110, "#d8ece4", 'opacity=".1"'))
+    if season == "spring":
+        for i in range(6):
+            x = 80 + int(hash01(i, 5, 456) * 80) * 10
+            y = ridge_y(mid, x) - 10
+            for dx, dy in [(0, 0), (10, -10), (20, 0), (10, 10)]:
+                out.append(R(x + dx, y + dy, 10, 10, pal["canopy"][3], 'opacity=".7"'))
+    return "".join(out)
+
+
+LAND_TOP = [
+    (x, int(round((578 + 13 * math.sin(x / 122 + 0.4) + 7 * math.sin(x / 41 + 1.7)) / 10) * 10))
+    for x in range(0, 981, 20)
+]
+
+POND_ROWS = [
+    (616, 552, 700),
+    (632, 514, 752),
+    (648, 486, 798),
+    (664, 468, 832),
+    (680, 454, 860),
+    (696, 448, 888),
+    (712, 450, 908),
+    (728, 462, 922),
+    (744, 484, 932),
+    (760, 516, 938),
+    (776, 560, 944),
+    (792, 620, 936),
+    (804, 690, 922),
+]
+
+
 def in_pond(x, y):
     for py, x1, x2 in POND_ROWS:
-        if py <= y < py + 20 and x1 <= x <= x2:
+        if py - 8 <= y < py + 22 and x1 - 8 <= x <= x2 + 8:
             return True
     return False
 
 
-def pixel_circle(cx, cy, r, colors, cell=10):
-    out = []
-    for y in range(cy - r, cy + r, cell):
-        for x in range(cx - r, cx + r, cell):
-            d = math.hypot(x + cell / 2 - cx, y + cell / 2 - cy)
-            if d <= r:
-                if d < r * 0.55:
-                    c = colors[0]
-                elif d < r * 0.86:
-                    c = colors[1]
-                else:
-                    c = colors[2]
-                out.append(R(x, y, cell, cell, c))
+def draw_land(season, pal):
+    out = [f'<path d="{step_polygon(LAND_TOP, H)}" fill="{pal["grass"]}"/>']
+    out.append(
+        f'<path d="{step_line(LAND_TOP)}" fill="none" stroke="{pal["grass_light"]}" stroke-width="10" opacity=".55"/>'
+    )
+    # A dark bank anchors the bottom of the frame.
+    out.append(R(0, 766, W, 34, pal["soil"]))
+    out.append(R(0, 766, W, 8, pal["soil_dark"], 'opacity=".5"'))
+    # Broad light and shade patches keep the meadow from reading as one color.
+    patches = [
+        (60, 610, 250, 70, pal["grass_light"], 0.16),
+        (380, 592, 220, 55, pal["grass_light"], 0.12),
+        (690, 600, 230, 60, pal["grass_dark"], 0.14),
+        (120, 700, 300, 80, pal["grass_dark"], 0.12),
+        (700, 730, 240, 60, pal["grass_light"], 0.1),
+    ]
+    for x, y, w, h, color, opacity in patches:
+        out.append(R(x, y, w, h, color, f'opacity="{opacity}"'))
+    if season == "winter":
+        out.append(R(0, 575, W, 210, "#ffffff", 'opacity=".38"'))
+    out.append(draw_grass_texture(season, pal))
     return "".join(out)
 
 
-def cloud(cx, cy, scale, colors, duration, delay):
-    light, mid, shadow = colors
-    cells = [
-        (0, 40, 40, 20, shadow),
-        (20, 20, 40, 20, mid),
-        (40, 0, 40, 20, light),
-        (70, 10, 30, 20, light),
-        (90, 20, 40, 20, mid),
-        (120, 30, 40, 20, shadow),
-        (40, 40, 100, 20, shadow),
-        (50, 35, 70, 10, mid),
-    ]
-    body = "".join(R(x, y, w, h, c) for x, y, w, h, c in cells)
-    return (
-        f'<g transform="translate({cx},{cy}) scale({scale})">'
-        f'<g class="cloud" style="animation-duration:{duration}s;animation-delay:{delay}s">'
-        f"{body}</g></g>"
-    )
-
-
-def canopy_cells(season):
-    ellipses = [
-        (330, 310, 230, 160),
-        (200, 320, 110, 100),
-        (470, 320, 110, 100),
-        (260, 220, 90, 80),
-        (400, 220, 90, 80),
-        (330, 190, 80, 70),
-        (250, 400, 100, 70),
-        (420, 400, 100, 70),
-    ]
-    cells = set()
-    for gy in range(140, 480, 20):
-        for gx in range(80, 600, 20):
-            cx, cy = gx + 10, gy + 10
-            best = 0.0
-            inside = False
-            for ex, ey, rx, ry in ellipses:
-                v = ((cx - ex) / rx) ** 2 + ((cy - ey) / ry) ** 2
-                if v <= 1:
-                    inside = True
-                best = max(best, v)
-            if not inside:
-                continue
-            edge = best
-            if season in ("summer", "monsoon"):
-                keep = 1.0 if edge < 0.84 else 0.9
-                hole = 0.004
-            elif season == "winter":
-                continue
-            else:
-                keep = 1.0 if edge < 0.8 else 0.78
-                hole = 0.018
-            h = hash01(gx, gy, 7)
-            if h > keep:
-                continue
-            if edge < 0.85 and hash01(gx, gy, 19) < hole:
-                continue
-            cells.add((gx, gy))
-    return cells
-
-
-def canopy(season, pal):
-    if season == "winter":
-        return ""
-    cells = canopy_cells(season)
-    colored = {}
-    for x, y in cells:
-        u = (x - 80) / 500
-        v = (y - 140) / 320
-        n = hash01(x, y, 31) - 0.5
-        patch = hash01(x // 60, y // 60, 41) - 0.5
-        light = 0.56 * (1 - v) + 0.34 * u + 0.14 * n + 0.12 * patch
-        light = max(0.0, min(1.0, light))
-        if light < 0.26:
-            idx = 0
-        elif light < 0.46:
-            idx = 1
-        elif light < 0.68:
-            idx = 2
-        elif light < 0.86:
-            idx = 3
-        else:
-            idx = 4
-        colored[(x, y)] = pal["canopy"][idx]
+def draw_grass_texture(season, pal):
     out = []
-    for color in pal["canopy"]:
-        cs = {c for c, cc in colored.items() if cc == color}
-        for x, y, w, h in merge_runs(cs):
-            out.append(R(x, y, w, h, color))
-    sparkle = []
-    for x, y in sorted(cells):
-        if hash01(x, y, 77) < 0.03:
-            sparkle.append(R(x + 5, y + 5, 10, 10, pal["canopy"][4], 'opacity=".5"'))
-    return f'<g class="canopy-sway">{"".join(out)}{"".join(sparkle)}</g>'
+    for i in range(180):
+        x = int(hash01(i, 1, 461) * 95) * 10
+        y = 590 + int(hash01(i, 2, 462) * 19) * 10
+        if y > 770 or in_pond(x, y):
+            continue
+        color = pal["grass_light"] if hash01(i, 3, 463) > 0.55 else pal["grass_dark"]
+        h = 10 if hash01(i, 4, 464) > 0.4 else 20
+        w = 3 if hash01(i, 5, 465) > 0.5 else 5
+        out.append(R(x, y - h, w, h, color, 'opacity=".5"'))
+    return "".join(out)
+
+
+def draw_pond(season, pal):
+    out = []
+    for y, x1, x2 in POND_ROWS:
+        out.append(R(x1 - 18, y - 14, (x2 - x1) + 36, 48, pal["shore"]))
+    for i, (y, x1, x2) in enumerate(POND_ROWS):
+        color = pal["water"] if i % 2 == 0 else pal["water_deep"]
+        if i < 2:
+            color = mix_hex(color, pal["water_light"], 0.4)
+        out.append(R(x1, y, x2 - x1, 20, color))
+        out.append(R(x1 + 16, y + 4, max(0, x2 - x1 - 32), 8, pal["water_light"], f'opacity="{0.12 + (i % 3) * 0.03:.2f}"'))
+    # Deeper center and soft shallow edge.
+    for i, (y, x1, x2) in enumerate(POND_ROWS[2:-1]):
+        inset = 54 + (i % 2) * 18
+        out.append(R(x1 + inset, y + 4, max(0, x2 - x1 - inset * 2), 12, pal["water_deep"], 'opacity=".38"'))
+        out.append(R(x1 + 4, y + 4, 22, 8, pal["water_light"], 'opacity=".28"'))
+    # Sun column and tree reflection.
+    for i, (y, x1, x2) in enumerate(POND_ROWS[2:11]):
+        w = [46, 34, 58, 30, 44, 28, 38, 22, 30][i]
+        x = 780 - w // 2
+        out.append(R(x, y + 6, w, 6, pal["water_light"], f'opacity="{0.55 - i * 0.045:.2f}"'))
+        if i < 6:
+            out.append(R(470 + i * 8, y + 9, 100 - i * 10, 6, pal["canopy"][1], f'opacity="{0.22 - i * 0.025:.2f}"'))
+    # Ripples.
+    for i in range(24):
+        y = 636 + int(hash01(i, 6, 471) * 15) * 10
+        x = 470 + int(hash01(i, 7, 472) * 44) * 10
+        if not in_pond(x, y):
+            continue
+        w = 20 + int(hash01(i, 8, 473) * 4) * 10
+        out.append(R(x, y, w, 4, pal["water_light"], f'opacity="{0.2 + hash01(i, 9, 474) * 0.35:.2f}"'))
+    if season == "winter":
+        for i, (y, x1, x2) in enumerate(POND_ROWS[0:6:2]):
+            out.append(R(x1 + 30, y + 2, x2 - x1 - 70, 8, "#f2f9ff", 'opacity=".55"'))
+        out.append(R(560, 660, 90, 4, "#ffffff", 'opacity=".65"'))
+        out.append(R(650, 664, 4, 50, "#ffffff", 'opacity=".55"'))
+        out.append(R(720, 704, 120, 4, "#ffffff", 'opacity=".55"'))
+    else:
+        out.append(draw_lilies(season, pal))
+    out.append(draw_pond_rocks(season, pal))
+    return "".join(out)
+
+
+def draw_lilies(season, pal):
+    out = []
+    pads = [(600, 700, 46), (676, 738, 58), (760, 714, 40), (548, 754, 34)]
+    for i, (x, y, w) in enumerate(pads):
+        out.append(R(x, y, w, 8, pal["lily"]))
+        out.append(R(x + 8, y - 8, 12, 8, pal["lily"]))
+        out.append(R(x + 22, y - 8, 10, 8, pal["lily"]))
+        if season in ("spring", "summer"):
+            out.append(R(x + w // 2, y - 16, 8, 8, pal["lily_flower"]))
+            out.append(R(x + w // 2 + 2, y - 18, 4, 4, "#fff6d8"))
+    return "".join(out)
+
+
+def draw_pond_rocks(season, pal):
+    out = []
+    spots = [(528, 650), (500, 706), (892, 690), (916, 742), (640, 806), (760, 812)]
+    for i, (x, y) in enumerate(spots):
+        if season == "winter":
+            out.append(R(x, y - 4, 34, 6, "#f4faff", 'opacity=".9"'))
+        out.append(R(x, y + 4, 34, 14, pal["rock_dark"]))
+        out.append(R(x + 4, y, 24, 10, pal["rock"]))
+        out.append(R(x + 10, y + 2, 8, 4, "#ffffff", 'opacity=".25"'))
+    return "".join(out)
+
+
+TRUNK_ROWS = [
+    (770, 200, 410),
+    (750, 215, 402),
+    (730, 228, 396),
+    (710, 238, 392),
+    (690, 246, 388),
+    (670, 252, 384),
+    (650, 256, 380),
+    (630, 260, 376),
+    (610, 264, 373),
+    (590, 268, 370),
+    (570, 270, 368),
+    (550, 272, 366),
+    (530, 274, 364),
+    (510, 276, 363),
+    (490, 278, 362),
+    (470, 280, 361),
+    (450, 284, 360),
+    (430, 288, 359),
+    (410, 292, 358),
+    (390, 298, 357),
+    (370, 304, 356),
+    (350, 310, 355),
+    (330, 318, 354),
+    (310, 326, 352),
+    (295, 336, 348),
+]
+
+BRANCHES = [
+    # left low arm
+    ([(320, 452), (275, 444), (230, 434), (185, 422), (145, 408), (112, 394)], 44, 22, True),
+    # left high arm
+    ([(320, 412), (280, 392), (240, 366), (202, 340), (170, 312), (148, 286)], 38, 18, True),
+    # upper left
+    ([(320, 370), (288, 340), (256, 308), (222, 276), (194, 244), (176, 214)], 34, 16, True),
+    # up left
+    ([(320, 344), (307, 306), (297, 266), (289, 224), (282, 188)], 30, 14, True),
+    # center crown
+    ([(320, 330), (334, 292), (344, 252), (352, 210), (360, 172)], 30, 14, True),
+    # upper right
+    ([(320, 330), (358, 300), (398, 270), (434, 238), (468, 206)], 32, 15, True),
+    # right high arm
+    ([(320, 352), (378, 342), (438, 326), (498, 310), (558, 292), (618, 272)], 40, 18, True),
+    # swing arm, long and low
+    ([(320, 398), (390, 390), (460, 380), (530, 368), (600, 356), (670, 346), (740, 338), (820, 332)], 46, 22, True),
+    # right low arm
+    ([(320, 428), (378, 422), (438, 414), (498, 404), (555, 392)], 36, 16, True),
+    # far left low
+    ([(320, 478), (276, 474), (232, 466), (190, 456), (152, 444)], 32, 14, True),
+]
+
+FRONT_BRANCHES = [
+    ([(238, 398), (218, 380), (204, 358)], 14, 7),
+    ([(248, 366), (232, 344), (226, 322)], 12, 6),
+    ([(268, 306), (252, 286), (244, 266)], 12, 6),
+    ([(292, 268), (284, 246), (280, 226)], 11, 5),
+    ([(344, 248), (354, 228), (362, 208)], 11, 5),
+    ([(394, 272), (410, 254), (420, 236)], 12, 6),
+    ([(452, 326), (466, 308), (476, 288)], 12, 6),
+    ([(500, 310), (516, 294), (526, 276)], 11, 5),
+    ([(540, 368), (558, 352), (570, 334)], 14, 7),
+    ([(604, 356), (620, 340), (632, 322)], 14, 7),
+    ([(682, 346), (700, 332), (712, 316)], 12, 6),
+    ([(390, 390), (408, 374), (420, 356)], 14, 7),
+    ([(438, 414), (456, 400), (468, 382)], 12, 6),
+    ([(198, 422), (184, 438), (176, 454)], 11, 5),
+    ([(176, 312), (160, 326), (150, 342)], 11, 5),
+    ([(282, 188), (274, 170), (270, 152)], 10, 5),
+    ([(360, 172), (364, 154), (368, 138)], 10, 5),
+    ([(468, 206), (482, 190), (492, 174)], 10, 5),
+    ([(558, 292), (572, 276), (582, 258)], 11, 5),
+    ([(740, 338), (756, 326), (768, 312)], 10, 5),
+]
+
+CANOPY_CLUMPS = [
+    (330, 170, 170, 95, 0),
+    (180, 225, 135, 95, -1),
+    (470, 230, 145, 90, 1),
+    (95, 300, 105, 90, -1),
+    (255, 300, 145, 95, 0),
+    (395, 315, 135, 90, 1),
+    (540, 295, 110, 80, 1),
+    (645, 335, 85, 60, 2),
+    (330, 365, 155, 85, 0),
+    (175, 390, 105, 70, -1),
+    (440, 405, 105, 70, 1),
+    (65, 225, 75, 60, -1),
+    (570, 205, 85, 65, 1),
+    (130, 325, 80, 55, 0),
+    (230, 150, 95, 60, -1),
+    (370, 145, 95, 60, 1),
+    (500, 175, 80, 55, 1),
+    (115, 435, 75, 50, -1),
+    (255, 455, 75, 45, 0),
+    (390, 460, 70, 40, 1),
+    (520, 440, 60, 40, 1),
+]
+
+
+def draw_branch(points, width0, width1, pal, season):
+    out = []
+    segments = len(points) - 1
+    for i, (start, end) in enumerate(zip(points, points[1:])):
+        t = (i + 0.5) / max(1, segments)
+        width = round((width0 + (width1 - width0) * t) / 2) * 2
+        d = step_path([start, end])
+        out.append(
+            f'<path d="{d}" fill="none" stroke="{pal["trunk"]}" stroke-width="{width}" stroke-linecap="square" stroke-linejoin="miter"/>'
+        )
+        if width >= 18:
+            out.append(
+                f'<path d="{d}" fill="none" stroke="{pal["trunk_light"]}" stroke-width="5" stroke-linecap="square" opacity=".45" transform="translate(-2,-3)"/>'
+            )
+            out.append(
+                f'<path d="{d}" fill="none" stroke="{pal["trunk_dark"]}" stroke-width="4" stroke-linecap="square" opacity=".4" transform="translate(2,3)"/>'
+            )
+        if season == "winter":
+            out.append(
+                f'<path d="{d}" fill="none" stroke="#ffffff" stroke-width="{max(4, width // 3)}" stroke-linecap="square" opacity=".95" transform="translate(0,-6)"/>'
+            )
+    return "".join(out)
+
+
+def draw_branches(season, pal, back=True):
+    source = BRANCHES if back else FRONT_BRANCHES
+    out = []
+    for branch in source:
+        if back:
+            points, w0, w1, _ = branch
+        else:
+            points, w0, w1 = branch
+        out.append(draw_branch(points, w0, w1, pal, season))
+    return "".join(out)
 
 
 def trunk_polygon(rows):
@@ -476,123 +774,147 @@ def trunk_polygon(rows):
     return d
 
 
-def draw_trunk(pal, season):
+def draw_roots(season, pal):
+    paths = [
+        ([(320, 760), (278, 772), (234, 784), (188, 786), (142, 780)], 28),
+        ([(320, 760), (362, 772), (408, 784), (454, 786), (498, 778)], 26),
+        ([(282, 768), (258, 786), (238, 796)], 20),
+        ([(356, 768), (380, 786), (398, 796)], 20),
+        ([(238, 780), (218, 792), (198, 798)], 14),
+        ([(430, 780), (450, 792), (468, 798)], 14),
+    ]
+    out = []
+    for pts, width in paths:
+        out.append(
+            f'<path d="{step_path(pts)}" fill="none" stroke="{pal["trunk"]}" stroke-width="{width}" stroke-linecap="square" stroke-linejoin="miter"/>'
+        )
+        out.append(
+            f'<path d="{step_path(pts)}" fill="none" stroke="{pal["trunk_light"]}" stroke-width="5" stroke-linecap="square" opacity=".45" transform="translate(-2,-4)"/>'
+        )
+        if season == "winter":
+            out.append(
+                f'<path d="{step_path(pts)}" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="square" opacity=".95" transform="translate(0,-8)"/>'
+            )
+    return "".join(out)
+
+
+def draw_trunk(season, pal):
     out = [f'<path d="{trunk_polygon(TRUNK_ROWS)}" fill="{pal["trunk"]}"/>']
-    # vertical highlights and shadows, following the taper
     for i, (y, left, right) in enumerate(TRUNK_ROWS):
-        out.append(R(left, y, 10, 20, pal["trunk_light"], 'opacity=".9"'))
-        out.append(R(right - 10, y, 10, 20, pal["trunk_dark"], 'opacity=".9"'))
+        out.append(R(left, y, 16, 20, pal["trunk_light"], 'opacity=".9"'))
+        out.append(R(right - 16, y, 16, 20, pal["trunk_dark"], 'opacity=".9"'))
         if i % 2 == 0:
-            x = left + 20 + int(hash01(i, 1, 601) * 3) * 10
-            if x < right - 20:
+            x = left + 28 + int(hash01(i, 1, 601) * 4) * 10
+            if x < right - 34:
                 out.append(R(x, y, 4, 20, pal["trunk_dark"], 'opacity=".55"'))
         if i % 3 == 0:
-            x = left + 30 + int(hash01(i, 2, 602) * 2) * 10
-            if x < right - 20:
-                out.append(R(x, y, 4, 20, pal["trunk_light"], 'opacity=".45"'))
-    # knots
-    for kx, ky in [(310, 600), (335, 550), (325, 480), (340, 640)]:
-        out.append(R(kx, ky, 10, 10, pal["trunk_dark"], 'opacity=".8"'))
-        out.append(R(kx + 2, ky + 2, 6, 6, pal["trunk"], 'opacity=".8"'))
-    # roots
-    root_paths = [
-        ([(330, 680), (300, 690), (270, 700), (240, 700), (210, 690)], 24),
-        ([(330, 680), (360, 690), (390, 700), (420, 700), (450, 690)], 24),
-        ([(300, 680), (290, 700), (280, 710)], 18),
-        ([(360, 680), (370, 700), (380, 710)], 18),
-    ]
-    for pts, w in root_paths:
-        out.append(f'<path d="{step_path(pts)}" fill="none" stroke="{pal["trunk"]}" stroke-width="{w}" stroke-linecap="square" stroke-linejoin="miter"/>')
-        out.append(f'<path d="{step_path(pts)}" fill="none" stroke="{pal["trunk_light"]}" stroke-width="6" stroke-linecap="square" opacity=".55" transform="translate(-2,-3)"/>')
+            x = left + 38 + int(hash01(i, 2, 602) * 3) * 10
+            if x < right - 30:
+                out.append(R(x, y, 4, 20, pal["trunk_light"], 'opacity=".4"'))
+    for kx, ky in [(306, 590), (330, 528), (288, 664), (336, 706)]:
+        out.append(R(kx, ky, 12, 12, pal["trunk_dark"], 'opacity=".8"'))
+        out.append(R(kx + 2, ky + 2, 8, 8, pal["trunk"], 'opacity=".8"'))
+    if season != "winter":
+        for i in range(18):
+            x = 218 + int(hash01(i, 3, 603) * 14) * 10
+            y = 620 + int(hash01(i, 4, 604) * 13) * 10
+            if not (250 < x < 390):
+                continue
+            color = pal["grass_light"] if hash01(i, 5, 605) > 0.5 else pal["grass_dark"]
+            out.append(R(x, y, 6 + (i % 2) * 4, 6, color, 'opacity=".4"'))
     if season == "winter":
-        for pts, w in root_paths:
-            out.append(f'<path d="{step_path(pts)}" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="square" opacity=".95" transform="translate(0,-8)"/>')
+        for y, left, right in TRUNK_ROWS[::3]:
+            out.append(R(left + 2, y, 6, 20, "#ffffff", 'opacity=".8"'))
     return "".join(out)
 
 
-def draw_branches(pal, season, only_swing=False):
+def canopy_cells(season):
+    cells = {}
+    for y in range(70, 505, 10):
+        for x in range(0, 735, 10):
+            px, py = x + 5, y + 5
+            best = 99.0
+            closest = 0
+            for index, (cx, cy, rx, ry, tint) in enumerate(CANOPY_CLUMPS):
+                v = ((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2
+                if v < best:
+                    best = v
+                    closest = index
+            if best > 1:
+                continue
+            if best > 0.9 and hash01(x, y, 611) > 0.5:
+                continue
+            if best > 0.72 and hash01(x, y, 612) > 0.86:
+                continue
+            if 0.55 < best < 0.94 and hash01(x, y, 613) < 0.012:
+                continue
+            cells[(x, y)] = closest
+    return cells
+
+
+def canopy(season, pal):
+    if season == "winter":
+        return ""
+    cells = canopy_cells(season)
+    tint_strength = {"summer": 0.18, "monsoon": 0.22, "autumn": 0.95, "spring": 0.42}[season]
+    colored = {}
+    for (x, y), closest in cells.items():
+        tint = CANOPY_CLUMPS[closest][4]
+        light = (
+            0.5 * (1 - (y - 70) / 440)
+            + 0.3 * ((x - 30) / 700)
+            + 0.16 * (hash01(x, y, 614) - 0.5)
+            + 0.1 * (hash01(x // 50, y // 50, 615) - 0.5)
+            - (0.16 if y > 425 else 0)
+        )
+        if light < 0.24:
+            index = 0
+        elif light < 0.44:
+            index = 1
+        elif light < 0.66:
+            index = 2
+        elif light < 0.84:
+            index = 3
+        else:
+            index = 4
+        index = max(0, min(4, index + round(tint * tint_strength)))
+        colored[(x, y)] = pal["canopy"][index]
     out = []
-    for pts, width in BRANCHES:
-        is_swing = pts[1] == (360, 480)
-        if only_swing != is_swing:
-            continue
-        out.append(f'<path d="{step_path(pts)}" fill="none" stroke="{pal["trunk"]}" stroke-width="{width}" stroke-linecap="square" stroke-linejoin="miter"/>')
-        if width >= 18:
-            out.append(f'<path d="{step_path(pts)}" fill="none" stroke="{pal["trunk_light"]}" stroke-width="6" stroke-linecap="square" opacity=".45" transform="translate(-2,-2)"/>')
-        if season == "winter":
-            out.append(f'<path d="{step_path(pts)}" fill="none" stroke="#ffffff" stroke-width="{max(5, width // 3)}" stroke-linecap="square" opacity=".95" transform="translate(0,-7)"/>')
-        if season == "spring" and width <= 18:
-            for (x, y) in pts:
-                if hash01(x, y, 91) < 0.28:
-                    out.append(R(x - 3, y - 3, 6, 6, "#3f8f4f", 'opacity=".7"'))
-    return "".join(out)
+    for color in pal["canopy"]:
+        cs = {cell for cell, cc in colored.items() if cc == color}
+        for x, y, w, h in merge_runs(cs):
+            out.append(R(x, y, w, h, color))
+    sparkle = []
+    for x, y in sorted(cells):
+        if hash01(x, y, 616) < 0.035:
+            sparkle.append(R(x + 2, y, 6, 4, pal["canopy"][4], 'opacity=".55"'))
+    out.append("".join(sparkle))
+    if season == "spring":
+        blossoms = []
+        for (x, y) in cells:
+            if hash01(x, y, 617) < 0.05:
+                blossoms.append(R(x + 2, y - 2, 6, 6, "#fff0f6", 'opacity=".9"'))
+        out.append("".join(blossoms))
+    if season == "autumn":
+        fringe = []
+        for i in range(30):
+            x = 40 + int(hash01(i, 7, 618) * 60) * 10
+            y = 420 + int(hash01(i, 8, 619) * 9) * 10
+            fringe.append(R(x, y, 10, 6, pal["canopy"][i % 4]))
+        out.append("".join(fringe))
+    return f'<g class="canopy-sway">{"".join(out)}</g>'
 
 
 def draw_tree(season, pal):
-    back = draw_branches(pal, season, only_swing=False) + draw_trunk(pal, season)
-    over = draw_branches(pal, season, only_swing=True)
+    back = draw_roots(season, pal) + draw_branches(season, pal, back=True) + draw_trunk(season, pal)
+    over = draw_branches(season, pal, back=False)
     return back, over
 
 
-def draw_pond(season, pal):
-    out = []
-    # shore
-    for y, x1, x2 in POND_ROWS:
-        out.append(R(x1 - 12, y - 12, (x2 - x1) + 24, 44, pal["shore"]))
-    # water rows
-    for i, (y, x1, x2) in enumerate(POND_ROWS):
-        color = pal["water"] if i % 2 == 0 else pal["water_deep"]
-        if i == 0:
-            color = pal["water_light"]
-        out.append(R(x1, y, x2 - x1, 20, color))
-    out.append(R(390, 770, 380, 10, pal["water_deep"], 'opacity=".55"'))
-    # water shimmer dashes
-    shimmer = []
-    for i, (y, x1, x2) in enumerate(POND_ROWS[1:8]):
-        for j in range(3):
-            h = hash01(i, j, 101)
-            if h < 0.68:
-                continue
-            w = 20 + int(hash01(i, j, 102) * 4) * 10
-            x = x1 + 20 + int(hash01(i, j, 103) * max(1, (x2 - x1 - w - 40)) / 10) * 10
-            shimmer.append(
-                R(x, y + 6, w, 6, pal["water_light"], 'opacity=".55" class="water-shimmer"')
-            )
-    out.append(f'<g class="water-shimmer-group">{"".join(shimmer)}</g>')
-    # sun reflection
-    sun_ref = []
-    for i, (y, x1, x2) in enumerate(POND_ROWS[1:8]):
-        w = [40, 30, 50, 20, 40, 30, 20][i % 7]
-        x = 700 - w // 2
-        sun_ref.append(R(x, y + 4, w, 8, pal["water_light"], f'opacity="{0.65 - i * 0.06:.2f}" class="sun-reflect"'))
-    out.append("".join(sun_ref))
-    # tree reflection
-    tree_ref = []
-    for i, (y, x1, x2) in enumerate(POND_ROWS[3:8]):
-        w = [70, 90, 80, 60, 40][i]
-        tree_ref.append(R(410, y + 4, w, 8, pal["canopy"][1], f'opacity="{0.3 - i * 0.03:.2f}"'))
-    out.append("".join(tree_ref))
-    # lily pads
-    if season != "winter":
-        pads = [(540, 690, 40, 10), (600, 720, 50, 10), (660, 680, 30, 10)]
-        for x, y, w, h in pads:
-            out.append(R(x, y, w, h, pal["lily"]))
-            out.append(R(x + 10, y - 10, 10, 10, pal["lily"]))
-            out.append(R(x + 20, y - 10, 10, 10, pal["lily"]))
-            out.append(R(x + 20, y - 20, 10, 10, pal["lily_flower"]))
-    else:
-        out.append(R(470, 650, 80, 4, pal["water_light"], 'opacity=".8"'))
-        out.append(R(540, 654, 4, 40, pal["water_light"], 'opacity=".8"'))
-        out.append(R(620, 700, 90, 4, pal["water_light"], 'opacity=".7"'))
-        out.append(R(700, 704, 4, 30, pal["water_light"], 'opacity=".7"'))
-        out.append(R(500, 730, 50, 4, pal["water_light"], 'opacity=".6"'))
-    return "".join(out)
-
-
-def flower(x, y, pal, color):
+def flower(x, y, pal, color, size=10):
     return (
-        R(x + 4, y + 10, 2, 12, pal["grass_dark"])
-        + R(x, y, 10, 10, color)
+        R(x + size // 2, y + size, 2, 10, pal["grass_dark"])
+        + R(x, y, size, size, color)
         + R(x + 3, y + 3, 4, 4, "#fff6d8")
     )
 
@@ -606,671 +928,146 @@ def mushroom(x, y, pal):
     )
 
 
-def rock(x, y, pal):
+def rock(x, y, pal, scale=1.0):
     return (
-        R(x, y + 6, 30, 14, pal["rock_dark"])
-        + R(x + 4, y, 22, 10, pal["rock"])
-        + R(x + 8, y + 2, 8, 4, "#ffffff", 'opacity=".25"')
+        R(x, y + 6, 30 * scale, 14 * scale, pal["rock_dark"])
+        + R(x + 4, y, 22 * scale, 10 * scale, pal["rock"])
+        + R(x + 8, y + 2, 8 * scale, 4 * scale, "#ffffff", 'opacity=".25"')
     )
 
 
-def draw_bush(cx, cy, pal, season, snow=False):
+def draw_bush(cx, cy, pal, season, scale=1.0):
     cells = []
-    for gy in range(cy - 40, cy + 20, 20):
-        for gx in range(cx - 60, cx + 60, 20):
-            v = ((gx + 10 - cx) / 70) ** 2 + ((gy + 10 - cy) / 45) ** 2
-            if v <= 1 and hash01(gx, gy, 701) > 0.18:
-                cells.append((gx, gy))
+    for gy in range(int(cy - 40 * scale), int(cy + 20 * scale), 10):
+        for gx in range(int(cx - 60 * scale), int(cx + 60 * scale), 10):
+            v = ((gx + 5 - cx) / (65 * scale)) ** 2 + ((gy + 5 - cy) / (42 * scale)) ** 2
+            if v <= 1 and hash01(gx, gy, 701) > 0.2:
+                cells.append((gx, gy, v))
     out = []
     colors = pal["canopy"] if season != "winter" else ["#dfeef7", "#eef6fb", "#ffffff", "#ffffff", "#ffffff"]
-    for x, y in cells:
-        idx = min(4, max(0, int((y - (cy - 40)) / 60 * 4)))
-        out.append(R(x, y, 20, 20, colors[idx]))
-    if snow or season == "winter":
-        for x, y in cells:
-            if hash01(x, y, 702) < 0.5:
-                out.append(R(x, y, 20, 6, "#ffffff", 'opacity=".9"'))
-    if season in ("spring", "summer"):
-        for i, (x, y) in enumerate([(cx - 40, cy - 20), (cx, cy - 30), (cx + 30, cy - 10)]):
-            out.append(R(x, y, 8, 8, pal["flower"][i % len(pal["flower"])]))
-    return "".join(out)
-
-
-def draw_pine(x, y, pal, snow=False):
-    c = pal["pine"]
-    out = [
-        R(x + 8, y + 30, 4, 10, pal["trunk_dark"]),
-        R(x + 8, y, 8, 10, c),
-        R(x + 4, y + 10, 16, 10, c),
-        R(x, y + 20, 24, 10, c),
-        R(x + 4, y + 30, 16, 6, c),
-    ]
-    if snow:
-        out += [
-            R(x + 8, y, 8, 4, "#ffffff", 'opacity=".95"'),
-            R(x + 4, y + 10, 16, 4, "#ffffff", 'opacity=".95"'),
-            R(x, y + 20, 24, 4, "#ffffff", 'opacity=".95"'),
-        ]
+    for gx, gy, v in cells:
+        index = min(4, int(max(0.0, 0.45 - v * 0.35 + (cy - gy) / (90 * scale)) * 4))
+        out.append(R(gx, gy, 10, 10, colors[index]))
+    if season in ("summer", "spring"):
+        for i in range(3):
+            x = cx - 30 + i * 26
+            out.append(flower(x, cy - 18, pal, pal["flower"][i % len(pal["flower"])], 8))
     return "".join(out)
 
 
 def draw_dock(season, pal):
+    x, y, w = 398, 700, 160
     out = [
-        R(392, 714, 126, 8, "#8a5a2b"),
-        R(392, 722, 126, 8, "#6b4a2f"),
-        R(392, 730, 126, 4, "#4a3020"),
-        R(400, 722, 8, 30, "#4a3020"),
-        R(500, 722, 8, 30, "#4a3020"),
-        R(400, 714, 8, 8, "#b07a3e"),
-        R(500, 714, 8, 8, "#b07a3e"),
+        R(x, y, w, 8, "#8a5a2b"),
+        R(x, y + 8, w, 8, "#6b4a2f"),
+        R(x, y + 16, w, 4, "#4a3020"),
+        R(x + 10, y + 16, 6, 34, "#4a3020"),
+        R(x + w - 16, y + 16, 6, 34, "#4a3020"),
+        R(x + 10, y, 6, 8, "#b07a3e"),
+        R(x + w - 16, y, 6, 8, "#b07a3e"),
     ]
+    for i in range(7):
+        out.append(R(x + 8 + i * 22, y + 2, 2, 6, "#b07a3e", 'opacity=".7"'))
     if season == "winter":
-        out.append(R(392, 710, 126, 5, "#ffffff", 'opacity=".95"'))
-        out.append(R(400, 718, 8, 5, "#ffffff", 'opacity=".9"'))
-        out.append(R(500, 718, 8, 5, "#ffffff", 'opacity=".9"'))
+        out += [
+            R(x, y - 4, w, 5, "#ffffff", 'opacity=".95"'),
+            R(x + 10, y + 4, 6, 5, "#ffffff", 'opacity=".9"'),
+            R(x + w - 16, y + 4, 6, 5, "#ffffff", 'opacity=".9"'),
+        ]
     return "".join(out)
 
 
-def draw_land(season, pal, with_details=True):
-    top = []
-    for x in range(40, 921, 20):
-        y = 575 + 12 * math.sin(x / 90) + 6 * math.sin(x / 37 + 1)
-        top.append((x, int(round(y / 10) * 10)))
-    d = step_polygon(top, 800)
-    out = [f'<path d="{d}" fill="{pal["grass"]}"/>']
-    out.append(f'<path d="{step_line(top)}" fill="none" stroke="{pal["grass_light"]}" stroke-width="12" stroke-linecap="butt" stroke-linejoin="miter" opacity=".9"/>')
-    out.append(R(40, 742, 880, 58, pal["soil"]))
-    out.append(R(40, 742, 880, 8, pal["soil_dark"], 'opacity=".5"'))
-    if with_details:
-        # mound under the tree
-        out.append(R(230, 662, 200, 18, pal["grass_light"], 'opacity=".35"'))
-        out.append(R(260, 680, 140, 10, pal["grass_light"], 'opacity=".25"'))
-    # grass texture
-    tex = []
-    for i in range(110):
-        x = 60 + int(hash01(i, 1, 201) * 84) * 10
-        y = 580 + int(hash01(i, 2, 202) * 16) * 10
-        if y > 735 or in_pond(x, y):
-            continue
-        c = pal["grass_light"] if hash01(i, 3, 203) > 0.5 else pal["grass_dark"]
-        w = 10 if hash01(i, 4, 204) > 0.5 else 20
-        tex.append(R(x, y, w, 10, c, 'opacity=".45"'))
-    out.append("".join(tex))
-    if with_details:
-        # bushes behind the tree and on the right bank
-        out.append(draw_bush(170, 650, pal, season))
-        out.append(draw_bush(790, 655, pal, season))
-        # pines on the hills
-        for x, y in [(120, 505), (200, 515), (700, 505), (800, 520)]:
-            out.append(draw_pine(x, y, pal, snow=(season == "winter")))
-        # ground details
-        out.append(draw_ground_details(season, pal))
-    return "".join(out)
-
-
-def draw_ground_details(season, pal):
+def draw_details(season, pal):
     out = []
     spots = [
-        (110, 700), (180, 730), (240, 690), (90, 640), (160, 620),
-        (780, 640), (830, 700), (720, 740), (860, 600), (680, 760),
-        (460, 740), (420, 700), (520, 760), (560, 620), (620, 640),
+        (92, 690), (170, 726), (248, 690), (70, 640), (150, 612),
+        (824, 646), (866, 716), (712, 748), (884, 612), (560, 590),
+        (470, 742), (438, 704), (512, 764), (588, 616), (640, 646),
     ]
     for i, (x, y) in enumerate(spots):
         if in_pond(x, y):
             continue
         if season == "winter":
-            out.append(R(x, y, 20, 8, "#ffffff", 'opacity=".85"'))
+            out.append(R(x, y, 20, 6, "#ffffff", 'opacity=".75"'))
             if i % 3 == 0:
-                out.append(rock(x, y - 10, pal))
+                out.append(rock(x, y - 10, pal, 0.7))
             continue
         if i % 4 == 0:
-            out.append(rock(x, y, pal))
+            out.append(rock(x, y, pal, 0.8))
         elif i % 4 == 1:
             out.append(mushroom(x, y - 10, pal))
         else:
-            color = pal["flower"][i % len(pal["flower"])]
-            out.append(flower(x, y, pal, color))
-    # reeds at the pond edge
-    reeds = [(380, 600), (390, 650), (760, 600), (770, 650), (430, 760), (650, 600)]
+            out.append(flower(x, y, pal, pal["flower"][i % len(pal["flower"])]))
+    out.append(draw_bush(132, 610, pal, season, 0.9))
+    out.append(draw_bush(858, 606, pal, season, 0.8))
+    out.append(draw_bush(56, 560, pal, season, 0.6))
+    # Reeds around the pond.
+    reeds = [(534, 640), (512, 688), (900, 648), (922, 706), (500, 744), (872, 780), (630, 608)]
     for i, (x, y) in enumerate(reeds):
-        h = 30 + (i % 3) * 10
+        h = 34 + (i % 3) * 12
         out.append(R(x, y - h, 4, h, pal["reed"], 'opacity=".85"'))
         out.append(R(x + 2, y - h, 2, 8, pal["grass_light"], 'opacity=".7"'))
         if season == "winter":
             out.append(R(x - 1, y - h - 4, 8, 4, "#ffffff", 'opacity=".9"'))
-    return "".join(out)
-
-
-def draw_birds(season, pal):
-    if season not in ("summer", "spring", "autumn"):
-        return ""
-    birds = [(610, 255), (650, 235), (690, 260)]
-    out = []
-    for i, (x, y) in enumerate(birds):
-        out.append(
-            f'<g class="bird" style="animation-duration:{4 + i}s;animation-delay:-{i * 0.7}s">'
-            + R(x, y, 10, 4, pal["bird"])
-            + R(x + 10, y - 6, 10, 4, pal["bird"])
-            + R(x + 20, y, 10, 4, pal["bird"])
-            + "</g>"
-        )
-    return "".join(out)
-
-
-def draw_stars(season):
-    if season != "winter":
-        return ""
-    out = []
-    for i in range(12):
-        x = 100 + int(hash01(i, 5, 301) * 70) * 10
-        y = 90 + int(hash01(i, 6, 302) * 22) * 10
-        r = 2 if i % 3 else 3
-        out.append(
-            f'<circle class="star" cx="{x}" cy="{y}" r="{r}" fill="#ffffff" opacity=".7" style="animation-duration:{3 + i % 4}s;animation-delay:-{i * 0.4}s"/>'
-        )
-    return "".join(out)
-
-
-def draw_sky(season, pal):
-    bands = pal["sky"]
-    out = [f'<rect x="40" y="60" width="880" height="740" fill="{bands[0]}"/>']
-    heights = [110, 120, 120, 110, 120]
-    y = 60
-    for i, h in enumerate(heights):
-        color = bands[min(i, len(bands) - 1)]
-        out.append(R(40, y, 880, h, color))
-        if i < len(heights) - 1:
-            next_color = bands[min(i + 1, len(bands) - 1)]
-            for j in range(0, 880, 20):
-                if hash01(j, i, 401) > 0.55:
-                    out.append(R(40 + j, y + h - 10, 20, 10, next_color))
-                if hash01(j, i, 402) > 0.72:
-                    out.append(R(40 + j, y + h, 20, 10, color))
-        y += h
-    return "".join(out)
-
-
-def draw_sun(season, pal):
-    out = [
-        f'<circle cx="700" cy="190" r="120" fill="{pal["sun_glow"]}" opacity=".2" filter="url(#softGlow)" class="sun-glow"/>',
-        f'<circle cx="700" cy="190" r="70" fill="{pal["sun_glow"]}" opacity=".2" filter="url(#softGlow)"/>',
-    ]
-    out.append(pixel_circle(700, 190, 55, pal["sun"], cell=10))
-    if season == "winter":
-        for x, y in [(686, 170), (714, 184), (696, 206), (722, 208)]:
-            out.append(R(x, y, 8, 8, "#bcd3e2", 'opacity=".55"'))
-    return "".join(out)
-
-
-def draw_hills(season, pal):
-    far = FAR_POINTS
-    mid = MID_POINTS
-    near = NEAR_POINTS
-    out = [
-        f'<path d="{step_polygon(far, 640)}" fill="{pal["hill_far"]}"/>',
-        f'<path d="{step_line(far)}" fill="none" stroke="{pal["hill_far_rim"]}" stroke-width="10" stroke-linejoin="miter" opacity=".75"/>',
-        f'<path d="{step_polygon(mid, 660)}" fill="{pal["hill_mid"]}"/>',
-        f'<path d="{step_line(mid)}" fill="none" stroke="{pal["hill_mid_rim"]}" stroke-width="10" stroke-linejoin="miter" opacity=".75"/>',
-        f'<path d="{step_polygon(near, 680)}" fill="{pal["hill_near"]}"/>',
-        f'<path d="{step_line(near)}" fill="none" stroke="{pal["hill_near_rim"]}" stroke-width="10" stroke-linejoin="miter" opacity=".75"/>',
-    ]
-    return "".join(out)
-
-
-def draw_swing(season, pal):
-    out = [
-        R(516, 424, 4, 192, "#3b2a1b"),
-        R(556, 414, 4, 202, "#3b2a1b"),
-        R(516, 424, 2, 192, "#6b4a2f", 'opacity=".8"'),
-        R(556, 414, 2, 202, "#6b4a2f", 'opacity=".8"'),
-        R(500, 616, 80, 12, "#8a5a2b"),
-        R(500, 616, 80, 4, "#b07a3e"),
-        R(500, 624, 80, 4, "#5f3a1b"),
-        R(512, 418, 12, 10, "#4a3020"),
-        R(552, 408, 12, 10, "#4a3020"),
-    ]
-    return f'<g class="swing">{"".join(out)}</g>'
-
-
-def draw_swing_snow():
-    return (
-        '<g class="s-winter swing-snow">'
-        + R(500, 612, 80, 5, "#ffffff", 'opacity=".95"')
-        + R(516, 418, 4, 8, "#ffffff", 'opacity=".9"')
-        + R(556, 408, 4, 8, "#ffffff", 'opacity=".9"')
-        + "</g>"
-    )
-
-
-def draw_weather(season, pal):
-    if season == "summer":
-        out = []
-        for i in range(14):
-            x = 120 + int(hash01(i, 7, 501) * 70) * 10
-            y = 400 + int(hash01(i, 8, 502) * 22) * 10
-            out.append(
-                f'<circle class="firefly" cx="{x}" cy="{y}" r="{2 + i % 3}" fill="#fff1a8" style="animation-duration:{3 + i % 4}s;animation-delay:-{i * 0.6}s"/>'
-            )
-        return "".join(out)
-    if season == "monsoon":
-        out = []
-        for i in range(42):
-            x = 80 + int(hash01(i, 9, 511) * 80) * 10
-            y = 90 + int(hash01(i, 10, 512) * 60) * 10
-            length = 20 + (i % 4) * 10
-            out.append(
-                f'<rect class="rain" x="{x}" y="{y}" width="3" height="{length}" fill="#c8e8f2" opacity=".55" style="animation-duration:{1.1 + (i % 5) * 0.12:.2f}s;animation-delay:-{i * 0.13:.2f}s"/>'
-            )
-        for i, (x, y) in enumerate([(500, 660), (600, 700), (700, 680), (550, 730), (640, 640)]):
-            out.append(
-                f'<circle cx="{x}" cy="{y}" r="4" fill="none" stroke="#c8e8f2" stroke-width="2" opacity="0">'
-                f'<animate attributeName="r" values="4;28" dur="2.4s" begin="{i * 0.6}s" repeatCount="indefinite"/>'
-                f'<animate attributeName="opacity" values=".55;0" dur="2.4s" begin="{i * 0.6}s" repeatCount="indefinite"/>'
-                f"</circle>"
-            )
-        return "".join(out)
     if season == "autumn":
-        out = []
-        colors = ["#d97b2b", "#f2b23e", "#b3541e", "#ffd166"]
-        for i in range(22):
-            x = 120 + int(hash01(i, 11, 521) * 72) * 10
-            y = 120 + int(hash01(i, 12, 522) * 30) * 10
-            c = colors[i % len(colors)]
-            out.append(
-                f'<rect class="leaf" x="{x}" y="{y}" width="10" height="10" fill="{c}" style="animation-duration:{5 + (i % 5):.1f}s;animation-delay:-{i * 0.7:.1f}s"/>'
-            )
-        return "".join(out)
-    if season == "winter":
-        out = []
-        for i in range(44):
-            x = 80 + int(hash01(i, 13, 531) * 80) * 10
-            y = 80 + int(hash01(i, 14, 532) * 50) * 10
-            r = 2 + (i % 3)
-            out.append(
-                f'<circle class="snow" cx="{x}" cy="{y}" r="{r}" fill="#ffffff" opacity=".85" style="animation-duration:{6 + (i % 5):.1f}s;animation-delay:-{i * 0.45:.2f}s"/>'
-            )
-        return "".join(out)
+        for i in range(16):
+            x = 80 + int(hash01(i, 9, 621) * 72) * 10
+            y = 620 + int(hash01(i, 10, 622) * 14) * 10
+            if in_pond(x, y):
+                continue
+            out.append(R(x, y, 10, 6, pal["canopy"][i % 4], 'opacity=".85"'))
     if season == "spring":
-        out = []
-        colors = ["#ffd1e3", "#f49ac1", "#ffffff", "#ff9ec4"]
-        for i in range(28):
-            x = 100 + int(hash01(i, 15, 541) * 74) * 10
-            y = 110 + int(hash01(i, 16, 542) * 34) * 10
-            c = colors[i % len(colors)]
-            out.append(
-                f'<rect class="petal" x="{x}" y="{y}" width="8" height="8" fill="{c}" style="animation-duration:{6 + (i % 5):.1f}s;animation-delay:-{i * 0.55:.2f}s"/>'
-            )
-        return "".join(out)
-    return ""
+        for i in range(18):
+            x = 40 + int(hash01(i, 11, 623) * 88) * 10
+            y = 360 + int(hash01(i, 12, 624) * 20) * 10
+            out.append(R(x, y, 6, 6, "#fff0f6", 'opacity=".85"'))
+    return "".join(out)
+
+
+def draw_foreground(season, pal):
+    out = []
+    blades = []
+    for i in range(72):
+        x = int(hash01(i, 13, 631) * 30) * 10
+        if x > 260:
+            continue
+        base_y = 800 - int(hash01(i, 14, 632) * 5) * 10
+        h = 30 + int(hash01(i, 15, 633) * 5) * 10
+        w = 3 if i % 3 else 5
+        color = pal["grass_dark"] if i % 4 else pal["grass"]
+        out.append(R(x, base_y - h, w, h, color, 'opacity=".9"'))
+        if i % 5 == 0:
+            out.append(R(x + w, base_y - h + 10, 3, 8, color, 'opacity=".7"'))
+    for i in range(30):
+        x = 700 + int(hash01(i, 16, 634) * 26) * 10
+        base_y = 810
+        h = 24 + int(hash01(i, 17, 635) * 4) * 10
+        color = pal["reed"] if season != "winter" else pal["grass_dark"]
+        out.append(R(x, base_y - h, 4, h, color, 'opacity=".85"'))
+    if season == "winter":
+        for i in range(24):
+            x = int(hash01(i, 18, 636) * 94) * 10
+            y = 720 + int(hash01(i, 19, 637) * 7) * 10
+            out.append(R(x, y, 16, 4, "#ffffff", 'opacity=".7"'))
+    return "".join(out)
 
 
 def build_season_layer(season, pal, with_tree=True, with_details=True):
     parts = [
         draw_sky(season, pal),
-        draw_sun(season, pal),
+        draw_aurora(season, pal),
         draw_stars(season),
-        cloud(170, 110, 1.1, pal["cloud"], 48, -8),
-        cloud(520, 95, 0.95, pal["cloud"], 56, -26),
-        cloud(370, 195, 0.7, pal["cloud"], 42, -14),
-        draw_birds(season, pal),
-        draw_hills(season, pal),
-        draw_land(season, pal, with_details=with_details),
+        draw_sun(season, pal),
+        draw_ridges(season, pal),
+        draw_land(season, pal),
         draw_pond(season, pal),
     ]
     if with_tree:
         back, over = draw_tree(season, pal)
-        parts.append(back)
-        parts.append(canopy(season, pal))
-        parts.append(over)
-        parts.append(draw_dock(season, pal))
-    if with_tree and season == "spring":
-        details = []
-        for i in range(22):
-            x = 120 + int(hash01(i, 17, 551) * 44) * 10
-            y = 170 + int(hash01(i, 18, 552) * 25) * 10
-            details.append(R(x, y, 6, 6, "#fff0f6", 'opacity=".9"'))
-        parts.append("".join(details))
-    if with_details and season == "autumn":
-        details = []
-        for i in range(12):
-            x = 180 + int(hash01(i, 19, 561) * 34) * 10
-            y = 660 + int(hash01(i, 20, 562) * 8) * 10
-            if in_pond(x, y):
-                continue
-            details.append(R(x, y, 10, 6, pal["canopy"][2], 'opacity=".9"'))
-        parts.append("".join(details))
+        parts.extend([back, canopy(season, pal), over, draw_dock(season, pal)])
+    if with_details:
+        parts.append(draw_details(season, pal))
+    parts.append(draw_foreground(season, pal))
     return f'<g class="season s-{season}">{"".join(parts)}</g>'
 
 
-AMBIENT_CSS = """
-    .cloud { animation: cloudDrift 44s ease-in-out infinite alternate; }
-    @keyframes cloudDrift { from { transform: translateX(-14px); } to { transform: translateX(22px); } }
-    .sun-glow { animation: sunPulse 6s ease-in-out infinite; }
-    @keyframes sunPulse { 0%, 100% { opacity: .12; } 50% { opacity: .28; } }
-    .water-shimmer { animation: shimmer 7s ease-in-out infinite alternate; }
-    @keyframes shimmer { from { transform: translateX(-8px); opacity: .35; } to { transform: translateX(10px); opacity: .7; } }
-    .sun-reflect { animation: reflect 5s ease-in-out infinite; }
-    @keyframes reflect { 0%, 100% { opacity: .25; } 50% { opacity: .7; } }
-    .canopy-sway { animation: canopySway 9s ease-in-out infinite alternate; transform-origin: 330px 430px; }
-    @keyframes canopySway { from { transform: translateX(-3px) rotate(-0.35deg); } to { transform: translateX(4px) rotate(0.35deg); } }
-    .swing { animation: swingSway 5.2s ease-in-out infinite; transform-origin: 536px 420px; }
-    @keyframes swingSway { 0%, 100% { transform: rotate(-3.2deg); } 50% { transform: rotate(3.2deg); } }
-    .bird { animation: birdFloat 4.5s ease-in-out infinite alternate; }
-    @keyframes birdFloat { from { transform: translateY(0); } to { transform: translateY(-8px); } }
-    .star { animation: twinkle 4s ease-in-out infinite; }
-    @keyframes twinkle { 0%, 100% { opacity: .25; } 50% { opacity: .9; } }
-    .firefly { animation: fireflyFloat 4s ease-in-out infinite; }
-    @keyframes fireflyFloat { 0%, 100% { transform: translate(0, 0); opacity: .15; } 50% { transform: translate(8px, -12px); opacity: 1; } }
-    .rain { animation: rainfall 1.2s linear infinite; }
-    @keyframes rainfall { from { transform: translateY(-90px); } to { transform: translateY(780px); } }
-    .snow { animation: snowFall 8s linear infinite; }
-    @keyframes snowFall { 0% { transform: translate(0, -80px); } 100% { transform: translate(24px, 800px); } }
-    .leaf { animation: leafFall 6s linear infinite; transform-box: fill-box; transform-origin: center; }
-    @keyframes leafFall {
-      0% { transform: translate(0, -80px) rotate(0deg); opacity: 0; }
-      8% { opacity: .95; }
-      50% { transform: translate(34px, 380px) rotate(180deg); opacity: .95; }
-      100% { transform: translate(-8px, 800px) rotate(360deg); opacity: 0; }
-    }
-    .petal { animation: petalFall 7s linear infinite; transform-box: fill-box; transform-origin: center; }
-    @keyframes petalFall {
-      0% { transform: translate(0, -70px) rotate(0deg); opacity: 0; }
-      10% { opacity: .95; }
-      50% { transform: translate(-26px, 360px) rotate(160deg); opacity: .95; }
-      100% { transform: translate(20px, 800px) rotate(320deg); opacity: 0; }
-    }
-"""
-
-
-def fmt_pct(value):
-    text = f"{value:.3f}".rstrip("0").rstrip(".")
-    return text + "%"
-
-
-def build_season_css(seasons):
-    if len(seasons) == 1:
-        return f"    .s-{seasons[0]} {{ opacity: 1; }}"
-    slot = 100 / len(seasons)
-    fade = 100 / (5 * len(seasons))
-    out = []
-    for i, season in enumerate(seasons):
-        if i == 0:
-            stops = [(0, 1), (slot - fade, 1), (slot, 0), (100 - fade, 0), (100, 1)]
-        else:
-            stops = [
-                (0, 0),
-                (i * slot - fade, 0),
-                (i * slot, 1),
-                ((i + 1) * slot - fade, 1),
-                ((i + 1) * slot, 0),
-            ]
-            if (i + 1) * slot < 100 - 1e-9:
-                stops.append((100, 0))
-        keyframe = " ".join(
-            f"{fmt_pct(pct)} {{ opacity: {opacity}; }}" for pct, opacity in stops
-        )
-        name = "season" + season.capitalize()
-        out.append(
-            f"    .s-{season} {{ animation: {name} {5 * len(seasons)}s linear infinite; }}"
-        )
-        out.append(f"    @keyframes {name} {{ {keyframe} }}")
-    return "\n".join(out)
-
-
-def build_style(seasons, ambient=True, reduced=True):
-    parts = []
-    if ambient:
-        parts.append(AMBIENT_CSS)
-    parts.append(build_season_css(seasons))
-    if reduced:
-        first = seasons[0]
-        others = [s for s in seasons if s != first]
-        lines = [
-            "    @media (prefers-reduced-motion: reduce) {",
-            "      .cloud, .sun-glow, .water-shimmer, .sun-reflect, .canopy-sway, .swing, .bird, .star, .firefly, .rain, .snow, .leaf, .petal { animation: none !important; }",
-            "      .season, .season-label, .season-dot, .weather, .swing-snow { animation: none !important; }",
-            f"      .s-{first} {{ opacity: 1; }}",
-        ]
-        if others:
-            hidden = ", ".join(f".s-{s}" for s in others)
-            lines.append(f"      {hidden} {{ opacity: 0; }}")
-        lines += [
-            "      .weather { display: none; }",
-            "      .swing { transform: rotate(-2deg); }",
-            "      .canopy-sway { transform: none; }",
-            "    }",
-        ]
-        parts.append("\n".join(lines))
-    return "\n".join(parts)
-
-
-def human_list(items):
-    items = list(items)
-    if len(items) == 1:
-        return items[0]
-    if len(items) == 2:
-        return f"{items[0]} and {items[1]}"
-    return ", ".join(items[:-1]) + f", and {items[-1]}"
-
-
-def season_caption(seasons):
-    if len(seasons) == 5:
-        return "ONE TREE · FIVE SEASONS"
-    if len(seasons) == 1:
-        return f"ONE TREE · {seasons[0].upper()}"
-    return f"ONE TREE · {len(seasons)} SEASONS"
-
-
-def build_document(body, style, seasons, labels_html, dots_html, polish, caption):
-    n = len(seasons)
-    if n == 5:
-        title = "One tree, five seasons"
-        aria = "A large hexagonal pixel-art nature scene with a tree, a pond, a wooden swing, and five seasons that crossfade every five seconds."
-        desc = (
-            "A hexagonal pixel-art landscape: a big tree on a grassy bank beside a pond, "
-            "with a wooden swing hanging over the water. Summer fades into winter, then "
-            "monsoon, autumn, and spring, each with its own sky, water, leaves, weather, "
-            "and glowing season label."
-        )
-    elif n == 1:
-        title = f"One tree, {seasons[0]}"
-        aria = f"A large hexagonal pixel-art nature scene with a tree, a pond, a wooden swing, and a {seasons[0]} palette."
-        desc = (
-            "A hexagonal pixel-art landscape: a big tree on a grassy bank beside a pond, "
-            f"with a wooden swing hanging over the water. This version shows {seasons[0]}."
-        )
-    else:
-        title = f"One tree, {n} seasons"
-        aria = f"A large hexagonal pixel-art nature scene with a tree, a pond, a wooden swing, and {n} seasons."
-        desc = (
-            "A hexagonal pixel-art landscape: a big tree on a grassy bank beside a pond, "
-            f"with a wooden swing hanging over the water. This version shows {human_list(seasons)}."
-        )
-
-    if polish:
-        defs = f"""<defs>
-    <clipPath id="hexClip"><path d="{SCENE_CLIP}"/></clipPath>
-    <linearGradient id="hexStroke" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#7ee787"/>
-      <stop offset=".5" stop-color="#56d4dd"/>
-      <stop offset="1" stop-color="#79c0ff"/>
-    </linearGradient>
-    <radialGradient id="cardGlow" cx=".5" cy=".44" r=".62">
-      <stop offset="0" stop-color="#1f5c3a" stop-opacity=".55"/>
-      <stop offset=".55" stop-color="#123a24" stop-opacity=".2"/>
-      <stop offset="1" stop-color="#07110c" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="vignette" cx=".5" cy=".45" r=".7">
-      <stop offset=".45" stop-color="#07110c" stop-opacity="0"/>
-      <stop offset="1" stop-color="#07110c" stop-opacity=".55"/>
-    </radialGradient>
-    <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
-      <feGaussianBlur stdDeviation="18"/>
-    </filter>
-    <filter id="hexGlow" x="-15%" y="-15%" width="130%" height="130%">
-      <feGaussianBlur stdDeviation="10"/>
-    </filter>
-  </defs>"""
-        card_glow = '<rect width="960" height="900" rx="26" fill="url(#cardGlow)"/>'
-        vignette = '<rect x="40" y="60" width="880" height="740" fill="url(#vignette)" pointer-events="none"/>'
-        frame = f"""<path d="{HEX}" fill="none" stroke="#39d353" stroke-width="18" opacity=".22" filter="url(#hexGlow)"/>
-  <path d="{HEX}" fill="none" stroke="url(#hexStroke)" stroke-width="7" stroke-linejoin="round"/>
-  <path d="{HEX}" fill="none" stroke="#d8ffe0" stroke-width="1.2" opacity=".55"/>"""
-        caption_html = (
-            f'<text x="480" y="834" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, \'Liberation Mono\', monospace" font-size="12" letter-spacing="5" fill="#5f7f6b">{caption}</text>'
-            if caption
-            else ""
-        )
-    else:
-        defs = f'<defs><clipPath id="hexClip"><path d="{SCENE_CLIP}"/></clipPath></defs>'
-        card_glow = ""
-        vignette = ""
-        frame = f'<path d="{HEX}" fill="none" stroke="#39d353" stroke-width="7" stroke-linejoin="round"/>'
-        caption_html = ""
-
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="960" height="900" viewBox="0 0 960 900" role="img" aria-label="{aria}">
-  <title>{title}</title>
-  <desc>{desc}</desc>
-  {defs}
-  <style>{style}</style>
-  <rect width="960" height="900" rx="26" fill="#07110c"/>
-  {card_glow}
-  <path d="{HEX}" fill="#0a1810"/>
-  <g clip-path="url(#hexClip)">
-    {body}
-    {vignette}
-  </g>
-  {frame}
-  {caption_html}
-  {labels_html}
-  {dots_html}
-</svg>'''
-
-
-def build_svg(
-    preview=None,
-    seasons=None,
-    with_tree=True,
-    with_details=True,
-    labels=True,
-    ambient=True,
-    reduced=True,
-    polish=True,
-):
-    if preview:
-        if preview not in PALETTES:
-            raise ValueError(f"unknown season: {preview}")
-        seasons = [preview]
-        labels = True
-        reduced = False
-        static_dot_seasons = SEASONS
-    else:
-        seasons = list(seasons or SEASONS)
-        if not seasons:
-            raise ValueError("at least one season is required")
-        for season in seasons:
-            if season not in PALETTES:
-                raise ValueError(f"unknown season: {season}")
-        static_dot_seasons = seasons
-
-    season_layers = [
-        build_season_layer(s, PALETTES[s], with_tree=with_tree, with_details=with_details)
-        for s in seasons
-    ]
-    weather_layers = [
-        f'<g class="weather s-{s}">{draw_weather(s, PALETTES[s])}</g>' for s in seasons
-    ]
-    body = "".join(season_layers)
-    if with_tree:
-        body += draw_swing("summer", PALETTES["summer"])
-        if "winter" in seasons:
-            body += draw_swing_snow()
-    body += "".join(weather_layers)
-
-    if len(seasons) == 1:
-        dot_x = {seasons[0]: 480}
-    else:
-        dot_x = {
-            s: 480 + (i - (len(seasons) - 1) / 2) * 24
-            for i, s in enumerate(seasons)
-        }
-    if preview:
-        dot_x = {"summer": 432, "winter": 456, "monsoon": 480, "autumn": 504, "spring": 528}
-
-    label_parts = []
-    for s in seasons:
-        label_parts.append(
-            f'<g class="season-label s-{s}"><text x="480" y="866" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, \'Liberation Mono\', monospace" font-size="24" font-weight="700" letter-spacing="7" fill="{PALETTES[s]["label"]}">{s.upper()}</text></g>'
-        )
-    labels_html = "".join(label_parts) if labels else ""
-
-    dots_html = ""
-    if labels:
-        static_dots = "".join(
-            f'<circle cx="{dot_x[s]:g}" cy="890" r="3" fill="#24402d"/>'
-            for s in static_dot_seasons
-        )
-        active_dots = "".join(
-            f'<circle class="season-dot s-{s}" cx="{dot_x[s]:g}" cy="890" r="4" fill="{PALETTES[s]["dot"]}"/>'
-            for s in seasons
-        )
-        dots_html = static_dots + active_dots
-
-    style = build_style(seasons, ambient=ambient, reduced=reduced)
-    caption = season_caption(seasons) if polish else ""
-    return build_document(body, style, seasons, labels_html, dots_html, polish, caption)
-
-
-def main():
-    import argparse
-
-    root = Path(__file__).resolve().parent.parent
-    parser = argparse.ArgumentParser(
-        description="Build the seasonal pixel-art card as an SVG."
-    )
-    parser.add_argument(
-        "--out",
-        type=Path,
-        default=root / "assets" / "seasonal-tree.svg",
-        help="output SVG path (default: assets/seasonal-tree.svg)",
-    )
-    parser.add_argument(
-        "--preview",
-        choices=SEASONS,
-        help="render a static single-season preview instead of the animated card",
-    )
-    parser.add_argument(
-        "--seasons",
-        nargs="+",
-        choices=SEASONS,
-        help="seasons to include, in order (default: all five)",
-    )
-    parser.add_argument("--no-tree", action="store_true", help="omit the tree, swing, and dock")
-    parser.add_argument("--no-details", action="store_true", help="omit ground details")
-    parser.add_argument("--no-labels", action="store_true", help="omit season labels and dots")
-    parser.add_argument("--no-ambient", action="store_true", help="omit ambient animations")
-    parser.add_argument(
-        "--no-reduced-motion",
-        action="store_true",
-        help="omit the reduced-motion fallback",
-    )
-    parser.add_argument("--no-polish", action="store_true", help="omit the glow, vignette, and caption")
-    args = parser.parse_args()
-
-    svg = build_svg(
-        preview=args.preview,
-        seasons=args.seasons,
-        with_tree=not args.no_tree,
-        with_details=not args.no_details,
-        labels=not args.no_labels,
-        ambient=not args.no_ambient,
-        reduced=not args.no_reduced_motion,
-        polish=not args.no_polish,
-    )
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(svg)
-    print(args.out)
-
-
-if __name__ == "__main__":
-    main()

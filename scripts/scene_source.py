@@ -12,7 +12,7 @@ import importlib.util
 from pathlib import Path
 
 W, H = 960, 800
-VIEW_BOX = "40 60 880 740"
+VIEW_BOX = "0 0 960 800"
 SEASONS = ["summer", "winter", "monsoon", "autumn", "spring"]
 SCENE_PATH = Path(__file__).resolve().parent / "seasonal-tree.py"
 
@@ -39,11 +39,6 @@ def build_source(season: str) -> str:
         with_details=True,
     )
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="{VIEW_BOX}">
-  <defs>
-    <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
-      <feGaussianBlur stdDeviation="18"/>
-    </filter>
-  </defs>
   {body}
 </svg>
 '''
