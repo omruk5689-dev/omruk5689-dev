@@ -113,7 +113,80 @@ def season_group(season: str, source_dir: Path) -> str:
             parts.append(f'<use href="#h" x="{cx:.1f}" y="{cy:.1f}"/>')
         parts.append("</g>")
     parts.append("</g>")
+    parts.append(cloud_bank(season))
     parts.append(weather(season))
+    parts.append("</g>")
+    return "".join(parts)
+
+
+CLOUD_COLORS = {
+    "summer": ("#ffffff", "#eaf8fd", "#cfe8f2"),
+    "winter": ("#ffffff", "#e3eef8", "#c4d7e5"),
+    "monsoon": ("#d4dfe0", "#aebfc2", "#8aa0a4"),
+    "autumn": ("#fff5dd", "#f8d8a8", "#e8b57b"),
+    "spring": ("#ffffff", "#fff0f5", "#fad2e1"),
+}
+
+
+def _tile_hash(i: int, j: int, seed: int) -> float:
+    value = (i * 73856093) ^ (j * 19349663) ^ (seed * 83492791)
+    value = (value ^ (value >> 13)) * 1274126177
+    return ((value ^ (value >> 16)) & 0xFFFF) / 65535
+
+
+def cloud_bank(season: str) -> str:
+    """Soft banks of hex clouds that drift slowly behind the weather."""
+    light, mid, shade = CLOUD_COLORS[season]
+    puffs = [
+        (546, 62, 48, 18),
+        (590, 52, 42, 18),
+        (636, 64, 46, 19),
+        (680, 54, 38, 16),
+        (718, 68, 28, 12),
+        (854, 92, 44, 16),
+        (894, 82, 32, 13),
+        (928, 112, 24, 10),
+        (792, 110, 24, 9),
+    ]
+    cells = hexify.hex_cells(W, H, 6)
+    groups = {light: [], mid: [], shade: []}
+    for cx, cy in cells:
+        for index, (px, py, rx, ry) in enumerate(puffs):
+            v = ((cx - px) / rx) ** 2 + ((cy - py) / ry) ** 2
+            if v > 1:
+                continue
+            if v > 0.7 and _tile_hash(int(cx), int(cy), index + 7) > 0.52:
+                continue
+            band = (cy - (py - ry)) / max(1.0, 2 * ry)
+            if band < 0.5:
+                color = light
+            elif band < 0.8:
+                color = mid
+            else:
+                color = shade
+            groups[color].append((cx, cy))
+            break
+    parts = ['<g class="cloud-bank">']
+    for color in (light, mid, shade):
+        if not groups[color]:
+            continue
+        opacity = ".56" if color == light else ".44" if color == mid else ".3"
+        parts.append(f'<g fill="{color}" opacity="{opacity}">')
+        for cx, cy in groups[color]:
+            parts.append(f'<use href="#h6" x="{cx:.1f}" y="{cy:.1f}"/>')
+        parts.append("</g>")
+    parts.append("</g>")
+    # A low wisp gives the horizon some parallax.
+    wisps = [(520, 236, 46, 8), (476, 250, 30, 6), (900, 262, 38, 7)]
+    wisp_cells = []
+    for cx, cy in cells:
+        for index, (px, py, rx, ry) in enumerate(wisps):
+            if ((cx - px) / rx) ** 2 + ((cy - py) / ry) ** 2 <= 1:
+                wisp_cells.append((cx, cy))
+                break
+    parts.append('<g class="cloud-bank cloud-wisp" fill="%s" opacity=".18">' % mid)
+    for cx, cy in wisp_cells:
+        parts.append(f'<use href="#h6" x="{cx:.1f}" y="{cy:.1f}"/>')
     parts.append("</g>")
     return "".join(parts)
 
@@ -244,6 +317,12 @@ STYLE = """
       96% { opacity: 0; }
       100% { opacity: 1; }
     }
+    .cloud-bank { animation: cloudDrift 92s ease-in-out infinite alternate; }
+    .cloud-wisp { animation-duration: 128s; animation-delay: -44s; }
+    @keyframes cloudDrift {
+      from { transform: translateX(-16px); }
+      to { transform: translateX(16px); }
+    }
     .sun-glow { animation: sunPulse 6s ease-in-out infinite; }
     @keyframes sunPulse { 0%, 100% { opacity: .45; } 50% { opacity: .8; } }
     .swing { animation: swingSway 7.4s cubic-bezier(.45,.05,.55,.95) infinite; transform-box: fill-box; transform-origin: 50% 0; }
@@ -284,7 +363,7 @@ STYLE = """
       letter-spacing: 1.5px;
     }
     @media (prefers-reduced-motion: reduce) {
-      .season, .sun-glow, .swing, .swing-snow, .firefly, .snow, .rain, .leaf, .petal { animation: none !important; }
+      .season, .sun-glow, .cloud-bank, .swing, .swing-snow, .firefly, .snow, .rain, .leaf, .petal { animation: none !important; }
       .season { opacity: 0; }
       .s-summer { opacity: 1; }
       .s-winter, .s-monsoon, .s-autumn, .s-spring { opacity: 0; }
@@ -310,6 +389,7 @@ def build_card(source_dir: Path, preview: str | None = None) -> str:
   <desc>A rectangular pixel-art landscape made of hexagonal tiles. A large tree stands on a bank beside a pond, with a wooden swing. Summer fades into winter, monsoon, autumn, and spring.</desc>
   <defs>
     <path id="h" d="{hexify.hex_path(RADIUS)}"/>
+    <path id="h6" d="{hexify.hex_path(6)}"/>
     <path id="h4" d="{hexify.hex_path(4.2)}"/>
     <path id="hh" d="{hexify.hex_path(3)}"/>
     <path id="hs" d="{hexify.hex_path(2.5)}"/>
