@@ -259,6 +259,13 @@ def step_path(points):
     return d
 
 
+def line_path(points):
+    d = f"M {points[0][0]} {points[0][1]} "
+    for x, y in points[1:]:
+        d += f"L {x} {y} "
+    return d
+
+
 def step_line(pts):
     d = f"M {pts[0][0]} {pts[0][1]} "
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
@@ -528,9 +535,11 @@ def draw_land(season, pal):
     out.append(
         f'<path d="{step_line(LAND_TOP)}" fill="none" stroke="{pal["grass_light"]}" stroke-width="10" opacity=".55"/>'
     )
-    # A dark bank anchors the bottom of the frame.
-    out.append(R(0, 766, W, 34, pal["soil"]))
-    out.append(R(0, 766, W, 8, pal["soil_dark"], 'opacity=".5"'))
+    # A dark lip anchors the bottom of the frame while the tree keeps a soil bed.
+    out.append(R(0, 780, W, 20, darken(pal["grass"], 0.38)))
+    out.append(R(120, 696, 400, 104, pal["soil"], 'opacity=".9"'))
+    out.append(R(120, 696, 400, 10, pal["soil_dark"], 'opacity=".45"'))
+    out.append(R(164, 728, 312, 60, mix_hex(pal["soil"], pal["soil_dark"], 0.35), 'opacity=".45"'))
     # Broad light and shade patches keep the meadow from reading as one color.
     patches = [
         (60, 610, 250, 70, pal["grass_light"], 0.16),
@@ -629,31 +638,32 @@ def draw_pond_rocks(season, pal):
 
 
 TRUNK_ROWS = [
-    (770, 200, 410),
-    (750, 215, 402),
-    (730, 228, 396),
-    (710, 238, 392),
-    (690, 246, 388),
-    (670, 252, 384),
-    (650, 256, 380),
-    (630, 260, 376),
-    (610, 264, 373),
-    (590, 268, 370),
-    (570, 270, 368),
-    (550, 272, 366),
-    (530, 274, 364),
-    (510, 276, 363),
-    (490, 278, 362),
-    (470, 280, 361),
-    (450, 284, 360),
-    (430, 288, 359),
-    (410, 292, 358),
-    (390, 298, 357),
-    (370, 304, 356),
-    (350, 310, 355),
-    (330, 318, 354),
-    (310, 326, 352),
-    (295, 336, 348),
+    (748, 182, 362),
+    (734, 190, 366),
+    (720, 200, 368),
+    (706, 212, 370),
+    (692, 222, 370),
+    (678, 232, 370),
+    (660, 240, 369),
+    (640, 246, 368),
+    (620, 250, 368),
+    (600, 254, 367),
+    (580, 257, 366),
+    (560, 260, 365),
+    (540, 262, 365),
+    (520, 264, 364),
+    (500, 266, 363),
+    (480, 268, 362),
+    (460, 271, 361),
+    (440, 274, 360),
+    (420, 278, 359),
+    (400, 282, 358),
+    (380, 286, 357),
+    (360, 291, 356),
+    (340, 296, 355),
+    (320, 302, 353),
+    (300, 310, 351),
+    (285, 318, 347),
 ]
 
 BRANCHES = [
@@ -775,58 +785,88 @@ def trunk_polygon(rows):
 
 
 def draw_roots(season, pal):
-    paths = [
-        ([(320, 760), (278, 772), (234, 784), (188, 786), (142, 780)], 28),
-        ([(320, 760), (362, 772), (408, 784), (454, 786), (498, 778)], 26),
-        ([(282, 768), (258, 786), (238, 796)], 20),
-        ([(356, 768), (380, 786), (398, 796)], 20),
-        ([(238, 780), (218, 792), (198, 798)], 14),
-        ([(430, 780), (450, 792), (468, 798)], 14),
+    roots = [
+        ([(300, 736), (254, 758), (206, 772), (154, 776), (108, 768)], 50),
+        ([(300, 736), (350, 758), (400, 774), (452, 778), (502, 768)], 46),
+        ([(258, 750), (226, 770), (196, 782)], 32),
+        ([(348, 752), (380, 772), (412, 784)], 30),
+        ([(206, 770), (178, 786)], 24),
+        ([(430, 774), (458, 790)], 22),
+        ([(300, 736), (282, 766), (270, 790)], 30),
+        ([(300, 736), (318, 768), (330, 792)], 28),
     ]
     out = []
-    for pts, width in paths:
+    for pts, width in roots:
         out.append(
-            f'<path d="{step_path(pts)}" fill="none" stroke="{pal["trunk"]}" stroke-width="{width}" stroke-linecap="square" stroke-linejoin="miter"/>'
+            f'<path d="{line_path(pts)}" fill="none" stroke="{darken(pal["trunk"], 0.3)}" stroke-width="{width + 8}" stroke-linecap="square" stroke-linejoin="miter"/>'
         )
         out.append(
-            f'<path d="{step_path(pts)}" fill="none" stroke="{pal["trunk_light"]}" stroke-width="5" stroke-linecap="square" opacity=".45" transform="translate(-2,-4)"/>'
+            f'<path d="{line_path(pts)}" fill="none" stroke="{pal["trunk"]}" stroke-width="{width}" stroke-linecap="square" stroke-linejoin="miter"/>'
+        )
+        out.append(
+            f'<path d="{line_path(pts)}" fill="none" stroke="{pal["trunk_light"]}" stroke-width="7" stroke-linecap="square" opacity=".5" transform="translate(-2,-5)"/>'
+        )
+        out.append(
+            f'<path d="{line_path(pts)}" fill="none" stroke="{pal["trunk_dark"]}" stroke-width="10" stroke-linecap="square" opacity=".55" transform="translate(2,6)"/>'
         )
         if season == "winter":
             out.append(
-                f'<path d="{step_path(pts)}" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="square" opacity=".95" transform="translate(0,-8)"/>'
+                f'<path d="{line_path(pts)}" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="square" opacity=".95" transform="translate(0,-9)"/>'
             )
+    # Grass and snow tuck the root tips into the bank.
+    for i in range(16):
+        x = 120 + int(hash01(i, 1, 641) * 36) * 10
+        y = 764 + int(hash01(i, 2, 642) * 3) * 10
+        color = pal["grass_dark"] if i % 2 else pal["grass"]
+        out.append(R(x, y - 18, 4, 18, color, 'opacity=".8"'))
+        if season == "winter":
+            out.append(R(x - 1, y - 22, 8, 5, "#ffffff", 'opacity=".85"'))
     return "".join(out)
-
 
 def draw_trunk(season, pal):
     out = [f'<path d="{trunk_polygon(TRUNK_ROWS)}" fill="{pal["trunk"]}"/>']
+    # Broad cylinder shading first, then vertical bark grain.
     for i, (y, left, right) in enumerate(TRUNK_ROWS):
-        out.append(R(left, y, 16, 20, pal["trunk_light"], 'opacity=".9"'))
-        out.append(R(right - 16, y, 16, 20, pal["trunk_dark"], 'opacity=".9"'))
+        out.append(R(left, y, 12, 20, pal["trunk_light"], 'opacity=".85"'))
+        out.append(R(right - 22, y, 22, 20, pal["trunk_dark"], 'opacity=".72"'))
         if i % 2 == 0:
-            x = left + 28 + int(hash01(i, 1, 601) * 4) * 10
+            x = left + 24 + int(hash01(i, 3, 603) * 5) * 10
             if x < right - 34:
-                out.append(R(x, y, 4, 20, pal["trunk_dark"], 'opacity=".55"'))
+                out.append(R(x, y, 4, 20, pal["trunk_dark"], 'opacity=".45"'))
         if i % 3 == 0:
-            x = left + 38 + int(hash01(i, 2, 602) * 3) * 10
+            x = left + 34 + int(hash01(i, 4, 604) * 4) * 10
             if x < right - 30:
-                out.append(R(x, y, 4, 20, pal["trunk_light"], 'opacity=".4"'))
-    for kx, ky in [(306, 590), (330, 528), (288, 664), (336, 706)]:
-        out.append(R(kx, ky, 12, 12, pal["trunk_dark"], 'opacity=".8"'))
-        out.append(R(kx + 2, ky + 2, 8, 8, pal["trunk"], 'opacity=".8"'))
-    if season != "winter":
-        for i in range(18):
-            x = 218 + int(hash01(i, 3, 603) * 14) * 10
-            y = 620 + int(hash01(i, 4, 604) * 13) * 10
-            if not (250 < x < 390):
+                out.append(R(x, y, 3, 20, pal["trunk_light"], 'opacity=".35"'))
+    for i in range(9):
+        fraction = 0.12 + i * 0.095
+        for row, (y, left, right) in enumerate(TRUNK_ROWS[::2]):
+            wobble = (hash01(i, row, 606) - 0.5) * 14
+            x = int((left + (right - left) * fraction + wobble) / 10) * 10
+            if x < left + 12 or x > right - 16:
                 continue
-            color = pal["grass_light"] if hash01(i, 5, 605) > 0.5 else pal["grass_dark"]
-            out.append(R(x, y, 6 + (i % 2) * 4, 6, color, 'opacity=".4"'))
+            if i % 3 == 0:
+                out.append(R(x, y, 2, 20, pal["trunk_light"], 'opacity=".24"'))
+            else:
+                out.append(R(x, y, 4, 20, pal["trunk_dark"], 'opacity=".24"'))
+    # Knots with a lit upper edge.
+    for kx, ky, size in [(306, 590, 14), (330, 528, 12), (288, 664, 16), (336, 706, 14), (276, 738, 12)]:
+        out.append(R(kx, ky, size, size + 4, pal["trunk_dark"], 'opacity=".85"'))
+        out.append(R(kx + 2, ky + 2, size - 4, size - 4, mix_hex(pal["trunk"], pal["trunk_dark"], 0.4)))
+        out.append(R(kx + 3, ky + 3, 4, 4, pal["trunk_light"], 'opacity=".5"'))
+    # Moss gathers on the shaded, lower-left side.
+    if season != "winter":
+        for i in range(26):
+            x = 210 + int(hash01(i, 5, 605) * 15) * 10
+            y = 610 + int(hash01(i, 6, 606) * 16) * 10
+            if x > 380:
+                continue
+            color = pal["grass_light"] if hash01(i, 7, 607) > 0.55 else pal["grass_dark"]
+            out.append(R(x, y, 8 + (i % 3) * 4, 6, color, 'opacity=".38"'))
     if season == "winter":
-        for y, left, right in TRUNK_ROWS[::3]:
-            out.append(R(left + 2, y, 6, 20, "#ffffff", 'opacity=".8"'))
+        for y, left, right in TRUNK_ROWS[::2]:
+            out.append(R(left + 2, y, 7, 20, "#ffffff", 'opacity=".82"'))
+        out.append(R(210, 752, 120, 10, "#ffffff", 'opacity=".8"'))
     return "".join(out)
-
 
 def canopy_cells(season):
     cells = {}
