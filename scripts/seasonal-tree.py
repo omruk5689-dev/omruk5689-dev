@@ -667,7 +667,7 @@ def draw_pond(season, pal):
     # Sun path, broken into glints.
     for i, (y, x1, x2) in enumerate(POND_ROWS[2:11]):
         w = [54, 32, 64, 28, 48, 24, 42, 18, 34][i]
-        x = 792 - w // 2 + (i % 2) * 10
+        x = 952 - w // 2 + (i % 2) * 10
         out.append(R(x, y + 6, w, 6, pal["water_light"], f'opacity="{0.55 - i * 0.04:.2f}"'))
         out.append(R(x + 10, y + 13, max(10, w - 26), 4, pal["water_light"], f'opacity="{0.3 - i * 0.025:.2f}"'))
     # Tree reflection drifts across the left shoulder of the pond.
@@ -679,6 +679,7 @@ def draw_pond(season, pal):
         w = 20 + int(hash01(i, 8, 488) * 3) * 10
         color = mix_hex(pal["canopy"][1], pal["water_deep"], 0.35)
         out.append(R(x, y, w, 5, color, f'opacity="{0.2 + hash01(i, 9, 489) * 0.18:.2f}"'))
+    out.append(draw_rowboat(season, pal))
     if season == "winter":
         for i, (y, x1, x2) in enumerate(POND_ROWS[0:7]):
             if i % 2:
@@ -708,9 +709,37 @@ def draw_pond(season, pal):
         out.append(R(x, y, 16, 6, color, 'opacity=".65"'))
     return "".join(out)
 
+def draw_rowboat(season, pal):
+    x, y = 986, 748
+    out = [
+        R(x, y, 96, 8, "#8a5a2b"),
+        R(x + 6, y + 8, 84, 8, "#6b4a2f"),
+        R(x + 16, y + 16, 64, 5, "#4a3020"),
+        R(x + 10, y - 4, 76, 5, "#b07a3e"),
+        R(x + 20, y - 4, 52, 3, "#c9925a"),
+        R(x + 18, y + 2, 6, 6, "#4a3020"),
+        R(x + 74, y + 2, 6, 6, "#4a3020"),
+        R(x - 18, y + 4, 50, 3, "#6b4a2f"),
+        R(x + 68, y + 6, 46, 3, "#6b4a2f"),
+    ]
+    out.append(R(x + 8, y + 24, 84, 4, "#2a6577", 'opacity=".45"'))
+    out.append(R(x + 20, y + 30, 58, 3, "#bdeff2", 'opacity=".25"'))
+    if season == "winter":
+        out += [
+            R(x + 10, y - 7, 76, 4, "#ffffff", 'opacity=".9"'),
+            R(x + 20, y + 1, 52, 3, "#ffffff", 'opacity=".8"'),
+            R(x + 8, y + 23, 84, 4, "#e8f5ff", 'opacity=".5"'),
+        ]
+    return "".join(out)
+
+
 def draw_lilies(season, pal):
     out = []
-    pads = [(596, 692, 46), (664, 732, 58), (748, 706, 44), (540, 748, 36), (812, 760, 40), (610, 772, 30)]
+    pads = [
+        (596, 692, 46), (664, 732, 58), (748, 706, 44), (540, 748, 36),
+        (812, 760, 40), (610, 772, 30), (866, 710, 38), (930, 756, 44),
+        (1008, 744, 34), (1092, 772, 32), (1146, 742, 26),
+    ]
     for i, (x, y, w) in enumerate(pads):
         out.append(R(x, y, w, 8, pal["lily"]))
         out.append(R(x + 8, y - 8, 12, 8, pal["lily"]))
@@ -723,7 +752,7 @@ def draw_lilies(season, pal):
 
 def draw_pond_rocks(season, pal):
     out = []
-    spots = [(516, 646), (494, 704), (892, 682), (920, 738), (536, 786), (884, 796), (724, 610)]
+    spots = [(516, 646), (494, 704), (892, 682), (920, 738), (536, 786), (884, 796), (724, 610), (990, 612), (1148, 620)]
     for i, (x, y) in enumerate(spots):
         if season == "winter":
             out.append(R(x, y - 4, 34, 6, "#f4faff", 'opacity=".9"'))
