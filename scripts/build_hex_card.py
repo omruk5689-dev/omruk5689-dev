@@ -463,7 +463,7 @@ def build_card(source_dir: Path, preview: str | None = None) -> str:
         preview_css = "\n".join(rules)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="A rectangular pixel-art landscape made of hexagonal tiles, cycling through five seasons.">
   <title>hi omer</title>
-  <desc>A rectangular pixel-art landscape made of hexagonal tiles. A large tree stands on a bank beside a pond, with a wooden swing. Summer fades into winter, monsoon, autumn, and spring.</desc>
+  <desc>A wide pixel-art landscape made of hexagonal tiles. An old tree stands on a bank beside a broad pond, with a wooden swing, a small island, and a rowboat. Summer fades into winter, monsoon, autumn, and spring.</desc>
   <defs>
     <path id="h" d="{hexify.hex_path(RADIUS)}"/>
     <path id="h6" d="{hexify.hex_path(6)}"/>
@@ -472,7 +472,7 @@ def build_card(source_dir: Path, preview: str | None = None) -> str:
     <path id="hs" d="{hexify.hex_path(2.5)}"/>
     <path id="hl" d="{hexify.hex_path(4)}"/>
     <path id="drop" d="M -1.6 -10 L 1.6 -10 L 1.6 10 L 0 13 L -1.6 10 Z"/>
-    <clipPath id="cardClip"><rect width="{W}" height="{H}" rx="26"/></clipPath>
+    <clipPath id="cardClip"><rect width="{W}" height="{H}" rx="28"/></clipPath>
     <radialGradient id="sunGlow" cx=".5" cy=".5" r=".5">
       <stop offset="0" stop-color="#ffd166" stop-opacity=".55"/>
       <stop offset=".55" stop-color="#ffd166" stop-opacity=".16"/>
@@ -489,15 +489,17 @@ def build_card(source_dir: Path, preview: str | None = None) -> str:
     </linearGradient>
   </defs>
   <style>{STYLE}{preview_css}</style>
-  <rect width="{W}" height="{H}" rx="26" fill="#07110c"/>
+  <rect width="{W}" height="{H}" rx="28" fill="#07110c"/>
   <g clip-path="url(#cardClip)">
     {body}
     <rect width="{W}" height="{H}" fill="url(#vignette)"/>
     <circle class="sun-glow" cx="946" cy="176" r="170" fill="url(#sunGlow)"/>
     {swing_group()}
   </g>
-  <rect x="1.5" y="1.5" width="{W - 3}" height="{H - 3}" rx="24.5" fill="none" stroke="url(#frame)" stroke-width="3" opacity=".85"/>
-  <text class="hello" x="34" y="57" fill="#f2fbf4" stroke="#07110c" stroke-width="4" paint-order="stroke" opacity=".97">hi omer</text>
+  <rect x="2" y="2" width="{W - 4}" height="{H - 4}" rx="26" fill="none" stroke="url(#frame)" stroke-width="3" opacity=".88"/>
+  <rect x="10" y="10" width="{W - 20}" height="{H - 20}" rx="19" fill="none" stroke="#f2fbf4" stroke-width="1" opacity=".08"/>
+  <rect x="28" y="3" width="{W - 56}" height="1.5" rx=".75" fill="#ffffff" opacity=".16"/>
+  <text class="hello" x="38" y="58" fill="#f2fbf4" stroke="#07110c" stroke-width="4" paint-order="stroke" opacity=".97">hi omer</text>
 </svg>'''
 
 
