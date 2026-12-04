@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Paint the textless seasonal landscape that the hex card samples.
 
-Everything here is drawn in the card's native 960x800 space. The hex pass in
+Everything here is drawn in the card's native 1200x800 space. The hex pass in
 build_hex_card.py handles the final tile treatment, so this module can spend
 its time on shape, light, and atmosphere.
 """
@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 from functools import lru_cache
 
-W, H = 960, 800
+W, H = 1200, 800
 SEASONS = ["summer", "winter", "monsoon", "autumn", "spring"]
 
 PALETTES = {
@@ -523,7 +523,7 @@ def draw_ridges(season, pal):
 
 LAND_TOP = [
     (x, int(round((578 + 13 * math.sin(x / 122 + 0.4) + 7 * math.sin(x / 41 + 1.7)) / 10) * 10))
-    for x in range(0, 981, 20)
+    for x in range(0, 1201, 20)
 ]
 
 POND_ROWS = [

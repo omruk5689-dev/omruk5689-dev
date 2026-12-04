@@ -11,8 +11,8 @@ import argparse
 import importlib.util
 from pathlib import Path
 
-W, H = 960, 800
-VIEW_BOX = "0 0 960 800"
+W, H = 1200, 800
+VIEW_BOX = "0 0 1200 800"
 SEASONS = ["summer", "winter", "monsoon", "autumn", "spring"]
 SCENE_PATH = Path(__file__).resolve().parent / "seasonal-tree.py"
 
