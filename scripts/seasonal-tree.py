@@ -1168,6 +1168,27 @@ def rock(x, y, pal, scale=1.0):
     )
 
 
+def draw_sapling(cx, base_y, scale, pal, season, seed):
+    out = []
+    trunk_h = int(42 * scale)
+    out.append(R(cx - 4 * scale, base_y - trunk_h, max(4, 8 * scale), trunk_h, pal["trunk"]))
+    out.append(R(cx - 2 * scale, base_y - trunk_h, max(2, 3 * scale), trunk_h, pal["trunk_light"], 'opacity=".55"'))
+    out.append(R(cx - 10 * scale, base_y - 10 * scale, 20 * scale, 5 * scale, pal["grass_dark"], 'opacity=".55"'))
+    cells = []
+    for y in range(int(base_y - 100 * scale), int(base_y - 30 * scale), 10):
+        for x in range(int(cx - 48 * scale), int(cx + 48 * scale), 10):
+            v = ((x + 5 - cx) / (46 * scale)) ** 2 + ((y + 5 - (base_y - 68 * scale)) / (34 * scale)) ** 2
+            if v <= 1 and hash01(x, y, seed) > 0.18:
+                cells.append((x, y, v))
+    colors = pal["canopy"] if season != "winter" else ["#dfeef7", "#eef6fb", "#ffffff", "#ffffff", "#ffffff"]
+    for x, y, v in cells:
+        index = min(4, int(max(0.0, 0.5 - v * 0.35 + (base_y - 68 * scale - y) / (100 * scale)) * 4))
+        out.append(R(x, y, 10, 10, colors[index]))
+    if season == "winter":
+        out.append(R(cx - 38 * scale, base_y - 102 * scale, 76 * scale, 5, "#ffffff", 'opacity=".9"'))
+    return "".join(out)
+
+
 def draw_bush(cx, cy, pal, season, scale=1.0):
     cells = []
     for gy in range(int(cy - 40 * scale), int(cy + 20 * scale), 10):
@@ -1230,9 +1251,12 @@ def draw_details(season, pal):
             out.append(mushroom(x, y - 10, pal))
         else:
             out.append(flower(x, y, pal, pal["flower"][i % len(pal["flower"])]))
+    out.append(draw_sapling(1138, 650, 0.9, pal, season, 731))
+    out.append(draw_sapling(1046, 626, 0.52, pal, season, 732))
     out.append(draw_bush(132, 610, pal, season, 0.9))
     out.append(draw_bush(858, 606, pal, season, 0.8))
     out.append(draw_bush(56, 560, pal, season, 0.6))
+    out.append(draw_bush(1090, 612, pal, season, 0.7))
     # Midground grass softens the tree base and pond rim.
     for i in range(28):
         x = 160 + int(hash01(i, 24, 646) * 34) * 10
