@@ -164,6 +164,10 @@ def cloud_bank(season: str) -> str:
         (894, 82, 32, 13),
         (928, 112, 24, 10),
         (792, 110, 24, 9),
+        (1018, 62, 42, 15),
+        (1060, 52, 30, 12),
+        (1112, 78, 34, 12),
+        (1160, 58, 24, 9),
     ]
     cells = hexify.hex_cells(W, H, 6)
     groups = {light: [], mid: [], shade: []}
@@ -194,7 +198,7 @@ def cloud_bank(season: str) -> str:
         parts.append("</g>")
     parts.append("</g>")
     # A low wisp gives the horizon some parallax.
-    wisps = [(520, 236, 46, 8), (476, 250, 30, 6), (900, 262, 38, 7)]
+    wisps = [(520, 236, 46, 8), (476, 250, 30, 6), (900, 262, 38, 7), (1110, 236, 42, 7), (1164, 218, 26, 5)]
     wisp_cells = []
     for cx, cy in cells:
         for index, (px, py, rx, ry) in enumerate(wisps):
@@ -489,7 +493,7 @@ def build_card(source_dir: Path, preview: str | None = None) -> str:
   <g clip-path="url(#cardClip)">
     {body}
     <rect width="{W}" height="{H}" fill="url(#vignette)"/>
-    <circle class="sun-glow" cx="700" cy="190" r="150" fill="url(#sunGlow)"/>
+    <circle class="sun-glow" cx="946" cy="176" r="170" fill="url(#sunGlow)"/>
     {swing_group()}
   </g>
   <rect x="1.5" y="1.5" width="{W - 3}" height="{H - 3}" rx="24.5" fill="none" stroke="url(#frame)" stroke-width="3" opacity=".85"/>
