@@ -220,11 +220,11 @@ def birds(season: str) -> str:
         return ""
     color = BIRD_COLORS[season]
     parts = []
-    for i in range(3):
-        x = 570 + i * 34
-        y = 228 + (i % 2) * 26
-        duration = 31 + i * 6
-        delay = -i * 11
+    for i in range(5):
+        x = 620 + i * 88
+        y = 210 + (i % 3) * 24
+        duration = 31 + i * 5
+        delay = -i * 9
         parts.append(
             f'<g transform="translate({x},{y})"><g class="bird" style="animation-duration:{duration}s;animation-delay:{delay}s">'
             f'<g fill="{color}" opacity=".8"><use href="#hs" x="-6" y="-5"/><use href="#hs" x="5" y="-5"/><use href="#hs" x="0" y="1"/></g>'
@@ -237,9 +237,9 @@ def weather(season: str) -> str:
     """Hex-shaped weather that lives inside the season group."""
     if season == "summer":
         parts = []
-        for i in range(12):
-            x = 120 + (i * 67 + 29) % 720
-            y = 360 + (i * 97 + 63) % 250
+        for i in range(18):
+            x = 100 + (i * 73 + 29) % (W - 220)
+            y = 340 + (i * 97 + 63) % 290
             parts.append(
                 f'<g transform="translate({x},{y})"><g class="firefly" style="animation-duration:{3.2 + (i % 4) * 0.5:.1f}s;animation-delay:-{i * 0.45:.1f}s">'
                 f'<use href="#hh" fill="#fff1a8" opacity=".9"/></g></g>'
@@ -247,8 +247,8 @@ def weather(season: str) -> str:
         return "".join(parts) + birds(season)
     if season == "winter":
         parts = []
-        for i in range(34):
-            x = 40 + (i * 71 + 13) % 880
+        for i in range(46):
+            x = 30 + (i * 79 + 13) % (W - 60)
             y = 20 + (i * 53 + 31) % 100
             parts.append(
                 f'<g transform="translate({x},{y})"><g class="snow" style="animation-duration:{7 + (i % 5):.1f}s;animation-delay:-{i * 0.37:.2f}s">'
@@ -257,8 +257,8 @@ def weather(season: str) -> str:
         return "".join(parts)
     if season == "monsoon":
         parts = []
-        for i in range(40):
-            x = 30 + (i * 67 + 41) % 900
+        for i in range(58):
+            x = 20 + (i * 71 + 41) % (W - 40)
             y = (i * 37 + 11) % 120
             parts.append(
                 f'<g transform="translate({x},{y})"><g class="rain" style="animation-duration:{1.1 + (i % 5) * 0.1:.1f}s;animation-delay:-{i * 0.11:.2f}s">'
@@ -268,8 +268,8 @@ def weather(season: str) -> str:
     if season == "autumn":
         colors = ["#d97b2b", "#f2b23e", "#b3541e", "#ffd166"]
         parts = []
-        for i in range(20):
-            x = 40 + (i * 83 + 23) % 880
+        for i in range(28):
+            x = 30 + (i * 89 + 23) % (W - 60)
             y = 20 + (i * 41 + 51) % 100
             parts.append(
                 f'<g transform="translate({x},{y})"><g class="leaf" style="animation-duration:{5.4 + (i % 5) * 0.5:.1f}s;animation-delay:-{i * 0.55:.1f}s">'
@@ -279,8 +279,8 @@ def weather(season: str) -> str:
     if season == "spring":
         colors = ["#ffd1e3", "#f49ac1", "#ffffff", "#ff9ec4"]
         parts = []
-        for i in range(24):
-            x = 40 + (i * 79 + 17) % 880
+        for i in range(34):
+            x = 30 + (i * 83 + 17) % (W - 60)
             y = 20 + (i * 43 + 37) % 100
             parts.append(
                 f'<g transform="translate({x},{y})"><g class="petal" style="animation-duration:{6.4 + (i % 5) * 0.5:.1f}s;animation-delay:-{i * 0.5:.1f}s">'
