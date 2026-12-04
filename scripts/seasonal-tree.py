@@ -26,9 +26,9 @@ PALETTES = {
         "hill_near": "#2f6b4b",
         "hill_near_rim": "#6cae74",
         "pine": "#1e5038",
-        "grass": "#58ad5e",
-        "grass_dark": "#2f7a43",
-        "grass_light": "#a7dc83",
+        "grass": "#4fa55b",
+        "grass_dark": "#2b6f3e",
+        "grass_light": "#9bd97a",
         "soil": "#6a4a2e",
         "soil_dark": "#3f2b1c",
         "water": "#439fc4",
@@ -50,7 +50,7 @@ PALETTES = {
         "flower": ["#ff6b8a", "#ffd166", "#ffffff"],
     },
     "winter": {
-        "sky": ["#0b1630", "#172a4a", "#2f4a6d", "#5f7fa0", "#b9d3e3"],
+        "sky": ["#081225", "#13233f", "#28405f", "#547293", "#b2cede"],
         "sun": ["#fdfbf1", "#e8edf4", "#c2d3e2"],
         "sun_glow": "#bcd9ff",
         "cloud": ["#dbe8f5", "#9fb6cf", "#637e9a"],
@@ -85,7 +85,7 @@ PALETTES = {
         "flower": ["#ffffff", "#ffffff", "#ffffff"],
     },
     "monsoon": {
-        "sky": ["#183a46", "#275560", "#3f7480", "#7fadaa", "#e8dfb8"],
+        "sky": ["#12323d", "#234d58", "#3a6b77", "#7aa7a5", "#e6ddb4"],
         "sun": ["#f0e5c8", "#e6d29c", "#c9b278"],
         "sun_glow": "#e8d29c",
         "cloud": ["#9eb2b5", "#6b858b", "#405d64"],
@@ -166,9 +166,9 @@ PALETTES = {
         "hill_near": "#3a775a",
         "hill_near_rim": "#64a87f",
         "pine": "#35745a",
-        "grass": "#63b76d",
-        "grass_dark": "#3a8a4d",
-        "grass_light": "#a4e39d",
+        "grass": "#58ae66",
+        "grass_dark": "#347f48",
+        "grass_light": "#9cdd94",
         "soil": "#54432d",
         "soil_dark": "#382c1e",
         "water": "#5cbfd6",
@@ -1432,9 +1432,24 @@ def draw_foreground(season, pal):
     out.append(R(0, 792, W, 8, darken(pal["grass_dark"], 0.38), 'opacity=".8"'))
     return "".join(out)
 
+def draw_horizon_wash(season, pal):
+    if season == "summer":
+        return R(0, 430, W, 170, "#ffe0a0", 'opacity=".07"')
+    if season == "spring":
+        return R(0, 420, W, 170, "#ffd7e7", 'opacity=".08"')
+    if season == "autumn":
+        return R(0, 390, W, 190, "#ff9b45", 'opacity=".1"')
+    if season == "winter":
+        return R(0, 410, W, 170, "#bcd9ff", 'opacity=".08"')
+    if season == "monsoon":
+        return R(0, 420, W, 160, "#cfe8e2", 'opacity=".06"')
+    return ""
+
+
 def build_season_layer(season, pal, with_tree=True, with_details=True):
     parts = [
         draw_sky(season, pal),
+        draw_horizon_wash(season, pal),
         draw_cirrus(season, pal),
         draw_aurora(season, pal),
         draw_stars(season),
