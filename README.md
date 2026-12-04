@@ -1,6 +1,6 @@
 <div align="center">
   <a href="https://omruk5689-dev.github.io/omruk5689-dev/">
-    <img src="./assets/seasonal-tree.svg?v=3" width="960" alt="A wide pixel-art landscape built from hexagonal tiles: an old tree with a low limb, a pond, drifting clouds, and a wooden swing through five seasonal palettes.">
+    <img src="./assets/seasonal-tree.svg?v=4" width="1200" alt="A wide pixel-art landscape built from hexagonal tiles: an old tree with a low limb, a broad pond with a small island and rowboat, drifting clouds, and a wooden swing through five seasonal palettes.">
   </a>
 </div>
 
