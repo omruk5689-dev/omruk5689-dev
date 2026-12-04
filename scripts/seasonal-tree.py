@@ -952,6 +952,14 @@ def draw_trunk(season, pal):
         out.append(R(kx, ky, size, size + 4, pal["trunk_dark"], 'opacity=".85"'))
         out.append(R(kx + 2, ky + 2, size - 4, size - 4, mix_hex(pal["trunk"], pal["trunk_dark"], 0.4)))
         out.append(R(kx + 3, ky + 3, 4, 4, pal["trunk_light"], 'opacity=".5"'))
+    # A deep hollow and a few old scars keep the trunk from reading as a pole.
+    out.append(R(282, 552, 28, 42, pal["trunk_dark"], 'opacity=".9"'))
+    out.append(R(286, 556, 20, 34, "#1f150e"))
+    out.append(R(288, 558, 7, 10, pal["trunk_light"], 'opacity=".3"'))
+    out.append(R(280, 548, 32, 5, pal["trunk_light"], 'opacity=".45"'))
+    out.append(R(280, 592, 32, 5, pal["trunk_dark"], 'opacity=".55"'))
+    for i, (x, y, w, h) in enumerate([(250, 610, 3, 34), (342, 570, 3, 46), (272, 680, 2, 28), (356, 650, 2, 36)]):
+        out.append(R(x, y, w, h, pal["trunk_dark"], 'opacity=".42"'))
     # Moss gathers on the shaded, lower-left side.
     if season != "winter":
         for i in range(26):
@@ -1104,6 +1112,23 @@ def leaf_clump(cx, cy, rx, ry, pal, seed, tint=0):
     return "".join(out)
 
 
+def draw_vines(season, pal):
+    if season == "winter":
+        return ""
+    out = []
+    vines = [
+        (398, 374, 44, 0), (466, 370, 58, 1), (548, 362, 38, 0),
+        (620, 352, 52, 1), (704, 344, 30, 0), (760, 336, 24, 1),
+    ]
+    for i, (x, y, length, side) in enumerate(vines):
+        out.append(R(x, y, 3, length, pal["grass_dark"], 'opacity=".78"'))
+        out.append(R(x + 1, y, 1, length - 4, pal["grass_light"], 'opacity=".35"'))
+        for j in range(8, length, 14):
+            out.append(R(x - 3, y + j, 9, 3, pal["canopy"][2], 'opacity=".72"'))
+            out.append(R(x + (4 if side else -4), y + j + 4, 7, 3, pal["canopy"][3], 'opacity=".6"'))
+    return "".join(out)
+
+
 def draw_tree(season, pal):
     back = draw_roots(season, pal) + draw_branches(season, pal, back=True) + draw_trunk(season, pal)
     # The old limb carrying the swing stays visible in front of the leaves.
@@ -1140,6 +1165,7 @@ def draw_tree(season, pal):
         for x, y in [(470, 380), (566, 368), (670, 354), (752, 343)]:
             over += R(x, y, 4, 10, "#e8f5ff", 'opacity=".82"')
             over += R(x + 1, y + 10, 2, 4, "#ffffff", 'opacity=".65"')
+    over += draw_vines(season, pal)
     return back, over
 
 
