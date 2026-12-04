@@ -492,12 +492,12 @@ def draw_ridges(season, pal):
         f'<path d="{step_polygon(near, 720)}" fill="{pal["hill_near"]}"/>',
         f'<path d="{step_line(near)}" fill="none" stroke="{pal["hill_near_rim"]}" stroke-width="8" opacity=".58"/>',
     ]
-    for i in range(24):
-        x = 10 + int(hash01(i, 1, 451) * 93) * 10
+    for i in range(34):
+        x = 10 + int(hash01(i, 1, 451) * ((W - 40) // 10)) * 10
         y = ridge_y(mid, x) - 10
         out.append(pine(x, y - 20, 0.4 + hash01(i, 2, 452) * 0.38, mix_hex(pal["pine"], pal["hill_mid"], 0.42), snow=(season == "winter")))
-    for i in range(18):
-        x = 20 + int(hash01(i, 3, 453) * 92) * 10
+    for i in range(26):
+        x = 20 + int(hash01(i, 3, 453) * ((W - 60) // 10)) * 10
         y = ridge_y(near, x) - 10
         out.append(pine(x, y - 20, 0.55 + hash01(i, 4, 454) * 0.4, pal["pine"], snow=(season == "winter")))
     if season == "winter":
@@ -513,8 +513,8 @@ def draw_ridges(season, pal):
     if season == "monsoon":
         out.append(R(0, 470, W, 110, "#d8ece4", 'opacity=".1"'))
     if season == "spring":
-        for i in range(6):
-            x = 80 + int(hash01(i, 5, 456) * 80) * 10
+        for i in range(9):
+            x = 80 + int(hash01(i, 5, 456) * ((W - 200) // 10)) * 10
             y = ridge_y(mid, x) - 10
             for dx, dy in [(0, 0), (10, -10), (20, 0), (10, 10)]:
                 out.append(R(x + dx, y + dy, 10, 10, pal["canopy"][3], 'opacity=".7"'))
