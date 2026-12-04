@@ -59,6 +59,17 @@ SWING_RECTS = [
     (798, 586, 4, 4, "#c9a06a"),
 ]
 
+# Alternating wraps give the two long ropes a braided rhythm.
+SWING_RECTS += [
+    (672, y, 9, 4, "#3b2a1b") for y in range(362, 580, 28)
+] + [
+    (800, y, 9, 4, "#3b2a1b") for y in range(350, 580, 32)
+] + [
+    (646, 580, 7, 30, "#5f3a1b"),
+    (811, 580, 7, 30, "#5f3a1b"),
+    (650, 606, 164, 4, "#3b2a1b"),
+]
+
 SWING_SNOW_RECTS = [
     (650, 580, 164, 5, "#ffffff"),
     (674, 342, 8, 10, "#ffffff"),
