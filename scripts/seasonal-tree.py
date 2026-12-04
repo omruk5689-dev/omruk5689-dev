@@ -596,6 +596,42 @@ def draw_grass_texture(season, pal):
     return "".join(out)
 
 
+def draw_island(season, pal):
+    out = []
+    # A low islet breaks up the wide water without competing with the old tree.
+    for y, x1, x2 in [(684, 966, 1054), (694, 944, 1076), (704, 936, 1084), (714, 948, 1072)]:
+        out.append(R(x1 - 8, y, (x2 - x1) + 16, 12, pal["shore"]))
+        out.append(R(x1, y - 2, x2 - x1, 10, pal["grass"]))
+    out.append(R(966, 684, 88, 6, pal["grass_light"], 'opacity=".45"'))
+    out.append(R(952, 712, 120, 6, pal["grass_dark"], 'opacity=".6"'))
+    # A small leaning sapling.
+    out.append(R(1004, 646, 8, 42, pal["trunk"]))
+    out.append(R(1006, 646, 3, 36, pal["trunk_light"], 'opacity=".6"'))
+    out.append(R(1010, 636, 6, 14, pal["trunk_dark"], 'opacity=".7"'))
+    for x, y, w, h, color in [
+        (984, 624, 44, 14, pal["canopy"][2]),
+        (976, 634, 56, 12, pal["canopy"][1]),
+        (992, 614, 30, 12, pal["canopy"][3]),
+        (1024, 630, 18, 10, pal["canopy"][2]),
+    ]:
+        out.append(R(x, y, w, h, color))
+    out.append(R(990, 622, 14, 5, pal["canopy"][4], 'opacity=".7"'))
+    out.append(R(1000, 700, 20, 8, pal["rock"]))
+    out.append(R(1004, 696, 10, 4, "#ffffff", 'opacity=".22"'))
+    if season == "winter":
+        out += [
+            R(976, 620, 56, 5, "#ffffff", 'opacity=".92"'),
+            R(1002, 640, 14, 4, "#ffffff", 'opacity=".85"'),
+            R(952, 708, 120, 5, "#ffffff", 'opacity=".8"'),
+            R(1004, 700, 20, 4, "#ffffff", 'opacity=".75"'),
+        ]
+    if season != "winter":
+        for i, (x, y) in enumerate([(942, 704), (1058, 708), (958, 716), (1046, 718)]):
+            color = pal["reed"] if i % 2 else pal["grass_dark"]
+            out.append(R(x, y - 24 - i * 3, 4, 24 + i * 3, color, 'opacity=".8"'))
+    return "".join(out)
+
+
 def draw_pond(season, pal):
     out = []
     # Broad sandy rim, broken up by stones and grass later.
@@ -627,6 +663,7 @@ def draw_pond(season, pal):
     for i, (y, x1, x2) in enumerate(POND_ROWS[3:-2]):
         inset = 58 + (i % 3) * 16
         out.append(R(x1 + inset, y + 2, max(0, x2 - x1 - inset * 2), 16, pal["water_deep"], 'opacity=".2"'))
+    out.append(draw_island(season, pal))
     # Sun path, broken into glints.
     for i, (y, x1, x2) in enumerate(POND_ROWS[2:11]):
         w = [54, 32, 64, 28, 48, 24, 42, 18, 34][i]
