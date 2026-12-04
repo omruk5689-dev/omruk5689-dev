@@ -1236,6 +1236,7 @@ def draw_details(season, pal):
         (92, 690), (170, 726), (248, 690), (70, 640), (150, 612),
         (824, 646), (866, 716), (712, 748), (884, 612), (560, 590),
         (470, 742), (438, 704), (512, 764), (588, 616), (640, 646),
+        (1108, 604), (1168, 622), (1052, 596), (1144, 660),
     ]
     for i, (x, y) in enumerate(spots):
         if in_pond(x, y):
@@ -1341,6 +1342,19 @@ def draw_foreground(season, pal):
         w = 7 + (i % 3) * 2
         lean = -6 + int(hash01(i, 18, 636) * 4) * 3
         out.append(blade(x, base_y, h, w, dark_color, lean=lean, opacity=0.95))
+    # The new right bank gets its own tufts so the wide frame still feels framed.
+    for i in range(20):
+        x = 1120 + int(hash01(i, 26, 648) * 8) * 10
+        base_y = 808
+        h = 34 + int(hash01(i, 27, 649) * 6) * 10
+        w = 5 if i % 2 else 7
+        lean = -5 + int(hash01(i, 28, 650) * 3) * 4
+        out.append(blade(x, base_y, h, w, back_color, lean=lean, opacity=0.82))
+    for i in range(14):
+        x = 1140 + int(hash01(i, 29, 651) * 6) * 10
+        base_y = 814
+        h = 48 + int(hash01(i, 30, 652) * 7) * 10
+        out.append(blade(x, base_y, h, 7 + (i % 3) * 2, dark_color, lean=3, opacity=0.95))
     if dry:
         for i in range(18):
             x = int(hash01(i, 19, 637) * 26) * 10
@@ -1350,8 +1364,9 @@ def draw_foreground(season, pal):
     out.append(fern(58, 770, 1.25, dark_color, snow=dry))
     out.append(fern(922, 790, 1.0, dark_color, snow=dry))
     out.append(fern(238, 806, 0.8, back_color, snow=dry))
+    out.append(fern(1178, 806, 0.9, dark_color, snow=dry))
     # Cattails around the near edge of the pond.
-    reeds = [(902, 786, 96), (926, 796, 118), (952, 784, 84), (876, 800, 72)]
+    reeds = [(902, 786, 96), (926, 796, 118), (952, 784, 84), (876, 800, 72), (1118, 800, 102), (1152, 808, 126), (1188, 800, 90)]
     for i, (x, y, h) in enumerate(reeds):
         color = "#8a6a4a" if dry else pal["reed"]
         head = "#7a5a3a" if dry else "#5a3a22"
