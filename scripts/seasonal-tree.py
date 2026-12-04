@@ -339,11 +339,11 @@ def draw_sky(season, pal):
 
 
 SUN_POS = {
-    "summer": (770, 158, 56),
-    "winter": (778, 176, 48),
-    "monsoon": (628, 150, 46),
-    "autumn": (792, 192, 60),
-    "spring": (728, 150, 52),
+    "summer": (952, 152, 56),
+    "winter": (966, 170, 48),
+    "monsoon": (842, 144, 46),
+    "autumn": (974, 186, 60),
+    "spring": (918, 146, 52),
 }
 
 
@@ -387,10 +387,10 @@ def draw_sun(season, pal):
 
 def draw_cirrus(season, pal):
     out = []
-    for i in range(8):
-        x = int(hash01(i, 1, 421) * 880) // 10 * 10
-        y = 80 + int(hash01(i, 2, 422) * 22) * 10
-        w = 80 + int(hash01(i, 3, 423) * 12) * 10
+    for i in range(11):
+        x = int(hash01(i, 1, 421) * (W - 80)) // 10 * 10
+        y = 70 + int(hash01(i, 2, 422) * 26) * 10
+        w = 80 + int(hash01(i, 3, 423) * 14) * 10
         color = mix_hex(pal["cloud"][0], pal["sky"][2], 0.42)
         for j in range(0, w, 20):
             if hash01(x + j, y, 424) < 0.28:
@@ -405,7 +405,7 @@ def draw_stars(season):
         return ""
     out = []
     for y in range(60, 430, 20):
-        for x in range(20, 950, 20):
+        for x in range(20, W - 10, 20):
             h = hash01(x, y, 431)
             if h > 0.055:
                 continue
