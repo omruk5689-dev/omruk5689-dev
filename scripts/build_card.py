@@ -84,70 +84,31 @@ CLOUD_COLORS = {
 }
 
 
-def _tile_hash(i: int, j: int, seed: int) -> float:
-    value = (i * 73856093) ^ (j * 19349663) ^ (seed * 83492791)
-    value = (value ^ (value >> 13)) * 1274126177
-    return ((value ^ (value >> 16)) & 0xFFFF) / 65535
-
-
 def cloud_bank(season: str) -> str:
-    """Soft banks of hex clouds that drift slowly behind the weather."""
+    """A few soft cumulus puffs drift above the painted sky."""
     light, mid, shade = CLOUD_COLORS[season]
-    puffs = [
-        (546, 62, 48, 18),
-        (590, 52, 42, 18),
-        (636, 64, 46, 19),
-        (680, 54, 38, 16),
-        (718, 68, 28, 12),
-        (854, 92, 44, 16),
-        (894, 82, 32, 13),
-        (928, 112, 24, 10),
-        (792, 110, 24, 9),
-        (1018, 62, 42, 15),
-        (1060, 52, 30, 12),
-        (1112, 78, 34, 12),
-        (1160, 58, 24, 9),
+    clusters = [
+        (492, 94, 1.0, 0.5, 0),
+        (1180, 104, 0.78, 0.38, -31),
+        (836, 252, 0.6, 0.16, -57),
     ]
-    cells = hexify.hex_cells(W, H, 6)
-    groups = {light: [], mid: [], shade: []}
-    for cx, cy in cells:
-        for index, (px, py, rx, ry) in enumerate(puffs):
-            v = ((cx - px) / rx) ** 2 + ((cy - py) / ry) ** 2
-            if v > 1:
-                continue
-            if v > 0.7 and _tile_hash(int(cx), int(cy), index + 7) > 0.52:
-                continue
-            band = (cy - (py - ry)) / max(1.0, 2 * ry)
-            if band < 0.5:
-                color = light
-            elif band < 0.8:
-                color = mid
-            else:
-                color = shade
-            groups[color].append((cx, cy))
-            break
-    parts = ['<g class="cloud-bank">']
-    for color in (light, mid, shade):
-        if not groups[color]:
-            continue
-        opacity = ".56" if color == light else ".44" if color == mid else ".3"
-        parts.append(f'<g fill="{color}" opacity="{opacity}">')
-        for cx, cy in groups[color]:
-            parts.append(f'<use href="#h6" x="{cx:.1f}" y="{cy:.1f}"/>')
-        parts.append("</g>")
-    parts.append("</g>")
-    # A low wisp gives the horizon some parallax.
-    wisps = [(520, 236, 46, 8), (476, 250, 30, 6), (900, 262, 38, 7), (1110, 236, 42, 7), (1164, 218, 26, 5)]
-    wisp_cells = []
-    for cx, cy in cells:
-        for index, (px, py, rx, ry) in enumerate(wisps):
-            if ((cx - px) / rx) ** 2 + ((cy - py) / ry) ** 2 <= 1:
-                wisp_cells.append((cx, cy))
-                break
-    parts.append('<g class="cloud-bank cloud-wisp" fill="%s" opacity=".18">' % mid)
-    for cx, cy in wisp_cells:
-        parts.append(f'<use href="#h6" x="{cx:.1f}" y="{cy:.1f}"/>')
-    parts.append("</g>")
+    parts = []
+    for x, y, scale, opacity, delay in clusters:
+        parts.append(
+            f'<g class="cloud-bank" opacity="{opacity}" style="animation-delay:{delay}s">'
+        )
+        for dx, dy, rx, ry, color, alpha in [
+            (-46, 6, 32, 15, mid, 0.55),
+            (-18, -4, 38, 21, light, 0.72),
+            (18, -8, 46, 23, light, 0.78),
+            (54, 4, 30, 14, light, 0.62),
+            (6, 12, 54, 12, shade, 0.35),
+        ]:
+            parts.append(
+                f'<ellipse cx="{x + dx * scale:.0f}" cy="{y + dy * scale:.0f}" '
+                f'rx="{rx * scale:.0f}" ry="{ry * scale:.0f}" fill="{color}" opacity="{alpha}"/>'
+            )
+        parts.append('</g>')
     return "".join(parts)
 
 
@@ -355,8 +316,6 @@ def build_card(preview: str | None = None) -> str:
   <title>A seasonal landscape</title>
   <desc>A wide pixel-art landscape. An old tree stands on a bank beside a broad pond, with a wooden swing, a small island, a rowboat, and a grove on the far bank. Summer fades into winter, monsoon, autumn, and spring.</desc>
   <defs>
-    <path id="h6" d="{hexify.hex_path(6)}"/>
-    <path id="h4" d="{hexify.hex_path(4.2)}"/>
     <path id="hh" d="{hexify.hex_path(3)}"/>
     <path id="hs" d="{hexify.hex_path(2.5)}"/>
     <path id="hl" d="{hexify.hex_path(4)}"/>
