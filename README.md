@@ -1,6 +1,6 @@
 <div align="center">
   <a href="https://omruk5689-dev.github.io/omruk5689-dev/">
-    <img src="./assets/seasonal-tree.svg?v=4" width="1200" alt="A wide pixel-art landscape built from hexagonal tiles: an old tree with a low limb, a broad pond with a small island and rowboat, drifting clouds, and a wooden swing through five seasonal palettes.">
+    <img src="./assets/seasonal-tree.svg?v=5" width="1440" alt="A wide pixel-art landscape: an old tree with a low limb, a broad pond with a small island and rowboat, drifting clouds, and a wooden swing through five seasonal palettes.">
   </a>
 </div>
 
@@ -20,7 +20,7 @@ I'm 18, and I spend most of my spare time making hardware. A lot of what I know 
 
 EasyEDA Pro and C/C++ are where I spend most of my time. I've built flight controllers, macropads, development boards, and a flight computer for model rockets. MACROPeX is still a favorite because it was the first PCB I took all the way from schematic to a case that actually closed.
 
-The card above is a single SVG built from hexagonal tiles. A wide old tree, a pond, drifting clouds, and a swing cycle through five palettes every 25 seconds; GitHub serves it as an image, so it keeps moving on its own. On the [live page](https://omruk5689-dev.github.io/omruk5689-dev/) you can hold a palette and let it run.
+The card above is a single SVG drawn in code. A wide old tree, a pond, drifting clouds, and a swing cycle through five palettes every 25 seconds; GitHub serves it as an image, so it keeps moving on its own. On the [live page](https://omruk5689-dev.github.io/omruk5689-dev/) you can hold a palette and let it run.
 
 <details>
 <summary>the old avatar</summary>
