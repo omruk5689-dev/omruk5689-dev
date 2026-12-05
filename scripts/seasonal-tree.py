@@ -196,6 +196,19 @@ def R(x, y, w, h, fill, extra=""):
     return f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" fill="{fill}"{(" " + extra) if extra else ""}/>'
 
 
+def soft_wash(y0, y1, color, opacity, steps=24):
+    """A band of light with feathered top and bottom edges."""
+    out = []
+    span = max(1, y1 - y0)
+    for i in range(steps):
+        y = y0 + round(span * i / steps)
+        next_y = y0 + round(span * (i + 1) / steps)
+        t = (i + 0.5) / steps
+        alpha = opacity * math.sin(math.pi * t)
+        out.append(R(0, y, W, max(1, next_y - y + 1), color, f'opacity="{alpha:.4f}"'))
+    return "".join(out)
+
+
 def hash01(x, y, seed=0):
     n = (x * 374761393 + y * 668265263 + seed * 1442695040888963407) & 0xFFFFFFFF
     n = (n ^ (n >> 13)) * 1274126177 & 0xFFFFFFFF
@@ -330,11 +343,11 @@ def draw_sky(season, pal):
                     out.append(R(x, next_y, 20, 10, color))
     # A soft band of haze sits just above the first ridge.
     haze = mix_hex(pal["sky"][-1], pal["hill_far"], 0.25)
-    out.append(R(0, 455, W, 170, haze, 'opacity=".28"'))
+    out.append(soft_wash(455, 625, haze, 0.28))
     if season == "monsoon":
-        out.append(R(0, 330, W, 290, "#1d4652", 'opacity=".22"'))
+        out.append(soft_wash(330, 620, "#1d4652", 0.22))
     if season == "autumn":
-        out.append(R(0, 390, W, 250, "#ffb36b", 'opacity=".12"'))
+        out.append(soft_wash(390, 640, "#ffb36b", 0.12))
     return "".join(out)
 
 
@@ -509,9 +522,9 @@ def draw_ridges(season, pal):
                     out.append(R(x, y + 4, 20, 6, "#dcebf8", 'opacity=".55"'))
                 elif hash01(x, y, 455) > 0.88:
                     out.append(R(x, y - 4, 20, 5, "#f4faff", 'opacity=".7"'))
-        out.append(R(0, 410, W, 90, "#dcebf8", 'opacity=".12"'))
+        out.append(soft_wash(410, 500, "#dcebf8", 0.12))
     if season == "monsoon":
-        out.append(R(0, 470, W, 110, "#d8ece4", 'opacity=".1"'))
+        out.append(soft_wash(470, 580, "#d8ece4", 0.1))
     if season == "spring":
         for i in range(9):
             x = 80 + int(hash01(i, 5, 456) * ((W - 200) // 10)) * 10
@@ -1458,15 +1471,15 @@ def draw_foreground(season, pal):
 
 def draw_horizon_wash(season, pal):
     if season == "summer":
-        return R(0, 430, W, 170, "#f5d79a", 'opacity=".05"')
+        return soft_wash(430, 600, "#f5d79a", 0.05)
     if season == "spring":
-        return R(0, 420, W, 170, "#ffd7e7", 'opacity=".08"')
+        return soft_wash(420, 590, "#ffd7e7", 0.08)
     if season == "autumn":
-        return R(0, 390, W, 190, "#ff9b45", 'opacity=".1"')
+        return soft_wash(390, 580, "#ff9b45", 0.1)
     if season == "winter":
-        return R(0, 410, W, 170, "#bcd9ff", 'opacity=".08"')
+        return soft_wash(410, 580, "#bcd9ff", 0.08)
     if season == "monsoon":
-        return R(0, 420, W, 160, "#cfe8e2", 'opacity=".06"')
+        return soft_wash(420, 580, "#cfe8e2", 0.06)
     return ""
 
 
