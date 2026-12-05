@@ -567,13 +567,16 @@ def draw_land(season, pal):
         (690, 600, 230, 60, pal["grass_dark"], 0.14),
         (120, 700, 300, 80, pal["grass_dark"], 0.12),
         (700, 730, 240, 60, pal["grass_light"], 0.1),
+        (1180, 604, 250, 70, pal["grass_light"], 0.13),
+        (1240, 684, 190, 90, pal["grass_dark"], 0.11),
+        (1320, 580, 110, 50, pal["grass_light"], 0.1),
     ]
     for x, y, w, h, color, opacity in patches:
         out.append(R(x, y, w, h, color, f'opacity="{opacity}"'))
     if season == "winter":
         out.append(R(0, 575, W, 215, "#ffffff", 'opacity=".34"'))
-        for i in range(18):
-            x = int(hash01(i, 21, 643) * 94) * 10
+        for i in range(24):
+            x = int(hash01(i, 21, 643) * ((W - 20) // 10)) * 10
             y = 600 + int(hash01(i, 22, 644) * 16) * 10
             w = 40 + int(hash01(i, 23, 645) * 10) * 10
             out.append(R(x, y, w, 8, "#c3d8e6", 'opacity=".55"'))
@@ -584,8 +587,8 @@ def draw_land(season, pal):
 
 def draw_grass_texture(season, pal):
     out = []
-    for i in range(180):
-        x = int(hash01(i, 1, 461) * 95) * 10
+    for i in range(220):
+        x = int(hash01(i, 1, 461) * ((W - 20) // 10)) * 10
         y = 590 + int(hash01(i, 2, 462) * 19) * 10
         if y > 770 or in_pond(x, y):
             continue
@@ -1292,6 +1295,8 @@ def draw_details(season, pal):
         (824, 646), (866, 716), (712, 748), (884, 612), (560, 590),
         (470, 742), (438, 704), (512, 764), (588, 616), (640, 646),
         (1108, 604), (1168, 622), (1052, 596), (1144, 660),
+        (1228, 630), (1272, 706), (1328, 618), (1372, 744),
+        (1408, 668), (1246, 760), (1292, 580), (1344, 690),
     ]
     for i, (x, y) in enumerate(spots):
         if in_pond(x, y):
@@ -1309,10 +1314,14 @@ def draw_details(season, pal):
             out.append(flower(x, y, pal, pal["flower"][i % len(pal["flower"])]))
     out.append(draw_sapling(1138, 650, 0.9, pal, season, 731))
     out.append(draw_sapling(1046, 626, 0.52, pal, season, 732))
+    out.append(draw_sapling(1288, 668, 0.9, pal, season, 733))
+    out.append(draw_sapling(1392, 700, 0.65, pal, season, 734))
     out.append(draw_bush(132, 610, pal, season, 0.9))
     out.append(draw_bush(858, 606, pal, season, 0.8))
     out.append(draw_bush(56, 560, pal, season, 0.6))
     out.append(draw_bush(1090, 612, pal, season, 0.7))
+    out.append(draw_bush(1228, 650, pal, season, 0.8))
+    out.append(draw_bush(1352, 676, pal, season, 0.65))
     # Midground grass softens the tree base and pond rim.
     for i in range(28):
         x = 160 + int(hash01(i, 24, 646) * 34) * 10
@@ -1410,6 +1419,19 @@ def draw_foreground(season, pal):
         base_y = 814
         h = 48 + int(hash01(i, 30, 652) * 7) * 10
         out.append(blade(x, base_y, h, 7 + (i % 3) * 2, dark_color, lean=3, opacity=0.95))
+    # The far right of the bank gets a looser, wilder fringe.
+    for i in range(30):
+        x = 1218 + int(hash01(i, 31, 653) * ((W - 1238) // 10)) * 10
+        base_y = 808
+        h = 30 + int(hash01(i, 32, 654) * 7) * 10
+        w = 5 if i % 2 else 7
+        lean = -6 + int(hash01(i, 33, 655) * 4) * 4
+        out.append(blade(x, base_y, h, w, back_color, lean=lean, opacity=0.8))
+    for i in range(18):
+        x = 1240 + int(hash01(i, 34, 656) * ((W - 1260) // 10)) * 10
+        base_y = 814
+        h = 44 + int(hash01(i, 35, 657) * 8) * 10
+        out.append(blade(x, base_y, h, 7 + (i % 3) * 2, dark_color, lean=4, opacity=0.94))
     if dry:
         for i in range(18):
             x = int(hash01(i, 19, 637) * 26) * 10
@@ -1420,8 +1442,10 @@ def draw_foreground(season, pal):
     out.append(fern(922, 790, 1.0, dark_color, snow=dry))
     out.append(fern(238, 806, 0.8, back_color, snow=dry))
     out.append(fern(1178, 806, 0.9, dark_color, snow=dry))
+    out.append(fern(1248, 792, 0.8, back_color, snow=dry))
+    out.append(fern(1398, 806, 0.75, dark_color, snow=dry))
     # Cattails around the near edge of the pond.
-    reeds = [(902, 786, 96), (926, 796, 118), (952, 784, 84), (876, 800, 72), (1118, 800, 102), (1152, 808, 126), (1188, 800, 90)]
+    reeds = [(902, 786, 96), (926, 796, 118), (952, 784, 84), (876, 800, 72), (1118, 800, 102), (1152, 808, 126), (1188, 800, 90), (1220, 808, 108), (1268, 800, 86)]
     for i, (x, y, h) in enumerate(reeds):
         color = "#8a6a4a" if dry else pal["reed"]
         head = "#7a5a3a" if dry else "#5a3a22"
