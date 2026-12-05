@@ -39,6 +39,7 @@ def build_body(season: str) -> str:
         scene.PALETTES[season],
         with_tree=True,
         with_details=True,
+        group=False,
     )
 
 

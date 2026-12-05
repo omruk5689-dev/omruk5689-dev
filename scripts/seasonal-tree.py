@@ -1483,7 +1483,7 @@ def draw_horizon_wash(season, pal):
     return ""
 
 
-def build_season_layer(season, pal, with_tree=True, with_details=True):
+def build_season_layer(season, pal, with_tree=True, with_details=True, group=True):
     parts = [
         draw_sky(season, pal),
         draw_horizon_wash(season, pal),
@@ -1501,6 +1501,9 @@ def build_season_layer(season, pal, with_tree=True, with_details=True):
     if with_details:
         parts.append(draw_details(season, pal))
     parts.append(draw_foreground(season, pal))
-    return f'<g class="season s-{season}">{"".join(parts)}</g>'
+    body = "".join(parts)
+    if not group:
+        return body
+    return f'<g class="season s-{season}">{body}</g>'
 
 
