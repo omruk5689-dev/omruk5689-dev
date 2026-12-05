@@ -16,19 +16,19 @@
 
 ---
 
-I'm 18 and I make hardware in my spare time. Most of what I know came from starting a board, getting it wrong, and ordering a second revision with one wire already soldered on. I like the part where a schematic stops being a drawing and turns into something that blinks, spins, or flies.
+I'm 18, and I spend most of my spare time making hardware. A lot of what I know came from getting a board wrong and ordering a second revision with a wire already soldered onto the first. The part I keep chasing is that moment when a schematic stops being a drawing and becomes something that blinks, spins, or flies.
 
-I mostly work in EasyEDA Pro and C/C++. I've built flight controllers, macropads, development boards, and a flight computer for model rockets. MACROPeX is still one of my favorites because it was the first PCB I took all the way from schematic to a case that actually closed.
+EasyEDA Pro and C/C++ are where I spend most of my time. I've built flight controllers, macropads, development boards, and a flight computer for model rockets. MACROPeX is still a favorite because it was the first PCB I took all the way from schematic to a case that actually closed.
 
 The card above is a single SVG built from hexagonal tiles. A wide old tree, a pond, drifting clouds, and a swing cycle through five palettes every 25 seconds; GitHub serves it as an image, so it keeps moving on its own. On the [live page](https://omruk5689-dev.github.io/omruk5689-dev/) you can hold a palette and let it run.
 
 <details>
-<summary>the original avatar</summary>
+<summary>the old avatar</summary>
 <br>
 <img src="./assets/avatar.jpg" width="150" alt="Omer's avatar">
 </details>
 
-### projects
+### a few things I've built
 
 | project | what it is |
 | :--- | :--- |
@@ -38,9 +38,9 @@ The card above is a single SVG built from hexagonal tiles. A wide old tree, a po
 | **[PIXO](https://github.com/omruk5689-dev/PIXO)** | A small ATmega328P dev board with USB-C and a CH340C. My take on the Uno, mostly because I wanted something that fit on a breadboard without hanging off the edge. |
 | **[DK-32](https://github.com/omruk5689-dev/DK-32)** | An ESP32 dev board shaped like a Batarang. I wanted to see if the shape could survive a real layout. It did, more or less. |
 
-### tools I use
+### tools I reach for
 
-I'm comfortable with the usual bench setup: a soldering iron, hot air, a logic analyzer, and a 3D printer that complains more than it prints.
+The bench is nothing fancy: a soldering iron, hot air, a logic analyzer, and a 3D printer that complains more than it prints.
 
 - **PCB design:** EasyEDA Pro, schematic capture, multi-layer layout, 3D preview, BOM and Gerber export
 - **Firmware:** C, C++, Arduino IDE, PlatformIO, ESP-IDF, QMK, STM32, I2C, SPI, UART, CAN
@@ -48,9 +48,9 @@ I'm comfortable with the usual bench setup: a soldering iron, hot air, a logic a
 - **Workflow:** Git, GitHub, VS Code, Linux, Python, Markdown
 - **Bench:** soldering, hot-air rework, logic analyzer, 3D printing
 
-### what I'm working on
+### lately
 
-- Writing the firmware for STAR-FLIGHT and losing a little sleep over the CAN bus
+- Writing STAR-FLIGHT's firmware and losing a little sleep over the CAN bus
 - Making OMER.EXE feel more like a game and less like a normal portfolio
 - Getting better at firmware architecture, which is a nice way of saying I keep rewriting the same state machine
 - Trying not to start another PCB before the current one is finished. I'm losing.
@@ -61,4 +61,4 @@ I'm comfortable with the usual bench setup: a soldering iron, hot air, a logic a
 - GitHub: you're already here
 - Projects: [repositories](https://github.com/omruk5689-dev?tab=repositories)
 
-Most of my repositories have photos and build notes. If you have a question about a board, a weird sensor, or why your I2C bus is stuck, open an issue in that repo.
+Most of my repositories have photos and build notes. If you want to ask about a board, a weird sensor, or why your I2C bus is stuck, open an issue there.
