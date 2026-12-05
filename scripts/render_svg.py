@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Render an SVG to a PNG with an offscreen WebKit view.
 
-This is the one build step that needs a browser.  The shell that owns this
-repository has WebKit2GTK available; the rendered PNGs are cached in
-scripts/sources so the normal card build only needs Pillow.
+This is a preview-only helper: the committed card is pure SVG. It needs
+PyGObject and WebKit2GTK, while build_card.py uses only the standard library.
 """
 from __future__ import annotations
 

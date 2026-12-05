@@ -1,45 +1,41 @@
-# building the hex card
+# building the landscape card
 
-The profile card is generated, not hand-drawn. The pipeline is:
+The profile card is generated, not hand-drawn. There are no raster tiles in the
+final file.
 
-1. `scene_source.py` composes a textless 1200×800 scene for each palette from
-   the geometry in `seasonal-tree.py`.
-2. `render_svg.py` renders those scenes with an offscreen WebKit view.
-3. `hexify.py` samples the renders into flat-color hexagonal tiles.
-4. `build_hex_card.py` assembles the card, crossfade, drifting clouds, weather,
-   and the tiled swing.
+1. `seasonal-tree.py` paints each season as a native 1440x800 vector scene:
+   sky, ridges, pond, tree, bank, and foreground detail.
+2. `scene_source.py` exposes a textless scene body for one season and can wrap
+   it in a standalone SVG for previews.
+3. `build_card.py` assembles the five season groups, then layers the drifting
+   clouds, weather, birds, and swing over them. The crossfade and looping
+   motion live in the SVG's own CSS.
 
-`scripts/sources/` contains the compact 1200×800 renders used by the default
-build. The images are quantized to 128 colors so the source renders stay small.
-The final card samples them at radius 10 with 32 colors.
-
-Rebuild everything:
+Rebuild the committed card:
 
 ```sh
-python3 scripts/build_hex_card.py --render --out assets/seasonal-tree.svg
+python3 scripts/build_card.py --out assets/seasonal-tree.svg
 ```
 
-For a single frozen palette:
+Freeze one palette for a quick look:
 
 ```sh
-python3 scripts/build_hex_card.py --preview spring --out /tmp/spring.svg
+python3 scripts/build_card.py --preview spring --out /tmp/spring.svg
 ```
 
-To check one scene before hexifying it, render the source directly:
+To inspect a scene without the card chrome, write and render the source:
 
 ```sh
 python3 scripts/scene_source.py spring /tmp/spring.svg
-python3 scripts/render_svg.py /tmp/spring.svg /tmp/spring.png 1200 800
+python3 scripts/render_svg.py /tmp/spring.svg /tmp/spring.png 1440 800
 ```
 
-The scene is drawn in native card coordinates (0–1200 by 0–800), so the tree,
-ridge, pond, and foreground share the same canvas as the final tile grid. The
-wider frame adds landscape, water, and sky on both sides of the original tree,
-which keeps its original scale. The card sequence is summer → winter → monsoon
-→ autumn → spring, five seconds per palette with a one-second crossfade.
-Reduced-motion readers get a static summer frame.
+The scene is drawn at 0-1440 by 0-800, so the tree, ridge, pond, and foreground
+share the same canvas as the card. The sequence is summer -> winter -> monsoon
+-> autumn -> spring, five seconds per palette with a one-second crossfade;
+reduced-motion readers get a static summer frame.
 
-The default build only needs Pillow. `--render` also needs PyGObject and
-WebKit2GTK 4.1. Rebuild the card after changing either `seasonal-tree.py` or
-`build_hex_card.py`; bump the `?v=` query in `README.md` and `index.html` when
-the committed SVG changes.
+The normal build has no third-party dependencies. `render_svg.py` is only for
+previews and needs PyGObject and WebKit2GTK 4.1. Rebuild the card after changing
+`seasonal-tree.py`, `scene_source.py`, or `build_card.py`, and bump the `?v=`
+query in `README.md` and `index.html` when the committed SVG changes.

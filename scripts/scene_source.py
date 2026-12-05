@@ -53,7 +53,7 @@ def build_source(season: str) -> str:
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Write rectangular scene sources that the hex-tile builder samples."
+        description="Write a standalone preview SVG for one season."
     )
     parser.add_argument("season", nargs="?", choices=SEASONS)
     parser.add_argument("out", nargs="?", type=Path)
