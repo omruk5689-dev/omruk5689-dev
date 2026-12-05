@@ -1,29 +1,24 @@
 #!/usr/bin/env python3
-"""Build the rectangular, five-season hex-tile card.
+"""Build the natural, five-season landscape card.
 
-The seasonal geometry comes from scene_source.py, the cached scene renders live
-in scripts/sources, and hexify.py turns each render into flat-color tiles.
+The seasonal geometry lives in seasonal-tree.py. scene_source.py exposes each
+season as a textless vector body, and this script layers the card, swing,
+clouds, and weather over it.
 """
 from __future__ import annotations
 
 import argparse
-import subprocess
-import sys
 from pathlib import Path
 
-from PIL import Image
-
 import hexify
+import scene_source
 
 W, H = 1440, 800
 SEASONS = ["summer", "winter", "monsoon", "autumn", "spring"]
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-DEFAULT_SOURCES = HERE / "sources"
 DEFAULT_OUT = ROOT / "assets" / "seasonal-tree.svg"
-RADIUS = 10.0
-COLORS = 32
-SOURCE_W, SOURCE_H = 1440, 800
+SOURCE_W, SOURCE_H = W, H
 SOURCE_X, SOURCE_Y = 0, 0
 SCALE_X = W / SOURCE_W
 SCALE_Y = H / SOURCE_H
@@ -83,53 +78,9 @@ def source_to_card(x: float, y: float) -> tuple[float, float]:
     return (x - SOURCE_X) * SCALE_X, (y - SOURCE_Y) * SCALE_Y
 
 
-def ensure_sources(source_dir: Path) -> None:
-    """Regenerate the cached source renders with the offscreen renderer."""
-    source_dir.mkdir(parents=True, exist_ok=True)
-    for season in SEASONS:
-        svg = source_dir / f"{season}.svg"
-        png = source_dir / f"{season}.png"
-        subprocess.run(
-            [sys.executable, str(HERE / "scene_source.py"), season, str(svg)],
-            check=True,
-        )
-        subprocess.run(
-            [
-                sys.executable,
-                str(HERE / "render_svg.py"),
-                str(svg),
-                str(png),
-                str(W),
-                str(H),
-            ],
-            check=True,
-        )
-        svg.unlink()
-        image = Image.open(png).convert("RGB")
-        image.quantize(
-            colors=128,
-            method=Image.Quantize.MEDIANCUT,
-            dither=Image.Dither.NONE,
-        ).save(png, optimize=True)
-
-
-def season_group(season: str, source_dir: Path) -> str:
-    path = source_dir / f"{season}.png"
-    if not path.exists():
-        raise FileNotFoundError(
-            f"missing {path}; run build_hex_card.py with --render first"
-        )
-    image = hexify.load_source(path, (W, H))
-    cells = hexify.hex_cells(W, H, RADIUS)
-    groups = hexify.sample_groups(image, cells, RADIUS, COLORS)
+def season_group(season: str) -> str:
     parts = [f'<g class="season s-{season}">']
-    parts.append('<g stroke="#07110c" stroke-opacity=".14" stroke-width=".85">')
-    for color in sorted(groups):
-        parts.append(f'<g fill="#{color[0]:02x}{color[1]:02x}{color[2]:02x}">')
-        for cx, cy in groups[color]:
-            parts.append(f'<use href="#h" x="{cx:.1f}" y="{cy:.1f}"/>')
-        parts.append("</g>")
-    parts.append("</g>")
+    parts.append(scene_source.build_body(season))
     parts.append(cloud_bank(season))
     parts.append(weather(season))
     parts.append("</g>")
@@ -444,10 +395,10 @@ STYLE = """
 """
 
 
-def build_card(source_dir: Path, preview: str | None = None) -> str:
+def build_card(preview: str | None = None) -> str:
     if preview is not None and preview not in SEASONS:
         raise ValueError(f"unknown season: {preview}")
-    body = "".join(season_group(season, source_dir) for season in SEASONS)
+    body = "".join(season_group(season) for season in SEASONS)
     preview_css = ""
     if preview is not None:
         rules = [f".season {{ animation: none !important; }}"]
@@ -455,11 +406,10 @@ def build_card(source_dir: Path, preview: str | None = None) -> str:
             opacity = 1 if season == preview else 0
             rules.append(f".s-{season} {{ opacity: {opacity} !important; }}")
         preview_css = "\n".join(rules)
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="A rectangular pixel-art landscape made of hexagonal tiles, cycling through five seasons.">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="A wide pixel-art landscape cycling through five seasons.">
   <title>A seasonal landscape</title>
-  <desc>A wide pixel-art landscape made of hexagonal tiles. An old tree stands on a bank beside a broad pond, with a wooden swing, a small island, and a rowboat. Summer fades into winter, monsoon, autumn, and spring.</desc>
+  <desc>A wide pixel-art landscape. An old tree stands on a bank beside a broad pond, with a wooden swing, a small island, a rowboat, and a grove on the far bank. Summer fades into winter, monsoon, autumn, and spring.</desc>
   <defs>
-    <path id="h" d="{hexify.hex_path(RADIUS)}"/>
     <path id="h6" d="{hexify.hex_path(6)}"/>
     <path id="h4" d="{hexify.hex_path(4.2)}"/>
     <path id="hh" d="{hexify.hex_path(3)}"/>
@@ -489,16 +439,12 @@ def build_card(source_dir: Path, preview: str | None = None) -> str:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build the rectangular hex-tile card.")
+    parser = argparse.ArgumentParser(description="Build the natural landscape card.")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
-    parser.add_argument("--sources", type=Path, default=DEFAULT_SOURCES)
-    parser.add_argument("--render", action="store_true", help="regenerate the cached scene renders")
     parser.add_argument("--preview", choices=SEASONS, help="freeze one season")
     args = parser.parse_args()
-    if args.render:
-        ensure_sources(args.sources)
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    svg = build_card(args.sources, preview=args.preview)
+    svg = build_card(preview=args.preview)
     args.out.write_text(svg)
     print(args.out, args.out.stat().st_size, "bytes")
 

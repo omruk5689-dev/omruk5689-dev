@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Compose a rectangular, textless scene source for one season.
 
-The scene geometry and palettes live in seasonal-tree.py.  This script only
-crops that scene to the rectangular card, leaving out the labels, dots, swing,
-and weather so the hex-tile stage can draw them as its own layers.
+The scene geometry and palettes live in seasonal-tree.py.  This script exposes
+each season as a textless scene body; the card builder layers the swing,
+clouds, and weather over it.
 """
 from __future__ import annotations
 
 import argparse
 import importlib.util
+from functools import lru_cache
 from pathlib import Path
 
 W, H = 1440, 800
@@ -17,6 +18,7 @@ SEASONS = ["summer", "winter", "monsoon", "autumn", "spring"]
 SCENE_PATH = Path(__file__).resolve().parent / "seasonal-tree.py"
 
 
+@lru_cache(maxsize=1)
 def load_scene_module():
     spec = importlib.util.spec_from_file_location("seasonal_tree_scene", SCENE_PATH)
     if spec is None or spec.loader is None:
@@ -26,18 +28,22 @@ def load_scene_module():
     return module
 
 
-def build_source(season: str) -> str:
+def build_body(season: str) -> str:
     if season not in SEASONS:
         raise ValueError(f"unknown season: {season}")
     scene = load_scene_module()
     if season not in scene.PALETTES:
         raise ValueError(f"no palette for {season}")
-    body = scene.build_season_layer(
+    return scene.build_season_layer(
         season,
         scene.PALETTES[season],
         with_tree=True,
         with_details=True,
     )
+
+
+def build_source(season: str) -> str:
+    body = build_body(season)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="{VIEW_BOX}">
   {body}
 </svg>

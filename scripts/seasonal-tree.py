@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Paint the textless seasonal landscape that the hex card samples.
+"""Paint the textless seasonal landscape used by the card.
 
-Everything here is drawn in the card's native 1440x800 space. The hex pass in
-build_hex_card.py handles the final tile treatment, so this module can spend
-its time on shape, light, and atmosphere.
+Everything here is drawn in the card's native 1440x800 space. build_card.py
+composes the resulting vector scene directly, so this module can spend its
+time on shape, light, and atmosphere.
 """
 from __future__ import annotations
 
