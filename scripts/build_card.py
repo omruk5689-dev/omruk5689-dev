@@ -10,7 +10,6 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-import hexify
 import scene_source
 
 W, H = 1440, 800
@@ -127,14 +126,14 @@ def birds(season: str) -> str:
         delay = -i * 9
         parts.append(
             f'<g transform="translate({x},{y})"><g class="bird" style="animation-duration:{duration}s;animation-delay:{delay}s">'
-            f'<g fill="{color}" opacity=".8"><use href="#hs" x="-6" y="-5"/><use href="#hs" x="5" y="-5"/><use href="#hs" x="0" y="1"/></g>'
+            f'<path d="M -8 0 Q -4 -5 0 0 Q 4 -5 8 0" fill="none" stroke="{color}" stroke-width="2" stroke-linecap="round" opacity=".8"/>'
             f'</g></g>'
         )
     return "".join(parts)
 
 
 def weather(season: str) -> str:
-    """Hex-shaped weather that lives inside the season group."""
+    """Weather strokes that live inside each season group."""
     if season == "summer":
         parts = []
         for i in range(18):
@@ -142,7 +141,7 @@ def weather(season: str) -> str:
             y = 340 + (i * 97 + 63) % 290
             parts.append(
                 f'<g transform="translate({x},{y})"><g class="firefly" style="animation-duration:{3.2 + (i % 4) * 0.5:.1f}s;animation-delay:-{i * 0.45:.1f}s">'
-                f'<use href="#hh" fill="#fff1a8" opacity=".9"/></g></g>'
+                f'<circle r="2.3" fill="#fff1a8" opacity=".9"/></g></g>'
             )
         return "".join(parts) + birds(season)
     if season == "winter":
@@ -152,7 +151,7 @@ def weather(season: str) -> str:
             y = 20 + (i * 53 + 31) % 100
             parts.append(
                 f'<g transform="translate({x},{y})"><g class="snow" style="animation-duration:{7 + (i % 5):.1f}s;animation-delay:-{i * 0.37:.2f}s">'
-                f'<use href="#hs" fill="#ffffff" opacity=".85"/></g></g>'
+                f'<circle r="2" fill="#ffffff" opacity=".85"/></g></g>'
             )
         return "".join(parts)
     if season == "monsoon":
@@ -173,7 +172,7 @@ def weather(season: str) -> str:
             y = 20 + (i * 41 + 51) % 100
             parts.append(
                 f'<g transform="translate({x},{y})"><g class="leaf" style="animation-duration:{5.4 + (i % 5) * 0.5:.1f}s;animation-delay:-{i * 0.55:.1f}s">'
-                f'<use href="#hl" fill="{colors[i % len(colors)]}" opacity=".9"/></g></g>'
+                f'<path d="M 0 -5 C 5 -7 8 -1 5 4 C 2 8 -4 5 -3 0 Z" fill="{colors[i % len(colors)]}" opacity=".9"/></g></g>'
             )
         return "".join(parts)
     if season == "spring":
@@ -184,7 +183,7 @@ def weather(season: str) -> str:
             y = 20 + (i * 43 + 37) % 100
             parts.append(
                 f'<g transform="translate({x},{y})"><g class="petal" style="animation-duration:{6.4 + (i % 5) * 0.5:.1f}s;animation-delay:-{i * 0.5:.1f}s">'
-                f'<use href="#hl" fill="{colors[i % len(colors)]}" opacity=".9"/></g></g>'
+                f'<path d="M 0 -5 C 5 -7 8 -1 5 4 C 2 8 -4 5 -3 0 Z" fill="{colors[i % len(colors)]}" opacity=".9"/></g></g>'
             )
         return "".join(parts) + birds(season)
     return ""
@@ -316,9 +315,6 @@ def build_card(preview: str | None = None) -> str:
   <title>A seasonal landscape</title>
   <desc>A wide pixel-art landscape. An old tree stands on a bank beside a broad pond, with a wooden swing, a small island, a rowboat, and a grove on the far bank. Summer fades into winter, monsoon, autumn, and spring.</desc>
   <defs>
-    <path id="hh" d="{hexify.hex_path(3)}"/>
-    <path id="hs" d="{hexify.hex_path(2.5)}"/>
-    <path id="hl" d="{hexify.hex_path(4)}"/>
     <path id="drop" d="M -1.6 -10 L 1.6 -10 L 1.6 10 L 0 13 L -1.6 10 Z"/>
     <clipPath id="cardClip"><rect width="{W}" height="{H}" rx="20"/></clipPath>
     <radialGradient id="sunGlow" cx=".5" cy=".5" r=".5">
