@@ -18,10 +18,6 @@ SEASONS = ["summer", "winter", "monsoon", "autumn", "spring"]
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 DEFAULT_OUT = ROOT / "assets" / "seasonal-tree.svg"
-SOURCE_W, SOURCE_H = W, H
-SOURCE_X, SOURCE_Y = 0, 0
-SCALE_X = W / SOURCE_W
-SCALE_Y = H / SOURCE_H
 SWING_RECTS = [
     # Branch wraps and two ropes.
     (660, 336, 30, 12, "#3b2a1b"),
@@ -54,12 +50,8 @@ SWING_RECTS = [
     (798, 586, 4, 4, "#c9a06a"),
 ]
 
-# Alternating wraps give the two long ropes a braided rhythm.
+# The seat gets finished side lips and a dark underside.
 SWING_RECTS += [
-    (672, y, 9, 4, "#3b2a1b") for y in range(362, 580, 28)
-] + [
-    (800, y, 9, 4, "#3b2a1b") for y in range(350, 580, 32)
-] + [
     (646, 580, 7, 30, "#5f3a1b"),
     (811, 580, 7, 30, "#5f3a1b"),
     (650, 606, 164, 4, "#3b2a1b"),
@@ -72,10 +64,6 @@ SWING_SNOW_RECTS = [
     (662, 336, 24, 4, "#ffffff"),
     (790, 324, 24, 4, "#ffffff"),
 ]
-
-
-def source_to_card(x: float, y: float) -> tuple[float, float]:
-    return (x - SOURCE_X) * SCALE_X, (y - SOURCE_Y) * SCALE_Y
 
 
 def season_group(season: str) -> str:
@@ -242,63 +230,20 @@ def weather(season: str) -> str:
 
 
 def swing_group() -> str:
-    """Build the swing from small hex tiles so it can still sway."""
-    radius = 4.2
-    rh, col_step, row_step = hexify.hex_metrics(radius)
-    x0, y0 = source_to_card(620, 310)
-    x1, y1 = source_to_card(840, 650)
-    cols = int((x1 - x0) / col_step) + 2
-    rows = int((y1 - y0) / row_step) + 2
-    colors = {}
-    for row in range(rows):
-        for col in range(cols):
-            cx = x0 + radius + col * col_step
-            cy = y0 + rh + row * row_step + (col % 2) * row_step / 2
-            sx = cx / SCALE_X + SOURCE_X
-            sy = cy / SCALE_Y + SOURCE_Y
-            color = None
-            for rx, ry, rw, rect_h, fill in SWING_RECTS:
-                if rx <= sx <= rx + rw and ry <= sy <= ry + rect_h:
-                    color = fill
-            if color is not None:
-                colors.setdefault(color, []).append((cx, cy))
-    parts = []
-    # A feathered seat shadow stays on the water while the swing moves.
-    shadow = []
-    for row in range(4):
-        half = (68, 78, 70, 52)[row]
-        cy = 620 + row * 7
-        for col in range(-half, half + 1, 6):
-            if abs(col) > half - 8 and _tile_hash(col, row, 71) > 0.42:
-                continue
-            cx = 740 + col
-            shadow.append(f'<use href="#h4" x="{cx:.1f}" y="{cy:.1f}"/>')
-    parts.append(f'<g class="swing-shadow" fill="#07110c" opacity=".34">{"".join(shadow)}</g>')
-    parts.append('<g class="swing">')
-    for color in sorted(colors):
-        parts.append(f'<g fill="{color}">')
-        for cx, cy in colors[color]:
-            parts.append(f'<use href="#h4" x="{cx:.1f}" y="{cy:.1f}"/>')
-        parts.append("</g>")
-    snow = {}
-    for row in range(rows):
-        for col in range(cols):
-            cx = x0 + radius + col * col_step
-            cy = y0 + rh + row * row_step + (col % 2) * row_step / 2
-            sx = cx / SCALE_X + SOURCE_X
-            sy = cy / SCALE_Y + SOURCE_Y
-            for rx, ry, rw, rect_h, fill in SWING_SNOW_RECTS:
-                if rx <= sx <= rx + rw and ry <= sy <= ry + rect_h:
-                    snow.setdefault(fill, []).append((cx, cy))
-    snow_parts = []
-    for color in sorted(snow):
-        snow_parts.append(f'<g fill="{color}">')
-        for cx, cy in snow[color]:
-            snow_parts.append(f'<use href="#h4" x="{cx:.1f}" y="{cy:.1f}"/>')
-        snow_parts.append("</g>")
-    parts.append(f'<g class="swing-snow s-winter">{"".join(snow_parts)}</g>')
-    parts.append("</g>")
+    """Build the swing from real wood and rope instead of a mosaic."""
+    parts = [
+        '<g class="swing-shadow"><ellipse cx="740" cy="628" rx="76" ry="11" fill="#07110c" opacity=".26"/></g>',
+        '<g class="swing">',
+    ]
+    for x, y, w, h, fill in SWING_RECTS:
+        radius = ' rx="2"' if h >= 20 else ''
+        parts.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}"{radius} fill="{fill}"/>')
+    parts.append('<g class="swing-snow s-winter">')
+    for x, y, w, h, fill in SWING_SNOW_RECTS:
+        parts.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}"/>')
+    parts.append('</g></g>')
     return "".join(parts)
+
 
 STYLE = """
     .season { opacity: 0; animation: seasonFade 25s linear infinite; }
