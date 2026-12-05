@@ -466,33 +466,25 @@ def build_card(source_dir: Path, preview: str | None = None) -> str:
     <path id="hs" d="{hexify.hex_path(2.5)}"/>
     <path id="hl" d="{hexify.hex_path(4)}"/>
     <path id="drop" d="M -1.6 -10 L 1.6 -10 L 1.6 10 L 0 13 L -1.6 10 Z"/>
-    <clipPath id="cardClip"><rect width="{W}" height="{H}" rx="28"/></clipPath>
+    <clipPath id="cardClip"><rect width="{W}" height="{H}" rx="20"/></clipPath>
     <radialGradient id="sunGlow" cx=".5" cy=".5" r=".5">
       <stop offset="0" stop-color="#ffd166" stop-opacity=".55"/>
       <stop offset=".55" stop-color="#ffd166" stop-opacity=".16"/>
       <stop offset="1" stop-color="#ffd166" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="vignette" cx=".5" cy=".44" r=".72">
-      <stop offset=".5" stop-color="#07110c" stop-opacity="0"/>
-      <stop offset="1" stop-color="#07110c" stop-opacity=".42"/>
+      <stop offset=".55" stop-color="#07110c" stop-opacity="0"/>
+      <stop offset="1" stop-color="#07110c" stop-opacity=".28"/>
     </radialGradient>
-    <linearGradient id="frame" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#8ef0a0"/>
-      <stop offset=".5" stop-color="#5fd4e0"/>
-      <stop offset="1" stop-color="#8fb8ff"/>
-    </linearGradient>
   </defs>
   <style>{STYLE}{preview_css}</style>
-  <rect width="{W}" height="{H}" rx="28" fill="#07110c"/>
+  <rect width="{W}" height="{H}" rx="20" fill="#0e1711"/>
   <g clip-path="url(#cardClip)">
     {body}
     <rect width="{W}" height="{H}" fill="url(#vignette)"/>
     <circle class="sun-glow" cx="946" cy="176" r="170" fill="url(#sunGlow)"/>
     {swing_group()}
   </g>
-  <rect x="2" y="2" width="{W - 4}" height="{H - 4}" rx="26" fill="none" stroke="url(#frame)" stroke-width="3" opacity=".88"/>
-  <rect x="10" y="10" width="{W - 20}" height="{H - 20}" rx="19" fill="none" stroke="#f2fbf4" stroke-width="1" opacity=".08"/>
-  <rect x="28" y="3" width="{W - 56}" height="1.5" rx=".75" fill="#ffffff" opacity=".16"/>
 </svg>'''
 
 
