@@ -60,7 +60,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Render an SVG with WebKit2GTK.")
     parser.add_argument("src", type=Path)
     parser.add_argument("out", type=Path)
-    parser.add_argument("width", nargs="?", type=int, default=1200)
+    parser.add_argument("width", nargs="?", type=int, default=1440)
     parser.add_argument("height", nargs="?", type=int, default=800)
     parser.add_argument(
         "--settle-ms",

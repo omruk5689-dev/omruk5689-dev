@@ -15,7 +15,7 @@ from PIL import Image
 
 import hexify
 
-W, H = 1200, 800
+W, H = 1440, 800
 SEASONS = ["summer", "winter", "monsoon", "autumn", "spring"]
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -23,7 +23,7 @@ DEFAULT_SOURCES = HERE / "sources"
 DEFAULT_OUT = ROOT / "assets" / "seasonal-tree.svg"
 RADIUS = 10.0
 COLORS = 32
-SOURCE_W, SOURCE_H = 1200, 800
+SOURCE_W, SOURCE_H = 1440, 800
 SOURCE_X, SOURCE_Y = 0, 0
 SCALE_X = W / SOURCE_W
 SCALE_Y = H / SOURCE_H
