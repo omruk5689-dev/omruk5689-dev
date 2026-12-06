@@ -749,15 +749,43 @@ def draw_pond(season, pal):
         x = 952 - w // 2 + (i % 2) * 10
         out.append(R(x, y + 2, w, 4, pal["water_light"], f'opacity="{0.55 - i * 0.035:.2f}"'))
         out.append(R(x + 10, y + 7, max(10, w - 24), 3, pal["water_light"], f'opacity="{0.3 - i * 0.02:.2f}"'))
-    # Tree reflection drifts across the left shoulder of the pond.
-    for i in range(22):
-        x = 470 + int(hash01(i, 6, 486) * 18) * 10
-        y = 648 + int(hash01(i, 7, 487) * 23) * 6
+    # The old tree owns the left shoulder of the water. Broad dark shapes
+    # underneath, then broken highlights on top, read as a moving reflection.
+    for i in range(38):
+        row = POND_ROWS[9 + int(hash01(i, 1, 490) * 16)]
+        y, x1, _ = row
+        x = x1 + 18 + int(hash01(i, 2, 491) * 18) * 10
         if not in_pond(x, y):
             continue
-        w = 20 + int(hash01(i, 8, 488) * 3) * 10
-        color = mix_hex(pal["canopy"][1], pal["water_deep"], 0.35)
-        out.append(R(x, y, w, 4, color, f'opacity="{0.2 + hash01(i, 9, 489) * 0.18:.2f}"'))
+        w = 30 + int(hash01(i, 3, 492) * 4) * 10
+        color = mix_hex(pal["canopy"][0 if i % 3 else 1], pal["water_deep"], 0.44)
+        out.append(R(x, y, w, 4, color, f'opacity="{0.12 + hash01(i, 4, 493) * 0.12:.2f}"'))
+    for i in range(24):
+        row = POND_ROWS[12 + int(hash01(i, 5, 494) * 15)]
+        y, x1, _ = row
+        x = x1 + 24 + int(hash01(i, 6, 495) * 14) * 10
+        if not in_pond(x, y):
+            continue
+        w = 20 + int(hash01(i, 7, 496) * 3) * 10
+        color = mix_hex(pal["canopy"][3], pal["water_light"], 0.38)
+        out.append(R(x, y, w, 3, color, f'opacity="{0.14 + hash01(i, 8, 497) * 0.12:.2f}"'))
+    # Trunk reflection hugs the near-left bank.
+    for i in range(14):
+        y, x1, _ = POND_ROWS[13 + i]
+        x = x1 + 16 + int(hash01(i, 9, 498) * 5) * 10
+        w = 12 + int(hash01(i, 10, 499) * 3) * 10
+        out.append(R(x, y, w, 4, mix_hex(pal["trunk"], pal["water_deep"], 0.4), f'opacity="{0.16 + (i % 3) * 0.03:.2f}"'))
+    # A little reflected shore and a soft sheen far out.
+    for i in range(12):
+        y, x1, x2 = POND_ROWS[2 + i]
+        x = 610 + int(hash01(i, 11, 500) * 35) * 10
+        w = 40 + int(hash01(i, 12, 501) * 5) * 10
+        out.append(R(x, y + 4, w, 2, pal["water_light"], f'opacity="{0.08 + hash01(i, 13, 502) * 0.08:.2f}"'))
+    # The islet leaves a faint, broken shadow below it.
+    if season != "winter":
+        for i in range(7):
+            x = 790 + i * 16
+            out.append(R(x, 720 + (i % 2) * 6, 22, 3, mix_hex(pal["grass_dark"], pal["water_deep"], 0.5), 'opacity=".16"'))
     out.append(draw_rowboat(season, pal))
     if season == "winter":
         for i, (y, x1, x2) in enumerate(POND_ROWS[0:20]):
