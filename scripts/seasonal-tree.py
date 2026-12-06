@@ -661,6 +661,93 @@ def flower_cluster(cx, cy, pal, colors, count, seed):
     return "".join(out)
 
 
+def draw_path(season, pal):
+    """A worn trail from the lower-right corner down to the pond bank."""
+    if season == "winter":
+        base = "#dfeaf2"
+        light = "#f4faff"
+        dark = "#bfd3e2"
+        edge = "#9fb8c9"
+    else:
+        base = mix_hex(pal["soil"], pal["shore"], 0.38)
+        light = lighten(base, 0.14)
+        dark = darken(base, 0.2)
+        edge = mix_hex(base, pal["grass_dark"], 0.55)
+    keys = [(800, 1244, 24), (760, 1204, 22), (732, 1168, 20),
+            (712, 1130, 18), (692, 1084, 17), (676, 1036, 15), (664, 992, 12)]
+    out = []
+    for y in range(664, 801, 10):
+        # Interpolate the centerline and width down the trail.
+        for (y0, c0, w0), (y1, c1, w1) in zip(keys, keys[1:]):
+            if y0 >= y >= y1:
+                t = (y0 - y) / (y0 - y1)
+                cx = round((c0 + (c1 - c0) * t) / 2) * 2
+                half = round((w0 + (w1 - w0) * t) / 2) * 2
+                break
+        else:
+            continue
+        # Ragged edges and a few grass islands break the trail's outline.
+        if hash01(y, 1, 671) > 0.66:
+            half += 6
+        elif hash01(y, 2, 672) > 0.8:
+            half -= 2
+        else:
+            half += 2
+        left = cx - half
+        right = cx + half
+        out.append(R(left - 4, y, (right - left) + 8, 10, edge, 'opacity=".75"'))
+        for x in range(left, right, 10):
+            if in_pond(x, y):
+                continue
+            color = light if hash01(x, y, 673) > 0.58 else base
+            out.append(R(x, y, 10, 10, color, 'opacity=".92"'))
+        # A pale center line of compacted earth.
+        out.append(R(left + 8, y + 2, max(10, right - left - 16), 4, light, 'opacity=".28"'))
+        # Pebbles and grass tufts worrying the edges.
+        if hash01(y, 3, 674) > 0.55:
+            px = left + 4 + int(hash01(y, 4, 675) * max(1, (right - left - 12)) / 10) * 10
+            out.append(R(px, y + 5, 6, 3, dark, 'opacity=".7"'))
+        for side in (0, 1):
+            if hash01(y, 5 + side, 676) > 0.42:
+                gx = left - 8 if side == 0 else right + 2
+                out.append(R(gx, y + 1, 4, 8, pal["grass_dark"], 'opacity=".65"'))
+    if season == "winter":
+        # Boot prints and a few exposed stones keep the trail legible in snow.
+        for i in range(10):
+            y = 676 + i * 13
+            cx = 990 + (800 - y) * 1
+            foot = 6 if i % 2 else -6
+            out.append(R(cx + foot - 12, y, 6, 3, "#9fb8c9", 'opacity=".4"'))
+        for i in range(5):
+            x = 1010 + int(hash01(i, 9, 680) * 18) * 10
+            y = 680 + int(hash01(i, 10, 681) * 10) * 10
+            out.append(R(x, y, 8, 4, "#b9cedc", 'opacity=".6"'))
+    return "".join(out)
+
+
+def draw_bank_hedge(season, pal):
+    """A low, hazy hedge rings the field and separates it from the hills."""
+    if season == "winter":
+        colors = ["#c7dbe8", "#dbeaf3", "#eef7fc"]
+    else:
+        colors = [
+            mix_hex(pal["canopy"][0], pal["grass_dark"], 0.35),
+            mix_hex(pal["canopy"][1], pal["grass"], 0.28),
+            mix_hex(pal["canopy"][2], pal["grass_light"], 0.2),
+        ]
+    out = []
+    for i in range(30):
+        x = 880 + int(hash01(i, 1, 681) * 55) * 10
+        y = 596 + int(hash01(i, 2, 682) * 5) * 8
+        w = 40 + int(hash01(i, 3, 683) * 4) * 10
+        h = 18 + int(hash01(i, 4, 684) * 3) * 6
+        out.append(R(x, y - h, w, h, colors[0], 'opacity=".55"'))
+        out.append(R(x + 6, y - h - 4, max(14, w - 16), 5, colors[1], 'opacity=".42"'))
+        if i % 4 == 0:
+            out.append(R(x + 10, y - h - 7, 10, 4, colors[2], 'opacity=".35"'))
+    return "".join(out)
+
+
 def draw_land(season, pal):
     out = [f'<path d="{step_polygon(LAND_TOP, H)}" fill="{pal["grass"]}"/>']
     out.append(
@@ -693,7 +780,9 @@ def draw_land(season, pal):
             out.append(R(x, y, w, 8, "#c3d8e6", 'opacity=".55"'))
         out.append(R(120, 688, 200, 22, "#bfd5e4", 'opacity=".5"'))
     out.append(draw_meadow_drifts(season, pal))
+    out.append(draw_bank_hedge(season, pal))
     out.append(draw_grass_texture(season, pal))
+    out.append(draw_path(season, pal))
     return "".join(out)
 
 
@@ -1565,6 +1654,13 @@ def draw_bush(cx, cy, pal, season, scale=1.0):
         for i in range(3):
             x = cx - 30 + i * 26
             out.append(flower(x, cy - 18, pal, pal["flower"][i % len(pal["flower"])], 8))
+    if season == "winter":
+        for i in range(7):
+            x = cx - 34 + int(hash01(i, 5, 685) * 7) * 10
+            h = 14 + int(hash01(i, 6, 686) * 3) * 8
+            out.append(R(x, cy - 34 - h, 2, h, mix_hex(pal["trunk"], "#8fa8ba", 0.4), 'opacity=".55"'))
+            if i % 3 == 0:
+                out.append(R(x - 5, cy - 34 - h + 4, 6, 2, pal["trunk"], 'opacity=".4"'))
     return "".join(out)
 
 
