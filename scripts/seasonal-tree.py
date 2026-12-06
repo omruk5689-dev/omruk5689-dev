@@ -356,11 +356,16 @@ SUN_POS = {
 
 def draw_sun(season, pal):
     cx, cy, radius = SUN_POS[season]
-    out = []
-    for scale, opacity in [(6.0, 0.025), (4.8, 0.03), (3.8, 0.038), (3.0, 0.048), (2.3, 0.06), (1.7, 0.08), (1.25, 0.1)]:
-        out.append(
-            f'<circle cx="{cx}" cy="{cy}" r="{radius * scale:.0f}" fill="{pal["sun_glow"]}" opacity="{opacity}"/>'
-        )
+    glow_r = round(radius * 6.2)
+    out = [
+        f'<defs><radialGradient id="sunGlow-{season}" gradientUnits="userSpaceOnUse" cx="{cx}" cy="{cy}" r="{glow_r}">'
+        f'<stop offset="0" stop-color="{pal["sun_glow"]}" stop-opacity=".30"/>'
+        f'<stop offset=".18" stop-color="{pal["sun_glow"]}" stop-opacity=".15"/>'
+        f'<stop offset=".48" stop-color="{pal["sun_glow"]}" stop-opacity=".05"/>'
+        f'<stop offset="1" stop-color="{pal["sun_glow"]}" stop-opacity="0"/>'
+        '</radialGradient></defs>',
+        f'<circle cx="{cx}" cy="{cy}" r="{glow_r}" fill="url(#sunGlow-{season})"/>',
+    ]
     colors = pal["sun"]
     if season == "monsoon":
         colors = [mix_hex(c, "#dbe9e4", 0.35) for c in colors]
@@ -393,17 +398,33 @@ def draw_sun(season, pal):
 
 
 def draw_cirrus(season, pal):
+    """Fine high cloud, built from short feathered runs."""
     out = []
+    body = mix_hex(pal["cloud"][0], pal["sky"][2], 0.32)
+    light = mix_hex(pal["cloud"][0], "#ffffff", 0.22)
+    shade = mix_hex(pal["cloud"][2], pal["sky"][2], 0.28)
     for i in range(11):
-        x = int(hash01(i, 1, 421) * (W - 80)) // 10 * 10
-        y = 70 + int(hash01(i, 2, 422) * 26) * 10
-        w = 80 + int(hash01(i, 3, 423) * 14) * 10
-        color = mix_hex(pal["cloud"][0], pal["sky"][2], 0.42)
-        for j in range(0, w, 20):
-            if hash01(x + j, y, 424) < 0.28:
+        x = 30 + int(hash01(i, 1, 421) * ((W - 320) // 10)) * 10
+        y = 44 + int(hash01(i, 2, 422) * 15) * 10
+        w = 150 + int(hash01(i, 3, 423) * 13) * 10
+        tilt = int(hash01(i, 4, 425) * 3) - 1
+        for j in range(0, w, 10):
+            t = j / w
+            taper = math.sin(math.pi * t) ** 0.65
+            if hash01(x + j, y, 424) < 0.16:
                 continue
-            out.append(R(x + j, y + (j // 20) % 2 * 10, 20, 6, color, 'opacity=".28"'))
-        out.append(R(x + 20, y + 10, max(20, w - 60), 4, mix_hex(color, pal["sky"][2], 0.35), 'opacity=".22"'))
+            dy = round((tilt * (t - 0.5) * 10 + math.sin(t * 5.4 + i) * 4) / 2) * 2
+            h = max(3, round(taper * 7 / 2) * 2)
+            out.append(R(x + j, y + dy, 10, h, body, 'opacity=".42"'))
+            if h > 4:
+                out.append(R(x + j, y + dy, 10, 2, light, 'opacity=".38"'))
+            out.append(R(x + j, y + dy + h, 14, 2, shade, 'opacity=".18"'))
+    # A pair of low wisps catches the horizon light.
+    for i in range(2):
+        x = 700 + i * 340
+        y = 230 + i * 34
+        out.append(R(x, y, 180, 5, light, 'opacity=".18"'))
+        out.append(R(x + 40, y + 6, 120, 4, shade, 'opacity=".14"'))
     return "".join(out)
 
 
