@@ -1459,21 +1459,39 @@ def draw_tree(season, pal):
         ((636, 358), (648, 386)),
     ]:
         over += draw_branch([start, end], 12, 5, pal, season)
-    # Leaf shelves break up the long limb and give it weight.
+    # Leaf shelves break up the long limb and give it weight. Several small
+    # clumps overlap each other so the foliage wraps the branch instead of
+    # sitting on it as one box.
     if season != "winter":
-        for i, (cx, cy, rx, ry) in enumerate([
-            (430, 372, 44, 24),
-            (528, 364, 38, 22),
-            (614, 356, 36, 20),
-            (704, 346, 34, 19),
-            (778, 335, 28, 16),
-        ]):
+        shelves = [
+            (420, 374, 30, 18), (446, 370, 26, 16),
+            (516, 366, 28, 17), (540, 362, 24, 15),
+            (604, 358, 26, 16), (626, 354, 22, 14),
+            (694, 348, 24, 15), (714, 344, 20, 13),
+            (768, 338, 20, 13), (786, 334, 16, 11),
+        ]
+        for i, (cx, cy, rx, ry) in enumerate(shelves):
             over += leaf_clump(cx, cy, rx, ry, pal, 701 + i, 0)
-        for i in range(16):
-            x = 360 + int(hash01(i, 11, 702) * 44) * 10
-            y = 370 + int(hash01(i, 12, 703) * 7) * 10
+        # Tuck the bare upward stubs into a chain of small leaf caps so no
+        # brown lollipop stems are left poking out of the foliage.
+        for i, (cx, cy) in enumerate([(462, 352), (586, 340), (716, 320), (778, 308)]):
+            over += leaf_clump(cx, cy, 16, 10, pal, 760 + i, 0)
+            over += leaf_clump(cx - 6, cy + 16, 13, 9, pal, 770 + i, 0)
+        # A few clusters hang below the limb, connected by short twigs.
+        for i, (cx, cy, rx, ry) in enumerate([
+            (470, 402, 18, 11), (556, 394, 16, 10),
+            (648, 386, 15, 9), (738, 376, 14, 9),
+        ]):
+            over += R(cx - 1, cy - 13, 2, 13, pal["trunk"], 'opacity=".65"')
+            over += leaf_clump(cx, cy, rx, ry, pal, 780 + i, -1)
+        for i in range(18):
+            x = 356 + int(hash01(i, 11, 702) * 46) * 10
+            y = 368 + int(hash01(i, 12, 703) * 8) * 10
             color = pal["grass_light"] if i % 2 else pal["grass_dark"]
             over += R(x, y, 8, 5, color, 'opacity=".42"')
+        # Break the long lit stripe along the top of the limb with bark marks.
+        for i, (x, y, w) in enumerate([(392, 384, 16), (486, 374, 12), (584, 364, 14), (680, 352, 12), (756, 342, 10)]):
+            over += R(x, y - 8, w, 4, pal["trunk_dark"], 'opacity=".5"')
     else:
         for x, y, w in [(412, 362, 42), (514, 350, 38), (612, 337, 36), (712, 326, 32), (786, 320, 26)]:
             over += R(x, y, w, 7, "#ffffff", 'opacity=".92"')
