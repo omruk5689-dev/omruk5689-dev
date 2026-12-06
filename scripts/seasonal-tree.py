@@ -1010,6 +1010,18 @@ CANOPY_CLUMPS = [
     (510, 448, 52, 30, 1),
     (566, 145, 55, 40, 1),
     (420, 105, 55, 35, 1),
+    (154, 172, 66, 46, -1),
+    (262, 124, 58, 40, 0),
+    (346, 96, 50, 34, 0),
+    (438, 120, 56, 38, 1),
+    (522, 166, 52, 40, 1),
+    (596, 226, 44, 34, 1),
+    (636, 300, 36, 28, 2),
+    (92, 386, 50, 34, -1),
+    (290, 500, 66, 24, 0),
+    (420, 496, 58, 24, 1),
+    (550, 470, 48, 22, 2),
+    (700, 356, 34, 22, 2),
 ]
 
 
@@ -1202,29 +1214,26 @@ def canopy(season, pal):
     tint_strength = {"summer": 0.38, "monsoon": 0.32, "autumn": 0.72, "spring": 0.5}[season]
     colored = {}
     for (x, y), (closest, best) in cells.items():
-        tint = CANOPY_CLUMPS[closest][4]
-        base = (
-            0.12
-            + 0.54 * (1 - (y - 70) / 450) ** 0.9
-            + 0.24 * (max(0.0, (x - 10) / 700)) ** 0.85
-        )
-        vein = 0.13 * (hash01(x // 110, y // 110, 614) - 0.5)
-        dapple = 0.07 * (hash01(x // 46, y // 46, 615) - 0.5)
-        fine = 0.035 * (hash01(x, y, 616) - 0.5)
-        underside = 0.15 if y > 440 else 0.0
         cx, cy, rx, ry, tint = CANOPY_CLUMPS[closest]
-        lower = max(0.0, (y + 5 - cy) / max(1.0, ry))
-        contour = 0.18 * lower * smoothstep((best - 0.4) / 0.55)
-        edge = 0.08 if best > 0.82 and not (x > 320 or y < 250) else 0.0
-        rim = 0.18 if best > 0.78 and (x > 300 or y < 250) else 0.0
-        light = base + vein + dapple + fine - underside - contour - edge + rim
-        if light < 0.22:
+        nx = (x + 5 - cx) / max(1.0, rx)
+        ny = (y + 5 - cy) / max(1.0, ry)
+        # Each clump gets a rounded light cap and a darker underside.
+        local = 0.48 - 0.24 * ny + 0.10 * nx
+        globe = 0.18 * (1 - min(1.0, best)) ** 0.7
+        broad = 0.11 * (hash01(x // 92, y // 92, 614) - 0.5)
+        dapple = 0.08 * (hash01(x // 38, y // 38, 615) - 0.5)
+        fine = 0.035 * (hash01(x, y, 616) - 0.5)
+        edge = 0.08 * max(0.0, best - 0.72)
+        upper_rim = 0.09 if best > 0.7 and ny < -0.18 and nx > -0.2 else 0.0
+        underside = 0.12 if ny > 0.5 and y > 360 else 0.0
+        light = local + globe + broad + dapple + fine - edge + upper_rim - underside
+        if light < 0.24:
             index = 0
         elif light < 0.40:
             index = 1
-        elif light < 0.60:
+        elif light < 0.57:
             index = 2
-        elif light < 0.80:
+        elif light < 0.75:
             index = 3
         else:
             index = 4
