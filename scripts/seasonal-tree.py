@@ -1042,10 +1042,72 @@ def draw_branch(points, width0, width1, pal, season):
             out.append(
                 f'<path d="{d}" fill="none" stroke="{pal["trunk_dark"]}" stroke-width="4" stroke-linecap="square" opacity=".4" transform="translate(2,3)"/>'
             )
-        if season == "winter" and width >= 20 and hash01(points[0][0], i, 631) < 0.38:
+        if season == "winter" and width >= 16 and hash01(points[0][0], i, 631) < 0.62:
             mx = round((start[0] + end[0]) / 2 / 10) * 10
             my = round((start[1] + end[1]) / 2 / 10) * 10
-            out.append(R(mx - 10, my - width // 2 - 6, 26, 6, "#ffffff", 'opacity=".9"'))
+            out.append(R(mx - 12, my - width // 2 - 4, 24, 4, "#ffffff", 'opacity=".9"'))
+            out.append(R(mx - 4, my - width // 2 - 6, 10, 2, "#ffffff", 'opacity=".7"'))
+    return "".join(out)
+
+
+def winter_twig(x, y, angle, length, width, depth, pal, seed, snow=True):
+    """A forked bare twig. Depth 1 gives a trunk twig plus two children."""
+    out = []
+    pts = [(x, y)]
+    cx, cy = x, y
+    for i in range(3):
+        angle = angle * 0.72 + (-math.pi / 2) * 0.28
+        angle += (hash01(seed, i, 671) - 0.5) * 0.7
+        length_i = length * (0.78 if i else 1.0)
+        cx += math.cos(angle) * length_i
+        cy += math.sin(angle) * length_i
+        pts.append((cx, cy))
+    d = line_path(pts)
+    out.append(f'<path d="{d}" fill="none" stroke="{pal["trunk"]}" stroke-width="{width}" stroke-linecap="square" stroke-linejoin="miter"/>')
+    if width >= 4:
+        out.append(f'<path d="{d}" fill="none" stroke="{pal["trunk_light"]}" stroke-width="2" stroke-linecap="square" opacity=".4" transform="translate(-1,-2)"/>')
+        out.append(f'<path d="{d}" fill="none" stroke="{pal["trunk_dark"]}" stroke-width="2" stroke-linecap="square" opacity=".35" transform="translate(1,2)"/>')
+    if depth > 0:
+        for k in range(2):
+            bx, by = pts[1 + k]
+            child = angle + (k * 2 - 1) * (0.55 + hash01(seed, k, 672) * 0.3)
+            out.append(winter_twig(
+                bx, by, child, length * 0.52, max(2, width - 2), depth - 1,
+                pal, seed * 3 + k + 1, snow,
+            ))
+    if snow and width >= 4:
+        sx = round(cx / 10) * 10
+        sy = round(cy / 10) * 10
+        out.append(R(sx - 4, sy - 4, 8, 3, "#ffffff", 'opacity=".8"'))
+        if width >= 6:
+            mx = round(((pts[0][0] + pts[1][0]) / 2) / 10) * 10
+            my = round(((pts[0][1] + pts[1][1]) / 2) / 10) * 10
+            out.append(R(mx - 3, my - width // 2 - 3, 7, 3, "#ffffff", 'opacity=".72"'))
+    return "".join(out)
+
+
+def draw_winter_twigs(pal):
+    out = []
+    for bi, branch in enumerate(BRANCHES):
+        points, w0, w1, _ = branch
+        # The swing arm keeps its profile; twigs there would tangle the ropes.
+        if points[-1][0] > 800:
+            continue
+        total = sum(math.dist(a, b) for a, b in zip(points, points[1:]))
+        for k, frac in enumerate((0.58, 0.72, 0.84, 0.94)):
+            target = total * frac
+            walked = 0.0
+            for start, end in zip(points, points[1:]):
+                seg = math.dist(start, end)
+                if walked + seg >= target:
+                    t = (target - walked) / max(1.0, seg)
+                    x = start[0] + (end[0] - start[0]) * t
+                    y = start[1] + (end[1] - start[1]) * t
+                    base = math.atan2(end[1] - start[1], end[0] - start[0])
+                    seed = 900 + bi * 31 + k * 7
+                    out.append(winter_twig(x, y, base - 0.35, 38 - k * 3, 5 if frac < 0.8 else 4, 1, pal, seed))
+                    break
+                walked += seg
     return "".join(out)
 
 
@@ -1058,6 +1120,8 @@ def draw_branches(season, pal, back=True):
         else:
             points, w0, w1 = branch
         out.append(draw_branch(points, w0, w1, pal, season))
+    if season == "winter":
+        out.append(draw_winter_twigs(pal))
     return "".join(out)
 
 
