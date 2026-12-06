@@ -196,17 +196,17 @@ def R(x, y, w, h, fill, extra=""):
     return f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" fill="{fill}"{(" " + extra) if extra else ""}/>'
 
 
-def soft_wash(y0, y1, color, opacity, steps=24):
-    """A band of light with feathered top and bottom edges."""
-    out = []
-    span = max(1, y1 - y0)
-    for i in range(steps):
-        y = y0 + round(span * i / steps)
-        next_y = y0 + round(span * (i + 1) / steps)
-        t = (i + 0.5) / steps
-        alpha = opacity * math.sin(math.pi * t)
-        out.append(R(0, y, W, max(1, next_y - y + 1), color, f'opacity="{alpha:.4f}"'))
-    return "".join(out)
+def soft_wash(season, key, y0, y1, color, opacity):
+    """A feathered band of light. Gradients avoid the old scan-line steps."""
+    wash_id = f"wash-{season}-{key}"
+    return (
+        f'<defs><linearGradient id="{wash_id}" gradientUnits="userSpaceOnUse" x1="0" y1="{y0}" x2="0" y2="{y1}">'
+        f'<stop offset="0" stop-color="{color}" stop-opacity="0"/>'
+        f'<stop offset=".5" stop-color="{color}" stop-opacity="{opacity}"/>'
+        f'<stop offset="1" stop-color="{color}" stop-opacity="0"/>'
+        '</linearGradient></defs>'
+        f'<rect x="0" y="{y0}" width="{W}" height="{y1 - y0}" fill="url(#{wash_id})"/>'
+    )
 
 
 def hash01(x, y, seed=0):
@@ -337,11 +337,11 @@ def draw_sky(season, pal):
         out.append(R(0, y, W, next_y - y + 1, color))
     # A soft band of haze sits just above the first ridge.
     haze = mix_hex(pal["sky"][-1], pal["hill_far"], 0.25)
-    out.append(soft_wash(455, 625, haze, 0.28))
+    out.append(soft_wash(season, "horizon", 455, 625, haze, 0.28))
     if season == "monsoon":
-        out.append(soft_wash(330, 620, "#1d4652", 0.22))
+        out.append(soft_wash(season, "monsoon-air", 330, 620, "#1d4652", 0.22))
     if season == "autumn":
-        out.append(soft_wash(390, 640, "#ffb36b", 0.12))
+        out.append(soft_wash(season, "autumn-air", 390, 640, "#ffb36b", 0.12))
     return "".join(out)
 
 
@@ -510,16 +510,20 @@ def draw_ridges(season, pal):
     mid = ridge_points(505, 38, 1.5, 11)
     near = ridge_points(548, 28, 0.4, 17)
     back_color = mix_hex(pal["hill_far"], pal["sky"][-1], 0.56)
-    out = [
-        f'<path d="{step_polygon(back, 660)}" fill="{back_color}" opacity=".72"/>',
-        f'<path d="{step_line(back)}" fill="none" stroke="{pal["hill_far_rim"]}" stroke-width="6" opacity=".28"/>',
-        f'<path d="{step_polygon(far, 680)}" fill="{pal["hill_far"]}"/>',
-        f'<path d="{step_line(far)}" fill="none" stroke="{pal["hill_far_rim"]}" stroke-width="8" opacity=".55"/>',
-        f'<path d="{step_polygon(mid, 700)}" fill="{pal["hill_mid"]}"/>',
-        f'<path d="{step_line(mid)}" fill="none" stroke="{pal["hill_mid_rim"]}" stroke-width="8" opacity=".6"/>',
-        f'<path d="{step_polygon(near, 720)}" fill="{pal["hill_near"]}"/>',
-        f'<path d="{step_line(near)}" fill="none" stroke="{pal["hill_near_rim"]}" stroke-width="8" opacity=".58"/>',
+    layers = [
+        ("back", back, back_color, 660, pal["hill_far_rim"], 0.24),
+        ("far", far, pal["hill_far"], 680, pal["hill_far_rim"], 0.48),
+        ("mid", mid, pal["hill_mid"], 700, pal["hill_mid_rim"], 0.55),
+        ("near", near, pal["hill_near"], 720, pal["hill_near_rim"], 0.55),
     ]
+    out = []
+    for name, points, color, bottom, rim, rim_opacity in layers:
+        out.append(f'<path d="{step_polygon(points, bottom)}" fill="{color}"/>')
+        out.append(f'<path d="{step_line(points)}" fill="none" stroke="{rim}" stroke-width="18" opacity="{rim_opacity * 0.3:.2f}"/>')
+        out.append(f'<path d="{step_line(points)}" fill="none" stroke="{rim}" stroke-width="8" opacity="{rim_opacity}"/>')
+    # Valley haze separates the four planes without touching the foreground.
+    out.append(soft_wash(season, "valley-far", 500, 565, mix_hex(pal["sky"][-1], pal["hill_far"], 0.34), 0.16))
+    out.append(soft_wash(season, "valley-near", 548, 610, mix_hex(pal["sky"][-1], pal["hill_near"], 0.2), 0.12))
     for i in range(34):
         x = 10 + int(hash01(i, 1, 451) * ((W - 40) // 10)) * 10
         y = ridge_y(mid, x) - 10
@@ -537,9 +541,9 @@ def draw_ridges(season, pal):
                     out.append(R(x, y + 4, 20, 6, "#dcebf8", 'opacity=".55"'))
                 elif hash01(x, y, 455) > 0.88:
                     out.append(R(x, y - 4, 20, 5, "#f4faff", 'opacity=".7"'))
-        out.append(soft_wash(410, 500, "#dcebf8", 0.12))
+        out.append(soft_wash(season, "winter-air", 410, 500, "#dcebf8", 0.12))
     if season == "monsoon":
-        out.append(soft_wash(470, 580, "#d8ece4", 0.1))
+        out.append(soft_wash(season, "monsoon-haze", 470, 580, "#d8ece4", 0.1))
     if season == "spring":
         for i in range(9):
             x = 80 + int(hash01(i, 5, 456) * ((W - 200) // 10)) * 10
@@ -1486,15 +1490,15 @@ def draw_foreground(season, pal):
 
 def draw_horizon_wash(season, pal):
     if season == "summer":
-        return soft_wash(430, 600, "#f5d79a", 0.05)
+        return soft_wash(season, "horizon-wash", 430, 600, "#f5d79a", 0.05)
     if season == "spring":
-        return soft_wash(420, 590, "#ffd7e7", 0.08)
+        return soft_wash(season, "horizon-wash", 420, 590, "#ffd7e7", 0.08)
     if season == "autumn":
-        return soft_wash(390, 580, "#ff9b45", 0.1)
+        return soft_wash(season, "horizon-wash", 390, 580, "#ff9b45", 0.1)
     if season == "winter":
-        return soft_wash(410, 580, "#bcd9ff", 0.08)
+        return soft_wash(season, "horizon-wash", 410, 580, "#bcd9ff", 0.08)
     if season == "monsoon":
-        return soft_wash(420, 580, "#cfe8e2", 0.06)
+        return soft_wash(season, "horizon-wash", 420, 580, "#cfe8e2", 0.06)
     return ""
 
 
