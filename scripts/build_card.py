@@ -225,8 +225,6 @@ STYLE = """
       from { transform: translateX(-16px); }
       to { transform: translateX(16px); }
     }
-    .sun-glow { animation: sunPulse 6s ease-in-out infinite; }
-    @keyframes sunPulse { 0%, 100% { opacity: .45; } 50% { opacity: .8; } }
     .swing { animation: swingSway 7.4s cubic-bezier(.45,.05,.55,.95) infinite; transform-box: fill-box; transform-origin: 50% 0; }
     .swing-shadow { animation: swingShadow 7.4s cubic-bezier(.45,.05,.55,.95) infinite; }
     @keyframes swingShadow {
@@ -289,7 +287,7 @@ STYLE = """
       100% { transform: translate(128px, -12px); opacity: 0; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .season, .sun-glow, .cloud-bank, .swing, .swing-shadow, .swing-snow, .firefly, .snow, .rain, .leaf, .petal, .bird { animation: none !important; }
+      .season, .cloud-bank, .swing, .swing-shadow, .swing-snow, .firefly, .snow, .rain, .leaf, .petal, .bird { animation: none !important; }
       .season { opacity: 0; }
       .s-summer { opacity: 1; }
       .s-winter, .s-monsoon, .s-autumn, .s-spring { opacity: 0; }
@@ -317,11 +315,6 @@ def build_card(preview: str | None = None) -> str:
   <defs>
     <path id="drop" d="M -1.6 -10 L 1.6 -10 L 1.6 10 L 0 13 L -1.6 10 Z"/>
     <clipPath id="cardClip"><rect width="{W}" height="{H}" rx="20"/></clipPath>
-    <radialGradient id="sunGlow" cx=".5" cy=".5" r=".5">
-      <stop offset="0" stop-color="#ffd166" stop-opacity=".55"/>
-      <stop offset=".55" stop-color="#ffd166" stop-opacity=".16"/>
-      <stop offset="1" stop-color="#ffd166" stop-opacity="0"/>
-    </radialGradient>
     <radialGradient id="vignette" cx=".5" cy=".44" r=".72">
       <stop offset=".55" stop-color="#07110c" stop-opacity="0"/>
       <stop offset="1" stop-color="#07110c" stop-opacity=".28"/>
@@ -332,7 +325,6 @@ def build_card(preview: str | None = None) -> str:
   <g clip-path="url(#cardClip)">
     {body}
     <rect width="{W}" height="{H}" fill="url(#vignette)"/>
-    <circle class="sun-glow" cx="946" cy="176" r="170" fill="url(#sunGlow)"/>
     {swing_group()}
   </g>
 </svg>'''
