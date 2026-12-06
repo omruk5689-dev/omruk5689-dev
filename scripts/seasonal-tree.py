@@ -1686,6 +1686,110 @@ def draw_dock(season, pal):
     return "".join(out)
 
 
+def butterfly(x, y, color, accent="#fff6d8"):
+    wing = lighten(color, 0.18)
+    return (
+        R(x + 5, y - 2, 2, 10, "#3a2a2a")
+        + R(x, y - 5, 6, 6, color)
+        + R(x + 6, y - 5, 6, 6, color)
+        + R(x + 1, y, 4, 4, wing)
+        + R(x + 7, y, 4, 4, wing)
+        + R(x + 2, y - 3, 2, 2, accent)
+        + R(x + 8, y - 3, 2, 2, accent)
+        + R(x + 4, y - 7, 2, 3, "#3a2a2a")
+        + R(x + 6, y - 7, 2, 3, "#3a2a2a")
+    )
+
+
+def dragonfly(x, y):
+    return (
+        R(x + 6, y, 2, 18, "#2d4654")
+        + R(x + 7, y + 2, 2, 14, "#5c7d8c")
+        + R(x + 4, y, 6, 4, "#2d4654")
+        + R(x - 6, y + 4, 12, 2, "#bfe0e8", 'opacity=".7"')
+        + R(x + 8, y + 4, 12, 2, "#bfe0e8", 'opacity=".7"')
+        + R(x - 4, y + 9, 10, 2, "#d4ecf2", 'opacity=".55"')
+        + R(x + 10, y + 9, 10, 2, "#d4ecf2", 'opacity=".55"')
+    )
+
+
+def goose(x, y, scale, color):
+    c = scale
+    return (
+        R(x - 14 * c, y - 2 * c, 9 * c, 2 * c, color)
+        + R(x - 7 * c, y - 6 * c, 6 * c, 4 * c, color)
+        + R(x - 2 * c, y - 2 * c, 5 * c, 2 * c, color)
+        + R(x + 3 * c, y - 6 * c, 6 * c, 4 * c, color)
+        + R(x + 9 * c, y - 2 * c, 9 * c, 2 * c, color)
+        + R(x + 18 * c, y - 4 * c, 3 * c, 2 * c, color)
+    )
+
+
+def draw_seasonal_life(season, pal):
+    out = []
+    if season == "spring":
+        for i, (x, y) in enumerate([(392, 566), (968, 648), (1266, 730), (186, 700)]):
+            color = pal["flower"][i % len(pal["flower"])]
+            out.append(butterfly(x, y + (i % 2) * 8, color))
+    if season == "summer":
+        out.append(dragonfly(700, 646))
+        for i, (x, y) in enumerate([(340, 610), (1180, 700)]):
+            out.append(butterfly(x, y, pal["flower"][(i + 1) % len(pal["flower"])]))
+    if season == "autumn":
+        color = "#4a2f33"
+        for i, (x, y, sc) in enumerate([(1020, 118, 0.9), (1060, 142, 0.8), (1100, 118, 0.9), (1140, 142, 0.75), (1180, 118, 0.8)]):
+            out.append(goose(x, y, sc, color))
+    if season == "winter":
+        # Icicles under the old limb and the dock.
+        for i, (x, y, length) in enumerate([(438, 400, 18), (512, 390, 13), (606, 378, 22), (700, 366, 15), (784, 354, 11)]):
+            out.append(R(x - 2, y - 3, 7, 4, "#ffffff", 'opacity=".9"'))
+            out.append(R(x, y, 4, max(6, length - 4), "#d6ecf8", 'opacity=".85"'))
+            out.append(R(x + 1, y + 3, 1, max(4, length - 8), "#ffffff", 'opacity=".8"'))
+            out.append(R(x + 1, y + length - 3, 2, 4, "#bcd8e8", 'opacity=".9"'))
+            out.append(R(x + 4, y + 3, 2, max(4, length // 2), "#c4e0f0", 'opacity=".7"'))
+        for i, (x, length) in enumerate([(438, 10), (470, 7), (506, 12), (540, 8), (578, 11)]):
+            out.append(R(x, 744, 3, length, "#d6ecf8", 'opacity=".8"'))
+        # Tracks follow the path toward the pond.
+        for i in range(8):
+            y = 664 + i * 8
+            cx = 996 + (y - 664) + 10
+            side = 5 if i % 2 else -5
+            out.append(R(cx + side, y, 5, 2, "#8aa3b4", 'opacity=".7"'))
+            out.append(R(cx + side + 6, y - 1, 2, 2, "#8aa3b4", 'opacity=".65"'))
+        # A snow hare sits above the tall grass, ears up.
+        out.append(R(1246, 684, 16, 9, "#b9c9d3"))
+        out.append(R(1250, 676, 4, 10, "#b9c9d3"))
+        out.append(R(1257, 674, 4, 12, "#b9c9d3"))
+        out.append(R(1251, 683, 2, 4, "#dfeaf2", 'opacity=".7"'))
+        out.append(R(1258, 686, 2, 2, "#3c4b54"))
+        out.append(R(1244, 690, 4, 3, "#e8f2f8", 'opacity=".9"'))
+    if season == "monsoon":
+        # Broken oval rings where the rain meets the pond.
+        for i, (cx, cy, w, h) in enumerate([
+            (610, 676, 22, 7), (700, 718, 28, 8), (790, 690, 18, 6),
+            (880, 750, 30, 9), (980, 704, 24, 7), (1060, 768, 34, 9),
+            (690, 768, 20, 6), (930, 676, 16, 5),
+        ]):
+            op = 0.1 + (i % 3) * 0.04
+            out.append(R(cx - w // 2 + 4, cy - h // 2, w - 8, 2, pal["water_light"], f'opacity="{op:.2f}"'))
+            out.append(R(cx - w // 2 + 4, cy + h // 2, w - 8, 2, pal["water_light"], f'opacity="{op:.2f}"'))
+            out.append(R(cx - w // 2, cy - h // 2 + 3, 2, max(2, h - 6), pal["water_light"], f'opacity="{op:.2f}"'))
+            out.append(R(cx + w // 2 - 2, cy - h // 2 + 3, 2, max(2, h - 6), pal["water_light"], f'opacity="{op:.2f}"'))
+            if i % 2 == 0:
+                out.append(R(cx - w // 4, cy, max(6, w // 2), 2, pal["water_light"], f'opacity="{op * 0.7:.2f}"'))
+        # A frog rests on a lily pad.
+        frog = "#6f9e4a"
+        out.append(R(884, 700, 10, 5, frog))
+        out.append(R(882, 697, 4, 4, frog))
+        out.append(R(892, 697, 4, 4, frog))
+        out.append(R(883, 696, 2, 2, "#26301f"))
+        out.append(R(893, 696, 2, 2, "#26301f"))
+        out.append(R(883, 705, 3, 2, frog))
+        out.append(R(893, 705, 3, 2, frog))
+        out.append(R(889, 702, 2, 2, darken(frog, 0.2)))
+    return "".join(out)
+
+
 def draw_details(season, pal):
     out = []
     spots = [
@@ -1757,6 +1861,7 @@ def draw_details(season, pal):
             x = 40 + int(hash01(i, 11, 623) * 88) * 10
             y = 360 + int(hash01(i, 12, 624) * 20) * 10
             out.append(R(x, y, 6, 6, "#fff0f6", 'opacity=".85"'))
+    out.append(draw_seasonal_life(season, pal))
     return "".join(out)
 
 
