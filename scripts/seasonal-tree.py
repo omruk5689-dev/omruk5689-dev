@@ -590,26 +590,36 @@ LAND_TOP = [
     for x in range(0, W + 1, 20)
 ]
 
-POND_ROWS = [
-    (616, 540, 730),
-    (632, 500, 800),
-    (648, 468, 870),
-    (664, 442, 930),
-    (680, 424, 990),
-    (696, 414, 1040),
-    (712, 414, 1080),
-    (728, 428, 1110),
-    (744, 450, 1140),
-    (760, 486, 1160),
-    (776, 532, 1175),
-    (792, 600, 1180),
-    (804, 680, 1170),
+POND_KEYS = [
+    (608, 566, 714),
+    (640, 488, 776),
+    (680, 433, 903),
+    (704, 414, 990),
+    (720, 418, 1044),
+    (744, 451, 1108),
+    (776, 543, 1165),
+    (800, 660, 1181),
 ]
+POND_STEP = 6
+
+
+def pond_edges(y):
+    for (y0, a0, b0), (y1, a1, b1) in zip(POND_KEYS, POND_KEYS[1:]):
+        if y0 <= y <= y1:
+            t = (y - y0) / (y1 - y0)
+            t = t * t * (3 - 2 * t)
+            a = a0 + (a1 - a0) * t + math.sin(y / 41) * 4
+            b = b0 + (b1 - b0) * t + math.sin(y / 53 + 1.3) * 3
+            return round(a / 2) * 2, round(b / 2) * 2
+    return POND_KEYS[-1][1], POND_KEYS[-1][2]
+
+
+POND_ROWS = [(y, *pond_edges(y)) for y in range(608, 801, POND_STEP)]
 
 
 def in_pond(x, y):
     for py, x1, x2 in POND_ROWS:
-        if py - 8 <= y < py + 22 and x1 - 8 <= x <= x2 + 8:
+        if py - 5 <= y < py + 10 and x1 - 10 <= x <= x2 + 10:
             return True
     return False
 
@@ -666,34 +676,34 @@ def draw_grass_texture(season, pal):
 def draw_island(season, pal):
     out = []
     # A low islet breaks up the wide water without competing with the old tree.
-    for y, x1, x2 in [(684, 966, 1054), (694, 944, 1076), (704, 936, 1084), (714, 948, 1072)]:
+    for y, x1, x2 in [(684, 786, 874), (694, 768, 896), (704, 760, 904), (714, 772, 892)]:
         out.append(R(x1 - 8, y, (x2 - x1) + 16, 12, pal["shore"]))
         out.append(R(x1, y - 2, x2 - x1, 10, pal["grass"]))
-    out.append(R(966, 684, 88, 6, pal["grass_light"], 'opacity=".45"'))
-    out.append(R(952, 712, 120, 6, pal["grass_dark"], 'opacity=".6"'))
+    out.append(R(786, 684, 88, 6, pal["grass_light"], 'opacity=".45"'))
+    out.append(R(772, 712, 120, 6, pal["grass_dark"], 'opacity=".6"'))
     # A small leaning sapling.
-    out.append(R(1004, 646, 8, 42, pal["trunk"]))
-    out.append(R(1006, 646, 3, 36, pal["trunk_light"], 'opacity=".6"'))
-    out.append(R(1010, 636, 6, 14, pal["trunk_dark"], 'opacity=".7"'))
+    out.append(R(824, 646, 8, 42, pal["trunk"]))
+    out.append(R(826, 646, 3, 36, pal["trunk_light"], 'opacity=".6"'))
+    out.append(R(830, 636, 6, 14, pal["trunk_dark"], 'opacity=".7"'))
     for x, y, w, h, color in [
-        (984, 624, 44, 14, pal["canopy"][2]),
-        (976, 634, 56, 12, pal["canopy"][1]),
-        (992, 614, 30, 12, pal["canopy"][3]),
-        (1024, 630, 18, 10, pal["canopy"][2]),
+        (804, 624, 44, 14, pal["canopy"][2]),
+        (796, 634, 56, 12, pal["canopy"][1]),
+        (812, 614, 30, 12, pal["canopy"][3]),
+        (844, 630, 18, 10, pal["canopy"][2]),
     ]:
         out.append(R(x, y, w, h, color))
-    out.append(R(990, 622, 14, 5, pal["canopy"][4], 'opacity=".7"'))
-    out.append(R(1000, 700, 20, 8, pal["rock"]))
-    out.append(R(1004, 696, 10, 4, "#ffffff", 'opacity=".22"'))
+    out.append(R(810, 622, 14, 5, pal["canopy"][4], 'opacity=".7"'))
+    out.append(R(820, 700, 20, 8, pal["rock"]))
+    out.append(R(824, 696, 10, 4, "#ffffff", 'opacity=".22"'))
     if season == "winter":
         out += [
-            R(976, 620, 56, 5, "#ffffff", 'opacity=".92"'),
-            R(1002, 640, 14, 4, "#ffffff", 'opacity=".85"'),
-            R(952, 708, 120, 5, "#ffffff", 'opacity=".8"'),
-            R(1004, 700, 20, 4, "#ffffff", 'opacity=".75"'),
+            R(796, 620, 56, 5, "#ffffff", 'opacity=".92"'),
+            R(822, 640, 14, 4, "#ffffff", 'opacity=".85"'),
+            R(772, 708, 120, 5, "#ffffff", 'opacity=".8"'),
+            R(820, 700, 20, 4, "#ffffff", 'opacity=".75"'),
         ]
     if season != "winter":
-        for i, (x, y) in enumerate([(942, 704), (1058, 708), (958, 716), (1046, 718)]):
+        for i, (x, y) in enumerate([(762, 704), (878, 708), (778, 716), (866, 718)]):
             color = pal["reed"] if i % 2 else pal["grass_dark"]
             out.append(R(x, y - 24 - i * 3, 4, 24 + i * 3, color, 'opacity=".8"'))
     return "".join(out)
@@ -701,57 +711,59 @@ def draw_island(season, pal):
 
 def draw_pond(season, pal):
     out = []
-    # Broad sandy rim, broken up by stones and grass later.
+    # Draw the whole sandy rim first, then the water body over its inner half.
+    rim_dark = mix_hex(pal["shore"], pal["soil"], 0.18)
     for y, x1, x2 in POND_ROWS:
-        out.append(R(x1 - 16, y - 14, (x2 - x1) + 32, 48, mix_hex(pal["shore"], pal["soil"], 0.18)))
-        out.append(R(x1 - 12, y - 10, (x2 - x1) + 24, 20, pal["shore"]))
+        out.append(R(x1 - 13, y - 4, (x2 - x1) + 26, 16, rim_dark, 'opacity=".94"'))
+        out.append(R(x1 - 9, y - 2, (x2 - x1) + 18, 12, pal["shore"]))
     water_rows = len(POND_ROWS)
     for i, (y, x1, x2) in enumerate(POND_ROWS):
         t = i / max(1, water_rows - 1)
         color = mix_hex(pal["water"], pal["water_deep"], 0.12 + 0.58 * t)
-        if i < 2:
-            color = mix_hex(color, pal["water_light"], 0.32)
-        out.append(R(x1, y, x2 - x1, 21, color))
-        # Ordered dithering between rows.
+        if i < 3:
+            color = mix_hex(color, pal["water_light"], 0.3)
+        out.append(R(x1, y, x2 - x1, 10, color))
+    # Texture is a second pass so the next water row cannot cover it.
+    for i, (y, x1, x2) in enumerate(POND_ROWS):
+        color = mix_hex(pal["water"], pal["water_deep"], 0.12 + 0.58 * (i / max(1, water_rows - 1)))
         for x in range(x1, x2, 20):
-            if hash01(x, y, 481) > 0.55:
-                out.append(R(x, y + 14, 20, 7, mix_hex(color, pal["water_deep"], 0.18)))
-        # Shallow margins catch the sky.
-        out.append(R(x1, y + 2, 14, 8, pal["water_light"], 'opacity=".35"'))
-        out.append(R(x2 - 14, y + 4, 14, 8, pal["water_light"], 'opacity=".24"'))
-        # Loose ripples instead of one long reflective bar.
+            if hash01(x, y, 481) > 0.58:
+                out.append(R(x, y + 6, 20, 4, mix_hex(color, pal["water_deep"], 0.16), 'opacity=".8"'))
+        out.append(R(x1, y + 1, 10, 5, pal["water_light"], 'opacity=".36"'))
+        out.append(R(x2 - 10, y + 3, 10, 4, pal["water_light"], 'opacity=".22"'))
         for j in range(3):
             if hash01(i, j, 482) < 0.42:
                 continue
             w = 20 + int(hash01(i, j, 483) * 3) * 10
             x = x1 + 12 + int(hash01(i, j, 484) * max(1, (x2 - x1 - w - 24)) / 10) * 10
-            out.append(R(x, y + 6 + (j % 2) * 6, w, 4, pal["water_light"], f'opacity="{0.18 + hash01(i, j, 485) * 0.24:.2f}"'))
+            out.append(R(x, y + 2 + (j % 2) * 3, w, 3, pal["water_light"], f'opacity="{0.2 + hash01(i, j, 485) * 0.24:.2f}"'))
     # Soft deep center.
-    for i, (y, x1, x2) in enumerate(POND_ROWS[3:-2]):
-        inset = 58 + (i % 3) * 16
-        out.append(R(x1 + inset, y + 2, max(0, x2 - x1 - inset * 2), 16, pal["water_deep"], 'opacity=".2"'))
+    for i, (y, x1, x2) in enumerate(POND_ROWS[4:-2]):
+        inset = 54 + (i % 3) * 14
+        out.append(R(x1 + inset, y + 2, max(0, x2 - x1 - inset * 2), 7, pal["water_deep"], 'opacity=".18"'))
     out.append(draw_island(season, pal))
     # Sun path, broken into glints.
-    for i, (y, x1, x2) in enumerate(POND_ROWS[2:11]):
-        w = [54, 32, 64, 28, 48, 24, 42, 18, 34][i]
+    for i in range(12):
+        y, x1, x2 = POND_ROWS[4 + i * 2]
+        w = max(18, 54 - i * 3)
         x = 952 - w // 2 + (i % 2) * 10
-        out.append(R(x, y + 6, w, 6, pal["water_light"], f'opacity="{0.55 - i * 0.04:.2f}"'))
-        out.append(R(x + 10, y + 13, max(10, w - 26), 4, pal["water_light"], f'opacity="{0.3 - i * 0.025:.2f}"'))
+        out.append(R(x, y + 2, w, 4, pal["water_light"], f'opacity="{0.55 - i * 0.035:.2f}"'))
+        out.append(R(x + 10, y + 7, max(10, w - 24), 3, pal["water_light"], f'opacity="{0.3 - i * 0.02:.2f}"'))
     # Tree reflection drifts across the left shoulder of the pond.
-    for i in range(16):
+    for i in range(22):
         x = 470 + int(hash01(i, 6, 486) * 18) * 10
-        y = 648 + int(hash01(i, 7, 487) * 13) * 10
+        y = 648 + int(hash01(i, 7, 487) * 23) * 6
         if not in_pond(x, y):
             continue
         w = 20 + int(hash01(i, 8, 488) * 3) * 10
         color = mix_hex(pal["canopy"][1], pal["water_deep"], 0.35)
-        out.append(R(x, y, w, 5, color, f'opacity="{0.2 + hash01(i, 9, 489) * 0.18:.2f}"'))
+        out.append(R(x, y, w, 4, color, f'opacity="{0.2 + hash01(i, 9, 489) * 0.18:.2f}"'))
     out.append(draw_rowboat(season, pal))
     if season == "winter":
-        for i, (y, x1, x2) in enumerate(POND_ROWS[0:7]):
-            if i % 2:
+        for i, (y, x1, x2) in enumerate(POND_ROWS[0:20]):
+            if i % 3:
                 continue
-            out.append(R(x1 + 24, y + 2, x2 - x1 - 52, 9, "#eef8ff", 'opacity=".5"'))
+            out.append(R(x1 + 24, y + 1, x2 - x1 - 52, 6, "#eef8ff", 'opacity=".5"'))
         cracks = [
             (560, 668, 120, 4), (680, 684, 4, 62), (720, 712, 90, 4),
             (832, 736, 4, 44), (600, 742, 74, 4), (700, 758, 110, 4),
@@ -760,21 +772,22 @@ def draw_pond(season, pal):
             out.append(R(x, y, w, h, "#ffffff", 'opacity=".55"'))
             if w > 60:
                 out.append(R(x + w // 2, y - 14, 4, 14, "#ffffff", 'opacity=".45"'))
-        out.append(R(792, 630, 70, 10, "#f4faff", 'opacity=".6"'))
-        out.append(R(492, 630, 50, 8, "#f4faff", 'opacity=".55"'))
+        out.append(R(792, 630, 70, 8, "#f4faff", 'opacity=".6"'))
+        out.append(R(492, 630, 50, 7, "#f4faff", 'opacity=".55"'))
     else:
         out.append(draw_lilies(season, pal))
     out.append(draw_pond_rocks(season, pal))
     # Grassy overhang softens the rim.
-    for i in range(22):
-        y = 616 + int(hash01(i, 10, 490) * 18) * 10
+    for i in range(30):
+        y = 616 + int(hash01(i, 10, 490) * 30) * 6
         side = i % 2
         row = min(range(len(POND_ROWS)), key=lambda k: abs(POND_ROWS[k][0] - y))
         x1, x2 = POND_ROWS[row][1], POND_ROWS[row][2]
         x = x1 - 12 if side == 0 else x2 - 4
         color = pal["grass_dark"] if i % 3 else pal["grass"]
-        out.append(R(x, y, 16, 6, color, 'opacity=".65"'))
+        out.append(R(x, y, 16, 5, color, 'opacity=".65"'))
     return "".join(out)
+
 
 def draw_rowboat(season, pal):
     x, y = 986, 748
