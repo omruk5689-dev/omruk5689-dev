@@ -329,18 +329,12 @@ def sky_stops(pal, bands=30, horizon=650):
 
 def draw_sky(season, pal):
     horizon = 650
-    bands = sky_stops(pal, 46, horizon)
+    # Many narrow bands read as a clean gradient without the old blocky dither.
+    bands = sky_stops(pal, 96, horizon)
     out = []
     for i, (y, color) in enumerate(bands):
         next_y = bands[i + 1][0] if i + 1 < len(bands) else horizon
         out.append(R(0, y, W, next_y - y + 1, color))
-        if i + 1 < len(bands):
-            neighbor = bands[i + 1][1]
-            for x in range(0, W, 20):
-                if hash01(x, i, 401) > 0.58:
-                    out.append(R(x, next_y - 10, 20, 10, neighbor))
-                if hash01(x, i, 402) > 0.76:
-                    out.append(R(x, next_y, 20, 10, color))
     # A soft band of haze sits just above the first ridge.
     haze = mix_hex(pal["sky"][-1], pal["hill_far"], 0.25)
     out.append(soft_wash(455, 625, haze, 0.28))
