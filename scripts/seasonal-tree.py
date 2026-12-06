@@ -1113,56 +1113,105 @@ def draw_roots(season, pal):
 
 def draw_trunk(season, pal):
     out = [f'<path d="{trunk_polygon(TRUNK_ROWS)}" fill="{pal["trunk"]}"/>']
-    # Broad cylinder shading first, then vertical bark grain.
+    bark_dark = darken(pal["trunk_dark"], 0.08)
+    bark_warm = mix_hex(pal["trunk"], pal["trunk_light"], 0.35)
+    # Broad cylinder shading: a broken lit flank, a soft core, a deep right edge.
     for i, (y, left, right) in enumerate(TRUNK_ROWS):
-        out.append(R(left, y, 12, 20, pal["trunk_light"], 'opacity=".85"'))
-        out.append(R(right - 22, y, 22, 20, pal["trunk_dark"], 'opacity=".72"'))
-        if i % 2 == 0:
-            x = left + 24 + int(hash01(i, 3, 603) * 5) * 10
-            if x < right - 34:
-                out.append(R(x, y, 4, 20, pal["trunk_dark"], 'opacity=".45"'))
-        if i % 3 == 0:
-            x = left + 34 + int(hash01(i, 4, 604) * 4) * 10
-            if x < right - 30:
-                out.append(R(x, y, 3, 20, pal["trunk_light"], 'opacity=".35"'))
-    for i in range(9):
-        fraction = 0.12 + i * 0.095
-        for row, (y, left, right) in enumerate(TRUNK_ROWS[::2]):
-            wobble = (hash01(i, row, 606) - 0.5) * 14
-            x = int((left + (right - left) * fraction + wobble) / 10) * 10
-            if x < left + 12 or x > right - 16:
+        w = right - left
+        out.append(R(left + 2, y, 16, 20, pal["trunk_light"], 'opacity=".55"'))
+        out.append(R(left + 4, y, max(8, w // 5), 20, bark_warm, 'opacity=".2"'))
+        out.append(R(right - 30, y, 30, 20, pal["trunk_dark"], 'opacity=".66"'))
+        out.append(R(right - 9, y, 9, 20, bark_dark, 'opacity=".55"'))
+    # Bark plates sit proud of the cylinder, each with a lit crown and dark seam.
+    for col in range(6):
+        frac = 0.06 + col * 0.155
+        for row, (y, left, right) in enumerate(TRUNK_ROWS[::3]):
+            w = right - left
+            wobble = (hash01(col, row, 641) - 0.5) * 28
+            x = int((left + w * frac + wobble) / 2) * 2
+            plate_w = 20 + (int(hash01(col, row, 642) * 4) * 8)
+            plate_h = 40 if hash01(col, row, 643) > 0.45 else 56
+            x = max(left + 4, min(right - plate_w - 6, x))
+            y = max(y, 480)
+            if y + plate_h > 748:
+                plate_h = 748 - y
+            if plate_w < 10 or plate_h < 12:
                 continue
-            if i % 3 == 0:
-                out.append(R(x, y, 2, 20, pal["trunk_light"], 'opacity=".24"'))
-            else:
-                out.append(R(x, y, 4, 20, pal["trunk_dark"], 'opacity=".24"'))
-    # Knots with a lit upper edge.
+            color = pal["trunk_light"] if hash01(col, row, 644) > 0.54 else pal["trunk_dark"]
+            out.append(R(x, y, plate_w, plate_h, color, f'opacity="{0.06 + hash01(col, row, 645) * 0.08:.2f}"'))
+            out.append(R(x, y, plate_w, 4, pal["trunk_light"], f'opacity="{0.08 + hash01(col, row, 646) * 0.07:.2f}"'))
+            out.append(R(x, y + plate_h - 4, plate_w, 4, bark_dark, 'opacity=".12"'))
+    # Long vertical cracks, some with a lit left lip.
+    for i in range(11):
+        row0 = int(hash01(i, 1, 647) * 10)
+        y = 490 + row0 * 20
+        span = 40 + int(hash01(i, 2, 648) * 4) * 20
+        row = min(range(len(TRUNK_ROWS)), key=lambda k: abs(TRUNK_ROWS[k][0] - y))
+        _, left, right = TRUNK_ROWS[row]
+        x = int((left + 22 + hash01(i, 3, 649) * (right - left - 70)) / 4) * 4
+        if x < left + 16 or x > right - 30:
+            continue
+        out.append(R(x, y, 4, span, bark_dark, f'opacity="{0.32 + hash01(i, 4, 650) * 0.2:.2f}"'))
+        if i % 3 == 0:
+            out.append(R(x - 2, y + 4, 2, span - 10, pal["trunk_light"], 'opacity=".2"'))
+    # Horizontal checks crack across the grain.
+    for x, y, w, h in [
+        (246, 568, 58, 3), (298, 634, 52, 3), (230, 700, 48, 3),
+        (284, 756, 64, 3),
+    ]:
+        out.append(R(x, y, w, h, bark_dark, 'opacity=".34"'))
+        out.append(R(x + 6, y + h, max(8, w - 18), 1, pal["trunk_light"], 'opacity=".14"'))
+        if w > 50:
+            out.append(R(x + w // 3, y + h, 3, 9, bark_dark, 'opacity=".24"'))
+    # Old knots: a dark ring, a warmer heart, and a split through the middle.
     for kx, ky, size in [(306, 590, 14), (330, 528, 12), (288, 664, 16), (336, 706, 14), (276, 738, 12)]:
-        out.append(R(kx, ky, size, size + 4, pal["trunk_dark"], 'opacity=".85"'))
-        out.append(R(kx + 2, ky + 2, size - 4, size - 4, mix_hex(pal["trunk"], pal["trunk_dark"], 0.4)))
-        out.append(R(kx + 3, ky + 3, 4, 4, pal["trunk_light"], 'opacity=".5"'))
-    # A deep hollow and a few old scars keep the trunk from reading as a pole.
-    out.append(R(282, 552, 28, 42, pal["trunk_dark"], 'opacity=".9"'))
-    out.append(R(286, 556, 20, 34, "#1f150e"))
-    out.append(R(288, 558, 7, 10, pal["trunk_light"], 'opacity=".3"'))
-    out.append(R(280, 548, 32, 5, pal["trunk_light"], 'opacity=".45"'))
-    out.append(R(280, 592, 32, 5, pal["trunk_dark"], 'opacity=".55"'))
-    for i, (x, y, w, h) in enumerate([(250, 610, 3, 34), (342, 570, 3, 46), (272, 680, 2, 28), (356, 650, 2, 36)]):
-        out.append(R(x, y, w, h, pal["trunk_dark"], 'opacity=".42"'))
+        out.append(R(kx - 2, ky - 2, size + 4, size + 8, bark_dark, 'opacity=".9"'))
+        out.append(R(kx, ky, size, size + 4, mix_hex(pal["trunk"], pal["trunk_dark"], 0.5)))
+        out.append(R(kx + 2, ky + 2, size - 4, size - 4, pal["trunk_dark"], 'opacity=".9"'))
+        out.append(R(kx + 3, ky + 3, 5, 5, pal["trunk_light"], 'opacity=".45"'))
+        out.append(R(kx + size // 2, ky + 4, 2, size - 2, bark_dark, 'opacity=".55"'))
+    # Deep hollow with a lit lip and a warmer inner wall.
+    out.append(R(280, 548, 34, 50, bark_dark, 'opacity=".95"'))
+    out.append(R(284, 552, 26, 42, "#1c120b"))
+    out.append(R(286, 554, 8, 14, pal["trunk_light"], 'opacity=".2"'))
+    out.append(R(300, 558, 5, 28, mix_hex(pal["trunk"], bark_dark, 0.35), 'opacity=".55"'))
+    out.append(R(278, 544, 38, 5, pal["trunk_light"], 'opacity=".55"'))
+    out.append(R(280, 594, 36, 5, bark_dark, 'opacity=".7"'))
+    # The crown keeps the top of the trunk in shade; light falls off with depth.
+    for i, (y, left, right) in enumerate(TRUNK_ROWS):
+        if 470 <= y <= 590:
+            fade = max(0.0, (590 - y) / 120)
+            out.append(R(left, y, right - left, 20, bark_dark, f'opacity="{0.04 + fade * 0.12:.2f}"'))
+    # Dappled light leaking through the leaves.
+    for i in range(14):
+        x = 222 + int(hash01(i, 5, 651) * 12) * 10
+        y = 520 + int(hash01(i, 6, 652) * 18) * 10
+        out.append(R(x, y, 4 + (i % 3) * 2, 6, pal["trunk_light"], f'opacity="{0.12 + hash01(i, 7, 653) * 0.14:.2f}"'))
     # Moss gathers on the shaded, lower-left side.
     if season != "winter":
-        for i in range(26):
-            x = 210 + int(hash01(i, 5, 605) * 15) * 10
-            y = 610 + int(hash01(i, 6, 606) * 16) * 10
-            if x > 380:
+        for i in range(34):
+            x = 214 + int(hash01(i, 8, 654) * 15) * 10
+            y = 610 + int(hash01(i, 9, 655) * 13) * 10
+            if x > 376:
                 continue
-            color = pal["grass_light"] if hash01(i, 7, 607) > 0.55 else pal["grass_dark"]
-            out.append(R(x, y, 8 + (i % 3) * 4, 6, color, 'opacity=".38"'))
+            color = pal["grass_light"] if hash01(i, 10, 656) > 0.58 else pal["grass_dark"]
+            out.append(R(x, y, 8 + (i % 3) * 4, 6, color, f'opacity="{0.28 + hash01(i, 11, 657) * 0.18:.2f}"'))
+            if i % 4 == 0:
+                out.append(R(x + 4, y + 6, 6, 3, pal["grass_light"], 'opacity=".3"'))
     if season == "winter":
-        for y, left, right in TRUNK_ROWS[::4]:
-            out.append(R(left + 2, y, 5, 20, "#ffffff", 'opacity=".6"'))
+        # Snow clings to the windward edge in a broken line, not a ladder.
+        for i, (y, left, right) in enumerate(TRUNK_ROWS):
+            if y < 490 or hash01(i, 14, 660) < 0.2:
+                continue
+            w = 5 + int(hash01(i, 15, 661) * 4) * 2
+            out.append(R(left + 1, y, w, 20, "#ffffff", f'opacity="{0.3 + hash01(i, 16, 662) * 0.35:.2f}"'))
+        for i in range(4):
+            x = 224 + int(hash01(i, 17, 663) * 9) * 10
+            y = 590 + int(hash01(i, 18, 664) * 10) * 10
+            out.append(R(x, y, 12 + (i % 2) * 10, 5, "#ffffff", 'opacity=".6"'))
         out.append(R(214, 734, 110, 8, "#ffffff", 'opacity=".7"'))
     return "".join(out)
+
 
 CANOPY_GAPS = [
     (214, 268, 40, 31),
