@@ -1165,10 +1165,11 @@ def draw_trunk(season, pal):
     return "".join(out)
 
 CANOPY_GAPS = [
-    (214, 268, 48, 38),
-    (432, 238, 42, 30),
-    (326, 398, 30, 24),
-    (568, 332, 28, 22),
+    (214, 268, 40, 31),
+    (432, 238, 34, 25),
+    (326, 398, 26, 20),
+    (568, 332, 24, 19),
+    (520, 178, 22, 17),
 ]
 
 
@@ -1224,9 +1225,16 @@ def canopy(season, pal):
         dapple = 0.08 * (hash01(x // 38, y // 38, 615) - 0.5)
         fine = 0.035 * (hash01(x, y, 616) - 0.5)
         edge = 0.08 * max(0.0, best - 0.72)
-        upper_rim = 0.09 if best > 0.7 and ny < -0.18 and nx > -0.2 else 0.0
-        underside = 0.12 if ny > 0.5 and y > 360 else 0.0
-        light = local + globe + broad + dapple + fine - edge + upper_rim - underside
+        px, py = x + 5, y + 5
+        # Leaf edges curl into the windows, so shade the cells that border them.
+        gap_shade = 0.0
+        for gx, gy, grx, gry in CANOPY_GAPS:
+            if ((px - gx) / (grx * 1.3)) ** 2 + ((py - gy) / (gry * 1.3)) ** 2 < 1:
+                gap_shade = 0.09
+                break
+        upper_rim = 0.13 if best > 0.72 and ny < -0.18 and nx > -0.12 else 0.0
+        underside = 0.13 if ny > 0.42 and y > 340 else 0.0
+        light = local + globe + broad + dapple + fine - edge + upper_rim - underside - gap_shade
         if light < 0.24:
             index = 0
         elif light < 0.40:
@@ -1258,15 +1266,24 @@ def canopy(season, pal):
         if (x, y) not in cells:
             continue
         out.append(R(x, y, 10, 8, pal["canopy"][0], 'opacity=".38"'))
-    # A few protruding tufts soften the silhouette.
-    for i in range(16):
+    # A few protruding tufts soften the silhouette. Small horizontal shelves
+    # on top and vertical drips underneath keep the edge from looking stamped.
+    for i in range(24):
         angle = hash01(i, 5, 623) * math.tau
         source = CANOPY_CLUMPS[i % len(CANOPY_CLUMPS)]
         x = int((source[0] + math.cos(angle) * source[2] * 1.02) / 10) * 10
         y = int((source[1] + math.sin(angle) * source[3] * 1.02) / 10) * 10
-        if -10 <= x <= 720 and 60 <= y <= 520:
-            out.append(R(x, y, 10, 10, pal["canopy"][3], 'opacity=".85"'))
-            out.append(R(x + 2, y + 2, 6, 6, pal["canopy"][4], 'opacity=".55"'))
+        if not (-10 <= x <= 720 and 60 <= y <= 520):
+            continue
+        if math.sin(angle) < -0.15:
+            w, h = (16, 4) if i % 2 else (10, 6)
+        elif math.sin(angle) > 0.45:
+            w, h = (4, 10) if i % 2 else (6, 8)
+        else:
+            w, h = (8, 6) if i % 2 else (6, 8)
+        out.append(R(x, y, w, h, pal["canopy"][3], 'opacity=".88"'))
+        if w >= 10 and h >= 6:
+            out.append(R(x + 2, y + 1, 5, 3, pal["canopy"][4], 'opacity=".6"'))
     if season == "spring":
         blossoms = []
         for (x, y) in cells:
