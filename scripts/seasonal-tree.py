@@ -624,6 +624,43 @@ def in_pond(x, y):
     return False
 
 
+def draw_meadow_drifts(season, pal):
+    """Broad, low-contrast light pools and the tree's shadow."""
+    if season == "winter":
+        light = "#ffffff"
+        shade = "#9db8c9"
+    else:
+        light = pal["grass_light"]
+        shade = darken(pal["grass_dark"], 0.12)
+    drifts = [
+        (282, 610, 250, 36, light, 0.07),
+        (760, 604, 250, 32, light, 0.06),
+        (1168, 612, 230, 38, light, 0.08),
+        (1266, 706, 170, 44, light, 0.06),
+        (72, 666, 220, 48, shade, 0.06),
+        (600, 690, 230, 48, shade, 0.05),
+        (1010, 666, 190, 50, shade, 0.06),
+        (1288, 756, 150, 34, shade, 0.05),
+    ]
+    out = []
+    for cx, cy, rx, ry, color, opacity in drifts:
+        out.append(f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="{color}" opacity="{opacity}"/>')
+    # The crown casts a long, soft pool of shade onto the bank.
+    shadow = "#7d98a8" if season == "winter" else darken(pal["grass"], 0.3)
+    out.append(f'<ellipse cx="305" cy="622" rx="245" ry="38" fill="{shadow}" opacity=".09"/>')
+    out.append(f'<ellipse cx="390" cy="646" rx="140" ry="22" fill="{shadow}" opacity=".05"/>')
+    return "".join(out)
+
+
+def flower_cluster(cx, cy, pal, colors, count, seed):
+    out = []
+    for i in range(count):
+        x = cx + int(hash01(i, seed, 661) * 7) * 10 - 30
+        y = cy + int(hash01(i, seed + 1, 662) * 3) * 8 - 8
+        out.append(flower(x, y, pal, colors[i % len(colors)], 6 + (i % 2) * 2))
+    return "".join(out)
+
+
 def draw_land(season, pal):
     out = [f'<path d="{step_polygon(LAND_TOP, H)}" fill="{pal["grass"]}"/>']
     out.append(
@@ -655,21 +692,24 @@ def draw_land(season, pal):
             w = 40 + int(hash01(i, 23, 645) * 10) * 10
             out.append(R(x, y, w, 8, "#c3d8e6", 'opacity=".55"'))
         out.append(R(120, 688, 200, 22, "#bfd5e4", 'opacity=".5"'))
+    out.append(draw_meadow_drifts(season, pal))
     out.append(draw_grass_texture(season, pal))
     return "".join(out)
 
 
 def draw_grass_texture(season, pal):
     out = []
-    for i in range(220):
+    for i in range(320):
         x = int(hash01(i, 1, 461) * ((W - 20) // 10)) * 10
-        y = 590 + int(hash01(i, 2, 462) * 19) * 10
-        if y > 770 or in_pond(x, y):
+        y = 590 + int(hash01(i, 2, 462) * 20) * 10
+        if y > 778 or in_pond(x, y):
             continue
         color = pal["grass_light"] if hash01(i, 3, 463) > 0.55 else pal["grass_dark"]
         h = 10 if hash01(i, 4, 464) > 0.4 else 20
         w = 3 if hash01(i, 5, 465) > 0.5 else 5
         out.append(R(x, y - h, w, h, color, 'opacity=".5"'))
+        if i % 5 == 0:
+            out.append(R(x + 4, y - h + 4, 2, max(4, h - 4), darken(color, 0.15), 'opacity=".35"'))
     return "".join(out)
 
 
@@ -1417,6 +1457,15 @@ def draw_details(season, pal):
             out.append(mushroom(x, y - 10, pal))
         else:
             out.append(flower(x, y, pal, pal["flower"][i % len(pal["flower"])]))
+    if season != "winter":
+        clusters = [
+            (108, 726, 4), (236, 620, 3), (548, 606, 3), (742, 662, 4),
+            (1016, 688, 3), (1240, 628, 4), (1362, 742, 3), (878, 760, 3),
+        ]
+        for i, (x, y, count) in enumerate(clusters):
+            if in_pond(x, y):
+                continue
+            out.append(flower_cluster(x, y, pal, pal["flower"], count, 760 + i * 7))
     out.append(draw_sapling(1138, 650, 0.9, pal, season, 731))
     out.append(draw_sapling(1046, 626, 0.52, pal, season, 732))
     out.append(draw_sapling(1288, 668, 0.9, pal, season, 733))
