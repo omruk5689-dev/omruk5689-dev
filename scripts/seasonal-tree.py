@@ -487,19 +487,42 @@ def ridge_y(points, x):
     return points[-1][1]
 
 
+def poly_path(points):
+    return "M " + " L ".join(f"{x:g} {y:g}" for x, y in points) + " Z"
+
+
 def pine(x, y, scale, color, snow=None):
+    """A tapered, branchy conifer that still sits on the pixel grid."""
     c = scale
+    cx = x + 14 * c
+    trunk = darken(color, 0.18)
+    top = y
+    points = [
+        (cx, top),
+        (cx + 3 * c, top + 7 * c),
+        (cx + 2 * c, top + 7 * c),
+        (cx + 6 * c, top + 15 * c),
+        (cx + 4 * c, top + 15 * c),
+        (cx + 9 * c, top + 24 * c),
+        (cx + 5 * c, top + 24 * c),
+        (cx + 5 * c, top + 34 * c),
+        (cx - 5 * c, top + 34 * c),
+        (cx - 5 * c, top + 24 * c),
+        (cx - 9 * c, top + 24 * c),
+        (cx - 6 * c, top + 15 * c),
+        (cx - 4 * c, top + 15 * c),
+        (cx - 2 * c, top + 7 * c),
+        (cx - 3 * c, top + 7 * c),
+    ]
     out = [
-        R(x + 10 * c, y + 30 * c, 10 * c, 16 * c, color),
-        R(x + 4 * c, y + 18 * c, 22 * c, 8 * c, color),
-        R(x + 7 * c, y + 10 * c, 16 * c, 8 * c, color),
-        R(x + 10 * c, y, 10 * c, 12 * c, color),
+        R(cx - 2 * c, top + 28 * c, 4 * c, 12 * c, trunk),
+        f'<path d="{poly_path(points)}" fill="{color}"/>',
     ]
     if snow:
         out += [
-            R(x + 10 * c, y, 10 * c, 3 * c, "#ffffff"),
-            R(x + 7 * c, y + 10 * c, 16 * c, 3 * c, "#ffffff"),
-            R(x + 4 * c, y + 18 * c, 22 * c, 3 * c, "#ffffff"),
+            R(cx - 3 * c, top + 2 * c, 6 * c, 3 * c, "#ffffff", 'opacity=".95"'),
+            R(cx - 6 * c, top + 10 * c, 12 * c, 3 * c, "#ffffff", 'opacity=".9"'),
+            R(cx - 9 * c, top + 19 * c, 18 * c, 3 * c, "#ffffff", 'opacity=".85"'),
         ]
     return "".join(out)
 
@@ -524,14 +547,23 @@ def draw_ridges(season, pal):
     # Valley haze separates the four planes without touching the foreground.
     out.append(soft_wash(season, "valley-far", 500, 565, mix_hex(pal["sky"][-1], pal["hill_far"], 0.34), 0.16))
     out.append(soft_wash(season, "valley-near", 548, 610, mix_hex(pal["sky"][-1], pal["hill_near"], 0.2), 0.12))
+    # Four tree lines, each softer and smaller as they recede into the haze.
+    for i in range(38):
+        x = int(hash01(i, 31, 457) * ((W - 40) // 10)) * 10
+        y = ridge_y(back, x) - 8
+        out.append(pine(x, y - 18, 0.32 + hash01(i, 32, 458) * 0.16, mix_hex(pal["pine"], pal["hill_far"], 0.66)))
     for i in range(34):
+        x = int(hash01(i, 33, 459) * ((W - 50) // 10)) * 10
+        y = ridge_y(far, x) - 8
+        out.append(pine(x, y - 20, 0.42 + hash01(i, 34, 460) * 0.2, mix_hex(pal["pine"], pal["hill_far"], 0.38)))
+    for i in range(28):
         x = 10 + int(hash01(i, 1, 451) * ((W - 40) // 10)) * 10
         y = ridge_y(mid, x) - 10
-        out.append(pine(x, y - 20, 0.4 + hash01(i, 2, 452) * 0.38, mix_hex(pal["pine"], pal["hill_mid"], 0.42), snow=(season == "winter")))
-    for i in range(26):
+        out.append(pine(x, y - 22, 0.55 + hash01(i, 2, 452) * 0.25, mix_hex(pal["pine"], pal["hill_mid"], 0.38), snow=(season == "winter")))
+    for i in range(24):
         x = 20 + int(hash01(i, 3, 453) * ((W - 60) // 10)) * 10
         y = ridge_y(near, x) - 10
-        out.append(pine(x, y - 20, 0.55 + hash01(i, 4, 454) * 0.4, pal["pine"], snow=(season == "winter")))
+        out.append(pine(x, y - 22, 0.7 + hash01(i, 4, 454) * 0.35, pal["pine"], snow=(season == "winter")))
     if season == "winter":
         for ridge in (far, mid, near):
             for i in range(1, len(ridge) - 1):
