@@ -607,18 +607,18 @@ def draw_aurora(season, pal):
         out.append(f'<path d="{dc}" fill="{mix_hex(color, "#ffffff", 0.42)}" opacity="{opacity * 0.55:.2f}" mask="url(#aurora-mask)"/>')
     return "".join(out)
 
-def ridge_points(base, amp, phase, seed, step=20):
+def ridge_points(base, amp, phase, seed, step=22):
     points = []
-    for x in range(0, W + step, step):
+    for x in range(-22, W + 45, step):
         wave = (
-            0.58 * math.sin(x / 143 + phase)
-            + 0.28 * math.sin(x / 57 + phase * 1.8)
-            + 0.14 * math.sin(x / 27 + seed)
+            0.55 * math.sin(x / 151 + phase)
+            + 0.27 * math.sin(x / 63 + phase * 1.7)
+            + 0.12 * math.sin(x / 29 + seed)
+            + 0.05 * math.sin(x / 11 + seed * 2.1)
         )
         y = base - amp * wave
-        if hash01(x, seed, 441) > 0.9:
-            y -= 18
-        points.append((x, int(round(y / 10) * 10)))
+        y += (hash01(int(x), seed, 441) - 0.5) * 3.2
+        points.append((x, y))
     return points
 
 
@@ -685,47 +685,62 @@ def draw_ridges(season, pal):
     ]
     out = []
     for name, points, color, bottom, rim, rim_opacity in layers:
-        out.append(f'<path d="{step_polygon(points, bottom)}" fill="{color}"/>')
-        out.append(f'<path d="{step_line(points)}" fill="none" stroke="{rim}" stroke-width="18" opacity="{rim_opacity * 0.3:.2f}"/>')
-        out.append(f'<path d="{step_line(points)}" fill="none" stroke="{rim}" stroke-width="8" opacity="{rim_opacity}"/>')
+        top_y = min(y for _, y in points)
+        gradient_id = f"ridge-{season}-{name}"
+        out.append(
+            f'<defs><linearGradient id="{gradient_id}" gradientUnits="userSpaceOnUse" x1="0" y1="{top_y - 10:.1f}" x2="0" y2="{bottom}">'
+            f'<stop offset="0" stop-color="{mix_hex(color, rim, 0.38)}"/>'
+            f'<stop offset=".38" stop-color="{color}"/>'
+            f'<stop offset="1" stop-color="{darken(color, 0.16)}"/>'
+            '</linearGradient></defs>'
+        )
+        d = smooth_path(points)
+        d += f" L {W + 60} {bottom} L -60 {bottom} Z"
+        out.append(f'<path d="{d}" fill="url(#{gradient_id})"/>')
+        rim_path = smooth_path(points)
+        out.append(f'<path d="{rim_path}" fill="none" stroke="{rim}" stroke-width="22" opacity="{rim_opacity * 0.16:.2f}"/>')
+        out.append(f'<path d="{rim_path}" fill="none" stroke="{rim}" stroke-width="7" opacity="{rim_opacity * 0.5:.2f}"/>')
+        out.append(f'<path d="{rim_path}" fill="none" stroke="{mix_hex(rim, "#ffffff", 0.24)}" stroke-width="2" opacity="{rim_opacity * 0.7:.2f}"/>')
     # Valley haze separates the four planes without touching the foreground.
     out.append(soft_wash(season, "valley-far", 500, 565, mix_hex(pal["sky"][-1], pal["hill_far"], 0.34), 0.16))
     out.append(soft_wash(season, "valley-near", 548, 610, mix_hex(pal["sky"][-1], pal["hill_near"], 0.2), 0.12))
     # Four tree lines, each softer and smaller as they recede into the haze.
     for i in range(38):
-        x = int(hash01(i, 31, 457) * ((W - 40) // 10)) * 10
+        x = 10 + hash01(i, 31, 457) * (W - 60)
         y = ridge_y(back, x) - 8
         out.append(pine(x, y - 18, 0.32 + hash01(i, 32, 458) * 0.16, mix_hex(pal["pine"], pal["hill_far"], 0.66)))
     for i in range(34):
-        x = int(hash01(i, 33, 459) * ((W - 50) // 10)) * 10
+        x = 14 + hash01(i, 33, 459) * (W - 68)
         y = ridge_y(far, x) - 8
         out.append(pine(x, y - 20, 0.42 + hash01(i, 34, 460) * 0.2, mix_hex(pal["pine"], pal["hill_far"], 0.38)))
     for i in range(28):
-        x = 10 + int(hash01(i, 1, 451) * ((W - 40) // 10)) * 10
+        x = 12 + hash01(i, 1, 451) * (W - 60)
         y = ridge_y(mid, x) - 10
         out.append(pine(x, y - 22, 0.55 + hash01(i, 2, 452) * 0.25, mix_hex(pal["pine"], pal["hill_mid"], 0.38), snow=(season == "winter")))
     for i in range(24):
-        x = 20 + int(hash01(i, 3, 453) * ((W - 60) // 10)) * 10
+        x = 22 + hash01(i, 3, 453) * (W - 80)
         y = ridge_y(near, x) - 10
         out.append(pine(x, y - 22, 0.7 + hash01(i, 4, 454) * 0.35, pal["pine"], snow=(season == "winter")))
     if season == "winter":
         for ridge in (far, mid, near):
             for i in range(1, len(ridge) - 1):
                 x, y = ridge[i]
-                if y < ridge[i - 1][1] - 8 and y < ridge[i + 1][1] - 8 and hash01(x, y, 456) > 0.3:
-                    out.append(R(x - 10, y - 4, 40, 8, "#f4faff", 'opacity=".92"'))
-                    out.append(R(x, y + 4, 20, 6, "#dcebf8", 'opacity=".55"'))
-                elif hash01(x, y, 455) > 0.88:
-                    out.append(R(x, y - 4, 20, 5, "#f4faff", 'opacity=".7"'))
+                peak = y < ridge[i - 1][1] - 1.5 and y < ridge[i + 1][1] - 1.5
+                if peak and hash01(round(x), round(y), 456) > 0.2:
+                    cap = smooth_path([ridge[i - 1], ridge[i], ridge[i + 1]])
+                    out.append(f'<path d="{cap}" fill="none" stroke="#f4faff" stroke-width="9" stroke-linecap="round" opacity=".88"/>')
+                    out.append(f'<path d="{cap}" fill="none" stroke="#dcebf8" stroke-width="4" stroke-linecap="round" opacity=".55" transform="translate(0,5)"/>')
+                elif hash01(round(x), round(y), 455) > 0.86:
+                    out.append(f'<ellipse cx="{x:.1f}" cy="{y - 2:.1f}" rx="13" ry="4" fill="#f4faff" opacity=".65"/>')
         out.append(soft_wash(season, "winter-air", 410, 500, "#dcebf8", 0.12))
     if season == "monsoon":
         out.append(soft_wash(season, "monsoon-haze", 470, 580, "#d8ece4", 0.1))
     if season == "spring":
-        for i in range(9):
-            x = 80 + int(hash01(i, 5, 456) * ((W - 200) // 10)) * 10
-            y = ridge_y(mid, x) - 10
-            for dx, dy in [(0, 0), (10, -10), (20, 0), (10, 10)]:
-                out.append(R(x + dx, y + dy, 10, 10, pal["canopy"][3], 'opacity=".7"'))
+        for i in range(11):
+            x = 70 + hash01(i, 5, 456) * (W - 180)
+            y = ridge_y(mid, x) - 12
+            for dx, dy in [(-6, 0), (1, -5), (7, 1), (0, 6), (-9, 4)]:
+                out.append(f'<circle cx="{x + dx:.1f}" cy="{y + dy:.1f}" r="{2.5 + (i % 3)}" fill="{pal["canopy"][3]}" opacity=".62"/>')
     return "".join(out)
 
 
