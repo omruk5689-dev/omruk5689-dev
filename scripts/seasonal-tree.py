@@ -2230,56 +2230,88 @@ def draw_details(season, pal):
     out.append(draw_bush(1228, 650, pal, season, 0.8))
     out.append(draw_bush(1352, 676, pal, season, 0.65))
     # Midground grass softens the tree base and pond rim.
-    for i in range(28):
-        x = 160 + int(hash01(i, 24, 646) * 34) * 10
+    for i in range(40):
+        x = 150 + hash01(i, 24, 646) * 380
         if in_pond(x, 756):
             continue
-        h = 18 + int(hash01(i, 25, 647) * 4) * 10
+        h = 14 + hash01(i, 25, 647) * 24
         color = pal["grass_dark"] if i % 2 else pal["grass"]
-        out.append(R(x, 776 - h, 4, h, color, 'opacity=".78"'))
-    # Reeds around the pond.
+        out.append(blade(x, 776, h, 2.2 + hash01(i, 26, 648) * 1.6, color, lean=(hash01(i, 27, 649) - 0.5) * 12, opacity=0.72))
+    # A handful of reeds and cattails mark the pond edge.
     reeds = [(534, 640), (512, 688), (900, 648), (922, 706), (500, 744), (872, 780), (630, 608)]
     for i, (x, y) in enumerate(reeds):
         h = 34 + (i % 3) * 12
-        out.append(R(x, y - h, 4, h, pal["reed"], 'opacity=".85"'))
-        out.append(R(x + 2, y - h, 2, 8, pal["grass_light"], 'opacity=".7"'))
+        if i % 3 == 0:
+            out.append(cattail(x, y, h, pal["reed"], darken(pal["reed"], 0.38)))
+        else:
+            out.append(blade(x, y, h, 2.6, pal["reed"], lean=(i % 3 - 1) * 5, opacity=0.85))
+            out.append(f'<ellipse cx="{x + (i % 3 - 1) * 5:.1f}" cy="{y - h + 1:.1f}" rx="1.6" ry="4.2" fill="{lighten(pal["reed"], 0.15)}" opacity=".7"/>')
         if season == "winter":
-            out.append(R(x - 1, y - h - 4, 8, 4, "#ffffff", 'opacity=".9"'))
+            out.append(f'<ellipse cx="{x:.1f}" cy="{y - h - 4:.1f}" rx="4" ry="1.8" fill="#ffffff" opacity=".9"/>')
     out.append(draw_seasonal_life(season, pal))
     out.append(draw_foliage_life(season, pal))
     return "".join(out)
 
 
 def blade(x, base_y, height, width, color, lean=0, opacity=0.9):
-    mid = base_y - height // 2
-    out = [
-        R(x, mid, width, height // 2, color, f'opacity="{opacity}"'),
-        R(x + lean, mid - height // 2, max(2, width - 2), height // 2, color, f'opacity="{opacity}"'),
-    ]
-    if abs(lean) > 2:
-        out.append(R(x + lean, mid - height // 2 - 8, max(2, width - 4), 8, color, f'opacity="{opacity}"'))
+    """A single curved grass blade, wide at the root and drawn to a tip."""
+    tip_x = x + lean
+    tip_y = base_y - height
+    d = (
+        f"M {x - width / 2:.1f} {base_y:.1f} "
+        f"C {x - width * 0.45 + lean * 0.18:.1f} {base_y - height * 0.42:.1f} "
+        f"{x + lean * 0.45:.1f} {base_y - height * 0.78:.1f} "
+        f"{tip_x:.1f} {tip_y:.1f} "
+        f"C {x + lean * 0.35 + width * 0.55:.1f} {base_y - height * 0.62:.1f} "
+        f"{x + width * 0.72:.1f} {base_y - height * 0.28:.1f} "
+        f"{x + width / 2:.1f} {base_y:.1f} Z"
+    )
+    out = [f'<path d="{d}" fill="{color}" opacity="{opacity}"/>']
+    ridge = f"M {x:.1f} {base_y - 2:.1f} Q {x + lean * 0.35:.1f} {base_y - height * 0.55:.1f} {tip_x - 0.6:.1f} {tip_y + 2:.1f}"
+    out.append(f'<path d="{ridge}" fill="none" stroke="{lighten(color, 0.22)}" stroke-width="{max(0.8, width * 0.14):.1f}" stroke-linecap="round" opacity="{opacity * 0.4:.2f}"/>')
     return "".join(out)
 
 
 def fern(x, y, scale, color, snow=False):
+    """An arching frond with paired pinnae instead of stacked bars."""
     out = []
-    stem_h = int(70 * scale)
-    for i in range(7):
-        sy = y - i * 10 * scale
-        out.append(R(x + i * 3 * scale, sy - 10, 5, 12, color))
-        span = int((26 - i * 2) * scale)
-        out.append(R(x - span, sy, span, 5, color, 'opacity=".9"'))
-        out.append(R(x + 5 + i * 3 * scale, sy, span, 5, color, 'opacity=".9"'))
-        if snow and i % 2 == 0:
-            out.append(R(x - span, sy - 3, span, 3, "#ffffff", 'opacity=".8"'))
-    out.append(R(x + 10 * scale, y - stem_h, 3, 10, color))
+    inward = 1 if x < W / 2 else -1
+    height = 74 * scale
+    tip = (x + inward * 30 * scale, y - height)
+    ctrl = (x + inward * 4 * scale, y - height * 0.55)
+    stem = f"M {x:.1f} {y:.1f} Q {ctrl[0]:.1f} {ctrl[1]:.1f} {tip[0]:.1f} {tip[1]:.1f}"
+    out.append(f'<path d="{stem}" fill="none" stroke="{darken(color, 0.12)}" stroke-width="{max(1.4, 2.2 * scale):.1f}" stroke-linecap="round" opacity=".9"/>')
+    for i in range(9):
+        t = 0.16 + i * 0.088
+        px = (1 - t) ** 2 * x + 2 * (1 - t) * t * ctrl[0] + t * t * tip[0]
+        py = (1 - t) ** 2 * y + 2 * (1 - t) * t * ctrl[1] + t * t * tip[1]
+        span = (30 - i * 2.1) * scale
+        for side in (-1, 1):
+            ex = px + side * span
+            ey = py - 4 * scale
+            angle = side * (34 + i * 2)
+            out.append(_petal((px + ex) / 2, (py + ey) / 2, span * 0.52, 2.6 * scale, angle, color, 0.88))
+            if snow and i % 2 == 0:
+                out.append(_petal((px + ex) / 2, (py + ey) / 2 - 1.4 * scale, span * 0.46, 1.2 * scale, angle, "#ffffff", 0.75))
+    out.append(f'<ellipse cx="{tip[0]:.1f}" cy="{tip[1] + 2:.1f}" rx="{2.4 * scale:.1f}" ry="{1.2 * scale:.1f}" fill="{color}" opacity=".9"/>')
     return "".join(out)
 
 
 def cattail(x, y, height, color, head):
-    out = [R(x, y - height, 3, height, color), R(x + 2, y - height, 2, height // 2, lighten(color, 0.2), 'opacity=".5"')]
-    out.append(R(x - 2, y - height, 8, 14, head))
-    out.append(R(x, y - height - 4, 4, 6, head, 'opacity=".85"'))
+    out = []
+    tip_x = x + (hash01(int(x), int(y), 3700) - 0.5) * 10
+    d = f"M {x:.1f} {y:.1f} Q {x + (tip_x - x) * 0.25:.1f} {y - height * 0.55:.1f} {tip_x:.1f} {y - height:.1f}"
+    out.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="3.4" stroke-linecap="round"/>')
+    out.append(f'<path d="{d}" fill="none" stroke="{lighten(color, 0.28)}" stroke-width="1.1" stroke-linecap="round" opacity=".45" transform="translate(-1,0)"/>')
+    # A broad leaf or two rises with the stem.
+    for i, side in enumerate((-1, 1)):
+        lh = height * (0.42 + i * 0.14)
+        ld = f"M {x + side * 2:.1f} {y:.1f} Q {x + side * 12:.1f} {y - lh * 0.5:.1f} {x + side * (10 + i * 4):.1f} {y - lh:.1f}"
+        out.append(f'<path d="{ld}" fill="none" stroke="{color}" stroke-width="{3 - i:.1f}" stroke-linecap="round" opacity=".78"/>')
+    hy = y - height + 10
+    out.append(f'<path d="{organic_blob(tip_x, hy, 5.2, 11.5, 3710 + int(x), 11, 0.1, 4)}" fill="{head}"/>')
+    out.append(f'<path d="{organic_blob(tip_x - 1, hy - 1.4, 3.4, 8.4, 3720 + int(x), 11, 0.1, 4)}" fill="{lighten(head, 0.18)}" opacity=".55"/>')
+    out.append(f'<path d="M {tip_x:.1f} {y - height - 1:.1f} L {tip_x + 1:.1f} {hy - 12:.1f}" fill="none" stroke="{head}" stroke-width="1.8" stroke-linecap="round" opacity=".9"/>')
     return "".join(out)
 
 
@@ -2288,53 +2320,52 @@ def draw_foreground(season, pal):
     dry = season == "winter"
     back_color = mix_hex(pal["grass_dark"], pal["grass"], 0.35)
     dark_color = darken(pal["grass_dark"], 0.2)
-    # Layered banks of grass frame the bottom corners.
-    for i in range(58):
-        x = int(hash01(i, 13, 631) * 30) * 10
-        base_y = 806
-        h = 40 + int(hash01(i, 14, 632) * 7) * 10
-        w = 5 if i % 3 else 8
-        lean = -8 + int(hash01(i, 15, 633) * 3) * 4
-        out.append(blade(x, base_y, h, w, back_color, lean=lean, opacity=0.8))
+    # Layered banks of grass frame the bottom corners. Each blade grows from
+    # its own point, so the clump has a soft, wind-combed edge.
+    for i in range(64):
+        x = 2 + hash01(i, 13, 631) * 330
+        base_y = 804 + hash01(i, 14, 632) * 8
+        h = 38 + hash01(i, 15, 633) * 78
+        w = 3.4 + hash01(i, 16, 634) * 5.2
+        lean = -14 + hash01(i, 17, 635) * 18
+        out.append(blade(x, base_y, h, w, back_color, lean=lean, opacity=0.72 + hash01(i, 18, 636) * 0.22))
+    for i in range(38):
+        x = 0 + hash01(i, 19, 637) * 260
+        base_y = 810 + hash01(i, 20, 638) * 6
+        h = 48 + hash01(i, 21, 639) * 74
+        w = 4.6 + hash01(i, 22, 640) * 4.6
+        lean = -10 + hash01(i, 23, 641) * 16
+        out.append(blade(x, base_y, h, w, dark_color, lean=lean, opacity=0.9))
+    # The right bank gets its own tufts so the wide frame still feels framed.
     for i in range(30):
-        x = int(hash01(i, 16, 634) * 22) * 10
-        base_y = 812
-        h = 55 + int(hash01(i, 17, 635) * 8) * 10
-        w = 7 + (i % 3) * 2
-        lean = -6 + int(hash01(i, 18, 636) * 4) * 3
-        out.append(blade(x, base_y, h, w, dark_color, lean=lean, opacity=0.95))
-    # The new right bank gets its own tufts so the wide frame still feels framed.
-    for i in range(20):
-        x = 1120 + int(hash01(i, 26, 648) * 8) * 10
-        base_y = 808
-        h = 34 + int(hash01(i, 27, 649) * 6) * 10
-        w = 5 if i % 2 else 7
-        lean = -5 + int(hash01(i, 28, 650) * 3) * 4
-        out.append(blade(x, base_y, h, w, back_color, lean=lean, opacity=0.82))
-    for i in range(14):
-        x = 1140 + int(hash01(i, 29, 651) * 6) * 10
-        base_y = 814
-        h = 48 + int(hash01(i, 30, 652) * 7) * 10
-        out.append(blade(x, base_y, h, 7 + (i % 3) * 2, dark_color, lean=3, opacity=0.95))
-    # The far right of the bank gets a looser, wilder fringe.
-    for i in range(30):
-        x = 1218 + int(hash01(i, 31, 653) * ((W - 1238) // 10)) * 10
-        base_y = 808
-        h = 30 + int(hash01(i, 32, 654) * 7) * 10
-        w = 5 if i % 2 else 7
-        lean = -6 + int(hash01(i, 33, 655) * 4) * 4
-        out.append(blade(x, base_y, h, w, back_color, lean=lean, opacity=0.8))
-    for i in range(18):
-        x = 1240 + int(hash01(i, 34, 656) * ((W - 1260) // 10)) * 10
-        base_y = 814
-        h = 44 + int(hash01(i, 35, 657) * 8) * 10
-        out.append(blade(x, base_y, h, 7 + (i % 3) * 2, dark_color, lean=4, opacity=0.94))
+        x = 1090 + hash01(i, 26, 648) * 180
+        base_y = 806 + hash01(i, 27, 649) * 8
+        h = 32 + hash01(i, 28, 650) * 58
+        w = 3.4 + hash01(i, 29, 651) * 4.4
+        lean = -8 + hash01(i, 30, 652) * 16
+        out.append(blade(x, base_y, h, w, back_color, lean=lean, opacity=0.7 + hash01(i, 31, 653) * 0.22))
+    for i in range(24):
+        x = 1130 + hash01(i, 32, 654) * 220
+        base_y = 812 + hash01(i, 33, 655) * 6
+        h = 44 + hash01(i, 34, 656) * 60
+        w = 4.6 + hash01(i, 35, 657) * 5.4
+        lean = -6 + hash01(i, 36, 658) * 16
+        out.append(blade(x, base_y, h, w, dark_color, lean=lean, opacity=0.88))
+    # A looser, wilder fringe on the far right.
+    for i in range(36):
+        x = 1230 + hash01(i, 37, 659) * (W - 1234)
+        base_y = 806 + hash01(i, 38, 660) * 8
+        h = 26 + hash01(i, 39, 661) * 54
+        w = 3 + hash01(i, 40, 662) * 4.6
+        lean = -8 + hash01(i, 41, 663) * 14
+        out.append(blade(x, base_y, h, w, back_color, lean=lean, opacity=0.68 + hash01(i, 42, 664) * 0.2))
     if dry:
-        for i in range(18):
-            x = int(hash01(i, 19, 637) * 26) * 10
-            y = 780 - int(hash01(i, 20, 638) * 4) * 10
-            out.append(blade(x, 808, 32 + (i % 4) * 8, 3, "#8fa4b4", lean=3, opacity=0.75))
-            out.append(R(x - 1, 808 - 32 - (i % 4) * 8, 6, 3, "#ffffff", 'opacity=".75"'))
+        for i in range(22):
+            x = hash01(i, 43, 665) * 360
+            base_y = 810
+            h = 26 + hash01(i, 44, 666) * 34
+            out.append(blade(x, base_y, h, 2.6, "#8fa4b4", lean=6, opacity=0.7))
+            out.append(f'<ellipse cx="{x + 6:.1f}" cy="{base_y - h - 1:.1f}" rx="{2.6 + hash01(i, 45, 667) * 2.4:.1f}" ry="1.6" fill="#ffffff" opacity=".75"/>')
     out.append(fern(58, 770, 1.25, dark_color, snow=dry))
     out.append(fern(922, 790, 1.0, dark_color, snow=dry))
     out.append(fern(238, 806, 0.8, back_color, snow=dry))
@@ -2348,10 +2379,11 @@ def draw_foreground(season, pal):
         head = "#7a5a3a" if dry else "#5a3a22"
         out.append(cattail(x, y, h, color, head))
         if dry:
-            out.append(R(x - 2, y - h - 5, 8, 4, "#ffffff", 'opacity=".8"'))
+            out.append(f'<ellipse cx="{x:.1f}" cy="{y - h - 6:.1f}" rx="4.6" ry="2" fill="#ffffff" opacity=".8"/>')
     # A darker lip along the bottom edge.
-    out.append(R(0, 792, W, 8, darken(pal["grass_dark"], 0.38), 'opacity=".8"'))
+    out.append(f'<path d="M 0 792 Q {W / 2} 786 {W} 792 L {W} {H} L 0 {H} Z" fill="{darken(pal["grass_dark"], 0.38)}" opacity=".8"/>')
     return "".join(out)
+
 
 def draw_horizon_wash(season, pal):
     if season == "summer":
