@@ -192,10 +192,6 @@ PALETTES = {
 }
 
 
-def R(x, y, w, h, fill, extra=""):
-    return f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" fill="{fill}"{(" " + extra) if extra else ""}/>'
-
-
 def soft_wash(season, key, y0, y1, color, opacity):
     """A feathered band of light. Gradients avoid the old scan-line steps."""
     wash_id = f"wash-{season}-{key}"
@@ -341,27 +337,6 @@ def tapered_limb(points, w0, w1, seed=0):
         right.append((x - nx * width / 2, y - ny * width / 2))
     outline = left + list(reversed(right))
     return smooth_path(outline, closed=True), smooth_path(samples)
-
-
-def step_line(pts):
-    d = f"M {pts[0][0]} {pts[0][1]} "
-    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-        if y1 != y0:
-            d += f"V {y1} H {x1} "
-        else:
-            d += f"H {x1} "
-    return d
-
-
-def step_polygon(pts, bottom):
-    d = f"M {pts[0][0]} {pts[0][1]} "
-    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-        if y1 != y0:
-            d += f"V {y1} H {x1} "
-        else:
-            d += f"H {x1} "
-    d += f"V {bottom} H {pts[0][0]} Z"
-    return d
 
 
 def draw_sky(season, pal):
@@ -598,10 +573,6 @@ def ridge_y(points, x):
                 return y0
             return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
     return points[-1][1]
-
-
-def poly_path(points):
-    return "M " + " L ".join(f"{x:g} {y:g}" for x, y in points) + " Z"
 
 
 def pine(x, y, scale, color, snow=None, seed=0):
@@ -918,7 +889,7 @@ def draw_land(season, pal):
     out.append(f'<path d="{edge}" fill="none" stroke="{pal["grass_light"]}" stroke-width="14" opacity=".22"/>')
     out.append(f'<path d="{edge}" fill="none" stroke="{pal["grass_light"]}" stroke-width="4" opacity=".5"/>')
     # A dark lip anchors the bottom of the frame while the tree keeps a soil bed.
-    out.append(R(0, 780, W, 20, darken(pal["grass"], 0.38)))
+    out.append(f'<path d="M 0 780 Q {W / 2} 774 {W} 780 L {W} {H} L 0 {H} Z" fill="{darken(pal["grass"], 0.38)}" opacity=".92"/>')
     out.append(f'<ellipse cx="306" cy="742" rx="236" ry="62" fill="{pal["soil"]}" opacity=".88"/>')
     out.append(f'<ellipse cx="330" cy="754" rx="174" ry="42" fill="{mix_hex(pal["soil"], pal["soil_dark"], 0.4)}" opacity=".5"/>')
     out.append(f'<ellipse cx="238" cy="726" rx="96" ry="30" fill="{pal["soil_dark"]}" opacity=".22"/>')
