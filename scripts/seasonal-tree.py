@@ -1435,15 +1435,18 @@ def draw_branches(season, pal, back=True):
     return "".join(out)
 
 
-def trunk_polygon(rows):
-    d = f"M {rows[0][1]} {rows[0][0]} "
-    for (y0, l0, r0), (y1, l1, r1) in zip(rows, rows[1:]):
-        d += f"V {y1} H {l1} "
-    d += f"H {rows[-1][2]} "
-    for (y0, l0, r0), (y1, l1, r1) in zip(reversed(rows), reversed(rows[:-1])):
-        d += f"V {y1} H {r1} "
-    d += "Z"
-    return d
+def trunk_outline(rows):
+    left = [(left + 1, y) for y, left, right in rows]
+    right = [(right - 1, y) for y, left, right in reversed(rows)]
+    return smooth_path(left + right, closed=True)
+
+
+def trunk_bounds(y):
+    for (y0, l0, r0), (y1, l1, r1) in zip(TRUNK_ROWS, TRUNK_ROWS[1:]):
+        if y0 >= y >= y1:
+            t = (y0 - y) / (y0 - y1)
+            return l0 + (l1 - l0) * t, r0 + (r1 - r0) * t
+    return TRUNK_ROWS[-1][1], TRUNK_ROWS[-1][2]
 
 
 def draw_roots(season, pal):
@@ -1458,134 +1461,133 @@ def draw_roots(season, pal):
         ([(300, 736), (318, 768), (330, 792)], 28),
     ]
     out = []
-    for pts, width in roots:
-        out.append(
-            f'<path d="{line_path(pts)}" fill="none" stroke="{darken(pal["trunk"], 0.3)}" stroke-width="{width + 8}" stroke-linecap="square" stroke-linejoin="miter"/>'
-        )
-        out.append(
-            f'<path d="{line_path(pts)}" fill="none" stroke="{pal["trunk"]}" stroke-width="{width}" stroke-linecap="square" stroke-linejoin="miter"/>'
-        )
-        out.append(
-            f'<path d="{line_path(pts)}" fill="none" stroke="{pal["trunk_light"]}" stroke-width="7" stroke-linecap="square" opacity=".5" transform="translate(-2,-5)"/>'
-        )
-        out.append(
-            f'<path d="{line_path(pts)}" fill="none" stroke="{pal["trunk_dark"]}" stroke-width="10" stroke-linecap="square" opacity=".55" transform="translate(2,6)"/>'
-        )
+    for i, (pts, width) in enumerate(roots):
+        dark, _ = tapered_limb(pts, width + 10, width * 0.45, seed=1700 + i)
+        core, center = tapered_limb(pts, width, width * 0.4, seed=1720 + i)
+        out.append(f'<path d="{dark}" fill="{darken(pal["trunk"], 0.3)}"/>')
+        out.append(f'<path d="{core}" fill="{pal["trunk"]}"/>')
+        out.append(f'<path d="{center}" fill="none" stroke="{pal["trunk_light"]}" stroke-width="{max(2, width * 0.16):.1f}" stroke-linecap="round" opacity=".4" transform="translate(-2,-4)"/>')
+        out.append(f'<path d="{center}" fill="none" stroke="{pal["trunk_dark"]}" stroke-width="{max(2, width * 0.2):.1f}" stroke-linecap="round" opacity=".42" transform="translate(2,5)"/>')
         if season == "winter":
-            out.append(
-                f'<path d="{line_path(pts)}" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="square" opacity=".95" transform="translate(0,-9)"/>'
-            )
+            snow = [(x, y - 7) for x, y in pts]
+            out.append(f'<path d="{smooth_path(snow)}" fill="none" stroke="#ffffff" stroke-width="{max(5, width * 0.3):.1f}" stroke-linecap="round" opacity=".92"/>')
     # Grass and snow tuck the root tips into the bank.
-    for i in range(16):
-        x = 120 + int(hash01(i, 1, 641) * 36) * 10
-        y = 764 + int(hash01(i, 2, 642) * 3) * 10
+    for i in range(20):
+        x = 112 + hash01(i, 1, 641) * 390
+        y = 762 + hash01(i, 2, 642) * 36
+        h = 12 + hash01(i, 3, 643) * 17
+        lean = (hash01(i, 4, 644) - 0.5) * 9
         color = pal["grass_dark"] if i % 2 else pal["grass"]
-        out.append(R(x, y - 18, 4, 18, color, 'opacity=".8"'))
+        out.append(f'<path d="M {x:.1f} {y:.1f} Q {x + lean * 0.4:.1f} {y - h * 0.55:.1f} {x + lean:.1f} {y - h:.1f}" fill="none" stroke="{color}" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>')
         if season == "winter":
-            out.append(R(x - 1, y - 22, 8, 5, "#ffffff", 'opacity=".85"'))
+            out.append(f'<ellipse cx="{x + lean:.1f}" cy="{y - h - 2:.1f}" rx="4" ry="2" fill="#ffffff" opacity=".8"/>')
     return "".join(out)
+
 
 def draw_trunk(season, pal):
-    out = [f'<path d="{trunk_polygon(TRUNK_ROWS)}" fill="{pal["trunk"]}"/>']
+    outline = trunk_outline(TRUNK_ROWS)
     bark_dark = darken(pal["trunk_dark"], 0.08)
     bark_warm = mix_hex(pal["trunk"], pal["trunk_light"], 0.35)
-    # Broad cylinder shading: a broken lit flank, a soft core, a deep right edge.
-    for i, (y, left, right) in enumerate(TRUNK_ROWS):
-        w = right - left
-        out.append(R(left + 2, y, 16, 20, pal["trunk_light"], 'opacity=".55"'))
-        out.append(R(left + 4, y, max(8, w // 5), 20, bark_warm, 'opacity=".2"'))
-        out.append(R(right - 30, y, 30, 20, pal["trunk_dark"], 'opacity=".66"'))
-        out.append(R(right - 9, y, 9, 20, bark_dark, 'opacity=".55"'))
-    # Bark plates sit proud of the cylinder, each with a lit crown and dark seam.
-    for col in range(6):
-        frac = 0.06 + col * 0.155
-        for row, (y, left, right) in enumerate(TRUNK_ROWS[::3]):
-            w = right - left
-            wobble = (hash01(col, row, 641) - 0.5) * 28
-            x = int((left + w * frac + wobble) / 2) * 2
-            plate_w = 20 + (int(hash01(col, row, 642) * 4) * 8)
-            plate_h = 40 if hash01(col, row, 643) > 0.45 else 56
-            x = max(left + 4, min(right - plate_w - 6, x))
-            y = max(y, 480)
-            if y + plate_h > 748:
-                plate_h = 748 - y
-            if plate_w < 10 or plate_h < 12:
-                continue
-            color = pal["trunk_light"] if hash01(col, row, 644) > 0.54 else pal["trunk_dark"]
-            out.append(R(x, y, plate_w, plate_h, color, f'opacity="{0.06 + hash01(col, row, 645) * 0.08:.2f}"'))
-            out.append(R(x, y, plate_w, 4, pal["trunk_light"], f'opacity="{0.08 + hash01(col, row, 646) * 0.07:.2f}"'))
-            out.append(R(x, y + plate_h - 4, plate_w, 4, bark_dark, 'opacity=".12"'))
-    # Long vertical cracks, some with a lit left lip.
-    for i in range(11):
-        row0 = int(hash01(i, 1, 647) * 10)
-        y = 490 + row0 * 20
-        span = 40 + int(hash01(i, 2, 648) * 4) * 20
-        row = min(range(len(TRUNK_ROWS)), key=lambda k: abs(TRUNK_ROWS[k][0] - y))
-        _, left, right = TRUNK_ROWS[row]
-        x = int((left + 22 + hash01(i, 3, 649) * (right - left - 70)) / 4) * 4
-        if x < left + 16 or x > right - 30:
-            continue
-        out.append(R(x, y, 4, span, bark_dark, f'opacity="{0.32 + hash01(i, 4, 650) * 0.2:.2f}"'))
-        if i % 3 == 0:
-            out.append(R(x - 2, y + 4, 2, span - 10, pal["trunk_light"], 'opacity=".2"'))
-    # Horizontal checks crack across the grain.
-    for x, y, w, h in [
-        (246, 568, 58, 3), (298, 634, 52, 3), (230, 700, 48, 3),
-        (284, 756, 64, 3),
-    ]:
-        out.append(R(x, y, w, h, bark_dark, 'opacity=".34"'))
-        out.append(R(x + 6, y + h, max(8, w - 18), 1, pal["trunk_light"], 'opacity=".14"'))
-        if w > 50:
-            out.append(R(x + w // 3, y + h, 3, 9, bark_dark, 'opacity=".24"'))
-    # Old knots: a dark ring, a warmer heart, and a split through the middle.
-    for kx, ky, size in [(306, 590, 14), (330, 528, 12), (288, 664, 16), (336, 706, 14), (276, 738, 12)]:
-        out.append(R(kx - 2, ky - 2, size + 4, size + 8, bark_dark, 'opacity=".9"'))
-        out.append(R(kx, ky, size, size + 4, mix_hex(pal["trunk"], pal["trunk_dark"], 0.5)))
-        out.append(R(kx + 2, ky + 2, size - 4, size - 4, pal["trunk_dark"], 'opacity=".9"'))
-        out.append(R(kx + 3, ky + 3, 5, 5, pal["trunk_light"], 'opacity=".45"'))
-        out.append(R(kx + size // 2, ky + 4, 2, size - 2, bark_dark, 'opacity=".55"'))
+    out = [
+        f'<defs><linearGradient id="trunk-light-{season}" gradientUnits="userSpaceOnUse" x1="190" y1="0" x2="370" y2="0">'
+        f'<stop offset="0" stop-color="{pal["trunk_light"]}"/>'
+        f'<stop offset=".2" stop-color="{bark_warm}"/>'
+        f'<stop offset=".52" stop-color="{pal["trunk"]}"/>'
+        f'<stop offset=".82" stop-color="{darken(pal["trunk"], 0.08)}"/>'
+        f'<stop offset="1" stop-color="{pal["trunk_dark"]}"/>'
+        '</linearGradient>'
+        f'<linearGradient id="trunk-shade-{season}" gradientUnits="userSpaceOnUse" x1="0" y1="470" x2="0" y2="750">'
+        '<stop offset="0" stop-color="#07110c" stop-opacity=".14"/>'
+        '<stop offset=".55" stop-color="#07110c" stop-opacity=".02"/>'
+        '<stop offset="1" stop-color="#07110c" stop-opacity=".22"/>'
+        '</linearGradient></defs>',
+        f'<path d="{outline}" fill="url(#trunk-light-{season})"/>',
+        f'<path d="{outline}" fill="url(#trunk-shade-{season})"/>',
+    ]
+    # Long bark grain. Each stroke wanders a little, so the trunk reads as one
+    # living surface instead of a stack of plates.
+    for i in range(76):
+        y = 468 + hash01(i, 1, 730) * 258
+        left, right = trunk_bounds(y)
+        x = left + 10 + hash01(i, 2, 731) * max(8, right - left - 24)
+        length = 24 + hash01(i, 3, 732) * 88
+        y2 = min(746, y + length)
+        sway = (hash01(i, 4, 733) - 0.5) * 9
+        d = f"M {x:.1f} {y:.1f} C {x + sway:.1f} {y + length * 0.3:.1f} {x - sway * 0.7:.1f} {y + length * 0.7:.1f} {x + sway * 0.4:.1f} {y2:.1f}"
+        color = pal["trunk_light"] if i % 3 else bark_dark
+        alpha = 0.16 + hash01(i, 5, 734) * 0.22
+        width = 1.1 + hash01(i, 6, 735) * 2.2
+        out.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{width:.1f}" stroke-linecap="round" opacity="{alpha:.2f}"/>')
+    # Deep vertical cracks with a lit left lip.
+    for i in range(10):
+        row_start = 482 + hash01(i, 7, 736) * 190
+        left, right = trunk_bounds(row_start)
+        x = left + 24 + hash01(i, 8, 737) * max(8, right - left - 74)
+        length = 46 + hash01(i, 9, 738) * 100
+        pts = []
+        for j in range(4):
+            pts.append((x + math.sin(j * 1.7 + i) * 4, min(744, row_start + length * j / 3)))
+        out.append(f'<path d="{smooth_path(pts)}" fill="none" stroke="{bark_dark}" stroke-width="{1.4 + hash01(i, 10, 739) * 2:.1f}" stroke-linecap="round" opacity="{0.3 + hash01(i, 11, 740) * 0.22:.2f}"/>')
+        if i % 2 == 0:
+            lip = [(px - 2, py) for px, py in pts[:3]]
+            out.append(f'<path d="{smooth_path(lip)}" fill="none" stroke="{pal["trunk_light"]}" stroke-width="1.3" stroke-linecap="round" opacity=".22"/>')
+    # Horizontal checks cross the grain here and there.
+    for i in range(9):
+        y = 560 + hash01(i, 12, 741) * 170
+        left, right = trunk_bounds(y)
+        x = left + 18 + hash01(i, 13, 742) * max(8, right - left - 84)
+        w = 16 + hash01(i, 14, 743) * 34
+        d = f"M {x:.1f} {y:.1f} Q {x + w * 0.5:.1f} {y - 2:.1f} {x + w:.1f} {y + 0.5:.1f}"
+        out.append(f'<path d="{d}" fill="none" stroke="{bark_dark}" stroke-width="1.5" stroke-linecap="round" opacity=".35"/>')
+    # Old knots: rings, a warm heart, and a split.
+    for i, (kx, ky, rx, ry) in enumerate([(306, 590, 13, 17), (330, 528, 11, 14), (288, 664, 14, 16), (336, 706, 12, 14), (276, 738, 10, 12)]):
+        out.append(f'<ellipse cx="{kx}" cy="{ky}" rx="{rx + 3}" ry="{ry + 3}" fill="{bark_dark}" opacity=".85"/>')
+        out.append(f'<ellipse cx="{kx}" cy="{ky}" rx="{rx}" ry="{ry}" fill="{mix_hex(pal["trunk"], pal["trunk_dark"], 0.5)}"/>')
+        out.append(f'<ellipse cx="{kx}" cy="{ky}" rx="{rx * 0.55:.1f}" ry="{ry * 0.55:.1f}" fill="{pal["trunk_dark"]}" opacity=".85"/>')
+        out.append(f'<path d="M {kx - rx * 0.7:.1f} {ky - ry * 0.35:.1f} Q {kx - rx * 0.2:.1f} {ky - ry:.1f} {kx + rx * 0.35:.1f} {ky - ry * 0.6:.1f}" fill="none" stroke="{pal["trunk_light"]}" stroke-width="1.4" stroke-linecap="round" opacity=".4"/>')
+        out.append(f'<path d="M {kx + 1} {ky - ry * 0.7:.1f} Q {kx + 3:.1f} {ky:.1f} {kx - 1} {ky + ry * 0.8:.1f}" fill="none" stroke="{bark_dark}" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>')
     # Deep hollow with a lit lip and a warmer inner wall.
-    out.append(R(280, 548, 34, 50, bark_dark, 'opacity=".95"'))
-    out.append(R(284, 552, 26, 42, "#1c120b"))
-    out.append(R(286, 554, 8, 14, pal["trunk_light"], 'opacity=".2"'))
-    out.append(R(300, 558, 5, 28, mix_hex(pal["trunk"], bark_dark, 0.35), 'opacity=".55"'))
-    out.append(R(278, 544, 38, 5, pal["trunk_light"], 'opacity=".55"'))
-    out.append(R(280, 594, 36, 5, bark_dark, 'opacity=".7"'))
-    # The crown keeps the top of the trunk in shade; light falls off with depth.
-    for i, (y, left, right) in enumerate(TRUNK_ROWS):
-        if 470 <= y <= 590:
-            fade = max(0.0, (590 - y) / 120)
-            out.append(R(left, y, right - left, 20, bark_dark, f'opacity="{0.04 + fade * 0.12:.2f}"'))
+    out.append(f'<path d="{organic_blob(297, 573, 21, 29, 1751, 14, 0.1, 5)}" fill="{bark_dark}" opacity=".96"/>')
+    out.append(f'<path d="{organic_blob(298, 574, 16, 23, 1752, 13, 0.12, 5)}" fill="#1c120b"/>')
+    out.append(f'<path d="M 284 553 Q 292 546 300 549" fill="none" stroke="{pal["trunk_light"]}" stroke-width="3" stroke-linecap="round" opacity=".35"/>')
+    out.append(f'<path d="M 302 558 Q 307 572 303 590" fill="none" stroke="{mix_hex(pal["trunk"], bark_dark, 0.3)}" stroke-width="3.4" stroke-linecap="round" opacity=".6"/>')
     # Dappled light leaking through the leaves.
-    for i in range(14):
-        x = 222 + int(hash01(i, 5, 651) * 12) * 10
-        y = 520 + int(hash01(i, 6, 652) * 18) * 10
-        out.append(R(x, y, 4 + (i % 3) * 2, 6, pal["trunk_light"], f'opacity="{0.12 + hash01(i, 7, 653) * 0.14:.2f}"'))
+    for i in range(16):
+        x = 216 + hash01(i, 15, 744) * 120
+        y = 512 + hash01(i, 16, 745) * 190
+        if x < trunk_bounds(y)[0] + 4 or x > trunk_bounds(y)[1] - 8:
+            continue
+        out.append(f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{2 + (i % 3) * 1.4:.1f}" ry="{1.4 + (i % 2) * 0.8:.1f}" fill="{pal["trunk_light"]}" opacity="{0.12 + hash01(i, 17, 746) * 0.14:.2f}"/>')
     # Moss gathers on the shaded, lower-left side.
     if season != "winter":
-        for i in range(34):
-            x = 214 + int(hash01(i, 8, 654) * 15) * 10
-            y = 610 + int(hash01(i, 9, 655) * 13) * 10
-            if x > 376:
-                continue
-            color = pal["grass_light"] if hash01(i, 10, 656) > 0.58 else pal["grass_dark"]
-            out.append(R(x, y, 8 + (i % 3) * 4, 6, color, f'opacity="{0.28 + hash01(i, 11, 657) * 0.18:.2f}"'))
+        for i in range(38):
+            y = 606 + hash01(i, 18, 747) * 138
+            left, right = trunk_bounds(y)
+            x = left + 3 + hash01(i, 19, 748) * (right - left) * 0.55
+            rx = 3 + hash01(i, 20, 749) * 8
+            ry = 2 + hash01(i, 21, 750) * 5
+            color = pal["grass_light"] if hash01(i, 22, 751) > 0.58 else pal["grass_dark"]
+            out.append(f'<path d="{organic_blob(x, y, rx, ry, 1760 + i, 9, 0.2, 4)}" fill="{color}" opacity="{0.24 + hash01(i, 23, 752) * 0.18:.2f}"/>')
             if i % 4 == 0:
-                out.append(R(x + 4, y + 6, 6, 3, pal["grass_light"], 'opacity=".3"'))
+                out.append(f'<ellipse cx="{x + 2:.1f}" cy="{y - 2:.1f}" rx="2.6" ry="1.1" fill="{pal["grass_light"]}" opacity=".32"/>')
     if season == "winter":
-        # Snow clings to the windward edge in a broken line, not a ladder.
+        # Snow clings to the windward edge in a broken, soft line.
+        edge = []
         for i, (y, left, right) in enumerate(TRUNK_ROWS):
-            if y < 490 or hash01(i, 14, 660) < 0.2:
-                continue
-            w = 5 + int(hash01(i, 15, 661) * 4) * 2
-            out.append(R(left + 1, y, w, 20, "#ffffff", f'opacity="{0.3 + hash01(i, 16, 662) * 0.35:.2f}"'))
-        for i in range(4):
-            x = 224 + int(hash01(i, 17, 663) * 9) * 10
-            y = 590 + int(hash01(i, 18, 664) * 10) * 10
-            out.append(R(x, y, 12 + (i % 2) * 10, 5, "#ffffff", 'opacity=".6"'))
-        out.append(R(214, 734, 110, 8, "#ffffff", 'opacity=".7"'))
+            if y >= 490:
+                edge.append((left + 3 + (hash01(i, 24, 753) - 0.5) * 3, y))
+        out.append(f'<path d="{smooth_path(edge)}" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".55"/>')
+        for i in range(14):
+            y = 512 + hash01(i, 25, 754) * 220
+            left, right = trunk_bounds(y)
+            w = 3 + hash01(i, 26, 755) * 8
+            out.append(f'<ellipse cx="{left + w / 2 + 2:.1f}" cy="{y:.1f}" rx="{w / 2:.1f}" ry="{2 + hash01(i, 27, 756) * 2:.1f}" fill="#ffffff" opacity="{0.45 + hash01(i, 28, 757) * 0.3:.2f}"/>')
+        for i in range(5):
+            x = 222 + hash01(i, 29, 758) * 118
+            y = 600 + hash01(i, 30, 759) * 138
+            out.append(f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{7 + hash01(i, 31, 760) * 9:.1f}" ry="{2.2 + hash01(i, 32, 761) * 2:.1f}" fill="#ffffff" opacity=".6"/>')
+        out.append(f'<ellipse cx="270" cy="740" rx="58" ry="7" fill="#ffffff" opacity=".7"/>')
     return "".join(out)
-
 
 CANOPY_GAPS = [
     (214, 268, 40, 31),
