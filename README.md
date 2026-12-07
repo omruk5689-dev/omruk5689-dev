@@ -1,6 +1,6 @@
 <div align="center">
   <a href="https://omruk5689-dev.github.io/omruk5689-dev/">
-    <img src="./assets/seasonal-tree.svg?v=6" width="1440" alt="A wide pixel-art landscape: an old tree with a low limb, a broad pond with a small island and rowboat, drifting clouds, and a wooden swing through five seasonal palettes.">
+    <img src="./assets/seasonal-tree.svg?v=6" width="1440" alt="A painted landscape in five moods: an old tree with a low branch, a pond with a small island and rowboat, drifting clouds, and a wooden swing.">
   </a>
 </div>
 
@@ -16,11 +16,11 @@
 
 ---
 
-I'm 18, and I spend most of my spare time making hardware. A lot of what I know came from getting a board wrong and ordering a second revision with a wire already soldered onto the first. The part I keep chasing is that moment when a schematic stops being a drawing and becomes something that blinks, spins, or flies.
+I'm 18, and most of my spare time goes into hardware. A lot of what I know came from getting a board wrong and ordering a second revision with a wire already soldered onto the first. I keep chasing that moment when a schematic stops being a drawing and becomes something that blinks, spins, or flies.
 
-EasyEDA Pro and C/C++ are where I spend most of my time. I've built flight controllers, macropads, development boards, and a flight computer for model rockets. MACROPeX is still a favorite because it was the first PCB I took all the way from schematic to a case that actually closed.
+EasyEDA Pro and C/C++ take up most of my time. I've built flight controllers, macropads, development boards, and a flight computer for model rockets. MACROPeX is still a favorite because it was the first PCB I took all the way from schematic to a case that actually closed.
 
-The card above is a single SVG drawn in code. A wide old tree, a pond, drifting clouds, and a swing cycle through five palettes every 25 seconds; GitHub serves it as an image, so it keeps moving on its own. On the [live page](https://omruk5689-dev.github.io/omruk5689-dev/) you can hold a palette and let it run.
+The card up top is one SVG, drawn entirely in code. An old tree, a pond, drifting clouds, and a swing move through five seasons on a 25-second loop. GitHub treats it as an ordinary image, so it keeps moving without a script. On the [live page](https://omruk5689-dev.github.io/omruk5689-dev/) you can hold a season and let it run.
 
 <details>
 <summary>the old avatar</summary>
