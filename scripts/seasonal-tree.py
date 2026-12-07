@@ -635,39 +635,38 @@ def poly_path(points):
     return "M " + " L ".join(f"{x:g} {y:g}" for x, y in points) + " Z"
 
 
-def pine(x, y, scale, color, snow=None):
-    """A tapered, branchy conifer that still sits on the pixel grid."""
+def pine(x, y, scale, color, snow=None, seed=0):
+    """A layered conifer with drooping boughs and a soft silhouette."""
     c = scale
-    cx = x + 14 * c
-    trunk = darken(color, 0.18)
+    cx = x + 10 * c
     top = y
-    points = [
-        (cx, top),
-        (cx + 3 * c, top + 7 * c),
-        (cx + 2 * c, top + 7 * c),
-        (cx + 6 * c, top + 15 * c),
-        (cx + 4 * c, top + 15 * c),
-        (cx + 9 * c, top + 24 * c),
-        (cx + 5 * c, top + 24 * c),
-        (cx + 5 * c, top + 34 * c),
-        (cx - 5 * c, top + 34 * c),
-        (cx - 5 * c, top + 24 * c),
-        (cx - 9 * c, top + 24 * c),
-        (cx - 6 * c, top + 15 * c),
-        (cx - 4 * c, top + 15 * c),
-        (cx - 2 * c, top + 7 * c),
-        (cx - 3 * c, top + 7 * c),
-    ]
+    trunk = darken(color, 0.22)
     out = [
-        R(cx - 2 * c, top + 28 * c, 4 * c, 12 * c, trunk),
-        f'<path d="{poly_path(points)}" fill="{color}"/>',
+        f'<path d="M {cx:.1f} {top + 6 * c:.1f} L {cx:.1f} {top + 36 * c:.1f}" stroke="{trunk}" stroke-width="{max(1.1, 2.2 * c):.1f}" stroke-linecap="round"/>'
     ]
-    if snow:
-        out += [
-            R(cx - 3 * c, top + 2 * c, 6 * c, 3 * c, "#ffffff", 'opacity=".95"'),
-            R(cx - 6 * c, top + 10 * c, 12 * c, 3 * c, "#ffffff", 'opacity=".9"'),
-            R(cx - 9 * c, top + 19 * c, 18 * c, 3 * c, "#ffffff", 'opacity=".85"'),
-        ]
+    for i in range(4):
+        ty = top + i * 7.4 * c
+        half = (3.4 + i * 2.55) * c
+        bottom = ty + (10.5 + i * 1.6) * c
+        lean = (hash01(seed, i, 942) - 0.5) * 1.6 * c
+        shade = mix_hex(color, "#07110c", 0.1 + i * 0.045)
+        d = (
+            f"M {cx + lean:.1f} {ty:.1f} "
+            f"C {cx - half * 0.32:.1f} {ty + 2.2 * c:.1f} {cx - half * 0.86:.1f} {bottom - 3.2 * c:.1f} {cx - half:.1f} {bottom:.1f} "
+            f"Q {cx:.1f} {bottom - 2.6 * c:.1f} {cx + half:.1f} {bottom:.1f} "
+            f"C {cx + half * 0.86:.1f} {bottom - 3.2 * c:.1f} {cx + half * 0.32:.1f} {ty + 2.2 * c:.1f} {cx + lean:.1f} {ty:.1f} Z"
+        )
+        out.append(f'<path d="{d}" fill="{shade}"/>')
+        if snow and c > 0.45:
+            side = -1 if i % 2 == 0 else 1
+            sx = cx + side * half
+            cap = (
+                f"M {cx + side * half * 0.08:.1f} {ty + 1.2 * c:.1f} "
+                f"Q {cx + side * half * 0.62:.1f} {bottom - 4.2 * c:.1f} {sx:.1f} {bottom - 1.4 * c:.1f}"
+            )
+            out.append(f'<path d="{cap}" fill="none" stroke="#ffffff" stroke-width="{max(1.2, 2.1 * c):.1f}" stroke-linecap="round" opacity=".88"/>')
+    if snow and c > 0.45:
+        out.append(f'<ellipse cx="{cx:.1f}" cy="{top + 0.6 * c:.1f}" rx="{2.1 * c:.1f}" ry="{1.2 * c:.1f}" fill="#ffffff" opacity=".95"/>')
     return "".join(out)
 
 
@@ -708,19 +707,19 @@ def draw_ridges(season, pal):
     for i in range(38):
         x = 10 + hash01(i, 31, 457) * (W - 60)
         y = ridge_y(back, x) - 8
-        out.append(pine(x, y - 18, 0.32 + hash01(i, 32, 458) * 0.16, mix_hex(pal["pine"], pal["hill_far"], 0.66)))
+        out.append(pine(x, y - 18, 0.32 + hash01(i, 32, 458) * 0.16, mix_hex(pal["pine"], pal["hill_far"], 0.66), seed=1000 + i))
     for i in range(34):
         x = 14 + hash01(i, 33, 459) * (W - 68)
         y = ridge_y(far, x) - 8
-        out.append(pine(x, y - 20, 0.42 + hash01(i, 34, 460) * 0.2, mix_hex(pal["pine"], pal["hill_far"], 0.38)))
+        out.append(pine(x, y - 20, 0.42 + hash01(i, 34, 460) * 0.2, mix_hex(pal["pine"], pal["hill_far"], 0.38), seed=1100 + i))
     for i in range(28):
         x = 12 + hash01(i, 1, 451) * (W - 60)
         y = ridge_y(mid, x) - 10
-        out.append(pine(x, y - 22, 0.55 + hash01(i, 2, 452) * 0.25, mix_hex(pal["pine"], pal["hill_mid"], 0.38), snow=(season == "winter")))
+        out.append(pine(x, y - 22, 0.55 + hash01(i, 2, 452) * 0.25, mix_hex(pal["pine"], pal["hill_mid"], 0.38), snow=(season == "winter"), seed=1200 + i))
     for i in range(24):
         x = 22 + hash01(i, 3, 453) * (W - 80)
         y = ridge_y(near, x) - 10
-        out.append(pine(x, y - 22, 0.7 + hash01(i, 4, 454) * 0.35, pal["pine"], snow=(season == "winter")))
+        out.append(pine(x, y - 22, 0.7 + hash01(i, 4, 454) * 0.35, pal["pine"], snow=(season == "winter"), seed=1300 + i))
     if season == "winter":
         for ridge in (far, mid, near):
             for i in range(1, len(ridge) - 1):
