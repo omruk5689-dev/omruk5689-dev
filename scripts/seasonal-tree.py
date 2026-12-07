@@ -788,8 +788,8 @@ def draw_meadow_drifts(season, pal):
 def flower_cluster(cx, cy, pal, colors, count, seed):
     out = []
     for i in range(count):
-        x = cx + int(hash01(i, seed, 661) * 7) * 10 - 30
-        y = cy + int(hash01(i, seed + 1, 662) * 3) * 8 - 8
+        x = cx + (hash01(i, seed, 661) - 0.5) * 58
+        y = cy + (hash01(i, seed + 1, 662) - 0.5) * 26
         out.append(flower(x, y, pal, colors[i % len(colors)], 6 + (i % 2) * 2))
     return "".join(out)
 
@@ -1926,74 +1926,135 @@ def draw_tree(season, pal):
 
 
 def flower(x, y, pal, color, size=10):
-    return (
-        R(x + size // 2, y + size, 2, 10, pal["grass_dark"])
-        + R(x, y, size, size, color)
-        + R(x + 3, y + 3, 4, 4, "#fff6d8")
-    )
+    """A small wildflower with a leaning stem and five soft petals."""
+    cx = x + size / 2
+    base_y = y + size + 8
+    lean = (hash01(int(x), int(y), 3400) - 0.5) * size * 0.5
+    bloom_y = y + size * 0.5
+    out = [
+        f'<path d="M {cx:.1f} {base_y:.1f} Q {cx + lean * 0.4:.1f} {(base_y + bloom_y) / 2:.1f} {cx + lean:.1f} {bloom_y + 1:.1f}" fill="none" stroke="{pal["grass_dark"]}" stroke-width="{max(1.1, size * 0.16):.1f}" stroke-linecap="round" opacity=".85"/>'
+    ]
+    for i in range(2):
+        side = -1 if i else 1
+        ly = base_y - (base_y - bloom_y) * (0.28 + i * 0.22)
+        out.append(_petal(cx + side * size * 0.22 + lean * 0.3, ly, size * 0.24, size * 0.1, side * 38, pal["grass_light"], 0.72))
+    petal = lighten(color, 0.18)
+    for i in range(5):
+        angle = i / 5 * math.tau + hash01(int(x), int(y), 3401) * 0.6
+        px = cx + lean + math.cos(angle) * size * 0.3
+        py = bloom_y + math.sin(angle) * size * 0.22
+        out.append(_petal(px, py, size * 0.34, size * 0.21, math.degrees(angle), petal if i % 2 else color, 0.95))
+    out.append(f'<circle cx="{cx + lean:.1f}" cy="{bloom_y:.1f}" r="{size * 0.16:.1f}" fill="#fff4cf"/>')
+    return "".join(out)
 
 
 def mushroom(x, y, pal):
-    return (
-        R(x + 4, y + 8, 4, 10, "#f0e6d2")
-        + R(x, y, 12, 8, pal["mushroom"])
-        + R(x + 2, y + 2, 2, 2, pal["mushroom_dot"])
-        + R(x + 8, y + 2, 2, 2, pal["mushroom_dot"])
-    )
+    cx = x + 8
+    base_y = y + 17
+    out = [
+        f'<path d="M {cx - 1.6:.1f} {y + 6:.1f} Q {cx - 2.6:.1f} {y + 12:.1f} {cx - 2.2:.1f} {base_y:.1f}" fill="none" stroke="#efe3ce" stroke-width="4.6" stroke-linecap="round"/>',
+        f'<path d="{organic_blob(cx, y + 5, 9.4, 6.6, 3410 + x, 12, 0.14, 4)}" fill="{darken(pal["mushroom"], 0.2)}"/>',
+        f'<path d="{organic_blob(cx - 0.4, y + 3.4, 8.4, 5.2, 3420 + x, 12, 0.15, 4)}" fill="{pal["mushroom"]}"/>',
+        f'<ellipse cx="{cx - 3:.1f}" cy="{y + 2.6:.1f}" rx="3" ry="1.4" fill="{pal["mushroom_dot"]}" opacity=".9" transform="rotate(-18 {cx - 3:.1f} {y + 2.6:.1f})"/>',
+        f'<ellipse cx="{cx + 3.4:.1f}" cy="{y + 4.2:.1f}" rx="2" ry="1.1" fill="{pal["mushroom_dot"]}" opacity=".8" transform="rotate(14 {cx + 3.4:.1f} {y + 4.2:.1f})"/>',
+    ]
+    return "".join(out)
 
 
 def rock(x, y, pal, scale=1.0):
-    return (
-        R(x, y + 6, 30 * scale, 14 * scale, pal["rock_dark"])
-        + R(x + 4, y, 22 * scale, 10 * scale, pal["rock"])
-        + R(x + 8, y + 2, 8 * scale, 4 * scale, "#ffffff", 'opacity=".25"')
-    )
+    cx = x + 15 * scale
+    cy = y + 12 * scale
+    seed = int(x + y)
+    return "".join([
+        f'<ellipse cx="{cx:.1f}" cy="{cy + 5 * scale:.1f}" rx="{16 * scale:.1f}" ry="{5 * scale:.1f}" fill="{darken(pal["rock_dark"], 0.2)}" opacity=".55"/>',
+        f'<path d="{organic_blob(cx, cy, 16 * scale, 9 * scale, 3430 + seed, 11, 0.12, 4)}" fill="{pal["rock_dark"]}"/>',
+        f'<path d="{organic_blob(cx - 1.6 * scale, cy - 1.4 * scale, 12 * scale, 6.4 * scale, 3440 + seed, 11, 0.13, 5)}" fill="{pal["rock"]}"/>',
+        f'<ellipse cx="{cx - 4 * scale:.1f}" cy="{cy - 2.6 * scale:.1f}" rx="{4.6 * scale:.1f}" ry="{1.8 * scale:.1f}" fill="#ffffff" opacity=".26"/>',
+    ])
 
 
 def draw_sapling(cx, base_y, scale, pal, season, seed):
     out = []
-    trunk_h = int(42 * scale)
-    out.append(R(cx - 4 * scale, base_y - trunk_h, max(4, 8 * scale), trunk_h, pal["trunk"]))
-    out.append(R(cx - 2 * scale, base_y - trunk_h, max(2, 3 * scale), trunk_h, pal["trunk_light"], 'opacity=".55"'))
-    out.append(R(cx - 10 * scale, base_y - 10 * scale, 20 * scale, 5 * scale, pal["grass_dark"], 'opacity=".55"'))
-    cells = []
-    for y in range(int(base_y - 100 * scale), int(base_y - 30 * scale), 10):
-        for x in range(int(cx - 48 * scale), int(cx + 48 * scale), 10):
-            v = ((x + 5 - cx) / (46 * scale)) ** 2 + ((y + 5 - (base_y - 68 * scale)) / (34 * scale)) ** 2
-            if v <= 1 and hash01(x, y, seed) > 0.18:
-                cells.append((x, y, v))
-    colors = pal["canopy"] if season != "winter" else ["#dfeef7", "#eef6fb", "#ffffff", "#ffffff", "#ffffff"]
-    for x, y, v in cells:
-        index = min(4, int(max(0.0, 0.5 - v * 0.35 + (base_y - 68 * scale - y) / (100 * scale)) * 4))
-        out.append(R(x, y, 10, 10, colors[index]))
+    height = 46 * scale
+    top = (cx + (hash01(seed, 1, 3500) - 0.5) * 9 * scale, base_y - height)
+    mid = (cx + (top[0] - cx) * 0.3, base_y - height * 0.55)
+    core, center = tapered_limb([(cx, base_y), mid, top], 6.4 * scale, 2.2 * scale, seed=seed)
+    out.append(f'<path d="{core}" fill="{pal["trunk"]}"/>')
+    out.append(f'<path d="{center}" fill="none" stroke="{pal["trunk_light"]}" stroke-width="{max(1.0, 1.4 * scale):.1f}" stroke-linecap="round" opacity=".4"/>')
     if season == "winter":
-        out.append(R(cx - 38 * scale, base_y - 102 * scale, 76 * scale, 5, "#ffffff", 'opacity=".9"'))
+        for i, (angle, length) in enumerate([(-2.5, 17), (-0.7, 20), (-1.9, 14)]):
+            bx = cx + (top[0] - cx) * (0.45 + i * 0.18)
+            by = base_y - height * (0.5 + i * 0.16)
+            out.append(winter_twig(bx, by, angle, length * scale, max(2, 3 * scale), 1, pal, seed + i * 7))
+    else:
+        branches = [
+            (mid[0], mid[1], -2.5, 15 * scale),
+            (mid[0] + 1.5, mid[1] - 3, -0.7, 18 * scale),
+            (top[0], top[1] + 3, -1.85, 12 * scale),
+        ]
+        for i, (bx, by, angle, length) in enumerate(branches):
+            ex = bx + math.cos(angle) * length
+            ey = by + math.sin(angle) * length
+            limb, _ = tapered_limb([(bx, by), (ex, ey)], max(2.6, 3.4 * scale), 1.4, seed=seed + i)
+            out.append(f'<path d="{limb}" fill="{pal["trunk"]}" opacity=".95"/>')
+        out.append(leaf_clump(top[0], top[1] + 4, 25 * scale, 17 * scale, pal, seed, 0))
+        out.append(leaf_clump(top[0] - 12 * scale, top[1] + 13 * scale, 15 * scale, 10 * scale, pal, seed + 3, -1))
+        out.append(leaf_clump(top[0] + 13 * scale, top[1] + 12 * scale, 14 * scale, 9 * scale, pal, seed + 5, 1))
+        if season == "spring":
+            for i in range(3):
+                out.append(blossom_cluster(top[0] - 10 + i * 10 * scale, top[1] + 2 + (i % 2) * 7, 0.7 * scale, pal, seed + 20 + i))
+    # Grass tucks the stem into the ground.
+    for i in range(4):
+        lean = (i - 1.5) * 3.4 * scale
+        out.append(f'<path d="M {cx + lean * 0.4:.1f} {base_y:.1f} Q {cx + lean * 0.7:.1f} {base_y - 9 * scale:.1f} {cx + lean:.1f} {base_y - 16 * scale:.1f}" fill="none" stroke="{pal["grass_dark"] if i % 2 else pal["grass"]}" stroke-width="{1.3 * scale:.1f}" stroke-linecap="round" opacity=".8"/>')
+    if season == "winter":
+        out.append(f'<ellipse cx="{cx:.1f}" cy="{base_y - 1:.1f}" rx="{16 * scale:.1f}" ry="{3.4 * scale:.1f}" fill="#ffffff" opacity=".7"/>')
     return "".join(out)
 
 
 def draw_bush(cx, cy, pal, season, scale=1.0):
-    cells = []
-    for gy in range(int(cy - 40 * scale), int(cy + 20 * scale), 10):
-        for gx in range(int(cx - 60 * scale), int(cx + 60 * scale), 10):
-            v = ((gx + 5 - cx) / (65 * scale)) ** 2 + ((gy + 5 - cy) / (42 * scale)) ** 2
-            if v <= 1 and hash01(gx, gy, 701) > 0.2:
-                cells.append((gx, gy, v))
     out = []
-    colors = pal["canopy"] if season != "winter" else ["#dfeef7", "#eef6fb", "#ffffff", "#ffffff", "#ffffff"]
-    for gx, gy, v in cells:
-        index = min(4, int(max(0.0, 0.45 - v * 0.35 + (cy - gy) / (90 * scale)) * 4))
-        out.append(R(gx, gy, 10, 10, colors[index]))
-    if season in ("summer", "spring"):
-        for i in range(3):
-            x = cx - 30 + i * 26
-            out.append(flower(x, cy - 18, pal, pal["flower"][i % len(pal["flower"])], 8))
     if season == "winter":
-        for i in range(7):
-            x = cx - 34 + int(hash01(i, 5, 685) * 7) * 10
-            h = 14 + int(hash01(i, 6, 686) * 3) * 8
-            out.append(R(x, cy - 34 - h, 2, h, mix_hex(pal["trunk"], "#8fa8ba", 0.4), 'opacity=".55"'))
-            if i % 3 == 0:
-                out.append(R(x - 5, cy - 34 - h + 4, 6, 2, pal["trunk"], 'opacity=".4"'))
+        colors = ["#b9d2e2", "#d9e8f3", "#eef7fc"]
+        blobs = [
+            (cx, cy - 2, 58, 26, 0),
+            (cx - 22, cy - 14, 34, 20, 1),
+            (cx + 24, cy - 12, 30, 18, 1),
+            (cx + 3, cy - 22, 26, 16, 2),
+        ]
+        for i, (bx, by, rx, ry, tint) in enumerate(blobs):
+            out.append(f'<path d="{organic_blob(bx, by, rx * scale, ry * scale, 3600 + i + int(cx), 14, 0.12, 5)}" fill="{colors[tint]}" opacity=".96"/>')
+        for i in range(4):
+            bx = cx - 24 + i * 15
+            by = cy - 26 - (i % 2) * 5
+            out.append(f'<path d="M {bx:.1f} {by + 8:.1f} Q {bx + 2:.1f} {by - 3:.1f} {bx + 5:.1f} {by - 11:.1f}" fill="none" stroke="{mix_hex(pal["trunk"], "#8fa8ba", 0.45)}" stroke-width="1.6" stroke-linecap="round" opacity=".65"/>')
+        out.append(f'<path d="{organic_blob(cx - 4, cy - 30, 34 * scale, 7 * scale, 3610 + int(cx), 12, 0.16, 4)}" fill="#ffffff" opacity=".9"/>')
+        out.append(f'<ellipse cx="{cx:.1f}" cy="{cy + 22:.1f}" rx="{46 * scale:.1f}" ry="{7 * scale:.1f}" fill="#7d98a8" opacity=".28"/>')
+        return "".join(out)
+    colors = pal["canopy"]
+    out.append(f'<ellipse cx="{cx:.1f}" cy="{cy + 22 * scale:.1f}" rx="{52 * scale:.1f}" ry="{8 * scale:.1f}" fill="{darken(pal["grass"], 0.35)}" opacity=".3"/>')
+    blobs = [
+        (cx, cy, 58, 28, 0),
+        (cx - 26, cy - 12, 34, 22, 1),
+        (cx + 24, cy - 14, 32, 21, 1),
+        (cx + 2, cy - 24, 30, 18, 2),
+        (cx - 10, cy - 8, 26, 17, 3),
+    ]
+    for i, (bx, by, rx, ry, tint) in enumerate(blobs):
+        fill = colors[max(0, min(4, tint))]
+        out.append(f'<path d="{organic_blob(bx + hash01(i, 1, 3620) * 4, by, rx * scale, ry * scale, 3620 + i + int(cx), 15, 0.1, 5)}" fill="{fill}" opacity=".96"/>')
+    for i in range(18):
+        angle = i / 18 * math.tau + hash01(i, 2, 3630) * 0.4
+        x = cx + math.cos(angle) * 56 * scale
+        y = cy + math.sin(angle) * 27 * scale
+        fill = colors[4] if math.sin(angle) < -0.2 else colors[1]
+        out.append(_petal(x, y, 4.6 * scale, 2.3 * scale, math.degrees(angle) + 90, fill, 0.7))
+    for i in range(3):
+        out.append(_petal(cx - 18 + i * 17, cy - 30 - (i % 2) * 5, 5 * scale, 2.6 * scale, 14 + i * 37, colors[3], 0.35))
+    if season in ("summer", "spring"):
+        for i in range(4):
+            x = cx - 30 + i * 20
+            out.append(flower(x, cy - 20 - (i % 2) * 5, pal, pal["flower"][i % len(pal["flower"])], 7 * scale))
     return "".join(out)
 
 
@@ -2139,7 +2200,7 @@ def draw_details(season, pal):
         if in_pond(x, y):
             continue
         if season == "winter":
-            out.append(R(x, y, 20, 6, "#ffffff", 'opacity=".75"'))
+            out.append(f'<ellipse cx="{x + 10}" cy="{y + 3}" rx="{10 + hash01(i, 1, 660) * 5:.1f}" ry="{2.6 + hash01(i, 2, 661) * 1.6:.1f}" fill="#ffffff" opacity=".78"/>')
             if i % 3 == 0:
                 out.append(rock(x, y - 10, pal, 0.7))
             continue
