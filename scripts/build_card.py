@@ -319,9 +319,9 @@ def build_card(preview: str | None = None) -> str:
             opacity = 1 if season == preview else 0
             rules.append(f".s-{season} {{ opacity: {opacity} !important; }}")
         preview_css = "\n".join(rules)
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="A wide pixel-art landscape cycling through five seasons.">
-  <title>A seasonal landscape</title>
-  <desc>A wide pixel-art landscape. An old tree stands on a bank beside a broad pond, with a wooden swing, a small island, a rowboat, and a grove on the far bank. Summer fades into winter, monsoon, autumn, and spring.</desc>
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="A painted landscape that moves through five seasons.">
+  <title>Five seasons around an old tree</title>
+  <desc>A painted landscape around an old tree on a bank beside a broad pond. A wooden swing hangs from its low limb, a rowboat rests near a small island, and a grove lines the far shore. The scene moves from summer to winter, monsoon, autumn, and spring.</desc>
   <defs>
     <path id="drop" d="M -1.6 -10 L 1.6 -10 L 1.6 10 L 0 13 L -1.6 10 Z"/>
     <clipPath id="cardClip"><rect width="{W}" height="{H}" rx="20"/></clipPath>

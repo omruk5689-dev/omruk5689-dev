@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>hi omer</title>
-<meta name="description" content="A wide pixel-art landscape: an old tree, a pond, drifting clouds, and a wooden swing cycling through five palettes.">
+<title>hi omer · five seasons</title>
+<meta name="description" content="A painted landscape that drifts through five seasons: an old tree, a quiet pond, a wooden swing, and whatever weather each mood brings.">
 <meta name="theme-color" content="#07110c">
-<meta property="og:title" content="hi omer">
-<meta property="og:description" content="A wide pixel-art landscape cycling through five seasonal palettes.">
+<meta property="og:title" content="hi omer · five seasons">
+<meta property="og:description" content="An old tree, a pond, and a wooden swing, drawn in code and moving through five seasons.">
 <style>
   :root {
     --bg: #050b07;
@@ -283,24 +283,24 @@
     <h1>hi omer</h1>
   </section>
 
-  <section class="stage" aria-label="Seasonal landscape card">
+  <section class="stage" aria-label="A painted landscape that changes with the seasons">
     <div class="card" id="card">
-      <object id="scene" data="./assets/seasonal-tree.svg?v=6" type="image/svg+xml" aria-label="A wide pixel-art landscape cycling through five seasonal palettes.">
-        <img src="./assets/seasonal-tree.svg?v=6" width="1440" height="800" alt="A wide pixel-art landscape: an old tree with a low limb, a broad pond with a small island and rowboat, drifting clouds, and a wooden swing.">
+      <object id="scene" data="./assets/seasonal-tree.svg?v=7" type="image/svg+xml" aria-label="A painted landscape that moves through five seasons.">
+        <img src="./assets/seasonal-tree.svg?v=7" width="1440" height="800" alt="A painted landscape with an old tree, a low branch, a pond, a small island with a rowboat, drifting clouds, and a wooden swing.">
       </object>
     </div>
 
-    <div class="moods" role="group" aria-label="Hold a palette">
-      <button class="mood" type="button" data-season="auto" aria-label="Cycle automatically" aria-pressed="true"><i aria-hidden="true"></i></button>
-      <button class="mood" type="button" data-season="summer" aria-label="Hold summer" aria-pressed="false"><i aria-hidden="true"></i></button>
-      <button class="mood" type="button" data-season="winter" aria-label="Hold winter" aria-pressed="false"><i aria-hidden="true"></i></button>
-      <button class="mood" type="button" data-season="monsoon" aria-label="Hold monsoon" aria-pressed="false"><i aria-hidden="true"></i></button>
-      <button class="mood" type="button" data-season="autumn" aria-label="Hold autumn" aria-pressed="false"><i aria-hidden="true"></i></button>
-      <button class="mood" type="button" data-season="spring" aria-label="Hold spring" aria-pressed="false"><i aria-hidden="true"></i></button>
+    <div class="moods" role="group" aria-label="Pick a season, or let it drift">
+      <button class="mood" type="button" data-season="auto" aria-label="Let the seasons change on their own" aria-pressed="true"><i aria-hidden="true"></i></button>
+      <button class="mood" type="button" data-season="summer" aria-label="Stay on summer" aria-pressed="false"><i aria-hidden="true"></i></button>
+      <button class="mood" type="button" data-season="winter" aria-label="Stay on winter" aria-pressed="false"><i aria-hidden="true"></i></button>
+      <button class="mood" type="button" data-season="monsoon" aria-label="Stay on monsoon" aria-pressed="false"><i aria-hidden="true"></i></button>
+      <button class="mood" type="button" data-season="autumn" aria-label="Stay on autumn" aria-pressed="false"><i aria-hidden="true"></i></button>
+      <button class="mood" type="button" data-season="spring" aria-label="Stay on spring" aria-pressed="false"><i aria-hidden="true"></i></button>
     </div>
 
     <div class="track" aria-hidden="true"><span id="progress"></span></div>
-    <p class="hint">click a light to hold it · auto lets the card run</p>
+    <p class="hint">pick a light to hold that season · auto lets it drift</p>
     <p class="sr-only" id="status" aria-live="polite"></p>
   </section>
 
@@ -312,7 +312,7 @@
 </main>
 
 <footer class="foot">
-  <p>One SVG, five palettes, and a 25-second loop. No tracking, no analytics, just weather.</p>
+  <p>Five seasons, one SVG, and a 25-second loop. No tracking, no analytics — just weather.</p>
 </footer>
 
 <script>
@@ -344,7 +344,7 @@
     const autoButton = document.querySelector('.mood[data-season="auto"]');
     if (autoButton) {
       autoButton.disabled = true;
-      autoButton.setAttribute("aria-label", "Auto cycle is off because reduced motion is on");
+      autoButton.setAttribute("aria-label", "The seasons stay still because reduced motion is on");
     }
   }
 

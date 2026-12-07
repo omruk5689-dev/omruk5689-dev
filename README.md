@@ -1,6 +1,6 @@
 <div align="center">
   <a href="https://omruk5689-dev.github.io/omruk5689-dev/">
-    <img src="./assets/seasonal-tree.svg?v=6" width="1440" alt="A painted landscape in five moods: an old tree with a low branch, a pond with a small island and rowboat, drifting clouds, and a wooden swing.">
+    <img src="./assets/seasonal-tree.svg?v=7" width="1440" alt="A painted landscape in five moods: an old tree with a low branch, a pond with a small island and rowboat, drifting clouds, and a wooden swing.">
   </a>
 </div>
 
