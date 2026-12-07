@@ -245,23 +245,6 @@ def smoothstep(t):
     return t * t * (3 - 2 * t)
 
 
-def merge_runs(cells, cell=10):
-    runs = []
-    for y in sorted({c[1] for c in cells}):
-        xs = sorted(x for x, yy in cells if yy == y)
-        if not xs:
-            continue
-        start = prev = xs[0]
-        for x in xs[1:]:
-            if x == prev + cell:
-                prev = x
-            else:
-                runs.append((start, y, prev + cell - start, cell))
-                start = prev = x
-        runs.append((start, y, prev + cell - start, cell))
-    return runs
-
-
 def step_path(points):
     d = f"M {points[0][0]} {points[0][1]} "
     for (x0, y0), (x1, y1) in zip(points, points[1:]):
@@ -379,20 +362,6 @@ def step_polygon(pts, bottom):
             d += f"H {x1} "
     d += f"V {bottom} H {pts[0][0]} Z"
     return d
-
-
-def pixel_cells(cx, cy, rx, ry, step=10, seed=0, keep=1.0):
-    cells = []
-    for y in range(int((cy - ry) // step) * step, int(cy + ry) + step, step):
-        for x in range(int((cx - rx) // step) * step, int(cx + rx) + step, step):
-            px, py = x + step / 2, y + step / 2
-            v = ((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2
-            if v > 1:
-                continue
-            if v > 0.72 and hash01(x, y, seed) > keep:
-                continue
-            cells.append((x, y))
-    return cells
 
 
 def draw_sky(season, pal):
@@ -1590,153 +1559,135 @@ def draw_trunk(season, pal):
     return "".join(out)
 
 CANOPY_GAPS = [
-    (214, 268, 40, 31),
-    (432, 238, 34, 25),
-    (326, 398, 26, 20),
-    (568, 332, 24, 19),
-    (520, 178, 22, 17),
+    (214, 268, 28, 21),
+    (432, 238, 24, 18),
+    (326, 398, 19, 14),
+    (568, 332, 17, 13),
+    (520, 178, 16, 12),
 ]
 
 
-def canopy_cells(season):
-    cells = {}
-    for y in range(70, 512, 10):
-        for x in range(-10, 740, 10):
-            px, py = x + 5, y + 5
-            best = 99.0
-            closest = 0
-            for index, (cx, cy, rx, ry, tint) in enumerate(CANOPY_CLUMPS):
-                v = ((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2
-                if v < best:
-                    best = v
-                    closest = index
-            if best > 1:
-                # Ragged leaf tips occasionally push past the clump edge.
-                if best > 1.18 or hash01(x, y, 621) > 0.16:
-                    continue
-            if best > 0.9 and hash01(x, y, 611) > 0.38:
-                continue
-            if best > 0.76 and hash01(x, y, 612) > 0.78:
-                continue
-            if 0.5 < best < 0.96 and hash01(x, y, 613) < 0.02:
-                continue
-            # A few irregular windows let the sky and branches show through.
-            gap = False
-            for gx, gy, grx, gry in CANOPY_GAPS:
-                v = ((px - gx) / grx) ** 2 + ((py - gy) / gry) ** 2
-                if v < 1 and hash01(x, y, 622) > 0.32 + v * 0.45:
-                    gap = True
-                    break
-            if gap:
-                continue
-            cells[(x, y)] = (closest, best)
-    return cells
+def _canopy_index(base, tint):
+    return max(0, min(4, base + tint))
+
+
+def _leaf_mark(x, y, length, width, angle, fill, opacity=0.92):
+    return (
+        f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{length:.1f}" ry="{width:.1f}" '
+        f'transform="rotate({angle:.0f} {x:.1f} {y:.1f})" fill="{fill}" opacity="{opacity:.2f}"/>'
+    )
 
 
 def canopy(season, pal):
     if season == "winter":
         return ""
-    cells = canopy_cells(season)
-    tint_strength = {"summer": 0.38, "monsoon": 0.32, "autumn": 0.72, "spring": 0.5}[season]
-    colored = {}
-    for (x, y), (closest, best) in cells.items():
-        cx, cy, rx, ry, tint = CANOPY_CLUMPS[closest]
-        nx = (x + 5 - cx) / max(1.0, rx)
-        ny = (y + 5 - cy) / max(1.0, ry)
-        # Each clump gets a rounded light cap and a darker underside.
-        local = 0.48 - 0.24 * ny + 0.10 * nx
-        globe = 0.18 * (1 - min(1.0, best)) ** 0.7
-        broad = 0.11 * (hash01(x // 92, y // 92, 614) - 0.5)
-        dapple = 0.08 * (hash01(x // 38, y // 38, 615) - 0.5)
-        fine = 0.035 * (hash01(x, y, 616) - 0.5)
-        edge = 0.08 * max(0.0, best - 0.72)
-        px, py = x + 5, y + 5
-        # Leaf edges curl into the windows, so shade the cells that border them.
-        gap_shade = 0.0
-        for gx, gy, grx, gry in CANOPY_GAPS:
-            if ((px - gx) / (grx * 1.3)) ** 2 + ((py - gy) / (gry * 1.3)) ** 2 < 1:
-                gap_shade = 0.09
-                break
-        upper_rim = 0.13 if best > 0.72 and ny < -0.18 and nx > -0.12 else 0.0
-        underside = 0.13 if ny > 0.42 and y > 340 else 0.0
-        light = local + globe + broad + dapple + fine - edge + upper_rim - underside - gap_shade
-        if light < 0.24:
-            index = 0
-        elif light < 0.40:
-            index = 1
-        elif light < 0.57:
-            index = 2
-        elif light < 0.75:
-            index = 3
-        else:
-            index = 4
-        index = max(0, min(4, index + round(tint * tint_strength)))
-        colored[(x, y)] = pal["canopy"][index]
-    out = []
-    for color in pal["canopy"]:
-        cs = {cell for cell, cc in colored.items() if cc == color}
-        for x, y, w, h in merge_runs(cs):
-            out.append(R(x, y, w, h, color))
-    # Leafy texture: small lit shelves and darker pockets, grouped in patches.
-    for i in range(34):
-        x = 30 + int(hash01(i, 1, 617) * 64) * 10
-        y = 90 + int(hash01(i, 2, 618) * 38) * 10
-        if (x, y) not in cells:
+    colors = pal["canopy"]
+    out = [
+        f'<defs><filter id="canopy-soft-{season}" x="-30%" y="-30%" width="160%" height="160%">'
+        '<feGaussianBlur stdDeviation="2.4"/></filter>'
+        f'<mask id="canopy-holes-{season}" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}">'
+        f'<rect x="0" y="0" width="{W}" height="{H}" fill="#ffffff"/>'
+    ]
+    for i, (gx, gy, grx, gry) in enumerate(CANOPY_GAPS):
+        out.append(f'<path d="{organic_blob(gx, gy, grx, gry, 1800 + i, 12, 0.18, 5)}" fill="#000000" filter="url(#canopy-soft-{season})"/>')
+    out.append('</mask></defs>')
+    out.append(f'<g class="canopy-sway" mask="url(#canopy-holes-{season})">')
+    # A dark base, then a body of overlapping lobes, then two lifted light
+    # passes. Same-colour lobes merge into one mass; the soft edges keep the
+    # crown from reading as a pile of separate circles.
+    for i, (cx, cy, rx, ry, tint) in enumerate(CANOPY_CLUMPS):
+        blob = organic_blob(cx + rx * 0.03, cy + ry * 0.08, rx * 0.99, ry * 0.95, 2100 + i, 18, 0.085, 6)
+        out.append(f'<path d="{blob}" fill="{colors[_canopy_index(1, tint)]}" opacity=".93"/>')
+    for i, (cx, cy, rx, ry, tint) in enumerate(CANOPY_CLUMPS):
+        for k in range(5):
+            angle = k * math.tau / 5 + hash01(i, k, 2105) * 0.8
+            dist = 0.2 + hash01(i, k, 2106) * 0.2
+            x = cx + math.cos(angle) * rx * dist
+            y = cy + math.sin(angle) * ry * dist
+            sx = 0.4 + hash01(i, k, 2107) * 0.16
+            sy = 0.38 + hash01(i, k, 2108) * 0.14
+            blob = organic_blob(x, y, rx * sx, ry * sy, 2200 + i * 5 + k, 14, 0.13, 5)
+            out.append(f'<path d="{blob}" fill="{colors[_canopy_index(2, tint)]}" opacity=".88"/>')
+    for i, (cx, cy, rx, ry, tint) in enumerate(CANOPY_CLUMPS):
+        light = mix_hex(colors[_canopy_index(2, tint)], colors[_canopy_index(3, tint)], 0.62)
+        for k in range(3):
+            angle = k * math.tau / 3 + hash01(i, k, 2111) * 0.9
+            x = cx - rx * 0.14 + math.cos(angle) * rx * 0.18
+            y = cy - ry * 0.18 + math.sin(angle) * ry * 0.16
+            blob = organic_blob(x, y, rx * (0.24 + hash01(i, k, 2114) * 0.13), ry * (0.22 + hash01(i, k, 2115) * 0.11), 2300 + i * 3 + k, 12, 0.15, 4)
+            out.append(f'<path d="{blob}" fill="{light}" opacity=".52"/>')
+    for i, (cx, cy, rx, ry, tint) in enumerate(CANOPY_CLUMPS):
+        x = cx - rx * 0.26
+        y = cy - ry * 0.32
+        highlight = mix_hex(colors[_canopy_index(3, tint)], colors[_canopy_index(4, tint)], 0.55)
+        blob = organic_blob(x, y, rx * 0.2, ry * 0.18, 2400 + i, 11, 0.18, 4)
+        out.append(f'<path d="{blob}" fill="{highlight}" opacity=".36"/>')
+    # Leafy fringe: small leaves follow each mass edge and break the outline.
+    for i, (cx, cy, rx, ry, tint) in enumerate(CANOPY_CLUMPS):
+        count = 14 if i < 12 else 10
+        for j in range(count):
+            angle = j / count * math.tau + hash01(i, j, 2201) * 0.45
+            wobble = 0.91 + hash01(i, j, 2202) * 0.14
+            x = cx + math.cos(angle) * rx * wobble
+            y = cy + math.sin(angle) * ry * wobble
+            length = (3.4 + hash01(i, j, 2203) * 3.4) * (0.84 if i > 12 else 1)
+            width = 2.0 + hash01(i, j, 2204) * 1.3
+            if math.sin(angle) < -0.35 and math.cos(angle) < 0.2:
+                fill = colors[_canopy_index(4, tint)]
+                opacity = 0.72
+            elif math.sin(angle) > 0.35:
+                fill = colors[_canopy_index(1, tint)]
+                opacity = 0.7
+            else:
+                fill = colors[_canopy_index(3, tint)]
+                opacity = 0.62
+            out.append(_leaf_mark(x, y, length, width, math.degrees(angle) + 90, fill, opacity))
+    # Curved flecks of light and shade give the interior some leaf texture.
+    for i, (cx, cy, rx, ry, tint) in enumerate(CANOPY_CLUMPS):
+        for j in range(4):
+            angle = hash01(i, j, 2211) * math.tau
+            r = 0.2 + hash01(i, j, 2212) * 0.48
+            x = cx + math.cos(angle) * rx * r
+            y = cy + math.sin(angle) * ry * r
+            size = 4 + hash01(i, j, 2213) * 10
+            lift = 2 + hash01(i, j, 2214) * 4
+            if math.sin(angle) > 0.25:
+                fill = colors[_canopy_index(0, tint)]
+            else:
+                fill = colors[_canopy_index(4, tint)]
+            d = f"M {x:.1f} {y:.1f} Q {x + size:.1f} {y - lift:.1f} {x + size * 1.5:.1f} {y + 0.5:.1f}"
+            out.append(f'<path d="{d}" fill="none" stroke="{fill}" stroke-width="{1.2 + hash01(i, j, 2215) * 1.2:.1f}" stroke-linecap="round" opacity="{0.1 + hash01(i, j, 2216) * 0.1:.2f}"/>')
+    # A few shadow pockets sit under the lowest masses.
+    for i, (cx, cy, rx, ry, tint) in enumerate(CANOPY_CLUMPS):
+        if cy < 330:
             continue
-        color = pal["canopy"][4] if i % 3 else pal["canopy"][3]
-        out.append(R(x, y, 20 if i % 2 else 10, 4, color, 'opacity=".45"'))
-    for i in range(26):
-        x = 30 + int(hash01(i, 3, 619) * 62) * 10
-        y = 330 + int(hash01(i, 4, 620) * 14) * 10
-        if (x, y) not in cells:
-            continue
-        out.append(R(x, y, 10, 8, pal["canopy"][0], 'opacity=".38"'))
-    # A few protruding tufts soften the silhouette. Small horizontal shelves
-    # on top and vertical drips underneath keep the edge from looking stamped.
-    for i in range(24):
-        angle = hash01(i, 5, 623) * math.tau
-        source = CANOPY_CLUMPS[i % len(CANOPY_CLUMPS)]
-        x = int((source[0] + math.cos(angle) * source[2] * 1.02) / 10) * 10
-        y = int((source[1] + math.sin(angle) * source[3] * 1.02) / 10) * 10
-        if not (-10 <= x <= 720 and 60 <= y <= 520):
-            continue
-        if math.sin(angle) < -0.15:
-            w, h = (16, 4) if i % 2 else (10, 6)
-        elif math.sin(angle) > 0.45:
-            w, h = (4, 10) if i % 2 else (6, 8)
-        else:
-            w, h = (8, 6) if i % 2 else (6, 8)
-        out.append(R(x, y, w, h, pal["canopy"][3], 'opacity=".88"'))
-        if w >= 10 and h >= 6:
-            out.append(R(x + 2, y + 1, 5, 3, pal["canopy"][4], 'opacity=".6"'))
-    if season == "spring":
-        blossoms = []
-        for (x, y) in cells:
-            if hash01(x, y, 624) < 0.055:
-                blossoms.append(R(x + 2, y - 2, 6, 6, "#fff0f6", 'opacity=".9"'))
-        out.append("".join(blossoms))
-    if season == "autumn":
-        fringe = []
-        for i in range(38):
-            x = 20 + int(hash01(i, 7, 625) * 64) * 10
-            y = 400 + int(hash01(i, 8, 626) * 11) * 10
-            if (x, y) not in cells and hash01(i, 9, 627) < 0.7:
-                continue
-            fringe.append(R(x, y, 10, 8, pal["canopy"][i % 4], 'opacity=".9"'))
-        out.append("".join(fringe))
-    return f'<g class="canopy-sway">{"".join(out)}</g>'
+        x = cx - rx * 0.1
+        y = cy + ry * 0.55
+        out.append(f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{rx * 0.56:.1f}" ry="{ry * 0.25:.1f}" fill="{colors[_canopy_index(0, tint)]}" opacity=".12"/>')
+    out.append("</g>")
+    return "".join(out)
 
 
 def leaf_clump(cx, cy, rx, ry, pal, seed, tint=0):
+    """A small painted leaf cluster for the limbs and low branches."""
+    colors = pal["canopy"]
     out = []
-    for x, y in pixel_cells(cx, cy, rx, ry, step=10, seed=seed, keep=0.84):
-        v = ((x + 5 - cx) / rx) ** 2 + ((y + 5 - cy) / ry) ** 2
-        light = (1 - v) + 0.12 * (hash01(x, y, seed + 1) - 0.5)
-        index = 2 if light < 0.4 else 3
-        if light > 0.78:
-            index = 4
-        index = max(0, min(4, index + tint))
-        out.append(R(x, y, 10, 10, pal["canopy"][index], 'opacity=".94"'))
+    layers = [
+        (0.02, 0.08, 1.0, 0.96, 0, 0.95),
+        (-0.06, -0.1, 0.82, 0.76, 1, 0.9),
+        (-0.2, -0.26, 0.52, 0.46, 2, 0.8),
+    ]
+    for level, (ox, oy, sx, sy, base, opacity) in enumerate(layers):
+        x = cx + rx * ox
+        y = cy + ry * oy
+        fill = colors[_canopy_index(base, tint)]
+        out.append(f'<path d="{organic_blob(x, y, rx * sx, ry * sy, seed + level * 13, 13, 0.11, 5)}" fill="{fill}" opacity="{opacity}"/>')
+    for j in range(8):
+        angle = j / 8 * math.tau + hash01(seed, j, 2301) * 0.4
+        x = cx + math.cos(angle) * rx * 0.94
+        y = cy + math.sin(angle) * ry * 0.94
+        fill = colors[_canopy_index(3, tint)] if math.sin(angle) < 0.3 else colors[_canopy_index(1, tint)]
+        out.append(_leaf_mark(x, y, 3.2 + hash01(seed, j, 2302) * 3.2, 1.5, math.degrees(angle) + 90, fill, 0.85))
     return "".join(out)
 
 
