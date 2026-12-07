@@ -1304,33 +1304,93 @@ CANOPY_CLUMPS = [
 ]
 
 
-def draw_branch(points, width0, width1, pal, season):
+def _branch_surface(points, w0, w1, pal, season, seed):
+    """A branch drawn as a soft tapering solid with grain and a lit edge."""
     out = []
-    segments = len(points) - 1
-    for i, (start, end) in enumerate(zip(points, points[1:])):
-        t = (i + 0.5) / max(1, segments)
-        width = round((width0 + (width1 - width0) * t) / 2) * 2
-        d = line_path([start, end])
-        out.append(
-            f'<path d="{d}" fill="none" stroke="{pal["trunk"]}" stroke-width="{width}" stroke-linecap="square" stroke-linejoin="miter"/>'
-        )
-        if width >= 18:
-            out.append(
-                f'<path d="{d}" fill="none" stroke="{pal["trunk_light"]}" stroke-width="5" stroke-linecap="square" opacity=".45" transform="translate(-2,-3)"/>'
-            )
-            out.append(
-                f'<path d="{d}" fill="none" stroke="{pal["trunk_dark"]}" stroke-width="4" stroke-linecap="square" opacity=".4" transform="translate(2,3)"/>'
-            )
-        if season == "winter" and width >= 16 and hash01(points[0][0], i, 631) < 0.62:
-            mx = round((start[0] + end[0]) / 2 / 10) * 10
-            my = round((start[1] + end[1]) / 2 / 10) * 10
-            out.append(R(mx - 12, my - width // 2 - 4, 24, 4, "#ffffff", 'opacity=".9"'))
-            out.append(R(mx - 4, my - width // 2 - 6, 10, 2, "#ffffff", 'opacity=".7"'))
+    shade, _ = tapered_limb([(x + 2, y + 5) for x, y in points], w0 + 7, w1 + 3, seed=seed)
+    core, center = tapered_limb(points, w0, w1, seed=seed)
+    out.append(f'<path d="{shade}" fill="{darken(pal["trunk"], 0.22)}" opacity=".9"/>')
+    out.append(f'<path d="{core}" fill="{pal["trunk"]}"/>')
+    # A lighter ridge sits above the middle, as if the light came from the left.
+    ridge = []
+    samples = resample(points, steps=12)
+    for i, (x, y) in enumerate(samples):
+        t = i / max(1, len(samples) - 1)
+        width = (w0 + (w1 - w0) * t) * 0.72
+        before = samples[max(0, i - 1)]
+        after = samples[min(len(samples) - 1, i + 1)]
+        dx = after[0] - before[0]
+        dy = after[1] - before[1]
+        length = math.hypot(dx, dy) or 1.0
+        ridge.append((x - dy / length * width * 0.3, y + dx / length * width * 0.3))
+    out.append(f'<path d="{smooth_path(ridge)}" fill="none" stroke="{pal["trunk_light"]}" stroke-width="{max(2.0, w0 * 0.12):.1f}" stroke-linecap="round" opacity=".32"/>')
+    # Short curved grain strokes follow the branch instead of crossing it.
+    for i in range(max(3, int(len(points) * 1.6))):
+        t = 0.12 + hash01(i, 1, seed) * 0.78
+        idx = min(len(samples) - 2, int(t * (len(samples) - 1)))
+        x, y = samples[idx]
+        width = (w0 + (w1 - w0) * t) * 0.48
+        angle = math.atan2(points[-1][1] - points[0][1], points[-1][0] - points[0][0])
+        ox = -math.sin(angle) * (hash01(i, 2, seed) - 0.5) * width
+        oy = math.cos(angle) * (hash01(i, 2, seed) - 0.5) * width
+        length = 6 + hash01(i, 3, seed) * 16
+        d = f"M {x + ox - length / 2:.1f} {y + oy:.1f} Q {x + ox:.1f} {y + oy - 2:.1f} {x + ox + length / 2:.1f} {y + oy + 0.6:.1f}"
+        color = pal["trunk_light"] if i % 3 else pal["trunk_dark"]
+        out.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{1 + hash01(i, 4, seed) * 1.4:.1f}" stroke-linecap="round" opacity="{0.18 + hash01(i, 5, seed) * 0.2:.2f}"/>')
+    # The odd knot or old branch scar.
+    for i in range(2):
+        if hash01(i, 6, seed) < 0.35:
+            continue
+        idx = int((0.25 + hash01(i, 7, seed) * 0.55) * (len(samples) - 1))
+        x, y = samples[idx]
+        t = idx / max(1, len(samples) - 1)
+        r = max(2.4, (w0 + (w1 - w0) * t) * 0.16)
+        out.append(f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{r:.1f}" ry="{r * 1.3:.1f}" fill="{pal["trunk_dark"]}" opacity=".65"/>')
+        out.append(f'<ellipse cx="{x - r * 0.25:.1f}" cy="{y - r * 0.3:.1f}" rx="{r * 0.42:.1f}" ry="{r * 0.55:.1f}" fill="{pal["trunk_light"]}" opacity=".35"/>')
+    if season == "winter":
+        # Snow rests on the upper edge in one broken, rounded line.
+        top = []
+        for i, (x, y) in enumerate(samples):
+            t = i / max(1, len(samples) - 1)
+            width = (w0 + (w1 - w0) * t) * 0.5
+            before = samples[max(0, i - 1)]
+            after = samples[min(len(samples) - 1, i + 1)]
+            dx = after[0] - before[0]
+            dy = after[1] - before[1]
+            length = math.hypot(dx, dy) or 1.0
+            top.append((x - dy / length * width, y + dx / length * width - 2))
+        out.append(f'<path d="{smooth_path(top)}" fill="none" stroke="#ffffff" stroke-width="{max(2.4, w1 * 0.5):.1f}" stroke-linecap="round" opacity=".9"/>')
+        for i in range(4):
+            t = 0.2 + hash01(i, 8, seed) * 0.6
+            x, y = samples[int(t * (len(samples) - 1))]
+            width = (w0 + (w1 - w0) * t) * 0.5
+            out.append(f'<ellipse cx="{x:.1f}" cy="{y - width - 1:.1f}" rx="{3 + hash01(i, 9, seed) * 5:.1f}" ry="{1.6 + hash01(i, 10, seed) * 1.4:.1f}" fill="#ffffff" opacity=".9"/>')
+    return "".join(out)
+
+
+def draw_branch(points, width0, width1, pal, season, seed=0):
+    out = [_branch_surface(points, width0, width1, pal, season, seed)]
+    # Short stubs of old limbs break the silhouette without becoming sticks.
+    for i in range(2):
+        if hash01(i, 11, seed) < 0.4:
+            continue
+        t = 0.32 + hash01(i, 12, seed) * 0.5
+        idx = min(len(points) - 2, int(t * (len(points) - 1)))
+        x = points[idx][0] + (points[idx + 1][0] - points[idx][0]) * 0.5
+        y = points[idx][1] + (points[idx + 1][1] - points[idx][1]) * 0.5
+        angle = math.atan2(points[-1][1] - points[0][1], points[-1][0] - points[0][0]) - 0.9 - hash01(i, 13, seed) * 0.8
+        length = 10 + hash01(i, 14, seed) * 16
+        ex = x + math.cos(angle) * length
+        ey = y + math.sin(angle) * length
+        stub, _ = tapered_limb([(x, y), (ex, ey)], max(4, width1 * 0.5), 2.2, seed=seed + i)
+        out.append(f'<path d="{stub}" fill="{pal["trunk"]}"/>')
+        if season == "winter":
+            out.append(f'<path d="M {x:.1f} {y - 3:.1f} Q {(x + ex) / 2:.1f} {min(y, ey) - 4:.1f} {ex:.1f} {ey - 2:.1f}" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".8"/>')
     return "".join(out)
 
 
 def winter_twig(x, y, angle, length, width, depth, pal, seed, snow=True):
-    """A forked bare twig. Depth 1 gives a trunk twig plus two children."""
+    """A forked bare twig, now grown from smooth tapering limbs."""
     out = []
     pts = [(x, y)]
     cx, cy = x, y
@@ -1341,11 +1401,9 @@ def winter_twig(x, y, angle, length, width, depth, pal, seed, snow=True):
         cx += math.cos(angle) * length_i
         cy += math.sin(angle) * length_i
         pts.append((cx, cy))
-    d = line_path(pts)
-    out.append(f'<path d="{d}" fill="none" stroke="{pal["trunk"]}" stroke-width="{width}" stroke-linecap="square" stroke-linejoin="miter"/>')
-    if width >= 4:
-        out.append(f'<path d="{d}" fill="none" stroke="{pal["trunk_light"]}" stroke-width="2" stroke-linecap="square" opacity=".4" transform="translate(-1,-2)"/>')
-        out.append(f'<path d="{d}" fill="none" stroke="{pal["trunk_dark"]}" stroke-width="2" stroke-linecap="square" opacity=".35" transform="translate(1,2)"/>')
+    core, center = tapered_limb(pts, width, max(1.8, width * 0.42), seed=seed)
+    out.append(f'<path d="{core}" fill="{pal["trunk"]}"/>')
+    out.append(f'<path d="{center}" fill="none" stroke="{pal["trunk_light"]}" stroke-width="{max(1.2, width * 0.22):.1f}" stroke-linecap="round" opacity=".35"/>')
     if depth > 0:
         for k in range(2):
             bx, by = pts[1 + k]
@@ -1355,13 +1413,9 @@ def winter_twig(x, y, angle, length, width, depth, pal, seed, snow=True):
                 pal, seed * 3 + k + 1, snow,
             ))
     if snow and width >= 4:
-        sx = round(cx / 10) * 10
-        sy = round(cy / 10) * 10
-        out.append(R(sx - 4, sy - 4, 8, 3, "#ffffff", 'opacity=".8"'))
-        if width >= 6:
-            mx = round(((pts[0][0] + pts[1][0]) / 2) / 10) * 10
-            my = round(((pts[0][1] + pts[1][1]) / 2) / 10) * 10
-            out.append(R(mx - 3, my - width // 2 - 3, 7, 3, "#ffffff", 'opacity=".72"'))
+        top = [(px - 1, py - width * 0.5 - 1) for px, py in pts]
+        out.append(f'<path d="{smooth_path(top)}" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity=".78"/>')
+        out.append(f'<ellipse cx="{cx:.1f}" cy="{cy - width * 0.4:.1f}" rx="{3 + hash01(seed, 9, 673) * 3:.1f}" ry="1.8" fill="#ffffff" opacity=".85"/>')
     return "".join(out)
 
 
@@ -1393,14 +1447,19 @@ def draw_winter_twigs(pal):
 def draw_branches(season, pal, back=True):
     source = BRANCHES if back else FRONT_BRANCHES
     out = []
-    for branch in source:
-        if back:
-            points, w0, w1, _ = branch
-        else:
-            points, w0, w1 = branch
-        out.append(draw_branch(points, w0, w1, pal, season))
+    for i, branch in enumerate(source):
+        points, w0, w1 = branch[:3]
+        out.append(draw_branch(points, w0, w1, pal, season, seed=1800 + i * 17))
     if season == "winter":
         out.append(draw_winter_twigs(pal))
+    elif season in ("spring", "summer"):
+        # A few soft leaf tufts sit right on the limbs.
+        for i, branch in enumerate(source):
+            points, w0, w1 = branch[:3]
+            if i % 3 != 0:
+                continue
+            x, y = points[len(points) // 2]
+            out.append(leaf_clump(x, y - 4, 20 + (i % 3) * 4, 11 + (i % 2) * 3, pal, 2600 + i))
     return "".join(out)
 
 
@@ -1559,8 +1618,8 @@ def draw_trunk(season, pal):
     return "".join(out)
 
 CANOPY_GAPS = [
-    (214, 268, 28, 21),
-    (432, 238, 24, 18),
+    (238, 210, 20, 15),
+    (490, 220, 17, 13),
     (326, 398, 19, 14),
     (568, 332, 17, 13),
     (520, 178, 16, 12),
