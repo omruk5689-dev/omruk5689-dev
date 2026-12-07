@@ -433,43 +433,56 @@ SUN_POS = {
 def draw_sun(season, pal):
     cx, cy, radius = SUN_POS[season]
     glow_r = round(radius * 6.2)
+    colors = pal["sun"]
+    if season == "monsoon":
+        colors = [mix_hex(c, "#dbe9e4", 0.35) for c in colors]
     out = [
         f'<defs><radialGradient id="sunGlow-{season}" gradientUnits="userSpaceOnUse" cx="{cx}" cy="{cy}" r="{glow_r}">'
         f'<stop offset="0" stop-color="{pal["sun_glow"]}" stop-opacity=".30"/>'
         f'<stop offset=".18" stop-color="{pal["sun_glow"]}" stop-opacity=".15"/>'
         f'<stop offset=".48" stop-color="{pal["sun_glow"]}" stop-opacity=".05"/>'
         f'<stop offset="1" stop-color="{pal["sun_glow"]}" stop-opacity="0"/>'
+        '</radialGradient>'
+        f'<radialGradient id="sunDisc-{season}" gradientUnits="userSpaceOnUse" cx="{cx - radius * 0.16}" cy="{cy - radius * 0.18}" r="{radius * 1.28}">'
+        f'<stop offset="0" stop-color="{colors[0]}"/>'
+        f'<stop offset=".58" stop-color="{colors[1]}"/>'
+        f'<stop offset=".92" stop-color="{colors[2]}"/>'
+        f'<stop offset="1" stop-color="{mix_hex(colors[2], pal["sun_glow"], 0.35)}"/>'
+        '</radialGradient>'
+        f'<radialGradient id="sunCore-{season}" cx=".42" cy=".38" r=".62">'
+        f'<stop offset="0" stop-color="{colors[0]}" stop-opacity=".85"/>'
+        f'<stop offset="1" stop-color="{colors[0]}" stop-opacity="0"/>'
         '</radialGradient></defs>',
         f'<circle cx="{cx}" cy="{cy}" r="{glow_r}" fill="url(#sunGlow-{season})"/>',
     ]
-    colors = pal["sun"]
     if season == "monsoon":
-        colors = [mix_hex(c, "#dbe9e4", 0.35) for c in colors]
-    step = 10
-    for y in range(cy - radius, cy + radius + step, step):
-        for x in range(cx - radius, cx + radius + step, step):
-            px, py = x + 5, y + 5
-            d = math.hypot(px - cx, py - cy) / radius
-            if d > 1:
-                continue
-            if d > 0.82 and hash01(x, y, 411) > 0.55:
-                continue
-            if d < 0.55:
-                color = colors[0]
-            elif d < 0.82:
-                color = colors[1]
-            else:
-                color = colors[2]
-            out.append(R(x, y, step, step, color))
+        cloud_mid = pal["cloud"][1]
+        out.append(f'<ellipse cx="{cx}" cy="{cy}" rx="{radius * 2.3:.1f}" ry="{radius * 1.15:.1f}" fill="{cloud_mid}" opacity=".18"/>')
+    out.append(f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="url(#sunDisc-{season})"/>')
+    out.append(f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="url(#sunCore-{season})"/>')
+    out.append(f'<circle cx="{cx}" cy="{cy}" r="{radius - 0.5}" fill="none" stroke="{colors[0]}" stroke-width="1.4" opacity=".32"/>')
+    if season in ("summer", "spring", "autumn"):
+        rays = 14
+        for i in range(rays):
+            angle = i * math.tau / rays + 0.16
+            start = radius + 10 + (i % 3) * 4
+            end = start + 9 + (i % 4) * 5
+            x0 = cx + math.cos(angle) * start
+            y0 = cy + math.sin(angle) * start
+            x1 = cx + math.cos(angle) * end
+            y1 = cy + math.sin(angle) * end
+            out.append(
+                f'<path d="M {x0:.1f} {y0:.1f} L {x1:.1f} {y1:.1f}" stroke="{colors[1]}" stroke-width="{1.2 + (i % 3) * 0.6:.1f}" stroke-linecap="round" opacity=".28"/>'
+            )
     if season == "winter":
-        for x, y in [(cx - 22, cy - 18), (cx + 12, cy - 4), (cx - 6, cy + 20), (cx + 24, cy + 24)]:
-            out.append(R(x, y, 8, 8, "#b9cede", 'opacity=".6"'))
-    if season not in ("monsoon", "winter"):
-        for i in range(8):
-            angle = i * math.pi / 4
-            x = round((cx + math.cos(angle) * (radius + 24)) / 10) * 10
-            y = round((cy + math.sin(angle) * (radius + 24)) / 10) * 10
-            out.append(R(x, y, 10, 10, pal["sun"][1], 'opacity=".28"'))
+        for i, (dx, dy, rx, ry, opacity) in enumerate([
+            (-16, -10, 34, 9, 0.3),
+            (8, 8, 42, 8, 0.22),
+            (-2, 24, 28, 6, 0.18),
+        ]):
+            out.append(f'<ellipse cx="{cx + dx}" cy="{cy + dy}" rx="{rx}" ry="{ry}" fill="{pal["cloud"][0]}" opacity="{opacity}"/>')
+        for i, (dx, dy) in enumerate([(-20, -16), (14, -6), (-6, 18), (24, 20)]):
+            out.append(f'<circle cx="{cx + dx}" cy="{cy + dy}" r="{1.6 + (i % 2) * 0.8}" fill="#ffffff" opacity=".55"/>')
     return "".join(out)
 
 
