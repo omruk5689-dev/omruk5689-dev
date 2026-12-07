@@ -744,9 +744,15 @@ def draw_ridges(season, pal):
 
 
 LAND_TOP = [
-    (x, int(round((578 + 13 * math.sin(x / 122 + 0.4) + 7 * math.sin(x / 41 + 1.7)) / 10) * 10))
-    for x in range(0, W + 1, 20)
+    (x, 578 + 13 * math.sin(x / 122 + 0.4) + 7 * math.sin(x / 41 + 1.7))
+    for x in range(-20, W + 41, 20)
 ]
+
+
+def land_path():
+    d = smooth_path(LAND_TOP)
+    d += f" L {W + 40} {H} L -40 {H} Z"
+    return d
 
 POND_KEYS = [
     (608, 566, 714),
@@ -894,49 +900,49 @@ def draw_bank_hedge(season, pal):
             mix_hex(pal["canopy"][2], pal["grass_light"], 0.2),
         ]
     out = []
-    for i in range(30):
-        x = 880 + int(hash01(i, 1, 681) * 55) * 10
-        y = 596 + int(hash01(i, 2, 682) * 5) * 8
-        w = 40 + int(hash01(i, 3, 683) * 4) * 10
-        h = 18 + int(hash01(i, 4, 684) * 3) * 6
-        out.append(R(x, y - h, w, h, colors[0], 'opacity=".55"'))
-        out.append(R(x + 6, y - h - 4, max(14, w - 16), 5, colors[1], 'opacity=".42"'))
-        if i % 4 == 0:
-            out.append(R(x + 10, y - h - 7, 10, 4, colors[2], 'opacity=".35"'))
+    for i in range(34):
+        x = 870 + hash01(i, 1, 681) * 560
+        y = 594 + hash01(i, 2, 682) * 38
+        w = 42 + hash01(i, 3, 683) * 54
+        h = 20 + hash01(i, 4, 684) * 22
+        out.append(f'<path d="{organic_blob(x, y - h / 2, w / 2, h / 2, 1200 + i, 13, 0.15, 4)}" fill="{colors[0]}" opacity=".5"/>')
+        out.append(f'<path d="{organic_blob(x - w * 0.08, y - h * 0.62, w * 0.34, h * 0.4, 1300 + i, 12, 0.18, 5)}" fill="{colors[1]}" opacity=".38"/>')
+        if i % 3 == 0:
+            out.append(f'<ellipse cx="{x + w * 0.08:.1f}" cy="{y - h * 0.88:.1f}" rx="{w * 0.16:.1f}" ry="{h * 0.14:.1f}" fill="{colors[2]}" opacity=".3"/>')
     return "".join(out)
 
 
 def draw_land(season, pal):
-    out = [f'<path d="{step_polygon(LAND_TOP, H)}" fill="{pal["grass"]}"/>']
-    out.append(
-        f'<path d="{step_line(LAND_TOP)}" fill="none" stroke="{pal["grass_light"]}" stroke-width="10" opacity=".55"/>'
-    )
+    out = [f'<path d="{land_path()}" fill="{pal["grass"]}"/>']
+    edge = smooth_path(LAND_TOP)
+    out.append(f'<path d="{edge}" fill="none" stroke="{pal["grass_light"]}" stroke-width="14" opacity=".22"/>')
+    out.append(f'<path d="{edge}" fill="none" stroke="{pal["grass_light"]}" stroke-width="4" opacity=".5"/>')
     # A dark lip anchors the bottom of the frame while the tree keeps a soil bed.
     out.append(R(0, 780, W, 20, darken(pal["grass"], 0.38)))
-    out.append(R(120, 696, 400, 104, pal["soil"], 'opacity=".9"'))
-    out.append(R(120, 696, 400, 10, pal["soil_dark"], 'opacity=".45"'))
-    out.append(R(164, 728, 312, 60, mix_hex(pal["soil"], pal["soil_dark"], 0.35), 'opacity=".45"'))
+    out.append(f'<ellipse cx="306" cy="742" rx="236" ry="62" fill="{pal["soil"]}" opacity=".88"/>')
+    out.append(f'<ellipse cx="330" cy="754" rx="174" ry="42" fill="{mix_hex(pal["soil"], pal["soil_dark"], 0.4)}" opacity=".5"/>')
+    out.append(f'<ellipse cx="238" cy="726" rx="96" ry="30" fill="{pal["soil_dark"]}" opacity=".22"/>')
     # Broad light and shade patches keep the meadow from reading as one color.
     patches = [
-        (60, 610, 250, 70, pal["grass_light"], 0.16),
-        (380, 592, 220, 55, pal["grass_light"], 0.12),
-        (690, 600, 230, 60, pal["grass_dark"], 0.14),
-        (120, 700, 300, 80, pal["grass_dark"], 0.12),
-        (700, 730, 240, 60, pal["grass_light"], 0.1),
-        (1180, 604, 250, 70, pal["grass_light"], 0.13),
-        (1240, 684, 190, 90, pal["grass_dark"], 0.11),
-        (1320, 580, 110, 50, pal["grass_light"], 0.1),
+        (60, 610, 250, 70, pal["grass_light"], 0.14),
+        (380, 592, 220, 55, pal["grass_light"], 0.1),
+        (690, 600, 230, 60, pal["grass_dark"], 0.12),
+        (120, 700, 300, 80, pal["grass_dark"], 0.1),
+        (700, 730, 240, 60, pal["grass_light"], 0.08),
+        (1180, 604, 250, 70, pal["grass_light"], 0.11),
+        (1240, 684, 190, 90, pal["grass_dark"], 0.09),
+        (1320, 580, 110, 50, pal["grass_light"], 0.08),
     ]
     for x, y, w, h, color, opacity in patches:
-        out.append(R(x, y, w, h, color, f'opacity="{opacity}"'))
+        out.append(f'<ellipse cx="{x + w / 2}" cy="{y + h / 2}" rx="{w / 2}" ry="{h / 2}" fill="{color}" opacity="{opacity}"/>')
     if season == "winter":
-        out.append(R(0, 575, W, 215, "#ffffff", 'opacity=".34"'))
-        for i in range(24):
-            x = int(hash01(i, 21, 643) * ((W - 20) // 10)) * 10
-            y = 600 + int(hash01(i, 22, 644) * 16) * 10
-            w = 40 + int(hash01(i, 23, 645) * 10) * 10
-            out.append(R(x, y, w, 8, "#c3d8e6", 'opacity=".55"'))
-        out.append(R(120, 688, 200, 22, "#bfd5e4", 'opacity=".5"'))
+        out.append(f'<path d="{land_path()}" fill="#ffffff" opacity=".3"/>')
+        for i in range(26):
+            x = hash01(i, 21, 643) * (W - 80)
+            y = 598 + hash01(i, 22, 644) * 140
+            w = 44 + hash01(i, 23, 645) * 90
+            out.append(f'<ellipse cx="{x + w / 2:.1f}" cy="{y:.1f}" rx="{w / 2:.1f}" ry="{5 + hash01(i, 24, 646) * 4:.1f}" fill="#c3d8e6" opacity=".45"/>')
+        out.append(f'<ellipse cx="220" cy="704" rx="110" ry="22" fill="#bfd5e4" opacity=".42"/>')
     out.append(draw_meadow_drifts(season, pal))
     out.append(draw_bank_hedge(season, pal))
     out.append(draw_grass_texture(season, pal))
@@ -946,17 +952,21 @@ def draw_land(season, pal):
 
 def draw_grass_texture(season, pal):
     out = []
-    for i in range(320):
-        x = int(hash01(i, 1, 461) * ((W - 20) // 10)) * 10
-        y = 590 + int(hash01(i, 2, 462) * 20) * 10
-        if y > 778 or in_pond(x, y):
+    for i in range(300):
+        x = hash01(i, 1, 461) * (W - 20)
+        y = 590 + hash01(i, 2, 462) * 192
+        if y > 780 or in_pond(x, y):
             continue
         color = pal["grass_light"] if hash01(i, 3, 463) > 0.55 else pal["grass_dark"]
-        h = 10 if hash01(i, 4, 464) > 0.4 else 20
-        w = 3 if hash01(i, 5, 465) > 0.5 else 5
-        out.append(R(x, y - h, w, h, color, 'opacity=".5"'))
-        if i % 5 == 0:
-            out.append(R(x + 4, y - h + 4, 2, max(4, h - 4), darken(color, 0.15), 'opacity=".35"'))
+        h = 8 + hash01(i, 4, 464) * 22
+        lean = (hash01(i, 5, 465) - 0.5) * 13
+        width = 1.1 + hash01(i, 6, 466) * 1.5
+        d = f"M {x:.1f} {y:.1f} Q {x + lean * 0.4:.1f} {y - h * 0.58:.1f} {x + lean:.1f} {y - h:.1f}"
+        out.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{width:.1f}" stroke-linecap="round" opacity=".5"/>')
+        if i % 7 == 0:
+            h2 = h * 0.62
+            d2 = f"M {x + 2:.1f} {y:.1f} Q {x - lean * 0.2:.1f} {y - h2 * 0.6:.1f} {x - lean * 0.75 + 2:.1f} {y - h2:.1f}"
+            out.append(f'<path d="{d2}" fill="none" stroke="{darken(color, 0.12)}" stroke-width="{width * 0.8:.1f}" stroke-linecap="round" opacity=".35"/>')
     return "".join(out)
 
 
