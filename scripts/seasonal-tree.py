@@ -279,6 +279,87 @@ def line_path(points):
     return d
 
 
+def _catmull(p0, p1, p2, p3, t):
+    t2 = t * t
+    t3 = t2 * t
+    return (
+        0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
+        0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3),
+    )
+
+
+def resample(points, steps=8):
+    """Walk a smooth curve through the points and return the sampled line."""
+    pts = [(float(x), float(y)) for x, y in points]
+    if len(pts) < 2:
+        return pts
+    extended = [pts[0]] + pts + [pts[-1]]
+    samples = []
+    for i in range(len(pts) - 1):
+        p0, p1, p2, p3 = extended[i], extended[i + 1], extended[i + 2], extended[i + 3]
+        for j in range(steps):
+            samples.append(_catmull(p0, p1, p2, p3, j / steps))
+    samples.append(pts[-1])
+    return samples
+
+
+def smooth_path(points, closed=False):
+    """Catmull-Rom through every point, emitted as cubic beziers."""
+    pts = [(float(x), float(y)) for x, y in points]
+    if len(pts) < 2:
+        return ""
+    if closed:
+        extended = [pts[-1]] + pts + [pts[0], pts[1]]
+    else:
+        extended = [pts[0]] + pts + [pts[-1]]
+    d = f"M {pts[0][0]:.2f} {pts[0][1]:.2f} "
+    count = len(pts) if closed else len(pts) - 1
+    for i in range(count):
+        p0, p1, p2, p3 = extended[i], extended[i + 1], extended[i + 2], extended[i + 3]
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6.0, p1[1] + (p2[1] - p0[1]) / 6.0)
+        c2 = (p2[0] - (p3[0] - p1[0]) / 6.0, p2[1] - (p3[1] - p1[1]) / 6.0)
+        d += f"C {c1[0]:.2f} {c1[1]:.2f} {c2[0]:.2f} {c2[1]:.2f} {p2[0]:.2f} {p2[1]:.2f} "
+    if closed:
+        d += "Z"
+    return d
+
+
+def organic_blob(cx, cy, rx, ry, seed=0, points=16, irregularity=0.1, lobes=5):
+    """A soft, asymmetric mass with no repeating grid or hard corners."""
+    phase = hash01(seed, 0, 901) * math.tau
+    outline = []
+    for i in range(points):
+        angle = i / points * math.tau
+        wobble = 1.0
+        wobble += irregularity * 0.62 * math.sin(angle * lobes + phase)
+        wobble += irregularity * 0.38 * math.sin(angle * (lobes + 2) + phase * 1.7)
+        wobble += (hash01(i, seed, 902) - 0.5) * irregularity * 0.45
+        outline.append((cx + math.cos(angle) * rx * wobble, cy + math.sin(angle) * ry * wobble))
+    return smooth_path(outline, closed=True)
+
+
+def tapered_limb(points, w0, w1, seed=0):
+    """A filled, tapering branch with soft shoulders instead of square caps."""
+    samples = resample(points, steps=9)
+    left = []
+    right = []
+    total = max(1, len(samples) - 1)
+    for i, (x, y) in enumerate(samples):
+        t = i / total
+        width = (w0 + (w1 - w0) * t) * (1.0 + 0.08 * math.sin(t * 7 + seed))
+        before = samples[max(0, i - 1)]
+        after = samples[min(len(samples) - 1, i + 1)]
+        dx = after[0] - before[0]
+        dy = after[1] - before[1]
+        length = math.hypot(dx, dy) or 1.0
+        nx = -dy / length
+        ny = dx / length
+        left.append((x + nx * width / 2, y + ny * width / 2))
+        right.append((x - nx * width / 2, y - ny * width / 2))
+    outline = left + list(reversed(right))
+    return smooth_path(outline, closed=True), smooth_path(samples)
+
+
 def step_line(pts):
     d = f"M {pts[0][0]} {pts[0][1]} "
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
@@ -314,34 +395,29 @@ def pixel_cells(cx, cy, rx, ry, step=10, seed=0, keep=1.0):
     return cells
 
 
-def sky_stops(pal, bands=30, horizon=650):
-    stops = pal["sky"]
-    out = []
-    for i in range(bands):
-        y = round(i * horizon / bands)
-        t = smoothstep((y / horizon) ** 0.92)
-        pos = t * (len(stops) - 1)
-        index = min(int(pos), len(stops) - 2)
-        color = mix_hex(stops[index], stops[index + 1], pos - index)
-        out.append((y, color))
-    return out
-
-
 def draw_sky(season, pal):
     horizon = 650
-    # Many narrow bands read as a clean gradient without the old blocky dither.
-    bands = sky_stops(pal, 96, horizon)
-    out = []
-    for i, (y, color) in enumerate(bands):
-        next_y = bands[i + 1][0] if i + 1 < len(bands) else horizon
-        out.append(R(0, y, W, next_y - y + 1, color))
-    # A soft band of haze sits just above the first ridge.
-    haze = mix_hex(pal["sky"][-1], pal["hill_far"], 0.25)
-    out.append(soft_wash(season, "horizon", 455, 625, haze, 0.28))
+    stops = pal["sky"]
+    offsets = [0.0, 0.24, 0.5, 0.76, 1.0]
+    out = [
+        f'<defs><linearGradient id="sky-{season}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="{horizon}">'
+    ]
+    for offset, color in zip(offsets, stops):
+        out.append(f'<stop offset="{offset}" stop-color="{color}"/>')
+    out.append(
+        '</linearGradient></defs>'
+        f'<rect x="0" y="0" width="{W}" height="{H}" fill="url(#sky-{season})"/>'
+    )
+    # The horizon light is a broad wash, not a stack of scan lines.
+    haze = mix_hex(stops[-1], pal["hill_far"], 0.3)
+    out.append(soft_wash(season, "horizon", 400, 660, haze, 0.34))
     if season == "monsoon":
-        out.append(soft_wash(season, "monsoon-air", 330, 620, "#1d4652", 0.22))
+        out.append(soft_wash(season, "monsoon-air", 300, 640, "#1d4652", 0.2))
+        out.append(soft_wash(season, "monsoon-glow", 470, 650, "#e6dcb8", 0.12))
     if season == "autumn":
-        out.append(soft_wash(season, "autumn-air", 390, 640, "#ffb36b", 0.12))
+        out.append(soft_wash(season, "autumn-air", 350, 660, "#ffb36b", 0.14))
+    if season == "spring":
+        out.append(soft_wash(season, "spring-air", 360, 640, "#ffe6ef", 0.1))
     return "".join(out)
 
 
