@@ -1757,6 +1757,25 @@ def _petal(cx, cy, rx, ry, angle, fill, opacity=0.9):
     )
 
 
+def _leaf_blade(x, y, length, width, angle, fill, opacity=0.9):
+    """A curved, pointed leaf growing from (x, y) at the given angle."""
+    dx = math.cos(angle)
+    dy = math.sin(angle)
+    nx = -dy
+    ny = dx
+    tip_x = x + dx * length
+    tip_y = y + dy * length
+    c1x = x + dx * length * 0.45 + nx * width
+    c1y = y + dy * length * 0.45 + ny * width
+    c2x = x + dx * length * 0.45 - nx * width
+    c2y = y + dy * length * 0.45 - ny * width
+    d = (
+        f"M {x:.1f} {y:.1f} Q {c1x:.1f} {c1y:.1f} {tip_x:.1f} {tip_y:.1f} "
+        f"Q {c2x:.1f} {c2y:.1f} {x:.1f} {y:.1f} Z"
+    )
+    return f'<path d="{d}" fill="{fill}" opacity="{opacity:.2f}"/>'
+
+
 def blossom_cluster(cx, cy, scale, pal, seed):
     """A froth of small blossoms, soft enough to sit inside the crown."""
     out = []
@@ -2083,42 +2102,51 @@ def draw_dock(season, pal):
     return "".join(out)
 
 def butterfly(x, y, color, accent="#fff6d8"):
-    wing = lighten(color, 0.18)
-    return (
-        R(x + 5, y - 2, 2, 10, "#3a2a2a")
-        + R(x, y - 5, 6, 6, color)
-        + R(x + 6, y - 5, 6, 6, color)
-        + R(x + 1, y, 4, 4, wing)
-        + R(x + 7, y, 4, 4, wing)
-        + R(x + 2, y - 3, 2, 2, accent)
-        + R(x + 8, y - 3, 2, 2, accent)
-        + R(x + 4, y - 7, 2, 3, "#3a2a2a")
-        + R(x + 6, y - 7, 2, 3, "#3a2a2a")
-    )
+    """Four soft wings, a curved body, and two antennae."""
+    cx = x + 6
+    cy = y + 2
+    wing = lighten(color, 0.2)
+    out = []
+    for side in (-1, 1):
+        out.append(_petal(cx + side * 4.4, cy - 2.6, 5.4, 3.6, side * -28, wing if side < 0 else color, 0.9))
+        out.append(_petal(cx + side * 3.8, cy + 2.8, 3.8, 2.8, side * 22, color, 0.88))
+        out.append(_petal(cx + side * 4.2, cy - 2.8, 2.3, 1.7, side * -24, accent, 0.85))
+    out.append(f'<path d="M {cx:.1f} {cy - 4.6:.1f} Q {cx + 0.8:.1f} {cy:.1f} {cx:.1f} {cy + 5:.1f}" fill="none" stroke="#3a2a2a" stroke-width="1.6" stroke-linecap="round"/>')
+    for side in (-1, 1):
+        out.append(f'<path d="M {cx:.1f} {cy - 4.2:.1f} Q {cx + side * 2.6:.1f} {cy - 7:.1f} {cx + side * 4.2:.1f} {cy - 6.4:.1f}" fill="none" stroke="#3a2a2a" stroke-width="0.9" stroke-linecap="round" opacity=".8"/>')
+    return "".join(out)
 
 
 def dragonfly(x, y):
-    return (
-        R(x + 6, y, 2, 18, "#2d4654")
-        + R(x + 7, y + 2, 2, 14, "#5c7d8c")
-        + R(x + 4, y, 6, 4, "#2d4654")
-        + R(x - 6, y + 4, 12, 2, "#bfe0e8", 'opacity=".7"')
-        + R(x + 8, y + 4, 12, 2, "#bfe0e8", 'opacity=".7"')
-        + R(x - 4, y + 9, 10, 2, "#d4ecf2", 'opacity=".55"')
-        + R(x + 10, y + 9, 10, 2, "#d4ecf2", 'opacity=".55"')
-    )
+    cx = x + 7
+    out = [
+        f'<path d="M {cx:.1f} {y + 4:.1f} Q {cx + 1.4:.1f} {y + 12:.1f} {cx:.1f} {y + 21:.1f}" fill="none" stroke="#2d4654" stroke-width="2.4" stroke-linecap="round"/>',
+        f'<path d="M {cx:.1f} {y + 6:.1f} Q {cx + 1.2:.1f} {y + 13:.1f} {cx + 0.4:.1f} {y + 19:.1f}" fill="none" stroke="#5c7d8c" stroke-width="1" stroke-linecap="round" opacity=".8"/>',
+        f'<ellipse cx="{cx:.1f}" cy="{y + 2:.1f}" rx="2.6" ry="3.4" fill="#2d4654"/>',
+        f'<circle cx="{cx - 0.6:.1f}" cy="{y - 1.2:.1f}" r="2.2" fill="#3d6070"/>',
+        f'<circle cx="{cx - 1.2:.1f}" cy="{y - 1.8:.1f}" r="0.9" fill="#d8eef4"/>',
+    ]
+    for i, side in enumerate((-1, 1)):
+        out.append(_petal(cx + side * 9, y + 4.4, 9.4, 2.5, side * -12, "#bfe0e8", 0.62))
+        out.append(_petal(cx + side * 8.4, y + 9.6, 8.2, 2.1, side * 10, "#d4ecf2", 0.5))
+        out.append(f'<path d="M {cx + side * 1.6:.1f} {y + 3.6:.1f} Q {cx + side * 8:.1f} {y + 2.2:.1f} {cx + side * 16:.1f} {y + 3.6:.1f}" fill="none" stroke="#ffffff" stroke-width="0.8" stroke-linecap="round" opacity=".5"/>')
+    return "".join(out)
 
 
 def goose(x, y, scale, color):
+    """A flying goose: held wings, long neck, and a small dark head."""
     c = scale
-    return (
-        R(x - 14 * c, y - 2 * c, 9 * c, 2 * c, color)
-        + R(x - 7 * c, y - 6 * c, 6 * c, 4 * c, color)
-        + R(x - 2 * c, y - 2 * c, 5 * c, 2 * c, color)
-        + R(x + 3 * c, y - 6 * c, 6 * c, 4 * c, color)
-        + R(x + 9 * c, y - 2 * c, 9 * c, 2 * c, color)
-        + R(x + 18 * c, y - 4 * c, 3 * c, 2 * c, color)
-    )
+    out = [
+        f'<ellipse cx="{x + 2 * c:.1f}" cy="{y:.1f}" rx="{7.6 * c:.1f}" ry="{3.2 * c:.1f}" fill="{color}"/>',
+        f'<path d="M {x - 3 * c:.1f} {y - 1 * c:.1f} Q {x - 11 * c:.1f} {y - 12 * c:.1f} {x - 19 * c:.1f} {y - 8 * c:.1f} Q {x - 12 * c:.1f} {y - 4 * c:.1f} {x - 3 * c:.1f} {y + 2.4 * c:.1f} Z" fill="{color}"/>',
+        f'<path d="M {x + 5 * c:.1f} {y - 1 * c:.1f} Q {x + 13 * c:.1f} {y - 13 * c:.1f} {x + 21 * c:.1f} {y - 9 * c:.1f} Q {x + 14 * c:.1f} {y - 4 * c:.1f} {x + 6 * c:.1f} {y + 2.4 * c:.1f} Z" fill="{color}"/>',
+        f'<path d="M {x + 6 * c:.1f} {y - 1.2 * c:.1f} Q {x + 13 * c:.1f} {y - 5.2 * c:.1f} {x + 16 * c:.1f} {y - 4.4 * c:.1f}" fill="none" stroke="{color}" stroke-width="{2.3 * c:.1f}" stroke-linecap="round"/>',
+        f'<circle cx="{x + 17 * c:.1f}" cy="{y - 4.8 * c:.1f}" r="{2.0 * c:.1f}" fill="{color}"/>',
+        f'<path d="M {x + 18.8 * c:.1f} {y - 4.8 * c:.1f} L {x + 22.6 * c:.1f} {y - 3.8 * c:.1f} L {x + 18.8 * c:.1f} {y - 3.4 * c:.1f} Z" fill="#c98a3a"/>',
+        f'<circle cx="{x + 17.3 * c:.1f}" cy="{y - 5.4 * c:.1f}" r="{0.6 * c:.1f}" fill="#1e1a18"/>',
+        f'<path d="M {x - 17 * c:.1f} {y - 8 * c:.1f} Q {x - 11 * c:.1f} {y - 10 * c:.1f} {x - 5 * c:.1f} {y - 2 * c:.1f}" fill="none" stroke="{lighten(color, 0.25)}" stroke-width="{0.9 * c:.1f}" stroke-linecap="round" opacity=".4"/>',
+    ]
+    return "".join(out)
 
 
 def draw_seasonal_life(season, pal):
@@ -2136,29 +2164,34 @@ def draw_seasonal_life(season, pal):
         for i, (x, y, sc) in enumerate([(1020, 118, 0.9), (1060, 142, 0.8), (1100, 118, 0.9), (1140, 142, 0.75), (1180, 118, 0.8)]):
             out.append(goose(x, y, sc, color))
     if season == "winter":
-        # Icicles under the old limb and the dock.
+        # Icicles hang from the old limb and the dock, thin and glassy.
         for i, (x, y, length) in enumerate([(438, 400, 18), (512, 390, 13), (606, 378, 22), (700, 366, 15), (784, 354, 11)]):
-            out.append(R(x - 2, y - 3, 7, 4, "#ffffff", 'opacity=".9"'))
-            out.append(R(x, y, 4, max(6, length - 4), "#d6ecf8", 'opacity=".85"'))
-            out.append(R(x + 1, y + 3, 1, max(4, length - 8), "#ffffff", 'opacity=".8"'))
-            out.append(R(x + 1, y + length - 3, 2, 4, "#bcd8e8", 'opacity=".9"'))
-            out.append(R(x + 4, y + 3, 2, max(4, length // 2), "#c4e0f0", 'opacity=".7"'))
+            out.append(f'<ellipse cx="{x:.1f}" cy="{y - 2:.1f}" rx="4.4" ry="2.2" fill="#ffffff" opacity=".92"/>')
+            d = f"M {x:.1f} {y:.1f} Q {x + 1.6:.1f} {y + length * 0.62:.1f} {x:.1f} {y + length:.1f} Q {x - 1.6:.1f} {y + length * 0.58:.1f} {x:.1f} {y:.1f} Z"
+            out.append(f'<path d="{d}" fill="#d6ecf8" opacity=".88"/>')
+            out.append(f'<path d="M {x - 0.8:.1f} {y + 2:.1f} Q {x + 0.2:.1f} {y + length * 0.6:.1f} {x - 0.2:.1f} {y + length - 2:.1f}" fill="none" stroke="#ffffff" stroke-width="0.9" stroke-linecap="round" opacity=".75"/>')
         for i, (x, length) in enumerate([(438, 10), (470, 7), (506, 12), (540, 8), (578, 11)]):
-            out.append(R(x, 744, 3, length, "#d6ecf8", 'opacity=".8"'))
+            d = f"M {x:.1f} 744 Q {x + 1.2:.1f} {744 + length * 0.6:.1f} {x:.1f} {744 + length:.1f} Q {x - 1.2:.1f} {744 + length * 0.55:.1f} {x:.1f} 744 Z"
+            out.append(f'<path d="{d}" fill="#d6ecf8" opacity=".82"/>')
         # Tracks follow the path toward the pond.
-        for i in range(8):
-            y = 664 + i * 8
-            cx = 996 + (y - 664) + 10
-            side = 5 if i % 2 else -5
-            out.append(R(cx + side, y, 5, 2, "#8aa3b4", 'opacity=".7"'))
-            out.append(R(cx + side + 6, y - 1, 2, 2, "#8aa3b4", 'opacity=".65"'))
+        for i in range(9):
+            y = 662 + i * 8.4
+            cx = 1004 + (y - 662) * 0.9
+            side = 4 if i % 2 else -4
+            out.append(f'<ellipse cx="{cx + side:.1f}" cy="{y:.1f}" rx="2.6" ry="1.9" fill="#8aa3b4" opacity=".62" transform="rotate(-8 {cx + side:.1f} {y:.1f})"/>')
+            for t in range(3):
+                out.append(f'<circle cx="{cx + side - 1.6 + t * 1.5:.1f}" cy="{y - 2.2:.1f}" r="0.8" fill="#8aa3b4" opacity=".6"/>')
         # A snow hare sits above the tall grass, ears up.
-        out.append(R(1246, 684, 16, 9, "#b9c9d3"))
-        out.append(R(1250, 676, 4, 10, "#b9c9d3"))
-        out.append(R(1257, 674, 4, 12, "#b9c9d3"))
-        out.append(R(1251, 683, 2, 4, "#dfeaf2", 'opacity=".7"'))
-        out.append(R(1258, 686, 2, 2, "#3c4b54"))
-        out.append(R(1244, 690, 4, 3, "#e8f2f8", 'opacity=".9"'))
+        out.append('<path d="M 1238 696 Q 1236 682 1249 680 Q 1263 678 1267 688 Q 1269 697 1257 698 Q 1245 699 1238 696 Z" fill="#b9c9d3"/>')
+        out.append('<ellipse cx="1263" cy="681" rx="6.4" ry="5.4" fill="#c4d3dc"/>')
+        out.append('<ellipse cx="1260" cy="671" rx="2.1" ry="8.6" fill="#b9c9d3" transform="rotate(-12 1260 671)"/>')
+        out.append('<ellipse cx="1267" cy="669.5" rx="2.2" ry="9.4" fill="#b9c9d3" transform="rotate(7 1267 669.5)"/>')
+        out.append('<ellipse cx="1260" cy="672" rx="0.9" ry="5.6" fill="#e0bcc4" opacity=".5" transform="rotate(-12 1260 672)"/>')
+        out.append('<circle cx="1265" cy="679" r="1.1" fill="#3c4b54"/>')
+        out.append('<path d="M 1269 683 Q 1271 684 1269 685" fill="none" stroke="#7d8f99" stroke-width="0.8" stroke-linecap="round"/>')
+        out.append('<ellipse cx="1240" cy="690" rx="4.4" ry="3.2" fill="#e8f2f8" opacity=".95"/>')
+        out.append('<path d="M 1241 697 Q 1240 700 1242 701 M 1249 698 Q 1248 701 1250 702 M 1256 697 Q 1256 700 1258 701" fill="none" stroke="#b9c9d3" stroke-width="1.8" stroke-linecap="round"/>')
+        out.append('<ellipse cx="1252" cy="700" rx="18" ry="2.2" fill="#7d98a8" opacity=".35"/>')
     if season == "monsoon":
         # Broken oval rings where the rain meets the pond.
         for i, (cx, cy, w, h) in enumerate([
@@ -2166,23 +2199,19 @@ def draw_seasonal_life(season, pal):
             (880, 750, 30, 9), (980, 704, 24, 7), (1060, 768, 34, 9),
             (690, 768, 20, 6), (930, 676, 16, 5),
         ]):
-            op = 0.1 + (i % 3) * 0.04
-            out.append(R(cx - w // 2 + 4, cy - h // 2, w - 8, 2, pal["water_light"], f'opacity="{op:.2f}"'))
-            out.append(R(cx - w // 2 + 4, cy + h // 2, w - 8, 2, pal["water_light"], f'opacity="{op:.2f}"'))
-            out.append(R(cx - w // 2, cy - h // 2 + 3, 2, max(2, h - 6), pal["water_light"], f'opacity="{op:.2f}"'))
-            out.append(R(cx + w // 2 - 2, cy - h // 2 + 3, 2, max(2, h - 6), pal["water_light"], f'opacity="{op:.2f}"'))
-            if i % 2 == 0:
-                out.append(R(cx - w // 4, cy, max(6, w // 2), 2, pal["water_light"], f'opacity="{op * 0.7:.2f}"'))
+            op = 0.16 + (i % 3) * 0.05
+            out.append(f'<ellipse cx="{cx}" cy="{cy}" rx="{w / 2:.1f}" ry="{h / 2:.1f}" fill="none" stroke="{pal["water_light"]}" stroke-width="1.2" stroke-dasharray="{w * 0.32:.0f} {w * 0.22:.0f}" opacity="{op:.2f}"/>')
+            out.append(f'<ellipse cx="{cx}" cy="{cy}" rx="{w * 0.28:.1f}" ry="{h * 0.24:.1f}" fill="none" stroke="{pal["water_light"]}" stroke-width="0.8" opacity="{op * 0.7:.2f}"/>')
         # A frog rests on a lily pad.
         frog = "#6f9e4a"
-        out.append(R(884, 700, 10, 5, frog))
-        out.append(R(882, 697, 4, 4, frog))
-        out.append(R(892, 697, 4, 4, frog))
-        out.append(R(883, 696, 2, 2, "#26301f"))
-        out.append(R(893, 696, 2, 2, "#26301f"))
-        out.append(R(883, 705, 3, 2, frog))
-        out.append(R(893, 705, 3, 2, frog))
-        out.append(R(889, 702, 2, 2, darken(frog, 0.2)))
+        out.append('<ellipse cx="890" cy="702" rx="7.2" ry="4.4" fill="#6f9e4a"/>')
+        out.append('<path d="M 883 699 Q 885 692 890 692 Q 895 692 897 699 Z" fill="#7cae55"/>')
+        for ex in (885.6, 894.4):
+            out.append(f'<circle cx="{ex}" cy="694" r="2.2" fill="#7cae55"/>')
+            out.append(f'<circle cx="{ex}" cy="693.8" r="1" fill="#26301f"/>')
+            out.append(f'<circle cx="{ex - 0.3}" cy="693.5" r="0.35" fill="#ffffff" opacity=".8"/>')
+        out.append('<path d="M 884 705 Q 881 708 886 708 M 896 705 Q 899 708 894 708" fill="none" stroke="#5d8a3d" stroke-width="1.8" stroke-linecap="round"/>')
+        out.append('<path d="M 887 699 Q 890 697 893 699" fill="none" stroke="#9cc973" stroke-width="1" stroke-linecap="round" opacity=".8"/>')
     return "".join(out)
 
 
@@ -2276,23 +2305,23 @@ def fern(x, y, scale, color, snow=False):
     """An arching frond with paired pinnae instead of stacked bars."""
     out = []
     inward = 1 if x < W / 2 else -1
-    height = 74 * scale
-    tip = (x + inward * 30 * scale, y - height)
-    ctrl = (x + inward * 4 * scale, y - height * 0.55)
+    height = 82 * scale
+    tip = (x + inward * 42 * scale, y - height)
+    ctrl = (x + inward * 6 * scale, y - height * 0.55)
     stem = f"M {x:.1f} {y:.1f} Q {ctrl[0]:.1f} {ctrl[1]:.1f} {tip[0]:.1f} {tip[1]:.1f}"
-    out.append(f'<path d="{stem}" fill="none" stroke="{darken(color, 0.12)}" stroke-width="{max(1.4, 2.2 * scale):.1f}" stroke-linecap="round" opacity=".9"/>')
-    for i in range(9):
-        t = 0.16 + i * 0.088
+    out.append(f'<path d="{stem}" fill="none" stroke="{darken(color, 0.12)}" stroke-width="{max(1.3, 2.0 * scale):.1f}" stroke-linecap="round" opacity=".9"/>')
+    count = 12
+    for i in range(count):
+        t = 0.12 + i * 0.074
         px = (1 - t) ** 2 * x + 2 * (1 - t) * t * ctrl[0] + t * t * tip[0]
         py = (1 - t) ** 2 * y + 2 * (1 - t) * t * ctrl[1] + t * t * tip[1]
-        span = (30 - i * 2.1) * scale
+        span = (10 + 24 * math.sin(math.pi * t)) * scale
         for side in (-1, 1):
-            ex = px + side * span
-            ey = py - 4 * scale
-            angle = side * (34 + i * 2)
-            out.append(_petal((px + ex) / 2, (py + ey) / 2, span * 0.52, 2.6 * scale, angle, color, 0.88))
-            if snow and i % 2 == 0:
-                out.append(_petal((px + ex) / 2, (py + ey) / 2 - 1.4 * scale, span * 0.46, 1.2 * scale, angle, "#ffffff", 0.75))
+            # Pinnae sweep up and overlap, so the frond reads as a feather.
+            angle = (-0.38 if side > 0 else math.pi + 0.38) + side * 0.02
+            out.append(_leaf_blade(px, py + 1.2 * scale, span, 3.1 * scale, angle, color, 0.88))
+            if snow and i % 3 == 0:
+                out.append(_leaf_blade(px, py - 0.2 * scale, span * 0.86, 1.2 * scale, angle, "#ffffff", 0.72))
     out.append(f'<ellipse cx="{tip[0]:.1f}" cy="{tip[1] + 2:.1f}" rx="{2.4 * scale:.1f}" ry="{1.2 * scale:.1f}" fill="{color}" opacity=".9"/>')
     return "".join(out)
 
