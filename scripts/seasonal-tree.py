@@ -1750,20 +1750,125 @@ def leaf_clump(cx, cy, rx, ry, pal, seed, tint=0):
     return "".join(out)
 
 
+def _petal(cx, cy, rx, ry, angle, fill, opacity=0.9):
+    return (
+        f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" '
+        f'transform="rotate({angle:.0f} {cx:.1f} {cy:.1f})" fill="{fill}" opacity="{opacity:.2f}"/>'
+    )
+
+
+def blossom_cluster(cx, cy, scale, pal, seed):
+    """A froth of small blossoms, soft enough to sit inside the crown."""
+    out = []
+    for i in range(5):
+        angle = i / 5 * math.tau + hash01(seed, i, 3101) * 0.7
+        dist = (2.6 + hash01(seed, i, 3102) * 2.4) * scale
+        px = cx + math.cos(angle) * dist
+        py = cy + math.sin(angle) * dist * 0.7
+        fill = "#ffd9e8" if i % 2 else "#ffeaf2"
+        out.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="{(2.5 + hash01(seed, i, 3103) * 1.5) * scale:.1f}" fill="{fill}" opacity=".92"/>')
+        if i % 2 == 0:
+            out.append(f'<circle cx="{px - 0.8 * scale:.1f}" cy="{py - 0.8 * scale:.1f}" r="{1.1 * scale:.1f}" fill="#fff8fb" opacity=".9"/>')
+    out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{3.2 * scale:.1f}" fill="#ffd0e2" opacity=".85"/>')
+    out.append(f'<circle cx="{cx - 0.8 * scale:.1f}" cy="{cy - 0.6 * scale:.1f}" r="{1.4 * scale:.1f}" fill="#fff2f7" opacity=".9"/>')
+    return "".join(out)
+
+
+def draw_foliage_life(season, pal):
+    if season == "winter":
+        return ""
+    out = []
+    if season == "spring":
+        # Blossoms sit in loose sprays along the lit edge of the crown.
+        spots = [
+            (150, 196, 1.0), (196, 172, 1.15), (248, 148, 0.9),
+            (318, 120, 1.1), (382, 108, 0.85), (448, 124, 1.0),
+            (516, 160, 1.1), (566, 198, 0.9), (610, 250, 0.8),
+            (96, 288, 0.85), (130, 372, 0.9), (60, 344, 0.7),
+            (300, 508, 0.8), (392, 486, 0.75),
+        ]
+        for i, (x, y, sc) in enumerate(spots):
+            out.append(blossom_cluster(x, y, sc, pal, 3200 + i))
+            for j in range(2):
+                ox = (hash01(i, j, 3201) - 0.5) * 22
+                oy = (hash01(i, j, 3202) - 0.5) * 16
+                out.append(_petal(x + ox, y + oy, 3.4 * sc, 2.4 * sc, hash01(i, j, 3203) * 180, "#ffe1ee", 0.8))
+        # Petals come loose and drift toward the meadow.
+        for i in range(26):
+            x = 84 + hash01(i, 1, 3210) * 590
+            y = 210 + hash01(i, 2, 3211) * 330
+            drift = 3.5 + hash01(i, 3, 3212) * 5
+            out.append(_petal(x, y, drift, drift * 0.58, hash01(i, 4, 3213) * 180, "#ffdcea" if i % 3 else "#ffe9f2", 0.72 + hash01(i, 5, 3214) * 0.2))
+    elif season == "summer":
+        # Sun catches the waxy top leaves in short, pale arcs.
+        for i in range(30):
+            x = 74 + hash01(i, 6, 3220) * 590
+            y = 120 + hash01(i, 7, 3221) * 340
+            length = 4 + hash01(i, 8, 3222) * 9
+            d = f"M {x:.1f} {y:.1f} Q {x + length * 0.5:.1f} {y - 2.4:.1f} {x + length:.1f} {y + 0.4:.1f}"
+            out.append(f'<path d="{d}" fill="none" stroke="{pal["canopy"][4]}" stroke-width="{1.1 + hash01(i, 9, 3223) * 1.2:.1f}" stroke-linecap="round" opacity="{0.18 + hash01(i, 10, 3224) * 0.2:.2f}"/>')
+        for i in range(7):
+            x = 180 + hash01(i, 11, 3225) * 430
+            y = 200 + hash01(i, 12, 3226) * 200
+            out.append(blossom_cluster(x, y, 0.55, pal, 3230 + i))
+    elif season == "autumn":
+        # A dry fringe hangs from the underside of the crown.
+        for i in range(34):
+            cx = 110 + hash01(i, 13, 3240) * 560
+            base_y = 410 + math.sin(cx / 90) * 26 + hash01(i, 14, 3241) * 26
+            length = 3 + hash01(i, 15, 3242) * 6
+            lean = (hash01(i, 16, 3243) - 0.5) * 10
+            color = pal["canopy"][2 + (i % 3)]
+            tip_x = cx + lean
+            tip_y = base_y + length
+            out.append(f'<path d="M {cx:.1f} {base_y:.1f} L {tip_x:.1f} {tip_y:.1f}" fill="none" stroke="{mix_hex(color, pal["trunk"], 0.3)}" stroke-width="1.1" stroke-linecap="round" opacity=".55"/>')
+            out.append(_petal(tip_x + lean * 0.25, tip_y + 1.2, 4.6 + hash01(i, 17, 3244) * 2.2, 2.4, 30 + lean * 4, color, 0.88))
+        # Loose leaves tumble down through the clearing.
+        for i in range(20):
+            x = 120 + hash01(i, 18, 3250) * 600
+            y = 280 + hash01(i, 19, 3251) * 360
+            angle = hash01(i, 20, 3252) * 360
+            fill = pal["canopy"][1 + (i % 3)]
+            out.append(_petal(x, y, 4.4 + hash01(i, 21, 3253) * 2.6, 2.4, angle, fill, 0.78))
+    elif season == "monsoon":
+        # Wet leaf backs flash pale where the rain has polished them.
+        for i in range(26):
+            x = 92 + hash01(i, 22, 3260) * 560
+            y = 140 + hash01(i, 23, 3261) * 330
+            length = 5 + hash01(i, 24, 3262) * 10
+            d = f"M {x:.1f} {y:.1f} Q {x + length:.1f} {y - 2.6:.1f} {x + length * 1.6:.1f} {y + 1:.1f}"
+            out.append(f'<path d="{d}" fill="none" stroke="#d9f1ea" stroke-width="{1.2 + hash01(i, 25, 3263) * 1.4:.1f}" stroke-linecap="round" opacity="{0.2 + hash01(i, 26, 3264) * 0.22:.2f}"/>')
+        # Heavy drips leave the lowest leaves in ones and twos.
+        for i in range(16):
+            x = 150 + hash01(i, 27, 3270) * 470
+            y = 330 + hash01(i, 28, 3271) * 150
+            length = 7 + hash01(i, 29, 3272) * 13
+            out.append(f'<path d="M {x:.1f} {y:.1f} Q {x + 1:.1f} {y + length * 0.6:.1f} {x:.1f} {y + length:.1f}" fill="none" stroke="#e7f7f1" stroke-width="1.6" stroke-linecap="round" opacity="{0.32 + hash01(i, 30, 3273) * 0.24:.2f}"/>')
+            out.append(f'<ellipse cx="{x:.1f}" cy="{y + length + 1:.1f}" rx="1.5" ry="2.1" fill="#e7f7f1" opacity=".55"/>')
+    return "".join(out)
+
+
 def draw_vines(season, pal):
     if season == "winter":
         return ""
     out = []
     vines = [
-        (398, 374, 44, 0), (466, 370, 58, 1), (548, 362, 38, 0),
-        (620, 352, 52, 1), (704, 344, 30, 0), (760, 336, 24, 1),
+        (398, 374, 44, 0, 0.8), (466, 370, 58, 1, -0.5), (548, 362, 38, 0, 0.6),
+        (620, 352, 52, 1, -0.7), (704, 344, 30, 0, 0.4), (760, 336, 24, 1, -0.3),
     ]
-    for i, (x, y, length, side) in enumerate(vines):
-        out.append(R(x, y, 3, length, pal["grass_dark"], 'opacity=".78"'))
-        out.append(R(x + 1, y, 1, length - 4, pal["grass_light"], 'opacity=".35"'))
-        for j in range(8, length, 14):
-            out.append(R(x - 3, y + j, 9, 3, pal["canopy"][2], 'opacity=".72"'))
-            out.append(R(x + (4 if side else -4), y + j + 4, 7, 3, pal["canopy"][3], 'opacity=".6"'))
+    for i, (x, y, length, side, sway) in enumerate(vines):
+        d = f"M {x} {y} C {x + sway * 4:.1f} {y + length * 0.3:.1f} {x - sway * 3:.1f} {y + length * 0.68:.1f} {x + sway * 1.5:.1f} {y + length}"
+        out.append(f'<path d="{d}" fill="none" stroke="{pal["grass_dark"]}" stroke-width="2.2" stroke-linecap="round" opacity=".82"/>')
+        out.append(f'<path d="{d}" fill="none" stroke="{pal["grass_light"]}" stroke-width=".9" stroke-linecap="round" opacity=".3"/>')
+        steps = max(2, length // 13)
+        for j in range(1, steps + 1):
+            t = j / (steps + 1)
+            vx = x + sway * 4 * 3 * t * (1 - t) + sway * 1.5 * t * t
+            vy = y + length * t
+            direction = 1 if (j + side) % 2 else -1
+            lx = vx + direction * (4.6 + hash01(i, j, 3280) * 3)
+            ly = vy + 1.4
+            out.append(_petal(lx, ly, 4.2 + hash01(i, j, 3281) * 2.4, 2.1, 24 * direction + sway * 14, pal["canopy"][2 + (j % 3)], 0.72))
     return "".join(out)
 
 
@@ -1804,23 +1909,18 @@ def draw_tree(season, pal):
             (470, 402, 18, 11), (556, 394, 16, 10),
             (648, 386, 15, 9), (738, 376, 14, 9),
         ]):
-            over += R(cx - 1, cy - 13, 2, 13, pal["trunk"], 'opacity=".65"')
+            twig, _ = tapered_limb([(cx, cy - 14), (cx + 1.5, cy - 4)], 3.2, 1.8, seed=790 + i)
+            over += f'<path d="{twig}" fill="{pal["trunk"]}" opacity=".75"/>'
             over += leaf_clump(cx, cy, rx, ry, pal, 780 + i, -1)
-        for i in range(18):
-            x = 356 + int(hash01(i, 11, 702) * 46) * 10
-            y = 368 + int(hash01(i, 12, 703) * 8) * 10
-            color = pal["grass_light"] if i % 2 else pal["grass_dark"]
-            over += R(x, y, 8, 5, color, 'opacity=".42"')
+        for i in range(22):
+            x = 360 + hash01(i, 11, 702) * 430
+            y = 344 + hash01(i, 12, 703) * 50
+            color = pal["canopy"][3] if i % 2 else pal["canopy"][1]
+            over += _petal(x, y, 3.2 + hash01(i, 13, 704) * 2.4, 1.6, hash01(i, 14, 705) * 180, color, 0.5)
         # Break the long lit stripe along the top of the limb with bark marks.
         for i, (x, y, w) in enumerate([(392, 384, 16), (486, 374, 12), (584, 364, 14), (680, 352, 12), (756, 342, 10)]):
-            over += R(x, y - 8, w, 4, pal["trunk_dark"], 'opacity=".5"')
-    else:
-        for x, y, w in [(412, 362, 42), (514, 350, 38), (612, 337, 36), (712, 326, 32), (786, 320, 26)]:
-            over += R(x, y, w, 7, "#ffffff", 'opacity=".92"')
-            over += R(x + 6, y + 7, w - 14, 4, "#d8e9f6", 'opacity=".7"')
-        for x, y in [(470, 380), (566, 368), (670, 354), (752, 343)]:
-            over += R(x, y, 4, 10, "#e8f5ff", 'opacity=".82"')
-            over += R(x + 1, y + 10, 2, 4, "#ffffff", 'opacity=".65"')
+            d = f"M {x} {y - 8} Q {x + w * 0.5:.1f} {y - 10:.1f} {x + w} {y - 7.5:.1f}"
+            over += f'<path d="{d}" fill="none" stroke="{pal["trunk_dark"]}" stroke-width="1.6" stroke-linecap="round" opacity=".5"/>'
     over += draw_vines(season, pal)
     return back, over
 
@@ -2084,19 +2184,8 @@ def draw_details(season, pal):
         out.append(R(x + 2, y - h, 2, 8, pal["grass_light"], 'opacity=".7"'))
         if season == "winter":
             out.append(R(x - 1, y - h - 4, 8, 4, "#ffffff", 'opacity=".9"'))
-    if season == "autumn":
-        for i in range(16):
-            x = 80 + int(hash01(i, 9, 621) * 72) * 10
-            y = 620 + int(hash01(i, 10, 622) * 14) * 10
-            if in_pond(x, y):
-                continue
-            out.append(R(x, y, 10, 6, pal["canopy"][i % 4], 'opacity=".85"'))
-    if season == "spring":
-        for i in range(18):
-            x = 40 + int(hash01(i, 11, 623) * 88) * 10
-            y = 360 + int(hash01(i, 12, 624) * 20) * 10
-            out.append(R(x, y, 6, 6, "#fff0f6", 'opacity=".85"'))
     out.append(draw_seasonal_life(season, pal))
+    out.append(draw_foliage_life(season, pal))
     return "".join(out)
 
 
