@@ -833,59 +833,90 @@ def draw_path(season, pal):
         dark = "#bfd3e2"
         edge = "#9fb8c9"
     else:
-        base = mix_hex(pal["soil"], pal["shore"], 0.38)
+        base = mix_hex(pal["soil"], pal["shore"], 0.46)
         light = lighten(base, 0.14)
         dark = darken(base, 0.2)
         edge = mix_hex(base, pal["grass_dark"], 0.55)
     keys = [(800, 1244, 24), (760, 1204, 22), (732, 1168, 20),
-            (712, 1130, 18), (692, 1084, 17), (676, 1036, 15), (664, 992, 12)]
-    out = []
-    for y in range(664, 801, 10):
-        # Interpolate the centerline and width down the trail.
+            (712, 1130, 18), (692, 1084, 17), (676, 1036, 15), (660, 992, 12)]
+    left = []
+    right = []
+    centers = []
+    for y in range(652, 810, 6):
         for (y0, c0, w0), (y1, c1, w1) in zip(keys, keys[1:]):
             if y0 >= y >= y1:
                 t = (y0 - y) / (y0 - y1)
-                cx = round((c0 + (c1 - c0) * t) / 2) * 2
-                half = round((w0 + (w1 - w0) * t) / 2) * 2
+                t = t * t * (3 - 2 * t)
+                cx = c0 + (c1 - c0) * t + math.sin(y / 34) * 4.5
+                half = w0 + (w1 - w0) * t
                 break
         else:
             continue
-        # Ragged edges and a few grass islands break the trail's outline.
-        if hash01(y, 1, 671) > 0.66:
-            half += 6
-        elif hash01(y, 2, 672) > 0.8:
-            half -= 2
+        half *= 1.02 + 0.14 * math.sin(y / 21)
+        half += (hash01(y, 1, 671) - 0.5) * 3.5 + 2
+        left.append((cx - half, y))
+        right.append((cx + half, y))
+        centers.append((cx, y))
+    ribbon = smooth_path(left + list(reversed(right)), closed=True)
+    out = [
+        f'<path d="{ribbon}" fill="{edge}" opacity=".8"/>',
+        f'<path d="{smooth_path([ (x, y - 1) for x, y in (left + list(reversed(right))) ])}" fill="{base}"/>',
+    ]
+    # The crown of the trail catches more light than the rutted edges.
+    out.append(f'<path d="{smooth_path(centers)}" fill="none" stroke="{light}" stroke-width="9" stroke-linecap="round" opacity=".24"/>')
+    out.append(f'<path d="{smooth_path([(x, y + 2) for x, y in centers])}" fill="none" stroke="{dark}" stroke-width="2" stroke-linecap="round" opacity=".2"/>')
+    # Packed earth, pebbles, and grass worrying the edges.
+    for i in range(54):
+        y = 666 + hash01(i, 2, 672) * 132
+        for (y0, c0, w0), (y1, c1, w1) in zip(keys, keys[1:]):
+            if y0 >= y >= y1:
+                t = (y0 - y) / (y0 - y1)
+                cx = c0 + (c1 - c0) * t
+                half = (w0 + (w1 - w0) * t) * 0.9
+                break
         else:
-            half += 2
-        left = cx - half
-        right = cx + half
-        out.append(R(left - 4, y, (right - left) + 8, 10, edge, 'opacity=".75"'))
-        for x in range(left, right, 10):
-            if in_pond(x, y):
-                continue
-            color = light if hash01(x, y, 673) > 0.58 else base
-            out.append(R(x, y, 10, 10, color, 'opacity=".92"'))
-        # A pale center line of compacted earth.
-        out.append(R(left + 8, y + 2, max(10, right - left - 16), 4, light, 'opacity=".28"'))
-        # Pebbles and grass tufts worrying the edges.
-        if hash01(y, 3, 674) > 0.55:
-            px = left + 4 + int(hash01(y, 4, 675) * max(1, (right - left - 12)) / 10) * 10
-            out.append(R(px, y + 5, 6, 3, dark, 'opacity=".7"'))
-        for side in (0, 1):
-            if hash01(y, 5 + side, 676) > 0.42:
-                gx = left - 8 if side == 0 else right + 2
-                out.append(R(gx, y + 1, 4, 8, pal["grass_dark"], 'opacity=".65"'))
+            continue
+        x = cx + (hash01(i, 3, 673) - 0.5) * half * 1.5
+        w = 3 + hash01(i, 4, 674) * 12
+        color = light if i % 3 else dark
+        d = f"M {x - w / 2:.1f} {y:.1f} Q {x:.1f} {y - 1.6 - hash01(i, 5, 675) * 2:.1f} {x + w / 2:.1f} {y:.1f}"
+        out.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{1 + hash01(i, 6, 676) * 1.6:.1f}" stroke-linecap="round" opacity="{0.18 + hash01(i, 7, 677) * 0.2:.2f}"/>')
+        if i % 5 == 0:
+            out.append(f'<ellipse cx="{x:.1f}" cy="{y + 2:.1f}" rx="{2.4 + hash01(i, 8, 678) * 2.2:.1f}" ry="{1.1 + hash01(i, 9, 679) * 1.1:.1f}" fill="{dark}" opacity=".32"/>')
+    for i in range(30):
+        y = 668 + hash01(i, 10, 680) * 132
+        side = -1 if i % 2 else 1
+        for (y0, c0, w0), (y1, c1, w1) in zip(keys, keys[1:]):
+            if y0 >= y >= y1:
+                t = (y0 - y) / (y0 - y1)
+                cx = c0 + (c1 - c0) * t
+                half = (w0 + (w1 - w0) * t) / 2
+                break
+        else:
+            continue
+        gx = cx + side * (half + 2 + hash01(i, 11, 681) * 6)
+        h = 8 + hash01(i, 12, 682) * 12
+        lean = side * (4 + hash01(i, 13, 683) * 5)
+        color = pal["grass"] if i % 3 else pal["grass_dark"]
+        out.append(f'<path d="M {gx:.1f} {y:.1f} Q {gx + lean * 0.3:.1f} {y - h * 0.6:.1f} {gx + lean:.1f} {y - h:.1f}" fill="none" stroke="{color}" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>')
     if season == "winter":
         # Boot prints and a few exposed stones keep the trail legible in snow.
-        for i in range(10):
-            y = 676 + i * 13
-            cx = 990 + (800 - y) * 1
-            foot = 6 if i % 2 else -6
-            out.append(R(cx + foot - 12, y, 6, 3, "#9fb8c9", 'opacity=".4"'))
-        for i in range(5):
-            x = 1010 + int(hash01(i, 9, 680) * 18) * 10
-            y = 680 + int(hash01(i, 10, 681) * 10) * 10
-            out.append(R(x, y, 8, 4, "#b9cedc", 'opacity=".6"'))
+        for i in range(13):
+            y = 674 + i * 10.5
+            for (y0, c0, w0), (y1, c1, w1) in zip(keys, keys[1:]):
+                if y0 >= y >= y1:
+                    t = (y0 - y) / (y0 - y1)
+                    cx = c0 + (c1 - c0) * t
+                    break
+            else:
+                continue
+            foot = -5 if i % 2 else 5
+            out.append(f'<ellipse cx="{cx + foot:.1f}" cy="{y:.1f}" rx="3.4" ry="1.7" fill="#9fb8c9" opacity=".4" transform="rotate(-18 {cx + foot:.1f} {y:.1f})"/>')
+        for i in range(7):
+            x = 1010 + hash01(i, 14, 684) * 180
+            y = 686 + hash01(i, 15, 685) * 100
+            out.append(f'<path d="{organic_blob(x, y, 6 + hash01(i, 16, 686) * 3, 3.4, 1400 + i, 9, 0.2, 4)}" fill="#b9cedc" opacity=".55"/>')
+            out.append(f'<ellipse cx="{x - 1:.1f}" cy="{y - 1:.1f}" rx="3" ry="1.4" fill="#ffffff" opacity=".35"/>')
     return "".join(out)
 
 
