@@ -1037,111 +1037,117 @@ def draw_island(season, pal):
     return "".join(out)
 
 
+def pond_outline(inset=0):
+    rows = POND_ROWS[::2] + [(812, 700, 1180)]
+    left = [(x1 + inset, y) for y, x1, x2 in rows]
+    right = [(x2 - inset, y) for y, x1, x2 in reversed(rows)]
+    return smooth_path(left + right, closed=True)
+
+
 def draw_pond(season, pal):
-    out = []
-    # Draw the whole sandy rim first, then the water body over its inner half.
-    rim_dark = mix_hex(pal["shore"], pal["soil"], 0.18)
-    for y, x1, x2 in POND_ROWS:
-        out.append(R(x1 - 13, y - 4, (x2 - x1) + 26, 16, rim_dark, 'opacity=".94"'))
-        out.append(R(x1 - 9, y - 2, (x2 - x1) + 18, 12, pal["shore"]))
-    water_rows = len(POND_ROWS)
-    for i, (y, x1, x2) in enumerate(POND_ROWS):
-        t = i / max(1, water_rows - 1)
-        color = mix_hex(pal["water"], pal["water_deep"], 0.12 + 0.58 * t)
-        if i < 3:
-            color = mix_hex(color, pal["water_light"], 0.3)
-        out.append(R(x1, y, x2 - x1, 10, color))
-    # Texture is a second pass so the next water row cannot cover it.
-    for i, (y, x1, x2) in enumerate(POND_ROWS):
-        color = mix_hex(pal["water"], pal["water_deep"], 0.12 + 0.58 * (i / max(1, water_rows - 1)))
-        for x in range(x1, x2, 20):
-            if hash01(x, y, 481) > 0.58:
-                out.append(R(x, y + 6, 20, 4, mix_hex(color, pal["water_deep"], 0.16), 'opacity=".8"'))
-        out.append(R(x1, y + 1, 10, 5, pal["water_light"], 'opacity=".36"'))
-        out.append(R(x2 - 10, y + 3, 10, 4, pal["water_light"], 'opacity=".22"'))
-        for j in range(3):
-            if hash01(i, j, 482) < 0.42:
-                continue
-            w = 20 + int(hash01(i, j, 483) * 3) * 10
-            x = x1 + 12 + int(hash01(i, j, 484) * max(1, (x2 - x1 - w - 24)) / 10) * 10
-            out.append(R(x, y + 2 + (j % 2) * 3, w, 3, pal["water_light"], f'opacity="{0.2 + hash01(i, j, 485) * 0.24:.2f}"'))
-    # Soft deep center.
-    for i, (y, x1, x2) in enumerate(POND_ROWS[4:-2]):
-        inset = 54 + (i % 3) * 14
-        out.append(R(x1 + inset, y + 2, max(0, x2 - x1 - inset * 2), 7, pal["water_deep"], 'opacity=".18"'))
-    out.append(draw_island(season, pal))
-    # Sun path, broken into glints.
-    for i in range(12):
-        y, x1, x2 = POND_ROWS[4 + i * 2]
-        w = max(18, 54 - i * 3)
-        x = 952 - w // 2 + (i % 2) * 10
-        out.append(R(x, y + 2, w, 4, pal["water_light"], f'opacity="{0.55 - i * 0.035:.2f}"'))
-        out.append(R(x + 10, y + 7, max(10, w - 24), 3, pal["water_light"], f'opacity="{0.3 - i * 0.02:.2f}"'))
-    # The old tree owns the left shoulder of the water. Broad dark shapes
+    outer = pond_outline(-14)
+    shoreline = pond_outline(-7)
+    water_edge = pond_outline(0)
+    rim_dark = mix_hex(pal["shore"], pal["soil"], 0.22)
+    rim_light = mix_hex(pal["shore"], "#ffffff", 0.2)
+    out = [
+        f'<path d="{outer}" fill="{rim_dark}"/>',
+        f'<path d="{shoreline}" fill="{pal["shore"]}"/>',
+        f'<defs><linearGradient id="pond-{season}" gradientUnits="userSpaceOnUse" x1="0" y1="608" x2="0" y2="812">'
+        f'<stop offset="0" stop-color="{mix_hex(pal["water"], pal["water_light"], 0.42)}"/>'
+        f'<stop offset=".38" stop-color="{pal["water"]}"/>'
+        f'<stop offset="1" stop-color="{pal["water_deep"]}"/>'
+        '</linearGradient></defs>',
+        f'<path d="{water_edge}" fill="url(#pond-{season})"/>',
+        f'<path d="{water_edge}" fill="none" stroke="{rim_light}" stroke-width="2.5" opacity=".55"/>',
+        f'<path d="{shoreline}" fill="none" stroke="{mix_hex(pal["shore"], "#ffffff", 0.42)}" stroke-width="4" opacity=".3"/>',
+    ]
+    # Broad ripple bands carry the light across the water.
+    for i in range(58):
+        y = 616 + hash01(i, 1, 481) * 184
+        x1, x2 = pond_edges(min(800, y))
+        width = 16 + hash01(i, 2, 482) * 96
+        x = x1 + 18 + hash01(i, 3, 483) * max(8, x2 - x1 - 40 - width)
+        color = pal["water_light"] if i % 3 else pal["water_deep"]
+        opacity = 0.08 + hash01(i, 4, 484) * 0.16
+        out.append(f'<ellipse cx="{x + width / 2:.1f}" cy="{y:.1f}" rx="{width / 2:.1f}" ry="{0.9 + hash01(i, 5, 485) * 1.8:.1f}" fill="{color}" opacity="{opacity:.2f}"/>')
+    # The sun path is a broken ladder of pale glints.
+    for i in range(18):
+        y = 628 + i * 8.6
+        x1, x2 = pond_edges(min(800, y))
+        width = max(14, 62 - i * 2.8)
+        x = 958 - width / 2 + math.sin(i * 0.9) * 10
+        if x < x1 + 12 or x + width > x2 - 12:
+            continue
+        out.append(f'<ellipse cx="{x + width / 2:.1f}" cy="{y:.1f}" rx="{width / 2:.1f}" ry="1.7" fill="{pal["water_light"]}" opacity="{0.5 - i * 0.022:.2f}"/>')
+        out.append(f'<ellipse cx="{x + width / 2 + 6:.1f}" cy="{y + 4:.1f}" rx="{max(5, width / 3):.1f}" ry="1" fill="{pal["water_light"]}" opacity="{0.28 - i * 0.012:.2f}"/>')
+    # The old tree owns the left shoulder of the water. Broad soft shapes
     # underneath, then broken highlights on top, read as a moving reflection.
-    for i in range(38):
-        row = POND_ROWS[9 + int(hash01(i, 1, 490) * 16)]
-        y, x1, _ = row
-        x = x1 + 18 + int(hash01(i, 2, 491) * 18) * 10
-        if not in_pond(x, y):
-            continue
-        w = 30 + int(hash01(i, 3, 492) * 4) * 10
-        color = mix_hex(pal["canopy"][0 if i % 3 else 1], pal["water_deep"], 0.44)
-        out.append(R(x, y, w, 4, color, f'opacity="{0.12 + hash01(i, 4, 493) * 0.12:.2f}"'))
-    for i in range(24):
-        row = POND_ROWS[12 + int(hash01(i, 5, 494) * 15)]
-        y, x1, _ = row
-        x = x1 + 24 + int(hash01(i, 6, 495) * 14) * 10
-        if not in_pond(x, y):
-            continue
-        w = 20 + int(hash01(i, 7, 496) * 3) * 10
-        color = mix_hex(pal["canopy"][3], pal["water_light"], 0.38)
-        out.append(R(x, y, w, 3, color, f'opacity="{0.14 + hash01(i, 8, 497) * 0.12:.2f}"'))
+    for i in range(40):
+        y = 654 + hash01(i, 6, 490) * 138
+        x1, _ = pond_edges(min(800, y))
+        x = x1 + 16 + hash01(i, 7, 491) * 128
+        width = 22 + hash01(i, 8, 492) * 48
+        color = mix_hex(pal["canopy"][0 if i % 3 else 1], pal["water_deep"], 0.46)
+        out.append(f'<ellipse cx="{x + width / 2:.1f}" cy="{y:.1f}" rx="{width / 2:.1f}" ry="{1.6 + hash01(i, 9, 493) * 1.4:.1f}" fill="{color}" opacity="{0.11 + hash01(i, 10, 494) * 0.11:.2f}"/>')
+    for i in range(26):
+        y = 664 + hash01(i, 11, 495) * 124
+        x1, _ = pond_edges(min(800, y))
+        x = x1 + 28 + hash01(i, 12, 496) * 96
+        width = 14 + hash01(i, 13, 497) * 34
+        color = mix_hex(pal["canopy"][3], pal["water_light"], 0.4)
+        out.append(f'<ellipse cx="{x + width / 2:.1f}" cy="{y:.1f}" rx="{width / 2:.1f}" ry="1.1" fill="{color}" opacity="{0.13 + hash01(i, 14, 498) * 0.12:.2f}"/>')
     # Trunk reflection hugs the near-left bank.
-    for i in range(14):
-        y, x1, _ = POND_ROWS[13 + i]
-        x = x1 + 16 + int(hash01(i, 9, 498) * 5) * 10
-        w = 12 + int(hash01(i, 10, 499) * 3) * 10
-        out.append(R(x, y, w, 4, mix_hex(pal["trunk"], pal["water_deep"], 0.4), f'opacity="{0.16 + (i % 3) * 0.03:.2f}"'))
-    # A little reflected shore and a soft sheen far out.
     for i in range(12):
-        y, x1, x2 = POND_ROWS[2 + i]
-        x = 610 + int(hash01(i, 11, 500) * 35) * 10
-        w = 40 + int(hash01(i, 12, 501) * 5) * 10
-        out.append(R(x, y + 4, w, 2, pal["water_light"], f'opacity="{0.08 + hash01(i, 13, 502) * 0.08:.2f}"'))
-    # The islet leaves a faint, broken shadow below it.
-    if season != "winter":
-        for i in range(7):
-            x = 790 + i * 16
-            out.append(R(x, 720 + (i % 2) * 6, 22, 3, mix_hex(pal["grass_dark"], pal["water_deep"], 0.5), 'opacity=".16"'))
-    out.append(draw_rowboat(season, pal))
+        y = 690 + i * 9
+        x1, _ = pond_edges(min(800, y))
+        x = x1 + 26 + math.sin(i * 0.8) * 5
+        d = f"M {x:.1f} {y:.1f} Q {x + 6:.1f} {y + 5:.1f} {x + 2:.1f} {y + 10:.1f}"
+        out.append(f'<path d="{d}" fill="none" stroke="{mix_hex(pal["trunk"], pal["water_deep"], 0.42)}" stroke-width="{9 + (i % 3) * 3}" stroke-linecap="round" opacity="{0.14 + (i % 3) * 0.03:.2f}"/>')
+    # A little reflected shore and a soft sheen far out.
+    for i in range(16):
+        y = 620 + i * 6
+        x1, x2 = pond_edges(min(800, y))
+        out.append(f'<ellipse cx="{x1 + 30 + hash01(i, 15, 500) * 60:.1f}" cy="{y:.1f}" rx="{18 + hash01(i, 16, 501) * 24:.1f}" ry="1.2" fill="{pal["water_light"]}" opacity="{0.07 + hash01(i, 17, 502) * 0.08:.2f}"/>')
+    out.append(draw_island(season, pal))
     if season == "winter":
-        for i, (y, x1, x2) in enumerate(POND_ROWS[0:20]):
-            if i % 3:
-                continue
-            out.append(R(x1 + 24, y + 1, x2 - x1 - 52, 6, "#eef8ff", 'opacity=".5"'))
+        out.append(f'<path d="{water_edge}" fill="#eef8ff" opacity=".2"/>')
+        for i in range(26):
+            y = 616 + hash01(i, 18, 503) * 178
+            x1, x2 = pond_edges(min(800, y))
+            side = i % 2
+            x = x1 + 10 + hash01(i, 19, 504) * 32 if side else x2 - 42 - hash01(i, 20, 505) * 32
+            out.append(f'<ellipse cx="{x + 16:.1f}" cy="{y:.1f}" rx="{16 + hash01(i, 21, 506) * 16:.1f}" ry="{1.8 + hash01(i, 22, 507) * 1.6:.1f}" fill="#ffffff" opacity=".5"/>')
         cracks = [
-            (560, 668, 120, 4), (680, 684, 4, 62), (720, 712, 90, 4),
-            (832, 736, 4, 44), (600, 742, 74, 4), (700, 758, 110, 4),
+            [(552, 666), (600, 670), (646, 678), (690, 674)],
+            [(672, 690), (676, 720), (670, 752), (678, 784)],
+            [(726, 708), (770, 712), (818, 706), (856, 712)],
+            [(594, 744), (634, 750), (672, 744), (704, 750)],
+            [(846, 738), (880, 764), (912, 780)],
+            [(932, 690), (960, 700), (992, 696)],
         ]
-        for x, y, w, h in cracks:
-            out.append(R(x, y, w, h, "#ffffff", 'opacity=".55"'))
-            if w > 60:
-                out.append(R(x + w // 2, y - 14, 4, 14, "#ffffff", 'opacity=".45"'))
-        out.append(R(792, 630, 70, 8, "#f4faff", 'opacity=".6"'))
-        out.append(R(492, 630, 50, 7, "#f4faff", 'opacity=".55"'))
+        for i, pts in enumerate(cracks):
+            out.append(f'<path d="{smooth_path(pts)}" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity=".55"/>')
+            if i % 2 == 0:
+                mid = pts[len(pts) // 2]
+                out.append(f'<path d="M {mid[0]} {mid[1]} l -10 -6 M {mid[0]} {mid[1]} l 8 8" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round" opacity=".4"/>')
+        out.append(f'<ellipse cx="790" cy="632" rx="36" ry="5" fill="#f4faff" opacity=".55"/>')
+        out.append(f'<ellipse cx="514" cy="630" rx="28" ry="4" fill="#f4faff" opacity=".5"/>')
     else:
         out.append(draw_lilies(season, pal))
     out.append(draw_pond_rocks(season, pal))
     # Grassy overhang softens the rim.
-    for i in range(30):
-        y = 616 + int(hash01(i, 10, 490) * 30) * 6
+    for i in range(42):
+        y = 612 + hash01(i, 23, 490) * 176
+        x1, x2 = pond_edges(min(800, y))
         side = i % 2
-        row = min(range(len(POND_ROWS)), key=lambda k: abs(POND_ROWS[k][0] - y))
-        x1, x2 = POND_ROWS[row][1], POND_ROWS[row][2]
-        x = x1 - 12 if side == 0 else x2 - 4
+        x = x1 - 6 if side == 0 else x2 + 0
+        h = 6 + hash01(i, 24, 491) * 12
+        lean = -6 - hash01(i, 25, 492) * 7 if side == 0 else 6 + hash01(i, 25, 492) * 7
         color = pal["grass_dark"] if i % 3 else pal["grass"]
-        out.append(R(x, y, 16, 5, color, 'opacity=".65"'))
+        d = f"M {x:.1f} {y + 4:.1f} Q {x + lean * 0.3:.1f} {y - h * 0.5:.1f} {x + lean:.1f} {y - h:.1f}"
+        out.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{1.4 + hash01(i, 26, 493):.1f}" stroke-linecap="round" opacity=".72"/>')
+    out.append(draw_rowboat(season, pal))
     return "".join(out)
 
 
