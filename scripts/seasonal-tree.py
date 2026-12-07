@@ -486,34 +486,44 @@ def draw_sun(season, pal):
     return "".join(out)
 
 
+def _cloud_ribbon(x, y, w, thickness, tilt, phase, seed, fill, opacity=1.0):
+    """A tapered, feathered streamer of high cloud."""
+    steps = 12
+    spine = []
+    for j in range(steps + 1):
+        t = j / steps
+        cy = y + tilt * (t - 0.5) + math.sin(t * 4.6 + phase) * 4.5
+        cy += math.sin(t * 10.3 + seed) * 1.2
+        spine.append((x + t * w, cy, thickness * math.sin(math.pi * t) ** 0.72 * (0.78 + 0.42 * hash01(j, seed, 911))))
+    top = [(sx, sy - max(1.2, th) / 2) for sx, sy, th in spine]
+    bottom = [(sx, sy + max(1.2, th) / 2) for sx, sy, th in reversed(spine)]
+    path = smooth_path(top + bottom, closed=True)
+    alpha = f' opacity="{opacity:.2f}"' if opacity < 1 else ""
+    return f'<path d="{path}" fill="{fill}"{alpha}/>'
+
+
 def draw_cirrus(season, pal):
-    """Fine high cloud, built from short feathered runs."""
+    """Fine high cloud, drawn as feathered ribbons."""
     out = []
-    body = mix_hex(pal["cloud"][0], pal["sky"][2], 0.32)
-    light = mix_hex(pal["cloud"][0], "#ffffff", 0.22)
-    shade = mix_hex(pal["cloud"][2], pal["sky"][2], 0.28)
-    for i in range(11):
-        x = 30 + int(hash01(i, 1, 421) * ((W - 320) // 10)) * 10
-        y = 44 + int(hash01(i, 2, 422) * 15) * 10
-        w = 150 + int(hash01(i, 3, 423) * 13) * 10
-        tilt = int(hash01(i, 4, 425) * 3) - 1
-        for j in range(0, w, 10):
-            t = j / w
-            taper = math.sin(math.pi * t) ** 0.65
-            if hash01(x + j, y, 424) < 0.16:
-                continue
-            dy = round((tilt * (t - 0.5) * 10 + math.sin(t * 5.4 + i) * 4) / 2) * 2
-            h = max(3, round(taper * 7 / 2) * 2)
-            out.append(R(x + j, y + dy, 10, h, body, 'opacity=".42"'))
-            if h > 4:
-                out.append(R(x + j, y + dy, 10, 2, light, 'opacity=".38"'))
-            out.append(R(x + j, y + dy + h, 14, 2, shade, 'opacity=".18"'))
-    # A pair of low wisps catches the horizon light.
+    body = mix_hex(pal["cloud"][0], pal["sky"][2], 0.28)
+    light = mix_hex(pal["cloud"][0], "#ffffff", 0.3)
+    shade = mix_hex(pal["cloud"][2], pal["sky"][2], 0.24)
+    for i in range(13):
+        x = 12 + hash01(i, 1, 421) * (W - 320)
+        y = 38 + hash01(i, 2, 422) * 190
+        w = 150 + hash01(i, 3, 423) * 250
+        thickness = 6 + hash01(i, 4, 425) * 10
+        tilt = (hash01(i, 5, 426) - 0.5) * 26
+        phase = hash01(i, 6, 427) * 6
+        out.append(_cloud_ribbon(x + 3, y + 4, w, thickness * 1.05, tilt, phase, i + 31, shade, 0.16))
+        out.append(_cloud_ribbon(x, y, w, thickness, tilt, phase, i + 51, body, 0.23 + hash01(i, 7, 428) * 0.16))
+        out.append(_cloud_ribbon(x + w * 0.08, y - 2.5, w * 0.82, thickness * 0.4, tilt * 0.8, phase, i + 71, light, 0.34))
+    # Two low, quiet wisps catch the horizon light.
     for i in range(2):
-        x = 700 + i * 340
-        y = 230 + i * 34
-        out.append(R(x, y, 180, 5, light, 'opacity=".18"'))
-        out.append(R(x + 40, y + 6, 120, 4, shade, 'opacity=".14"'))
+        x = 660 + i * 360
+        y = 228 + i * 36
+        out.append(_cloud_ribbon(x, y, 220 + i * 40, 3.4, -2 + i * 3, 2.2 + i, 91 + i, light, 0.16))
+        out.append(_cloud_ribbon(x + 30, y + 7, 150, 2.4, 3 - i * 2, 1.1, 93 + i, shade, 0.12))
     return "".join(out)
 
 
