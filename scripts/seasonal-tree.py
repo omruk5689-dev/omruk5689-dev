@@ -527,39 +527,84 @@ def draw_cirrus(season, pal):
     return "".join(out)
 
 
+def smooth_continue(points):
+    """Append a smooth curve to the current path without moving first."""
+    pts = [(float(x), float(y)) for x, y in points]
+    if len(pts) < 2:
+        return ""
+    extended = [pts[0]] + pts + [pts[-1]]
+    d = ""
+    for i in range(len(pts) - 1):
+        p0, p1, p2, p3 = extended[i], extended[i + 1], extended[i + 2], extended[i + 3]
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6.0, p1[1] + (p2[1] - p0[1]) / 6.0)
+        c2 = (p2[0] - (p3[0] - p1[0]) / 6.0, p2[1] - (p3[1] - p1[1]) / 6.0)
+        d += f"C {c1[0]:.2f} {c1[1]:.2f} {c2[0]:.2f} {c2[1]:.2f} {p2[0]:.2f} {p2[1]:.2f} "
+    return d
+
+
+def _ribbon_outline(top, bottom):
+    d = smooth_path(top)
+    d += f"L {bottom[-1][0]:.2f} {bottom[-1][1]:.2f} "
+    d += smooth_continue(list(reversed(bottom)))
+    return d + "Z"
+
+
 def draw_stars(season):
     if season != "winter":
         return ""
     out = []
-    for y in range(60, 430, 20):
-        for x in range(20, W - 10, 20):
-            h = hash01(x, y, 431)
-            if h > 0.055:
-                continue
-            size = 2 if h < 0.015 else 3
+    for i in range(150):
+        x = 8 + hash01(i, 1, 431) * (W - 16)
+        y = 8 + hash01(i, 2, 432) ** 1.35 * 430
+        if y > 390 and hash01(i, 3, 433) > 0.4:
+            continue
+        size = 0.65 + hash01(i, 4, 434) ** 2 * 1.7
+        opacity = 0.28 + hash01(i, 5, 435) * 0.62
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{size:.2f}" fill="#f4f9ff" opacity="{opacity:.2f}"/>')
+        if i % 19 == 0 and size > 1.4:
             out.append(
-                f'<circle cx="{x + 5}" cy="{y + 5}" r="{size}" fill="#f4f9ff" opacity="{0.45 + h * 8:.2f}"/>'
+                f'<path d="M {x - 5:.1f} {y:.1f} H {x + 5:.1f} M {x:.1f} {y - 5:.1f} V {y + 5:.1f}" '
+                'stroke="#f4f9ff" stroke-width=".7" stroke-linecap="round" opacity=".35"/>'
             )
+    # A faint drift of stardust across the upper sky.
+    for i in range(36):
+        x = 40 + hash01(i, 6, 436) * (W - 80)
+        y = 40 + hash01(i, 7, 437) * 310
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r=".5" fill="#dfeeff" opacity=".22"/>')
     return "".join(out)
 
 
 def draw_aurora(season, pal):
     if season != "winter":
         return ""
-    out = []
     ribbons = [
-        (58, "#6fd6b0", 0.035, 0.8),
-        (118, "#7faee6", 0.028, 2.7),
-        (28, "#b59ad9", 0.022, 4.4),
+        (70, "#6fd6b0", 0.34, 0.8, 74),
+        (128, "#7faee6", 0.24, 2.7, 58),
+        (38, "#b59ad9", 0.2, 4.4, 48),
     ]
-    for band, (base, color, opacity, phase) in enumerate(ribbons):
-        for x in range(0, W, 20):
-            if hash01(x, band, 432) < 0.24:
-                continue
-            top = base + 36 * math.sin(x / 160 + phase) + 14 * math.sin(x / 47 + phase * 2)
-            height = 46 + 34 * math.sin(x / 91 + phase * 1.4) + 18 * math.sin(x / 173 + band)
-            out.append(R(x, top, 10, height, color, f'opacity="{opacity:.3f}"'))
-            out.append(R(x, top + height - 6, 20, 6, mix_hex(color, "#ffffff", 0.35), f'opacity="{opacity * 1.2:.3f}"'))
+    out = [
+        f'<defs><linearGradient id="aurora-fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="300">'
+        '<stop offset="0" stop-color="#ffffff" stop-opacity="0"/>'
+        '<stop offset=".22" stop-color="#ffffff" stop-opacity=".9"/>'
+        '<stop offset=".62" stop-color="#ffffff" stop-opacity=".5"/>'
+        '<stop offset="1" stop-color="#ffffff" stop-opacity="0"/>'
+        '</linearGradient>'
+        '<mask id="aurora-mask"><rect width="1440" height="800" fill="url(#aurora-fade)"/></mask></defs>'
+    ]
+    for band, (base, color, opacity, phase, height) in enumerate(ribbons):
+        top = []
+        bottom = []
+        for x in range(-20, W + 41, 24):
+            curve = base + 34 * math.sin(x / 190 + phase) + 13 * math.sin(x / 61 + phase * 2.1)
+            thick = height + 26 * math.sin(x / 108 + phase * 1.4) + 12 * math.sin(x / 233 + band)
+            top.append((x, curve))
+            bottom.append((x, curve + max(18, thick)))
+        d = _ribbon_outline(top, bottom)
+        out.append(f'<path d="{d}" fill="{color}" opacity="{opacity}" mask="url(#aurora-mask)"/>')
+        # A paler crown gives the ribbon a soft upper edge.
+        crown_bottom = [(x, y + 9 + 3 * math.sin(x / 71 + phase)) for x, y in top]
+        dc = _ribbon_outline(top, crown_bottom)
+        out.append(f'<path d="{dc}" fill="{mix_hex(color, "#ffffff", 0.42)}" opacity="{opacity * 0.55:.2f}" mask="url(#aurora-mask)"/>')
     return "".join(out)
 
 def ridge_points(base, amp, phase, seed, step=20):
