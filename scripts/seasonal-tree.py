@@ -1002,40 +1002,45 @@ def draw_grass_texture(season, pal):
 
 
 def draw_island(season, pal):
-    out = []
-    # A low islet breaks up the wide water without competing with the old tree.
-    for y, x1, x2 in [(684, 786, 874), (694, 768, 896), (704, 760, 904), (714, 772, 892)]:
-        out.append(R(x1 - 8, y, (x2 - x1) + 16, 12, pal["shore"]))
-        out.append(R(x1, y - 2, x2 - x1, 10, pal["grass"]))
-    out.append(R(786, 684, 88, 6, pal["grass_light"], 'opacity=".45"'))
-    out.append(R(772, 712, 120, 6, pal["grass_dark"], 'opacity=".6"'))
+    out = [
+        f'<path d="{organic_blob(832, 708, 76, 19, 1501, 18, 0.09, 5)}" fill="{pal["shore"]}" opacity=".95"/>',
+        f'<path d="{organic_blob(832, 700, 68, 15, 1502, 18, 0.08, 6)}" fill="{pal["grass"]}"/>',
+        f'<ellipse cx="820" cy="696" rx="42" ry="7" fill="{pal["grass_light"]}" opacity=".4"/>',
+        f'<ellipse cx="858" cy="706" rx="34" ry="5" fill="{pal["grass_dark"]}" opacity=".4"/>',
+    ]
     # A small leaning sapling.
-    out.append(R(824, 646, 8, 42, pal["trunk"]))
-    out.append(R(826, 646, 3, 36, pal["trunk_light"], 'opacity=".6"'))
-    out.append(R(830, 636, 6, 14, pal["trunk_dark"], 'opacity=".7"'))
-    for x, y, w, h, color in [
-        (804, 624, 44, 14, pal["canopy"][2]),
-        (796, 634, 56, 12, pal["canopy"][1]),
-        (812, 614, 30, 12, pal["canopy"][3]),
-        (844, 630, 18, 10, pal["canopy"][2]),
-    ]:
-        out.append(R(x, y, w, h, color))
-    out.append(R(810, 622, 14, 5, pal["canopy"][4], 'opacity=".7"'))
-    out.append(R(820, 700, 20, 8, pal["rock"]))
-    out.append(R(824, 696, 10, 4, "#ffffff", 'opacity=".22"'))
-    if season == "winter":
-        out += [
-            R(796, 620, 56, 5, "#ffffff", 'opacity=".92"'),
-            R(822, 640, 14, 4, "#ffffff", 'opacity=".85"'),
-            R(772, 708, 120, 5, "#ffffff", 'opacity=".8"'),
-            R(820, 700, 20, 4, "#ffffff", 'opacity=".75"'),
-        ]
+    out.append(f'<path d="M 828 698 Q 824 672 822 650" fill="none" stroke="{pal["trunk"]}" stroke-width="6" stroke-linecap="round"/>')
+    out.append(f'<path d="M 826 676 Q 834 664 841 656" fill="none" stroke="{pal["trunk"]}" stroke-width="3.4" stroke-linecap="round"/>')
+    out.append(f'<path d="M 826 690 Q 823 670 823 656" fill="none" stroke="{pal["trunk_light"]}" stroke-width="1.4" stroke-linecap="round" opacity=".5"/>')
+    for i, (cx, cy, rx, ry, color) in enumerate([
+        (812, 638, 24, 17, pal["canopy"][2]),
+        (844, 644, 20, 15, pal["canopy"][2]),
+        (828, 624, 22, 16, pal["canopy"][3]),
+        (810, 650, 15, 10, pal["canopy"][1]),
+        (850, 656, 13, 9, pal["canopy"][1]),
+    ]):
+        out.append(f'<path d="{organic_blob(cx, cy, rx, ry, 1510 + i, 14, 0.13, 5)}" fill="{color}" opacity=".96"/>')
+    for i in range(8):
+        lx = 800 + hash01(i, 1, 1518) * 56
+        ly = 622 + hash01(i, 2, 1519) * 34
+        out.append(f'<ellipse cx="{lx:.1f}" cy="{ly:.1f}" rx="{2.4 + hash01(i, 3, 1520) * 2.2:.1f}" ry="1.5" fill="{pal["canopy"][4]}" opacity=".55" transform="rotate({-30 + i * 9} {lx:.1f} {ly:.1f})"/>')
+    out.append(f'<path d="{organic_blob(854, 706, 14, 9, 1521, 10, 0.18, 4)}" fill="{pal["rock_dark"]}"/>')
+    out.append(f'<path d="{organic_blob(852, 703, 11, 7, 1522, 10, 0.16, 4)}" fill="{pal["rock"]}"/>')
+    out.append(f'<ellipse cx="850" cy="701" rx="5" ry="2.2" fill="#ffffff" opacity=".22"/>')
     if season != "winter":
-        for i, (x, y) in enumerate([(762, 704), (878, 708), (778, 716), (866, 718)]):
+        for i, (x, y) in enumerate([(762, 704), (878, 708), (778, 716), (866, 718), (790, 698)]):
+            h = 22 + i * 3
             color = pal["reed"] if i % 2 else pal["grass_dark"]
-            out.append(R(x, y - 24 - i * 3, 4, 24 + i * 3, color, 'opacity=".8"'))
+            lean = (hash01(i, 4, 1523) - 0.5) * 8
+            out.append(f'<path d="M {x} {y + 3} Q {x + lean * 0.4:.1f} {y - h * 0.55:.1f} {x + lean:.1f} {y - h:.1f}" fill="none" stroke="{color}" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>')
+            if i % 3 == 0:
+                out.append(f'<path d="M {x - 3} {y - h + 7} Q {x} {y - h + 2} {x + 3} {y - h + 7}" fill="none" stroke="{color}" stroke-width="1.6" stroke-linecap="round" opacity=".6"/>')
+    if season == "winter":
+        out.append(f'<path d="M 796 690 Q 832 680 870 692 Q 848 698 820 696 Q 806 695 796 690 Z" fill="#ffffff" opacity=".9"/>')
+        out.append(f'<path d="M 772 708 Q 832 700 896 710 Q 860 716 812 714 Q 790 713 772 708 Z" fill="#ffffff" opacity=".75"/>')
+        out.append(f'<path d="M 822 648 Q 816 636 816 626" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>')
+        out.append(f'<ellipse cx="852" cy="700" rx="11" ry="4" fill="#ffffff" opacity=".8"/>')
     return "".join(out)
-
 
 def pond_outline(inset=0):
     rows = POND_ROWS[::2] + [(812, 700, 1180)]
@@ -1152,57 +1157,68 @@ def draw_pond(season, pal):
 
 
 def draw_rowboat(season, pal):
-    x, y = 986, 748
     out = [
-        R(x, y, 96, 8, "#8a5a2b"),
-        R(x + 6, y + 8, 84, 8, "#6b4a2f"),
-        R(x + 16, y + 16, 64, 5, "#4a3020"),
-        R(x + 10, y - 4, 76, 5, "#b07a3e"),
-        R(x + 20, y - 4, 52, 3, "#c9925a"),
-        R(x + 18, y + 2, 6, 6, "#4a3020"),
-        R(x + 74, y + 2, 6, 6, "#4a3020"),
-        R(x - 18, y + 4, 50, 3, "#6b4a2f"),
-        R(x + 68, y + 6, 46, 3, "#6b4a2f"),
+        f'<ellipse cx="1036" cy="786" rx="52" ry="5" fill="{pal["water_deep"]}" opacity=".35"/>',
+        f'<path d="M 980 748 Q 988 770 1016 773 L 1064 773 Q 1092 769 1102 748 Q 1040 757 980 748 Z" fill="#4a3020"/>',
+        f'<path d="M 992 751 Q 1000 766 1020 769 L 1060 769 Q 1084 765 1094 751 Q 1040 758 992 751 Z" fill="#8a5a2b"/>',
+        f'<path d="M 980 748 Q 1040 758 1102 748 Q 1094 746 1066 747 Q 1040 750 1014 747 Q 992 745 980 748 Z" fill="#b07a3e"/>',
+        f'<path d="M 1000 756 Q 1040 762 1082 756" fill="none" stroke="#6b4a2f" stroke-width="1.6" opacity=".7"/>',
+        f'<path d="M 1006 763 Q 1040 768 1076 763" fill="none" stroke="#5f3a1b" stroke-width="1.4" opacity=".6"/>',
+        f'<path d="M 1022 752 Q 1034 759 1046 752" fill="none" stroke="#4a3020" stroke-width="2.2" stroke-linecap="round"/>',
+        f'<path d="M 982 750 L 948 758" stroke="#6b4a2f" stroke-width="2.4" stroke-linecap="round"/>',
+        f'<path d="M 1100 750 L 1136 758" stroke="#6b4a2f" stroke-width="2.4" stroke-linecap="round"/>',
+        f'<ellipse cx="1020" cy="782" rx="34" ry="2.6" fill="{pal["water_light"]}" opacity=".28"/>',
     ]
-    out.append(R(x + 8, y + 24, 84, 4, "#2a6577", 'opacity=".45"'))
-    out.append(R(x + 20, y + 30, 58, 3, "#bdeff2", 'opacity=".25"'))
     if season == "winter":
         out += [
-            R(x + 10, y - 7, 76, 4, "#ffffff", 'opacity=".9"'),
-            R(x + 20, y + 1, 52, 3, "#ffffff", 'opacity=".8"'),
-            R(x + 8, y + 23, 84, 4, "#e8f5ff", 'opacity=".5"'),
+            f'<path d="M 980 747 Q 1040 756 1102 747 Q 1092 742 1060 744 Q 1020 748 992 744 Q 984 744 980 747 Z" fill="#ffffff" opacity=".92"/>',
+            f'<path d="M 1004 751 Q 1040 756 1076 751" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity=".75"/>',
+            f'<ellipse cx="1036" cy="784" rx="44" ry="3" fill="#e8f5ff" opacity=".45"/>',
         ]
     return "".join(out)
+
+def lily_pad(cx, cy, rx, ry, notch=0.22):
+    nx = cx + rx * notch
+    return (
+        f"M {cx:.1f} {cy:.1f} L {nx:.1f} {cy - ry:.1f} "
+        f"A {rx:.1f} {ry:.1f} 0 1 1 {nx:.1f} {cy + ry:.1f} Z"
+    )
 
 
 def draw_lilies(season, pal):
     out = []
     pads = [
-        (596, 692, 46), (664, 732, 58), (748, 706, 44), (540, 748, 36),
-        (812, 760, 40), (610, 772, 30), (866, 710, 38), (930, 756, 44),
-        (1008, 744, 34), (1092, 772, 32), (1146, 742, 26),
+        (596, 692, 38), (664, 732, 46), (748, 706, 36), (540, 748, 30),
+        (812, 760, 33), (610, 772, 25), (866, 710, 31), (930, 756, 36),
+        (1008, 744, 28), (1092, 772, 26), (1146, 742, 22),
     ]
     for i, (x, y, w) in enumerate(pads):
-        out.append(R(x, y, w, 8, pal["lily"]))
-        out.append(R(x + 8, y - 8, 12, 8, pal["lily"]))
-        out.append(R(x + 22, y - 8, 10, 8, pal["lily"]))
+        rx = w / 2
+        ry = 4.2 + (i % 3) * 0.8
+        out.append(f'<path d="{lily_pad(x + rx, y, rx, ry, 0.2 + (i % 3) * 0.04)}" fill="{pal["lily"]}" opacity=".96"/>')
+        out.append(f'<path d="M {x + rx * 0.32:.1f} {y - ry * 0.7:.1f} A {rx * 0.82:.1f} {ry * 0.82:.1f} 0 0 1 {x + rx * 1.34:.1f} {y + ry * 0.1:.1f}" fill="none" stroke="{lighten(pal["lily"], 0.25)}" stroke-width="1.2" stroke-linecap="round" opacity=".45"/>')
         if season in ("spring", "summer"):
-            out.append(R(x + w // 2, y - 16, 8, 8, pal["lily_flower"]))
-            out.append(R(x + w // 2 + 2, y - 18, 4, 4, "#fff6d8"))
+            fx = x + rx * 0.78
+            fy = y - 3
+            for p in range(6):
+                angle = p * math.tau / 6 + i * 0.3
+                px = fx + math.cos(angle) * 3.6
+                py = fy + math.sin(angle) * 2.8
+                out.append(f'<ellipse cx="{px:.1f}" cy="{py:.1f}" rx="3" ry="2" fill="{pal["lily_flower"]}" transform="rotate({p * 60} {px:.1f} {py:.1f})" opacity=".95"/>')
+            out.append(f'<circle cx="{fx:.1f}" cy="{fy:.1f}" r="1.8" fill="#fff6d8"/>')
     return "".join(out)
-
 
 def draw_pond_rocks(season, pal):
     out = []
     spots = [(516, 646), (494, 704), (892, 682), (920, 738), (536, 786), (884, 796), (724, 610), (990, 612), (1148, 620)]
     for i, (x, y) in enumerate(spots):
+        cx, cy = x + 16, y + 8
         if season == "winter":
-            out.append(R(x, y - 4, 34, 6, "#f4faff", 'opacity=".9"'))
-        out.append(R(x, y + 4, 34, 14, pal["rock_dark"]))
-        out.append(R(x + 4, y, 24, 10, pal["rock"]))
-        out.append(R(x + 10, y + 2, 8, 4, "#ffffff", 'opacity=".25"'))
+            out.append(f'<ellipse cx="{cx}" cy="{y - 2}" rx="20" ry="4" fill="#f4faff" opacity=".88"/>')
+        out.append(f'<path d="{organic_blob(cx, cy + 3, 18, 8, 1600 + i, 10, 0.14, 4)}" fill="{pal["rock_dark"]}"/>')
+        out.append(f'<path d="{organic_blob(cx - 2, cy, 13, 5.5, 1620 + i, 10, 0.13, 5)}" fill="{pal["rock"]}"/>')
+        out.append(f'<ellipse cx="{cx - 4}" cy="{cy - 1.5}" rx="5" ry="2" fill="#ffffff" opacity=".24"/>')
     return "".join(out)
-
 
 TRUNK_ROWS = [
     (748, 182, 362),
@@ -1870,26 +1886,28 @@ def draw_bush(cx, cy, pal, season, scale=1.0):
 
 
 def draw_dock(season, pal):
-    x, y, w = 424, 710, 172
     out = [
-        R(x, y, w, 8, "#8a5a2b"),
-        R(x, y + 8, w, 8, "#6b4a2f"),
-        R(x, y + 16, w, 4, "#4a3020"),
-        R(x + 10, y + 16, 6, 34, "#4a3020"),
-        R(x + w - 16, y + 16, 6, 34, "#4a3020"),
-        R(x + 10, y, 6, 8, "#b07a3e"),
-        R(x + w - 16, y, 6, 8, "#b07a3e"),
+        f'<ellipse cx="510" cy="758" rx="100" ry="8" fill="#07110c" opacity=".18"/>',
+        f'<path d="M 424 712 L 596 712 L 601 727 L 419 727 Z" fill="#8a5a2b"/>',
+        f'<path d="M 419 727 L 601 727 L 601 734 L 419 734 Z" fill="#6b4a2f"/>',
+        f'<path d="M 424 712 L 596 712 L 597 716 L 423 716 Z" fill="#b07a3e"/>',
+        f'<path d="M 419 727 L 601 727 L 601 730 L 419 730 Z" fill="#4a3020" opacity=".8"/>',
     ]
-    for i in range(7):
-        out.append(R(x + 8 + i * 22, y + 2, 2, 6, "#b07a3e", 'opacity=".7"'))
+    for i in range(8):
+        x = 432 + i * 21
+        out.append(f'<path d="M {x} 714 Q {x + 2} 721 {x + 1} 727" fill="none" stroke="#6b4a2f" stroke-width="1.2" opacity=".5"/>')
+    for x in (430, 586):
+        out.append(f'<path d="M {x} 727 L {x + 1} 758" stroke="#4a3020" stroke-width="7" stroke-linecap="round"/>')
+        out.append(f'<path d="M {x - 1} 729 L {x} 754" stroke="#6b4a2f" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>')
+    out.append(f'<path d="M 500 712 L 500 704" stroke="#4a3020" stroke-width="4" stroke-linecap="round"/>')
     if season == "winter":
         out += [
-            R(x, y - 4, w, 5, "#ffffff", 'opacity=".95"'),
-            R(x + 10, y + 4, 6, 5, "#ffffff", 'opacity=".9"'),
-            R(x + w - 16, y + 4, 6, 5, "#ffffff", 'opacity=".9"'),
+            f'<path d="M 424 711 L 596 711 L 597 716 L 423 716 Z" fill="#ffffff" opacity=".95"/>',
+            f'<path d="M 419 726 L 601 726 L 601 731 L 419 731 Z" fill="#e8f5ff" opacity=".7"/>',
+            f'<ellipse cx="430" cy="726" rx="7" ry="4" fill="#ffffff" opacity=".85"/>',
+            f'<ellipse cx="586" cy="726" rx="7" ry="4" fill="#ffffff" opacity=".85"/>',
         ]
     return "".join(out)
-
 
 def butterfly(x, y, color, accent="#fff6d8"):
     wing = lighten(color, 0.18)
