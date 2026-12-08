@@ -610,13 +610,40 @@ def pine(x, y, scale, color, snow=None, seed=0):
     return "".join(out)
 
 
+def mountain_profile(base, peaks, seed, step=18):
+    """A soft skyline made of broad Gaussian peaks."""
+    points = []
+    for x in range(-40, W + 61, step):
+        y = base
+        for px, height, width in peaks:
+            y -= height * math.exp(-((x - px) / width) ** 2)
+        y += 3.0 * math.sin(x / 71 + seed) + 1.6 * math.sin(x / 27 + seed * 1.7)
+        y += (hash01(int(x), int(seed * 100), 438) - 0.5) * 2.2
+        points.append((x, y))
+    return points
+
+
 def draw_ridges(season, pal):
     back = ridge_points(420, 52, 2.2, 3)
     far = ridge_points(455, 46, 0.9, 7)
     mid = ridge_points(505, 38, 1.5, 11)
     near = ridge_points(548, 28, 0.4, 17)
     back_color = mix_hex(pal["hill_far"], pal["sky"][-1], 0.56)
+    # Two ranges of high country sit behind the old ridge line. Their peaks
+    # are broad and asymmetric, the way a hazy skyline reads at distance.
+    high_far = mountain_profile(452, [
+        (120, 72, 150), (360, 102, 128), (590, 58, 108),
+        (820, 92, 150), (1090, 66, 120), (1310, 88, 156),
+    ], 4.1)
+    high_near = mountain_profile(470, [
+        (220, 82, 108), (510, 120, 94), (720, 54, 115),
+        (940, 98, 112), (1190, 72, 95), (1390, 96, 128),
+    ], 8.7)
+    far_peak_color = mix_hex(pal["hill_far"], pal["sky"][-1], 0.72)
+    near_peak_color = mix_hex(pal["hill_far"], pal["sky"][-1], 0.5)
     layers = [
+        ("high-far", high_far, far_peak_color, 660, mix_hex(pal["hill_far_rim"], pal["sky"][-1], 0.45), 0.2),
+        ("high-near", high_near, near_peak_color, 660, mix_hex(pal["hill_far_rim"], pal["sky"][-1], 0.28), 0.3),
         ("back", back, back_color, 660, pal["hill_far_rim"], 0.24),
         ("far", far, pal["hill_far"], 680, pal["hill_far_rim"], 0.48),
         ("mid", mid, pal["hill_mid"], 700, pal["hill_mid_rim"], 0.55),
