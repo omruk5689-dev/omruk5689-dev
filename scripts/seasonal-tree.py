@@ -15,30 +15,30 @@ SEASONS = ["summer", "winter", "monsoon", "autumn", "spring"]
 
 PALETTES = {
     "summer": {
-        "sky": ["#24547f", "#3f7aa4", "#6ea6c2", "#a9ced8", "#eef2e8"],
+        "sky": ["#22557f", "#3d7fa9", "#6fb0c9", "#b4d9da", "#f6f2df"],
         "sun": ["#fffbe6", "#ffe89a", "#ffc45c"],
         "sun_glow": "#ffd27a",
         "cloud": ["#ffffff", "#edf6f8", "#cfe3e7"],
-        "hill_far": "#7c9a7f",
-        "hill_far_rim": "#c2d2b1",
-        "hill_mid": "#5f8560",
-        "hill_mid_rim": "#8faa7e",
-        "hill_near": "#3f6547",
-        "hill_near_rim": "#6f9061",
-        "pine": "#2b4d38",
-        "grass": "#699755",
-        "grass_dark": "#456b3b",
-        "grass_light": "#a6c07c",
+        "hill_far": "#7f9f79",
+        "hill_far_rim": "#d5ddb7",
+        "hill_mid": "#5b8b58",
+        "hill_mid_rim": "#9ab681",
+        "hill_near": "#36633f",
+        "hill_near_rim": "#75965b",
+        "pine": "#24472f",
+        "grass": "#6f9f51",
+        "grass_dark": "#3f6934",
+        "grass_light": "#b8cc7c",
         "soil": "#6a4a2e",
         "soil_dark": "#3f2b1c",
-        "water": "#4c8da0",
-        "water_deep": "#30687d",
-        "water_light": "#c5e4e2",
-        "shore": "#c9b184",
-        "canopy": ["#24452a", "#35603a", "#4d7d45", "#6e9d55", "#98bc76"],
-        "trunk": "#6b4a32",
-        "trunk_light": "#906a4b",
-        "trunk_dark": "#422d1e",
+        "water": "#3f8fa3",
+        "water_deep": "#286a80",
+        "water_light": "#d6f1e9",
+        "shore": "#d6bb86",
+        "canopy": ["#1e4026", "#2d5b32", "#447b3d", "#6ba24d", "#a5ca77"],
+        "trunk": "#69452c",
+        "trunk_light": "#a0764d",
+        "trunk_dark": "#3b271a",
         "bird": "#2b4a5a",
         "reed": "#3d6e42",
         "lily": "#4a8050",
@@ -120,27 +120,27 @@ PALETTES = {
         "flower": ["#d7e6ea", "#a7bdc7", "#ffffff"],
     },
     "autumn": {
-        "sky": ["#3b3454", "#594a70", "#8b6b83", "#c49277", "#f7d89a"],
+        "sky": ["#3a3153", "#59476e", "#8d6780", "#c98f6c", "#f9d28a"],
         "sun": ["#fff1cc", "#ffcf6e", "#ff9b45"],
         "sun_glow": "#ff9b45",
         "cloud": ["#f3d2a0", "#d6a66c", "#9f7548"],
-        "hill_far": "#6f5c65",
-        "hill_far_rim": "#a78d83",
-        "hill_mid": "#503f4a",
-        "hill_mid_rim": "#7e6165",
-        "hill_near": "#382c34",
-        "hill_near_rim": "#60474a",
-        "pine": "#3d2b2b",
-        "grass": "#9c7b46",
-        "grass_dark": "#6b522e",
-        "grass_light": "#c7a15c",
+        "hill_far": "#745c5e",
+        "hill_far_rim": "#c0a087",
+        "hill_mid": "#533f48",
+        "hill_mid_rim": "#8f6b62",
+        "hill_near": "#392a30",
+        "hill_near_rim": "#6a4a43",
+        "pine": "#382525",
+        "grass": "#a47d42",
+        "grass_dark": "#6f5128",
+        "grass_light": "#d4aa5e",
         "soil": "#523a25",
         "soil_dark": "#362415",
-        "water": "#5d7c91",
-        "water_deep": "#405f77",
-        "water_light": "#d7e1df",
-        "shore": "#be9f68",
-        "canopy": ["#6b2a18", "#9e3f1f", "#cc6826", "#e68d35", "#f2b75e"],
+        "water": "#5b7f92",
+        "water_deep": "#3a5f75",
+        "water_light": "#e3e7dc",
+        "shore": "#c9a86c",
+        "canopy": ["#6b2416", "#a23c1b", "#d06b25", "#eb9537", "#ffc668"],
         "trunk": "#553824",
         "trunk_light": "#765033",
         "trunk_dark": "#362216",
@@ -155,26 +155,26 @@ PALETTES = {
         "flower": ["#e8a63a", "#c9752e", "#f5e7c2"],
     },
     "spring": {
-        "sky": ["#5d8fb1", "#7fafc8", "#a6cfdc", "#d5e9e9", "#fbf5ee"],
+        "sky": ["#4f88ad", "#77b0c8", "#a4d2da", "#d8ebe9", "#fff6e9"],
         "sun": ["#fffbe6", "#fff0a8", "#ffd166"],
         "sun_glow": "#f7d7df",
         "cloud": ["#ffffff", "#fbe8f0", "#f3cadb"],
-        "hill_far": "#7fa889",
-        "hill_far_rim": "#c0d9bd",
-        "hill_mid": "#619575",
-        "hill_mid_rim": "#92b99a",
-        "hill_near": "#4a7f63",
-        "hill_near_rim": "#75a582",
-        "pine": "#3f6f57",
-        "grass": "#6fa66b",
-        "grass_dark": "#4b7f52",
-        "grass_light": "#a8c98a",
+        "hill_far": "#80a87c",
+        "hill_far_rim": "#d6e2bd",
+        "hill_mid": "#5d9568",
+        "hill_mid_rim": "#9ec09a",
+        "hill_near": "#3f7a57",
+        "hill_near_rim": "#78aa75",
+        "pine": "#35684e",
+        "grass": "#6ba55f",
+        "grass_dark": "#457a43",
+        "grass_light": "#b4d18b",
         "soil": "#54432d",
         "soil_dark": "#382c1e",
-        "water": "#6aaeb8",
-        "water_deep": "#4b8998",
-        "water_light": "#d4f0f2",
-        "shore": "#cbbd98",
+        "water": "#5fa9b3",
+        "water_deep": "#3d8493",
+        "water_light": "#dcf5f3",
+        "shore": "#d6c79d",
         "canopy": ["#703453", "#a34c70", "#c96f92", "#e59bb4", "#f7cbd9"],
         "trunk": "#6b4a2f",
         "trunk_light": "#8a6440",
@@ -787,6 +787,17 @@ def draw_ridges(season, pal):
             y = ridge_y(mid, x) - 12
             for dx, dy in [(-6, 0), (1, -5), (7, 1), (0, 6), (-9, 4)]:
                 out.append(f'<circle cx="{x + dx:.1f}" cy="{y + dy:.1f}" r="{2.5 + (i % 3)}" fill="{pal["canopy"][3]}" opacity=".62"/>')
+    # Long, loose veils of mist catch between the high peaks. They are drawn
+    # last so the ranges recede through them instead of sitting flat.
+    mist = mix_hex(pal["sky"][-1], "#ffffff", 0.45)
+    for i, (x, y, w, thickness, tilt, op) in enumerate([
+        (120, 356, 560, 7.0, -4, 0.18),
+        (620, 398, 740, 6.0, 3, 0.15),
+        (210, 438, 520, 5.0, -2, 0.13),
+        (760, 468, 640, 4.6, 4, 0.11),
+    ]):
+        out.append(_cloud_ribbon(x, y, w, thickness, tilt, 1.2 + i, 970 + i, mist, op))
+    out.append(soft_wash(season, "peak-glow", 320, 470, mix_hex(pal["sun_glow"], pal["sky"][-1], 0.4), 0.06))
     return "".join(out)
 
 
@@ -2227,6 +2238,124 @@ def goose(x, y, scale, color):
     return "".join(out)
 
 
+def japanese_house(season, pal):
+    """A small plaster-and-timber farmhouse with a deep tiled roof."""
+    plaster = mix_hex("#efe3c4", pal["grass_light"], 0.16)
+    if season == "winter":
+        plaster = mix_hex(plaster, "#e2edf3", 0.42)
+    elif season == "monsoon":
+        plaster = mix_hex(plaster, pal["sky"][2], 0.16)
+    timber = mix_hex(pal["trunk_dark"], "#3a2a20", 0.32)
+    timber_light = lighten(timber, 0.24)
+    stone = mix_hex(pal["rock"], "#8d8a7c", 0.4)
+    stone_dark = darken(stone, 0.25)
+    roof = mix_hex(pal["hill_near"], "#2e3534", 0.62)
+    roof_light = lighten(roof, 0.26)
+    roof_dark = darken(roof, 0.24)
+    paper = mix_hex("#f7e8c4", plaster, 0.24)
+    glow = "#ffd17a"
+    indigo = mix_hex("#2d4d68", pal["water"], 0.2)
+    timber_warm = mix_hex("#8a5b35", pal["trunk"], 0.28)
+    out = ['<g class="japanese-house" transform="translate(1240 706) scale(1.02)">']
+    # Soft ground shadow and the stone footing.
+    out.append(f'<ellipse cx="0" cy="7" rx="88" ry="11" fill="{darken(pal["grass_dark"], 0.3)}" opacity=".28"/>')
+    out.append(f'<path d="M -78 -3 Q -68 -9 -54 -6 L 56 -6 Q 70 -9 80 -2 L 78 6 Q 32 11 -10 10 Q -54 10 -78 6 Z" fill="{stone_dark}"/>')
+    out.append(f'<path d="M -74 -2 Q -62 -6 -50 -4 L 54 -4 Q 66 -6 76 -1 L 74 4 Q 24 8 -18 7 Q -56 7 -74 4 Z" fill="{stone}"/>')
+    # Veranda planks and the posts that carry the eave.
+    out.append(f'<path d="M -74 -10 Q -4 -15 74 -10 L 74 -2 Q 0 3 -74 -2 Z" fill="{timber_warm}"/>')
+    out.append(f'<path d="M -70 -9 Q 0 -13 70 -9 L 70 -6 Q 0 -2 -70 -6 Z" fill="{lighten(timber_warm, 0.18)}" opacity=".7"/>')
+    for px in (-66, -34, 34, 66):
+        out.append(f'<path d="M {px} -10 L {px} -47" stroke="{timber}" stroke-width="4.2" stroke-linecap="round"/>')
+        out.append(f'<path d="M {px - 1.2} -10 L {px - 1.2} -46" stroke="{timber_light}" stroke-width="1.2" stroke-linecap="round" opacity=".55"/>')
+    # Plaster body, with a dark interior behind the open doorway.
+    out.append(f'<path d="M -62 -10 L -62 -73 Q 0 -79 62 -73 L 62 -10 Z" fill="{plaster}"/>')
+    out.append(f'<path d="M -62 -10 L -62 -73 Q 0 -79 62 -73 L 62 -10 Z" fill="none" stroke="{timber}" stroke-width="4"/>')
+    out.append(f'<path d="M -14 -14 L -14 -64 L 14 -64 L 14 -14 Z" fill="#33241b"/>')
+    out.append(f'<ellipse cx="0" cy="-38" rx="11" ry="18" fill="{glow}" opacity=".2"/>')
+    out.append(f'<path d="M -58 -64 L 58 -64" stroke="{timber}" stroke-width="4" stroke-linecap="round"/>')
+    out.append(f'<path d="M -58 -38 L 58 -38" stroke="{timber}" stroke-width="3" stroke-linecap="round" opacity=".9"/>')
+    # Shoji panels: paper, fine mullions, and a soft interior light.
+    for i, x0 in enumerate((-56, -34, 16, 38)):
+        x1 = x0 + 18
+        y0, y1 = -61, -16
+        out.append(f'<path d="M {x0} {y0} L {x1} {y0} L {x1} {y1} L {x0} {y1} Z" fill="{paper}" opacity=".94"/>')
+        out.append(f'<path d="M {x0} {y0} L {x1} {y0} L {x1} {y1} L {x0} {y1} Z" fill="none" stroke="{timber}" stroke-width="2.1"/>')
+        out.append(f'<path d="M {x0 + 9} {y0} L {x0 + 9} {y1} M {x0} {y0 + 15} L {x1} {y0 + 15} M {x0} {y0 + 30} L {x1} {y0 + 30}" stroke="{timber}" stroke-width="1" opacity=".7"/>')
+        out.append(f'<path d="M {x0 + 2} {y0 + 2} L {x1 - 2} {y0 + 2} L {x1 - 2} {y0 + 13} L {x0 + 2} {y0 + 13} Z" fill="{glow}" opacity=".24"/>')
+    # Noren curtain over the doorway, with a simple family crest.
+    out.append(f'<path d="M -21 -65 Q 0 -68 21 -65 L 21 -37 Q 12 -34 7 -37 L 6 -57 L 1 -37 Q -2 -34 -6 -37 L -7 -57 L -12 -37 Q -17 -34 -21 -37 Z" fill="{indigo}" opacity=".96"/>')
+    out.append(f'<circle cx="0" cy="-51" r="5.4" fill="{mix_hex(paper, "#ffffff", 0.4)}" opacity=".9"/>')
+    out.append(f'<circle cx="0" cy="-51" r="3.1" fill="none" stroke="{indigo}" stroke-width="1.1" opacity=".8"/>')
+    # Gable wall and round attic window.
+    out.append(f'<path d="M -54 -72 L 0 -112 L 54 -72 Z" fill="{plaster}"/>')
+    out.append(f'<path d="M -54 -72 L 0 -112 L 54 -72" fill="none" stroke="{timber}" stroke-width="4" stroke-linejoin="round"/>')
+    out.append(f'<path d="M -20 -79 L 0 -101 L 20 -79" fill="none" stroke="{timber}" stroke-width="2.4" opacity=".8"/>')
+    out.append(f'<circle cx="0" cy="-88" r="8" fill="{glow}" opacity=".42"/>')
+    out.append(f'<circle cx="0" cy="-88" r="8" fill="none" stroke="{timber}" stroke-width="2.4"/>')
+    out.append(f'<path d="M -8 -88 H 8 M 0 -96 V -80" stroke="{timber}" stroke-width="1.4"/>')
+    # Deep, swooping roof. The gradient keeps the tiles from going flat.
+    out.append(f'<defs><linearGradient id="house-roof-{season}" gradientUnits="userSpaceOnUse" x1="0" y1="-128" x2="0" y2="-62">'
+               f'<stop offset="0" stop-color="{roof_light}"/>'
+               f'<stop offset=".52" stop-color="{roof}"/>'
+               f'<stop offset="1" stop-color="{roof_dark}"/></linearGradient></defs>')
+    out.append(f'<path d="M -106 -66 C -94 -80 -76 -78 -56 -83 L -22 -111 L -10 -124 Q 0 -128 10 -124 L 22 -111 L 56 -83 C 76 -78 94 -80 106 -66 C 90 -56 72 -59 54 -66 L 0 -97 L -54 -66 C -72 -59 -90 -56 -106 -66 Z" fill="{roof_dark}" transform="translate(0 4)"/>')
+    out.append(f'<path d="M -106 -66 C -94 -80 -76 -78 -56 -83 L -22 -111 L -10 -124 Q 0 -128 10 -124 L 22 -111 L 56 -83 C 76 -78 94 -80 106 -66 C 90 -56 72 -59 54 -66 L 0 -97 L -54 -66 C -72 -59 -90 -56 -106 -66 Z" fill="url(#house-roof-{season})"/>')
+    # The sunward slope catches a thin, warm edge.
+    out.append(f'<path d="M 10 -124 L 22 -111 L 56 -83 C 76 -78 94 -80 106 -66" fill="none" stroke="{mix_hex(roof_light, pal["sun_glow"], 0.28)}" stroke-width="2.2" stroke-linecap="round" opacity=".44"/>')
+    # Tile courses run down the slope; a few cross courses catch the light.
+    for i in range(-4, 5):
+        t = i / 4
+        tx = t * 23
+        bx = t * 96
+        ty = -121 + abs(t) * 5
+        by = -67 - abs(t) * 2
+        cx = t * 48
+        out.append(f'<path d="M {tx:.1f} {ty:.1f} Q {cx:.1f} {(ty + by) / 2:.1f} {bx:.1f} {by:.1f}" fill="none" stroke="{roof_light}" stroke-width="1.1" opacity=".22"/>')
+    for j in range(3):
+        y0 = -74 - j * 10
+        out.append(f'<path d="M {-82 + j * 12} {y0 - 2} Q 0 {y0 + 8 - j * 4} {82 - j * 12} {y0 - 2}" fill="none" stroke="{roof_dark}" stroke-width="1.1" opacity=".3"/>')
+    # A short ridge beam caps the roof; small scrolls finish each end.
+    out.append(f'<path d="M -16 -123 Q 0 -128 16 -123" fill="none" stroke="{roof_dark}" stroke-width="6" stroke-linecap="round"/>')
+    out.append(f'<path d="M -13 -125 Q 0 -129 13 -125" fill="none" stroke="{roof_light}" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>')
+    for sx in (-17, 17):
+        sgn = -1 if sx > 0 else 1
+        out.append(f'<path d="M {sx} -123 Q {sx + sgn * 5} -128 {sx + sgn * 9} -123" fill="none" stroke="{roof_dark}" stroke-width="2.6" stroke-linecap="round"/>')
+    # Pale eave board and the warm paper lantern hanging from it.
+    out.append(f'<path d="M -104 -65 Q 0 -57 104 -65" fill="none" stroke="{timber_warm}" stroke-width="4" stroke-linecap="round"/>')
+    out.append(f'<path d="M -100 -63 Q 0 -55 100 -63" fill="none" stroke="{lighten(timber_warm, 0.2)}" stroke-width="1.2" stroke-linecap="round" opacity=".6"/>')
+    out.append(f'<path d="M 57 -61 L 57 -48" stroke="{timber}" stroke-width="1.2"/>')
+    out.append(f'<ellipse cx="57" cy="-41" rx="4.6" ry="7.6" fill="{glow}" opacity=".28"/>')
+    out.append(f'<path d="M 52 -46 Q 57 -49 62 -46 L 61 -34 Q 57 -31 53 -34 Z" fill="#f6dfae"/>')
+    out.append(f'<path d="M 53 -43 L 61 -43 M 53 -40 L 61 -40 M 53 -37 L 61 -37" stroke="#c98f4d" stroke-width=".7" opacity=".7"/>')
+    out.append(f'<path d="M 57 -49 L 57 -46 M 57 -34 L 57 -31" stroke="{timber}" stroke-width="1.2"/>')
+    # Stone lantern beside the veranda.
+    out.append(f'<path d="M 88 -1 Q 82 -4 84 -10 L 94 -10 Q 98 -4 92 -1 Z" fill="{stone_dark}"/>')
+    out.append(f'<path d="M 86 -10 L 88 -31 L 92 -31 L 94 -10 Z" fill="{stone}"/>')
+    out.append(f'<path d="M 84 -31 L 96 -31 L 94 -38 L 86 -38 Z" fill="{stone_dark}"/>')
+    out.append(f'<path d="M 85 -38 L 95 -38 L 95 -46 L 85 -46 Z" fill="{stone}"/>')
+    out.append(f'<path d="M 87 -42 L 93 -42 L 93 -45 L 87 -45 Z" fill="{glow}" opacity=".55"/>')
+    out.append(f'<path d="M 80 -46 Q 90 -50 100 -46 L 97 -51 L 83 -51 Z" fill="{stone_dark}"/>')
+    out.append(f'<circle cx="90" cy="-54" r="2.6" fill="{stone}"/>')
+    out.append(f'<path d="M 90 -56 Q 89 -60 91 -62" fill="none" stroke="{stone_dark}" stroke-width="1.4" stroke-linecap="round"/>')
+    # A clipped garden pine softens the left corner.
+    out.append(f'<path d="M -90 0 Q -96 -20 -88 -36 Q -82 -48 -73 -54" fill="none" stroke="{pal["trunk_dark"]}" stroke-width="5" stroke-linecap="round"/>')
+    for i, (cx, cy, rx, ry) in enumerate([(-80, -52, 18, 7), (-94, -42, 20, 8), (-73, -34, 16, 6), (-86, -24, 15, 6)]):
+        out.append(f'<path d="{organic_blob(cx, cy, rx, ry, 2600 + i, 13, 0.14, 4)}" fill="{mix_hex(pal["pine"], pal["canopy"][2], 0.25)}" opacity=".95"/>')
+        out.append(f'<ellipse cx="{cx - 3:.1f}" cy="{cy - 3:.1f}" rx="{rx * 0.45:.1f}" ry="{ry * 0.32:.1f}" fill="{lighten(pal["canopy"][3], 0.12)}" opacity=".35"/>')
+    if season == "winter":
+        out.append(f'<path d="M -104 -67 C -92 -80 -74 -78 -56 -83 L -22 -111 L -10 -124 Q 0 -128 10 -124 L 22 -111 L 56 -83 C 74 -78 92 -80 104 -67 C 84 -65 68 -67 54 -72 L 0 -101 L -54 -72 C -68 -67 -86 -64 -104 -67 Z" fill="#ffffff" opacity=".9"/>')
+        out.append(f'<path d="M -85 -46 Q -80 -49 -75 -46" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>')
+        out.append(f'<path d="M 84 -47 Q 90 -50 96 -47" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>')
+        out.append(f'<ellipse cx="90" cy="-52" rx="6" ry="2.2" fill="#ffffff" opacity=".9"/>')
+    out.append('</g>')
+    return "".join(out)
+
+
+def draw_hamlet(season, pal):
+    out = [japanese_house(season, pal)]
+    return "".join(out)
+
+
 def draw_seasonal_life(season, pal):
     out = []
     if season == "spring":
@@ -2523,6 +2652,7 @@ def build_season_layer(season, pal, with_tree=True, with_details=True, group=Tru
         parts.extend([back, canopy(season, pal), over, draw_dock(season, pal)])
     if with_details:
         parts.append(draw_details(season, pal))
+    parts.append(draw_hamlet(season, pal))
     parts.append(draw_foreground(season, pal))
     body = "".join(parts)
     if not group:
