@@ -3053,6 +3053,56 @@ def cattail(x, y, height, color, head):
     return "".join(out)
 
 
+def pampas_clump(x, base_y, scale, pal, season, seed):
+    """A susuki clump: arching blades and soft, backlit seed plumes."""
+    out = []
+    dry = season in ("autumn", "winter")
+    blade_color = mix_hex(pal["grass_dark"], pal["grass"], 0.4 if dry else 0.2)
+    if season == "winter":
+        blade_color = mix_hex(pal["grass_dark"], "#cfdce4", 0.36)
+    edge_color = mix_hex(pal["grass_light"], pal["sun_glow"], 0.22)
+    for i in range(16):
+        bx = x + (hash01(i, 1, seed) - 0.5) * 54 * scale
+        h = (52 + hash01(i, 2, seed + 1) * 72) * scale
+        lean = (bx - x) * 0.9 + (hash01(i, 3, seed + 2) - 0.5) * 26 * scale
+        w = (2.2 + hash01(i, 4, seed + 3) * 2.6) * scale
+        color = edge_color if i % 4 == 0 else blade_color
+        out.append(blade(bx, base_y, h, w, color, lean=lean, opacity=0.7 + hash01(i, 5, seed + 4) * 0.22))
+    if season == "spring":
+        return "".join(out)
+    plume_color = {
+        "summer": mix_hex("#e9e4c4", pal["grass_light"], 0.2),
+        "autumn": mix_hex("#f0d9a6", pal["sun_glow"], 0.24),
+        "winter": mix_hex("#d8c9b4", pal["sky"][2], 0.18),
+        "monsoon": mix_hex("#cfc7a8", pal["grass_light"], 0.16),
+    }[season]
+    plume_shade = mix_hex(plume_color, pal["soil"], 0.34)
+    plume_light = mix_hex(plume_color, "#ffffff", 0.38)
+    for i in range(5):
+        sx = x + (hash01(i, 6, seed + 10) - 0.5) * 34 * scale
+        h = (94 + hash01(i, 7, seed + 11) * 74) * scale
+        lean = (hash01(i, 8, seed + 12) - 0.5) * 34 * scale
+        top_x = sx + lean
+        top_y = base_y - h
+        d = f"M {sx:.1f} {base_y:.1f} Q {sx + lean * 0.25:.1f} {base_y - h * 0.55:.1f} {top_x:.1f} {top_y:.1f}"
+        out.append(f'<path d="{d}" fill="none" stroke="{mix_hex(plume_shade, blade_color, 0.4)}" stroke-width="{1.1 * scale:.1f}" stroke-linecap="round" opacity=".85"/>')
+        for k in range(13):
+            t = k / 12
+            py = top_y + t * 27 * scale
+            spread = (9 - abs(t - 0.42) * 14) * scale
+            side = 1 if k % 2 else -1
+            tipx = top_x + side * max(2, spread) * (0.6 + hash01(i * 13 + k, 9, seed + 13) * 0.5)
+            tipy = py + (hash01(i * 13 + k, 10, seed + 14) - 0.5) * 5 * scale
+            out.append(f'<path d="M {top_x:.1f} {py:.1f} Q {top_x + side * spread * 0.4:.1f} {py - 2 * scale:.1f} {tipx:.1f} {tipy:.1f}" fill="none" stroke="{plume_color if k % 3 else plume_light}" stroke-width="{0.8 * scale:.1f}" stroke-linecap="round" opacity=".8"/>')
+        out.append(f'<ellipse cx="{top_x:.1f}" cy="{top_y + 10 * scale:.1f}" rx="{5.5 * scale:.1f}" ry="{13 * scale:.1f}" fill="{plume_light}" opacity=".18"/>')
+    if season in ("autumn", "winter"):
+        for i in range(6):
+            fx = x + (hash01(i, 15, seed + 20) - 0.5) * 130 * scale
+            fy = base_y - (80 + hash01(i, 16, seed + 21) * 80) * scale
+            out.append(f'<path d="M {fx:.1f} {fy:.1f} q 2 -2 4 0 M {fx + 2:.1f} {fy + 1:.1f} l 1 3" fill="none" stroke="{plume_color}" stroke-width=".7" stroke-linecap="round" opacity=".55"/>')
+    return "".join(out)
+
+
 def draw_foreground(season, pal):
     out = []
     dry = season == "winter"
@@ -3120,6 +3170,11 @@ def draw_foreground(season, pal):
             out.append(f'<ellipse cx="{x:.1f}" cy="{y - h - 6:.1f}" rx="4.6" ry="2" fill="#ffffff" opacity=".8"/>')
     # A darker lip along the bottom edge.
     out.append(f'<path d="M 0 792 Q {W / 2} 786 {W} 792 L {W} {H} L 0 {H} Z" fill="{darken(pal["grass_dark"], 0.38)}" opacity=".8"/>')
+    # Tall susuki frame the near corners, their plumes catching the sky.
+    out.append(pampas_clump(34, 814, 1.05, pal, season, 5200))
+    out.append(pampas_clump(1412, 818, 1.1, pal, season, 5210))
+    out.append(pampas_clump(1054, 820, 0.72, pal, season, 5220))
+    out.append(pampas_clump(196, 820, 0.66, pal, season, 5230))
     return "".join(out)
 
 
