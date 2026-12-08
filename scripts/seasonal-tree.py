@@ -2351,6 +2351,76 @@ def japanese_house(season, pal):
     return "".join(out)
 
 
+RAIL_Y = 522
+RAIL_X0 = 822
+RAIL_X1 = 1448
+
+
+def draw_railway(season, pal):
+    """A single-track country line on a shelf above the hamlet."""
+    y = RAIL_Y
+    x0, x1 = RAIL_X0, RAIL_X1
+    ballast = mix_hex(pal["rock"], pal["shore"], 0.38)
+    ballast_light = lighten(ballast, 0.2)
+    ballast_dark = darken(ballast, 0.2)
+    rail = mix_hex("#3b3b38", pal["trunk_dark"], 0.18)
+    rail_light = mix_hex("#d6c9ac", pal["sun_glow"], 0.18)
+    out = []
+    # The grassy shelf and its shadowed toe.
+    shelf = (
+        f"M {x0} {y - 6} Q 1100 {y - 9} {x1} {y - 5} "
+        f"L {x1} {y + 22} Q 1100 {y + 27} {x0} {y + 21} Z"
+    )
+    out.append(f'<path d="{shelf}" fill="{darken(pal["grass_dark"], 0.1)}" opacity=".8"/>')
+    out.append(f'<path d="M {x0} {y + 17} Q 1100 {y + 23} {x1} {y + 19}" fill="none" stroke="{darken(pal["grass_dark"], 0.25)}" stroke-width="5" opacity=".45"/>')
+    # Ballast, a little wider than the sleepers.
+    out.append(f'<path d="M {x0} {y - 2} Q 1100 {y - 5} {x1} {y - 1} L {x1} {y + 15} Q 1100 {y + 20} {x0} {y + 14} Z" fill="{ballast_dark}" opacity=".9"/>')
+    out.append(f'<path d="M {x0 + 2} {y + 1} Q 1100 {y - 2} {x1 - 2} {y + 1} L {x1 - 2} {y + 12} Q 1100 {y + 17} {x0 + 2} {y + 12} Z" fill="{ballast}"/>')
+    # Sleepers, slightly irregular, half-buried in the ballast.
+    sx = x0 + 4
+    i = 0
+    while sx < x1 - 6:
+        lean = (hash01(i, 1, 3100) - 0.5) * 1.4
+        shade = darken(ballast, 0.34) if i % 3 else darken(ballast, 0.22)
+        out.append(f'<path d="M {sx:.1f} {y + 1.5:.1f} L {sx + lean:.1f} {y + 12.5:.1f}" stroke="{shade}" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>')
+        if i % 4 == 0:
+            out.append(f'<path d="M {sx + 0.7:.1f} {y + 2:.1f} L {sx + lean + 0.7:.1f} {y + 12:.1f}" stroke="{ballast_light}" stroke-width="0.7" stroke-linecap="round" opacity=".35"/>')
+        sx += 7.4
+        i += 1
+    # Two rails with a fine highlight along the crown.
+    for offset in (-2.7, 2.7):
+        d = f"M {x0} {y + 3 + offset:.1f} Q 1100 {y + offset:.1f} {x1} {y + 3 + offset:.1f}"
+        out.append(f'<path d="{d}" fill="none" stroke="{rail}" stroke-width="1.9" stroke-linecap="round"/>')
+        out.append(f'<path d="{d}" fill="none" stroke="{rail_light}" stroke-width="0.55" stroke-linecap="round" opacity=".48"/>')
+    # Catenary poles and a pair of soft wires.
+    pole_x = [866, 1004, 1142, 1280, 1418]
+    for i, px in enumerate(pole_x):
+        out.append(f'<path d="M {px} {y + 8} L {px} {y - 27}" stroke="#4a4034" stroke-width="2.2" stroke-linecap="round"/>')
+        out.append(f'<path d="M {px - 0.7} {y + 8} L {px - 0.7} {y - 27}" stroke="#8a7253" stroke-width="0.7" stroke-linecap="round" opacity=".5"/>')
+        out.append(f'<path d="M {px - 7} {y - 25} L {px + 7} {y - 25}" stroke="#4a4034" stroke-width="1.8" stroke-linecap="round"/>')
+        out.append(f'<circle cx="{px - 6}" cy="{y - 24}" r="1.1" fill="#d8ccb2" opacity=".8"/>')
+        out.append(f'<circle cx="{px + 6}" cy="{y - 24}" r="1.1" fill="#d8ccb2" opacity=".8"/>')
+        if season == "winter":
+            out.append(f'<path d="M {px - 6} {y - 27} Q {px} {y - 30} {px + 6} {y - 27}" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".9"/>')
+    out.append(f'<path d="M {x0} {y - 24} Q 1100 {y - 30} {x1} {y - 24}" fill="none" stroke="#3f3a32" stroke-width="0.9" opacity=".55"/>')
+    out.append(f'<path d="M {x0} {y - 20} Q 1100 {y - 26} {x1} {y - 20}" fill="none" stroke="#3f3a32" stroke-width="0.7" opacity=".4"/>')
+    # Seasonal dressing along the line.
+    if season == "winter":
+        out.append(f'<path d="M {x0} {y - 2} Q 1100 {y - 5} {x1} {y - 1} L {x1} {y + 7} Q 1100 {y + 11} {x0} {y + 6} Z" fill="#ffffff" opacity=".72"/>')
+        for i in range(16):
+            lx = x0 + 10 + hash01(i, 2, 3101) * (x1 - x0 - 20)
+            out.append(f'<ellipse cx="{lx:.1f}" cy="{y + 18 + hash01(i, 3, 3102) * 5:.1f}" rx="{5 + hash01(i, 4, 3103) * 8:.1f}" ry="1.5" fill="#ffffff" opacity=".55"/>')
+    elif season in ("autumn", "spring"):
+        color = pal["canopy"][3] if season == "autumn" else pal["canopy"][4]
+        for i in range(20):
+            lx = x0 + 8 + hash01(i, 5, 3104) * (x1 - x0 - 16)
+            ly = y + 15 + hash01(i, 6, 3105) * 8
+            out.append(f'<ellipse cx="{lx:.1f}" cy="{ly:.1f}" rx="{2 + hash01(i, 7, 3106) * 2.4:.1f}" ry="1" fill="{color}" opacity=".6" transform="rotate({-25 + i * 13} {lx:.1f} {ly:.1f})"/>')
+    elif season == "monsoon":
+        out.append(f'<path d="M {x0} {y + 4} Q 1100 {y + 2} {x1} {y + 4}" fill="none" stroke="{mix_hex(pal["water_light"], "#ffffff", 0.2)}" stroke-width="1.1" opacity=".35"/>')
+    return "".join(out)
+
+
 def storehouse(season, pal):
     """A little white kura tucked behind the farmhouse."""
     plaster = mix_hex("#f0e5ca", pal["grass_light"], 0.12)
@@ -2437,6 +2507,7 @@ def house_garden(season, pal):
 
 def draw_hamlet(season, pal):
     out = [
+        draw_railway(season, pal),
         bamboo_fence(1364, 692, 66, 38, season, pal, seed=3),
         storehouse(season, pal),
         japanese_house(season, pal),
