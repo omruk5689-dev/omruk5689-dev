@@ -704,11 +704,11 @@ def draw_ridges(season, pal):
         (220, 82, 108), (510, 120, 94), (720, 54, 115),
         (940, 98, 112), (1190, 72, 95), (1390, 96, 128),
     ], 8.7)
-    far_peak_color = mix_hex(pal["hill_far"], pal["sky"][-1], 0.64)
-    near_peak_color = mix_hex(pal["hill_far"], pal["sky"][-1], 0.42)
+    far_peak_color = mix_hex(pal["hill_far"], pal["sky"][-1], 0.56)
+    near_peak_color = mix_hex(pal["hill_far"], pal["sky"][-1], 0.33)
     layers = [
-        ("high-far", high_far, far_peak_color, 660, mix_hex(pal["hill_far_rim"], pal["sky"][-1], 0.45), 0.2),
-        ("high-near", high_near, near_peak_color, 660, mix_hex(pal["hill_far_rim"], pal["sky"][-1], 0.28), 0.3),
+        ("high-far", high_far, far_peak_color, 660, mix_hex(pal["hill_far_rim"], pal["sky"][-1], 0.38), 0.26),
+        ("high-near", high_near, near_peak_color, 660, mix_hex(pal["hill_far_rim"], pal["sky"][-1], 0.2), 0.38),
         ("back", back, back_color, 660, pal["hill_far_rim"], 0.24),
         ("far", far, pal["hill_far"], 680, pal["hill_far_rim"], 0.48),
         ("mid", mid, pal["hill_mid"], 700, pal["hill_mid_rim"], 0.55),
@@ -733,39 +733,46 @@ def draw_ridges(season, pal):
         out.append(f'<path d="{rim_path}" fill="none" stroke="{rim}" stroke-width="7" opacity="{rim_opacity * 0.5:.2f}"/>')
         out.append(f'<path d="{rim_path}" fill="none" stroke="{mix_hex(rim, "#ffffff", 0.24)}" stroke-width="2" opacity="{rim_opacity * 0.7:.2f}"/>')
         if name in ("high-far", "high-near"):
-            out.append(ridge_folds(points, darken(color, 0.2), 200 + len(name), 24, (56, 146), (1.8, 5.2), 0.3))
-            forest_color = mix_hex(pal["pine"], color, 0.68)
-            for i in range(34):
+            out.append(ridge_folds(points, darken(color, 0.22), 200 + len(name), 28, (62, 158), (2.0, 5.6), 0.34))
+            forest_color = mix_hex(pal["pine"], color, 0.58)
+            for i in range(46):
                 x = 6 + hash01(i, 41, 961) * (W - 20)
                 y = ridge_y(points, x) - 5
-                out.append(pine(x, y - 9, 0.15 + hash01(i, 42, 962) * 0.09, forest_color, seed=2400 + i))
-            for i in range(22):
+                out.append(pine(x, y - 9, 0.17 + hash01(i, 42, 962) * 0.1, forest_color, seed=2400 + i))
+            for i in range(28):
                 x = 14 + hash01(i, 43, 963) * (W - 28)
                 y = ridge_y(points, x) - 4
-                out.append(broadleaf_tree(x, y - 8, 0.18 + hash01(i, 44, 964) * 0.09, forest_color, 2500 + i))
-            if name == "high-near":
-                # Pale rock catches the light at the crown of the tallest peaks.
+                out.append(broadleaf_tree(x, y - 8, 0.2 + hash01(i, 44, 964) * 0.1, forest_color, 2500 + i))
+            if name in ("high-far", "high-near"):
+                # Snow and pale rock linger in the folds just below the crowns.
                 ordered = sorted(points, key=lambda p: p[1])
                 chosen = []
                 for x, y in ordered:
-                    if all(abs(x - cx) > 120 for cx, _ in chosen):
+                    if all(abs(x - cx) > 118 for cx, _ in chosen):
                         chosen.append((x, y))
-                    if len(chosen) == 4:
+                    if len(chosen) == (3 if name == "high-far" else 4):
                         break
                 for i, (px, py) in enumerate(chosen):
-                    d = (
-                        f"M {px - 20:.1f} {py + 20:.1f} "
-                        f"Q {px - 8:.1f} {py + 2:.1f} {px + 2:.1f} {py + 4:.1f} "
-                        f"Q {px + 10:.1f} {py + 6:.1f} {px + 22:.1f} {py + 19:.1f} "
-                        f"Q {px + 8:.1f} {py + 13:.1f} {px - 3:.1f} {py + 16:.1f} Z"
-                    )
-                    out.append(f'<path d="{d}" fill="{mix_hex(color, "#f4f2e8", 0.62)}" opacity=".55"/>')
-                    out.append(f'<path d="M {px - 7:.1f} {py + 9:.1f} Q {px + 1:.1f} {py + 12:.1f} {px + 9:.1f} {py + 10:.1f}" fill="none" stroke="{darken(color, 0.24)}" stroke-width="1.2" stroke-linecap="round" opacity=".35"/>')
+                    w = 30 + hash01(i, 45, 965) * 22
+                    snow = mix_hex("#f8f5ec", pal["sky"][-1], 0.14 if name == "high-far" else 0.04)
+                    d = (f"M {px - w * 0.52:.1f} {py + 21:.1f} "
+                         f"Q {px - w * 0.3:.1f} {py + 8:.1f} {px - w * 0.06:.1f} {py + 11:.1f} "
+                         f"Q {px + w * 0.2:.1f} {py + 9:.1f} {px + w * 0.5:.1f} {py + 19:.1f} "
+                         f"Q {px + w * 0.28:.1f} {py + 25:.1f} {px + w * 0.05:.1f} {py + 23:.1f} "
+                         f"Q {px - w * 0.2:.1f} {py + 28:.1f} {px - w * 0.52:.1f} {py + 21:.1f} Z")
+                    out.append(f'<path d="{d}" fill="{snow}" opacity="{0.2 if name == "high-far" else 0.38}"/>')
+                    # Snow fingers run down the gullies, and dark rock shows through.
+                    for k in range(3):
+                        fx = px - w * 0.26 + k * w * 0.26
+                        fl = 12 + hash01(i * 3 + k, 46, 966) * 18
+                        out.append(f'<path d="M {fx:.1f} {py + 21:.1f} Q {fx - 2:.1f} {py + 21 + fl * 0.55:.1f} {fx - 0.5:.1f} {py + 21 + fl:.1f}" fill="none" stroke="{snow}" stroke-width="{1.5 + k * 0.5:.1f}" stroke-linecap="round" opacity="{0.14 if name == "high-far" else 0.28}"/>')
+                    out.append(f'<path d="M {px - w * 0.4:.1f} {py + 25:.1f} Q {px:.1f} {py + 32:.1f} {px + w * 0.44:.1f} {py + 24:.1f}" fill="none" stroke="{darken(color, 0.3)}" stroke-width="1.4" stroke-linecap="round" opacity=".16"/>')
+                    out.append(f'<path d="M {px - w * 0.16:.1f} {py + 26:.1f} Q {px - w * 0.1:.1f} {py + 35:.1f} {px - w * 0.14:.1f} {py + 44:.1f}" fill="none" stroke="{darken(color, 0.24)}" stroke-width="1.4" stroke-linecap="round" opacity=".26"/>')
         elif name in ("back", "far", "mid", "near"):
             out.append(ridge_folds(points, darken(color, 0.18), 300 + len(name), 18, (26, 76), (1.0, 2.8), 0.16))
     # Valley haze separates the four planes without touching the foreground.
-    out.append(soft_wash(season, "valley-far", 500, 565, mix_hex(pal["sky"][-1], pal["hill_far"], 0.34), 0.16))
-    out.append(soft_wash(season, "valley-near", 548, 610, mix_hex(pal["sky"][-1], pal["hill_near"], 0.2), 0.12))
+    out.append(soft_wash(season, "valley-far", 500, 565, mix_hex(pal["sky"][-1], pal["hill_far"], 0.34), 0.11))
+    out.append(soft_wash(season, "valley-near", 548, 610, mix_hex(pal["sky"][-1], pal["hill_near"], 0.2), 0.08))
     # Four tree lines, each softer and smaller as they recede into the haze.
     for i in range(38):
         x = 10 + hash01(i, 31, 457) * (W - 60)
