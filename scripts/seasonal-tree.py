@@ -2351,8 +2351,97 @@ def japanese_house(season, pal):
     return "".join(out)
 
 
+def storehouse(season, pal):
+    """A little white kura tucked behind the farmhouse."""
+    plaster = mix_hex("#f0e5ca", pal["grass_light"], 0.12)
+    if season == "winter":
+        plaster = mix_hex(plaster, "#e4eef4", 0.38)
+    timber = mix_hex(pal["trunk_dark"], "#3a2a20", 0.32)
+    roof = mix_hex(pal["hill_near"], "#303737", 0.64)
+    roof_light = lighten(roof, 0.24)
+    roof_dark = darken(roof, 0.24)
+    stone = mix_hex(pal["rock"], "#8d8a7c", 0.42)
+    out = ['<g class="storehouse" transform="translate(1352 686) scale(.64)">']
+    out.append(f'<ellipse cx="0" cy="7" rx="58" ry="8" fill="{darken(pal["grass_dark"], 0.3)}" opacity=".25"/>')
+    out.append(f'<path d="M -54 -2 Q -40 -7 46 -4 L 52 1 Q 50 6 38 6 L -48 5 Q -56 3 -54 -2 Z" fill="{stone}"/>')
+    out.append(f'<path d="M -50 -4 L -50 -68 L 50 -68 L 50 -4 Z" fill="{plaster}"/>')
+    out.append(f'<path d="M -50 -4 L -50 -68 L 50 -68 L 50 -4 Z" fill="none" stroke="{timber}" stroke-width="4"/>')
+    out.append(f'<path d="M -46 -62 L 46 -62" stroke="{timber}" stroke-width="3" stroke-linecap="round"/>')
+    out.append(f'<path d="M -30 -62 L -30 -5 M 30 -62 L 30 -5" stroke="{timber}" stroke-width="2.4" opacity=".9"/>')
+    # Heavy plastered door and a tiny barred window.
+    out.append(f'<path d="M -18 -58 L 18 -58 L 18 -5 L -18 -5 Z" fill="{mix_hex(plaster, "#ffffff", 0.12)}"/>')
+    out.append(f'<path d="M -18 -58 L 18 -58 L 18 -5 L -18 -5 Z" fill="none" stroke="{timber}" stroke-width="2.6"/>')
+    out.append(f'<path d="M 0 -56 L 0 -7 M -16 -30 L 16 -30" stroke="{timber}" stroke-width="1.2" opacity=".55"/>')
+    out.append(f'<path d="M -40 -48 L -28 -48 L -28 -34 L -40 -34 Z" fill="#3a2b20"/>')
+    for bx in (-36, -32):
+        out.append(f'<path d="M {bx} -47 L {bx} -35" stroke="{mix_hex(plaster, "#ffffff", 0.2)}" stroke-width="1.1" opacity=".7"/>')
+    # Tile roof with a snow cap in winter.
+    out.append(f'<path d="M -72 -62 C -58 -72 -44 -71 -32 -78 L -10 -98 Q 0 -104 10 -98 L 32 -78 C 44 -71 58 -72 72 -62 C 58 -55 44 -58 30 -64 L 0 -86 L -30 -64 C -44 -58 -58 -55 -72 -62 Z" fill="{roof_dark}" transform="translate(0 3)"/>')
+    out.append(f'<path d="M -72 -62 C -58 -72 -44 -71 -32 -78 L -10 -98 Q 0 -104 10 -98 L 32 -78 C 44 -71 58 -72 72 -62 C 58 -55 44 -58 30 -64 L 0 -86 L -30 -64 C -44 -58 -58 -55 -72 -62 Z" fill="{roof}"/>')
+    for i in range(-3, 4):
+        t = i / 3
+        out.append(f'<path d="M {t * 12:.1f} {-98 + abs(t) * 6:.1f} Q {t * 32:.1f} {-83:.1f} {t * 62:.1f} {-63:.1f}" fill="none" stroke="{roof_light}" stroke-width="1" opacity=".2"/>')
+    out.append(f'<path d="M -24 -94 Q 0 -99 24 -94" fill="none" stroke="{roof_dark}" stroke-width="6" stroke-linecap="round"/>')
+    out.append(f'<path d="M -68 -60 Q 0 -53 68 -60" fill="none" stroke="{mix_hex(timber, "#a06c3e", 0.2)}" stroke-width="3" stroke-linecap="round"/>')
+    if season == "winter":
+        out.append(f'<path d="M -72 -62 C -58 -72 -44 -71 -32 -78 L -10 -98 Q 0 -104 10 -98 L 32 -78 C 44 -71 58 -72 72 -62 C 56 -59 42 -61 30 -66 L 0 -88 L -30 -66 C -42 -61 -56 -59 -72 -62 Z" fill="#ffffff" opacity=".9"/>')
+    out.append('</g>')
+    return "".join(out)
+
+
+def bamboo_fence(x, y, width, height, season, pal, seed=0):
+    """A low bamboo fence with lashed joints."""
+    bamboo = mix_hex("#a68b54", pal["grass_dark"], 0.25)
+    dark = darken(bamboo, 0.22)
+    light = lighten(bamboo, 0.18)
+    out = []
+    # Two rails behind the uprights.
+    for i, ry in enumerate((y - height * 0.72, y - height * 0.3)):
+        out.append(f'<path d="M {x} {ry:.1f} Q {x + width / 2:.1f} {ry - 2:.1f} {x + width:.1f} {ry:.1f}" fill="none" stroke="{dark}" stroke-width="2.8" stroke-linecap="round"/>')
+        out.append(f'<path d="M {x + 2} {ry - 1:.1f} Q {x + width / 2:.1f} {ry - 3:.1f} {x + width - 2:.1f} {ry - 1:.1f}" fill="none" stroke="{light}" stroke-width="1" stroke-linecap="round" opacity=".55"/>')
+    step = 8.4
+    count = max(2, int(width / step))
+    for i in range(count + 1):
+        px = x + i * width / count
+        lean = (hash01(i, seed, 2800) - 0.5) * 1.6
+        top = y - height + abs(i - count / 2) * 0.7
+        out.append(f'<path d="M {px:.1f} {y:.1f} Q {px + lean:.1f} {y - height * 0.55:.1f} {px + lean:.1f} {top:.1f}" fill="none" stroke="{bamboo}" stroke-width="2.4" stroke-linecap="round"/>')
+        out.append(f'<path d="M {px - 0.6:.1f} {y - 2:.1f} Q {px + lean - 0.6:.1f} {y - height * 0.55:.1f} {px + lean - 0.6:.1f} {top + 2:.1f}" fill="none" stroke="{light}" stroke-width="0.8" stroke-linecap="round" opacity=".45"/>')
+        if i % 3 == 1:
+            out.append(f'<path d="M {px - 3:.1f} {y - height * 0.72:.1f} L {px + 3:.1f} {y - height * 0.78:.1f} M {px - 3:.1f} {y - height * 0.66:.1f} L {px + 3:.1f} {y - height * 0.72:.1f}" stroke="{dark}" stroke-width="1" stroke-linecap="round" opacity=".8"/>')
+    if season == "winter":
+        out.append(f'<path d="M {x} {y - height + 2:.1f} Q {x + width / 2:.1f} {y - height - 3:.1f} {x + width:.1f} {y - height + 2:.1f}" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity=".82"/>')
+    return "".join(out)
+
+
+def house_garden(season, pal):
+    # Stepping stones lead from the trail to the veranda.
+    out = []
+    for i, (x, y, rx, ry) in enumerate([
+        (1196, 724, 9, 4.2), (1212, 718, 8, 3.8), (1227, 713, 7.4, 3.4),
+        (1178, 727, 7.5, 3.2), (1241, 709, 6.4, 3.0),
+    ]):
+        out.append(f'<path d="{organic_blob(x, y, rx, ry, 2900 + i, 12, 0.2, 4)}" fill="{mix_hex(pal["rock"], pal["grass_dark"], 0.2)}" opacity=".9"/>')
+        out.append(f'<ellipse cx="{x - 1.5:.1f}" cy="{y - 1.4:.1f}" rx="{rx * 0.58:.1f}" ry="{ry * 0.4:.1f}" fill="{lighten(pal["rock"], 0.18)}" opacity=".35"/>')
+    # A tsukubai basin with a bamboo spout.
+    out.append(f'<path d="{organic_blob(1156, 716, 14, 7, 2910, 12, 0.14, 4)}" fill="{darken(pal["rock"], 0.18)}"/>')
+    out.append(f'<path d="{organic_blob(1155, 713, 11, 5, 2911, 12, 0.12, 4)}" fill="{pal["rock"]}"/>')
+    out.append(f'<ellipse cx="1155" cy="711.6" rx="7.4" ry="2.8" fill="{mix_hex(pal["water"], "#ffffff", 0.25)}" opacity=".85"/>')
+    out.append(f'<path d="M 1134 700 L 1150 704 L 1152 711" fill="none" stroke="{mix_hex("#a68b54", pal["grass_dark"], 0.2)}" stroke-width="3" stroke-linecap="round"/>')
+    out.append(f'<path d="M 1152 707 Q 1155 705 1155 710" fill="none" stroke="{pal["water_light"]}" stroke-width="1.2" stroke-linecap="round" opacity=".65"/>')
+    # Low azaleas frame the veranda without swallowing it.
+    for i, (bx, by, scale) in enumerate([(1122, 714, 0.9), (1374, 717, 0.8), (1410, 700, 0.62)]):
+        out.append(draw_bush(bx, by, pal, season, scale))
+    return "".join(out)
+
+
 def draw_hamlet(season, pal):
-    out = [japanese_house(season, pal)]
+    out = [
+        bamboo_fence(1364, 692, 66, 38, season, pal, seed=3),
+        storehouse(season, pal),
+        japanese_house(season, pal),
+        house_garden(season, pal),
+    ]
     return "".join(out)
 
 
@@ -2433,7 +2522,7 @@ def draw_details(season, pal):
         (1408, 668), (1246, 760), (1292, 580), (1344, 690),
     ]
     for i, (x, y) in enumerate(spots):
-        if in_pond(x, y):
+        if in_pond(x, y) or (x > 1120 and y > 590):
             continue
         if season == "winter":
             out.append(f'<ellipse cx="{x + 10}" cy="{y + 3}" rx="{10 + hash01(i, 1, 660) * 5:.1f}" ry="{2.6 + hash01(i, 2, 661) * 1.6:.1f}" fill="#ffffff" opacity=".78"/>')
@@ -2457,14 +2546,11 @@ def draw_details(season, pal):
             out.append(flower_cluster(x, y, pal, pal["flower"], count, 760 + i * 7))
     out.append(draw_sapling(1138, 650, 0.9, pal, season, 731))
     out.append(draw_sapling(1046, 626, 0.52, pal, season, 732))
-    out.append(draw_sapling(1288, 668, 0.9, pal, season, 733))
     out.append(draw_sapling(1392, 700, 0.65, pal, season, 734))
     out.append(draw_bush(132, 610, pal, season, 0.9))
     out.append(draw_bush(858, 606, pal, season, 0.8))
     out.append(draw_bush(56, 560, pal, season, 0.6))
     out.append(draw_bush(1090, 612, pal, season, 0.7))
-    out.append(draw_bush(1228, 650, pal, season, 0.8))
-    out.append(draw_bush(1352, 676, pal, season, 0.65))
     # Midground grass softens the tree base and pond rim.
     for i in range(40):
         x = 150 + hash01(i, 24, 646) * 380
