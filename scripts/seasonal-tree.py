@@ -1001,6 +1001,89 @@ def draw_bank_hedge(season, pal):
     return "".join(out)
 
 
+def draw_terraces(season, pal):
+    """Rice terraces step down the near hill toward the railway shelf."""
+    out = []
+    wet = season in ("spring", "monsoon")
+    gold = season == "autumn"
+    snow = season == "winter"
+    band_colors = [
+        mix_hex(pal["grass"], pal["hill_near"], 0.16),
+        mix_hex(pal["grass"], pal["grass_light"], 0.14),
+        mix_hex(pal["grass"], pal["hill_near"], 0.28),
+        mix_hex(pal["grass"], pal["grass_light"], 0.24),
+        mix_hex(pal["grass"], pal["hill_near"], 0.4),
+    ]
+    dike = mix_hex(pal["shore"], pal["grass_dark"], 0.35)
+    if snow:
+        dike = mix_hex(pal["hill_far_rim"], "#8fa8bb", 0.35)
+    bands = [
+        (1036, 1444, 474, 11, 0.0),
+        (1014, 1444, 489, 12, 0.6),
+        (994, 1444, 504, 13, 1.2),
+        (972, 1444, 520, 14, 1.8),
+        (952, 1444, 537, 15, 2.4),
+    ]
+    for i, (x0, x1, y, h, phase) in enumerate(bands):
+        top = [f"M {x0} {y + 1.5 * math.sin(phase):.1f}"]
+        steps = 6
+        for k in range(1, steps + 1):
+            t = k / steps
+            x = x0 + (x1 - x0) * t
+            yy = y - 3.4 * math.sin(t * 3.4 + phase) - 1.5 * math.sin(t * 10 + i)
+            top.append(f"L {x:.1f} {yy:.1f}")
+        top_d = " ".join(top)
+        fill = band_colors[i]
+        if gold:
+            fill = mix_hex(fill, pal["canopy"][3], 0.26 + i * 0.04)
+        if snow:
+            fill = mix_hex(mix_hex(pal["grass"], pal["hill_far"], 0.2), "#ffffff", 0.4 + i * 0.04)
+        bottom = [f"L {x1} {y + h:.1f}"]
+        for k in range(steps, -1, -1):
+            t = k / steps
+            x = x0 + (x1 - x0) * t
+            yy = y + h + 1.6 * math.sin(t * 2.6 + phase + 0.8)
+            bottom.append(f"L {x:.1f} {yy:.1f}")
+        out.append(f'<path d="{top_d} {" ".join(bottom)} Z" fill="{fill}"/>')
+        # The dike catches a pale line, and its grassy lip darkens below.
+        out.append(f'<path d="{top_d}" fill="none" stroke="{dike}" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>')
+        out.append(f'<path d="M {x0 + 6} {y + h + 1:.1f} Q {(x0 + x1) / 2:.1f} {y + h + 3:.1f} {x1} {y + h + 0.5:.1f}" fill="none" stroke="{pal["grass_dark"]}" stroke-width="1.2" opacity=".35"/>')
+        if wet:
+            # A thin sheet of water mirrors the sky in the upper paddies.
+            for k in range(3):
+                gx = x0 + 30 + hash01(i * 3 + k, 1, 3800) * (x1 - x0 - 80)
+                gw = 26 + hash01(i * 3 + k, 2, 3801) * 46
+                out.append(f'<ellipse cx="{gx:.1f}" cy="{y + h * 0.48:.1f}" rx="{gw:.1f}" ry="1.1" fill="{pal["water_light"]}" opacity=".24"/>')
+        elif season == "summer":
+            # Tidy rows of green rice run across each terrace.
+            for k in range(5):
+                gy = y + 3.4 + k * (h - 4) / 5
+                out.append(f'<path d="M {x0 + 14} {gy:.1f} Q {(x0 + x1) / 2:.1f} {gy - 1.4:.1f} {x1 - 14} {gy:.1f}" fill="none" stroke="{mix_hex(pal["grass_dark"], pal["canopy"][2], 0.35)}" stroke-width="1" stroke-dasharray="3 3" opacity=".55"/>')
+        elif gold:
+            for k in range(22):
+                gx = x0 + 12 + hash01(i * 22 + k, 3, 3802) * (x1 - x0 - 24)
+                gy = y + 2 + hash01(i * 22 + k, 4, 3803) * (h - 3)
+                out.append(f'<path d="M {gx:.1f} {gy:.1f} l 0 -2.2" stroke="{pal["canopy"][4]}" stroke-width="1" stroke-linecap="round" opacity=".55"/>')
+        # Tufts soften the long dike lines.
+        for k in range(7):
+            gx = x0 + 18 + hash01(i * 7 + k, 5, 3810) * (x1 - x0 - 36)
+            gt = (gx - x0) / (x1 - x0)
+            gy = y - 3.4 * math.sin(gt * 3.4 + phase) - 1.5 * math.sin(gt * 10 + i) + 1
+            color = pal["grass_dark"] if not snow else mix_hex(pal["hill_far"], "#ffffff", 0.2)
+            out.append(f'<path d="M {gx:.1f} {gy:.1f} q {1.2 if k % 2 else -1.2:.1f} -2.6 {2.4 if k % 2 else -2.2:.1f} -4" fill="none" stroke="{color}" stroke-width="1" stroke-linecap="round" opacity=".45"/>')
+        if snow:
+            out.append(f'<path d="{top_d}" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".72"/>')
+            out.append(f'<path d="{top_d}" fill="none" stroke="{mix_hex(pal["hill_far"], "#7d96aa", 0.4)}" stroke-width="0.8" stroke-linecap="round" opacity=".5" transform="translate(0 2.4)"/>')
+    # A tiny field hut with a steep roof sits on the middle shelf.
+    hx, hy = 1208, 490
+    out.append(f'<path d="M {hx} {hy} l 0 -13 l 12 0 l 0 13 Z" fill="{mix_hex(pal["soil"], pal["grass_dark"], 0.15)}"/>')
+    out.append(f'<path d="M {hx - 7} {hy - 12} L {hx + 6} {hy - 23} L {hx + 19} {hy - 12} Z" fill="{pal["trunk_dark"] if not snow else "#dbe9f2"}"/>')
+    out.append(f'<path d="M {hx + 3} {hy} l 0 -8 l 6 0 l 0 8 Z" fill="{mix_hex(pal["soil_dark"], "#000000", 0.1)}" opacity=".8"/>')
+    if snow:
+        out.append(f'<path d="M {hx - 8} {hy - 14} L {hx + 7} {hy - 27} L {hx + 22} {hy - 14} L {hx + 18} {hy - 12} L {hx + 7} {hy - 23} L {hx - 4} {hy - 12} Z" fill="#ffffff" opacity=".9"/>')
+    return "".join(out)
+
+
 def draw_land(season, pal):
     out = [f'<path d="{land_path()}" fill="{pal["grass"]}"/>']
     edge = smooth_path(LAND_TOP)
@@ -1172,6 +1255,8 @@ def draw_pond(season, pal):
         y = 620 + i * 6
         x1, x2 = pond_edges(min(800, y))
         out.append(f'<ellipse cx="{x1 + 30 + hash01(i, 15, 500) * 60:.1f}" cy="{y:.1f}" rx="{18 + hash01(i, 16, 501) * 24:.1f}" ry="1.2" fill="{pal["water_light"]}" opacity="{0.07 + hash01(i, 17, 502) * 0.08:.2f}"/>')
+    out.append(draw_koi(season, pal))
+    out.append(floating_leaves(season, pal))
     out.append(draw_island(season, pal))
     if season == "winter":
         out.append(f'<path d="{water_edge}" fill="#eef8ff" opacity=".2"/>')
@@ -1211,6 +1296,78 @@ def draw_pond(season, pal):
         d = f"M {x:.1f} {y + 4:.1f} Q {x + lean * 0.3:.1f} {y - h * 0.5:.1f} {x + lean:.1f} {y - h:.1f}"
         out.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{1.4 + hash01(i, 26, 493):.1f}" stroke-linecap="round" opacity=".72"/>')
     out.append(draw_rowboat(season, pal))
+    return "".join(out)
+
+
+def draw_koi(season, pal):
+    """A few carp loitering under the lily pads, seen through the water."""
+    if season == "winter":
+        return ""
+    orange = mix_hex("#e8792f", pal["sun_glow"], 0.12)
+    pale = mix_hex("#f2e2bd", pal["water_light"], 0.16)
+    dark = mix_hex(orange, pal["water_deep"], 0.55)
+    fin = mix_hex(orange, pal["water_light"], 0.35)
+    fish = [
+        (836, 742, 1.0, -8, 0.66),
+        (744, 770, 0.78, 22, 0.52),
+        (944, 724, 0.66, -26, 0.44),
+    ]
+    out = []
+    for idx, (x, y, sc, ang, alpha) in enumerate(fish):
+        if season == "monsoon":
+            alpha *= 0.7
+        out.append(f'<g transform="translate({x} {y}) rotate({ang}) scale({sc})" opacity="{alpha:.2f}">')
+        out.append(f'<ellipse cx="0" cy="4" rx="24" ry="5" fill="{pal["water_deep"]}" opacity=".3"/>')
+        # Tail fan, then the tapered body.
+        out.append(f'<path d="M -18 0 Q -28 -8 -34 -7 Q -31 0 -34 7 Q -28 6 -18 0 Z" fill="{fin}" opacity=".8"/>')
+        out.append(f'<path d="M 17 0 C 12 -7 2 -9 -6 -7 C -13 -5 -17 -2 -18 0 C -17 2 -13 5 -6 7 C 2 9 12 7 17 0 Z" fill="{orange}"/>')
+        out.append(f'<path d="M 14 1 C 9 5 1 7 -7 5 C -2 6 8 5 14 2 Z" fill="{dark}" opacity=".55"/>')
+        # A pale saddle and a soft edge make the koi read through ripples.
+        out.append(f'<path d="M 4 -6 C 7 -3 7 3 4 6 C 1 3 1 -3 4 -6 Z" fill="{pale}" opacity=".85"/>')
+        out.append(f'<path d="M -10 -1 Q -6 -7 0 -6" fill="none" stroke="{pale}" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>')
+        out.append(f'<path d="M 2 -7 Q -2 -12 -6 -12" fill="none" stroke="{fin}" stroke-width="2.6" stroke-linecap="round" opacity=".75"/>')
+        out.append(f'<path d="M 2 7 Q -2 12 -6 12" fill="none" stroke="{fin}" stroke-width="2.2" stroke-linecap="round" opacity=".65"/>')
+        out.append(f'<circle cx="12" cy="-2" r="1.1" fill="#2b241d"/>')
+        out.append(f'<path d="M 17 0 Q 20 0 21 -1" fill="none" stroke="{dark}" stroke-width=".9" stroke-linecap="round" opacity=".7"/>')
+        out.append('</g>')
+    # Broken water lines cross the fish so they sit inside the pond.
+    for i, (x0, y0, x1, y1) in enumerate([(716, 748, 780, 752), (812, 728, 862, 730), (920, 760, 980, 758)]):
+        out.append(f'<path d="M {x0} {y0} Q {(x0 + x1) / 2:.1f} {y0 - 3:.1f} {x1} {y1}" fill="none" stroke="{pal["water_light"]}" stroke-width="1.2" stroke-linecap="round" opacity=".2"/>')
+    return "".join(out)
+
+
+def floating_leaves(season, pal):
+    """Petals, leaves, and seed fluff riding the pond surface."""
+    if season == "winter":
+        return ""
+    out = []
+    if season == "spring":
+        color = pal["canopy"][4]
+        for i in range(16):
+            y = 622 + hash01(i, 1, 3610) * 172
+            x1, x2 = pond_edges(min(800, y))
+            x = x1 + 24 + hash01(i, 2, 3611) * max(8, x2 - x1 - 48)
+            out.append(f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{2.2 + hash01(i, 3, 3612) * 1.6:.1f}" ry="1.1" fill="{color}" opacity=".72" transform="rotate({i * 37} {x:.1f} {y:.1f})"/>')
+    elif season == "autumn":
+        for i in range(14):
+            y = 622 + hash01(i, 4, 3613) * 174
+            x1, x2 = pond_edges(min(800, y))
+            x = x1 + 20 + hash01(i, 5, 3614) * max(8, x2 - x1 - 40)
+            color = pal["canopy"][1 + i % 4]
+            out.append(f'<path d="M {x:.1f} {y:.1f} Q {x + 3:.1f} {y - 2:.1f} {x + 6:.1f} {y:.1f} Q {x + 3:.1f} {y + 2:.1f} {x:.1f} {y:.1f} Z" fill="{color}" opacity=".78" transform="rotate({i * 41} {x + 3:.1f} {y:.1f})"/>')
+            out.append(f'<path d="M {x + 1:.1f} {y:.1f} L {x + 5:.1f} {y:.1f}" stroke="{pal["canopy"][0]}" stroke-width=".5" opacity=".55"/>')
+        for i in range(6):
+            y = 700 + hash01(i, 6, 3615) * 90
+            x1, x2 = pond_edges(min(800, y))
+            x = x1 + 40 + hash01(i, 7, 3616) * max(8, x2 - x1 - 80)
+            out.append(f'<path d="M {x:.1f} {y:.1f} q 5 -4 10 -1 q 3 3 -1 5 q -6 1 -9 -4 Z" fill="{pal["canopy"][0]}" opacity=".38"/>')
+            out.append(f'<path d="M {x + 1:.1f} {y - 2:.1f} q 6 -3 12 1" fill="none" stroke="{pal["water_light"]}" stroke-width="1" opacity=".3"/>')
+    else:
+        for i in range(8):
+            y = 628 + hash01(i, 8, 3617) * 166
+            x1, x2 = pond_edges(min(800, y))
+            x = x1 + 30 + hash01(i, 9, 3618) * max(8, x2 - x1 - 60)
+            out.append(f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{1.6 + hash01(i, 10, 3619):.1f}" ry=".8" fill="{pal["water_light"]}" opacity=".4"/>')
     return "".join(out)
 
 
@@ -2673,6 +2830,38 @@ def draw_seasonal_life(season, pal):
     return "".join(out)
 
 
+def wildflower_drift(season, pal, cx, cy, rx, ry, count, seed):
+    """Loose painterly drifts of tiny blossoms across the meadow."""
+    if season == "winter":
+        return ""
+    out = []
+    if season == "spring":
+        colors = [pal["flower"][0], pal["flower"][2], mix_hex(pal["canopy"][4], "#ffffff", 0.2)]
+    elif season == "summer":
+        colors = [pal["flower"][0], pal["flower"][1], pal["flower"][2]]
+    else:
+        colors = [pal["flower"][1], pal["flower"][2], pal["canopy"][4]]
+    for i in range(count):
+        a = hash01(i, 1, seed) * math.tau
+        r = math.sqrt(hash01(i, 2, seed + 1))
+        x = cx + math.cos(a) * rx * r
+        y = cy + math.sin(a) * ry * r
+        if in_pond(x, y):
+            continue
+        scale = 0.55 + hash01(i, 3, seed + 2) * 0.7
+        color = colors[i % len(colors)]
+        if season == "summer" and i % 5 == 0:
+            # A few taller seed heads lift above the low drift.
+            out.append(blade(x, y + 5, 8 + hash01(i, 4, seed + 3) * 9, 1, pal["grass_dark"], lean=-2 + i % 5, opacity=0.6))
+        for p in range(4):
+            ang = p * math.tau / 4 + i * 0.5
+            px = x + math.cos(ang) * 1.5 * scale
+            py = y + math.sin(ang) * 1.1 * scale
+            out.append(f'<ellipse cx="{px:.1f}" cy="{py:.1f}" rx="{1.15 * scale:.1f}" ry="{0.85 * scale:.1f}" fill="{color}" opacity=".85"/>')
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{0.6 * scale:.1f}" fill="{pal["flower"][1] if season != "autumn" else "#f2e0a8"}"/>')
+    return "".join(out)
+
+
 def draw_details(season, pal):
     out = []
     spots = [
@@ -2706,6 +2895,14 @@ def draw_details(season, pal):
             if in_pond(x, y):
                 continue
             out.append(flower_cluster(x, y, pal, pal["flower"], count, 760 + i * 7))
+    drifts = [
+        (166, 648, 64, 26, 26, 4110), (238, 714, 58, 20, 20, 4120),
+        (548, 640, 40, 16, 16, 4130), (930, 764, 58, 18, 22, 4140),
+        (1084, 736, 48, 16, 18, 4150), (1190, 672, 44, 18, 16, 4160),
+        (72, 700, 46, 18, 18, 4170),
+    ]
+    for cx, cy, rx, ry, count, seed in drifts:
+        out.append(wildflower_drift(season, pal, cx, cy, rx, ry, count, seed))
     out.append(draw_sapling(1138, 650, 0.9, pal, season, 731))
     out.append(draw_sapling(1046, 626, 0.52, pal, season, 732))
     out.append(draw_sapling(1392, 700, 0.65, pal, season, 734))
@@ -2892,6 +3089,7 @@ def build_season_layer(season, pal, with_tree=True, with_details=True, group=Tru
         draw_stars(season),
         draw_sun(season, pal),
         draw_ridges(season, pal),
+        draw_terraces(season, pal),
         draw_land(season, pal),
         draw_pond(season, pal),
     ]
