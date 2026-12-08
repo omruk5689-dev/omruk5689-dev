@@ -1745,6 +1745,8 @@ def draw_roots(season, pal):
         if season == "winter":
             snow = [(x, y - 7) for x, y in pts]
             out.append(f'<path d="{smooth_path(snow)}" fill="none" stroke="#ffffff" stroke-width="{max(5, width * 0.3):.1f}" stroke-linecap="round" opacity=".92"/>')
+    out.append(fern(238, 782, 0.62, mix_hex(pal["grass_dark"], pal["canopy"][0], 0.25), snow=season == "winter"))
+    out.append(fern(372, 786, 0.5, mix_hex(pal["grass"], pal["canopy"][1], 0.2), snow=season == "winter"))
     # Grass and snow tuck the root tips into the bank.
     for i in range(20):
         x = 112 + hash01(i, 1, 641) * 390
@@ -1825,6 +1827,61 @@ def draw_trunk(season, pal):
     out.append(f'<path d="{organic_blob(298, 574, 16, 23, 1752, 13, 0.12, 5)}" fill="#1c120b"/>')
     out.append(f'<path d="M 284 553 Q 292 546 300 549" fill="none" stroke="{pal["trunk_light"]}" stroke-width="3" stroke-linecap="round" opacity=".35"/>')
     out.append(f'<path d="M 302 558 Q 307 572 303 590" fill="none" stroke="{mix_hex(pal["trunk"], bark_dark, 0.3)}" stroke-width="3.4" stroke-linecap="round" opacity=".6"/>')
+    # Broad bark plates break the long vertical grain into living ridges.
+    for i in range(14):
+        y = 520 + hash01(i, 33, 770) * 210
+        left, right = trunk_bounds(y)
+        x = left + 14 + hash01(i, 34, 771) * max(8, right - left - 46)
+        h = 16 + hash01(i, 35, 772) * 38
+        w = 5 + hash01(i, 36, 773) * 11
+        plate = organic_blob(x, y, w, h, 1770 + i, 9, 0.14, 4)
+        out.append(f'<path d="{plate}" fill="{pal["trunk_light"] if i % 2 else bark_dark}" opacity="{0.1 + hash01(i, 37, 774) * 0.1:.2f}"/>')
+        out.append(f'<path d="M {x - w * 0.4:.1f} {y - h * 0.6:.1f} Q {x - w * 0.8:.1f} {y:.1f} {x - w * 0.3:.1f} {y + h * 0.6:.1f}" fill="none" stroke="{pal["trunk_light"]}" stroke-width="1.1" stroke-linecap="round" opacity=".2"/>')
+    # Pale lichen rosettes favour the shaded lower trunk and the old roots.
+    lichen = mix_hex("#c9d2b6", pal["grass_light"], 0.3)
+    lichen_rim = mix_hex(lichen, "#ffffff", 0.32)
+    if season == "winter":
+        lichen = mix_hex(lichen, pal["sky"][2], 0.28)
+        lichen_rim = mix_hex(lichen, "#ffffff", 0.42)
+    for i in range(30):
+        y = 548 + hash01(i, 38, 780) * 200
+        left, right = trunk_bounds(y)
+        x = left + 8 + hash01(i, 39, 781) * max(8, right - left - 18)
+        r = 1.6 + hash01(i, 40, 782) * 3.6
+        if i % 3 == 0:
+            out.append(f'<path d="{organic_blob(x, y, r * 1.5, r * 0.75, 1780 + i, 11, 0.18, 4)}" fill="{lichen}" opacity="{0.22 + hash01(i, 41, 783) * 0.16:.2f}"/>')
+            out.append(f'<path d="M {x - r:.1f} {y:.1f} Q {x:.1f} {y - r * 0.7:.1f} {x + r:.1f} {y:.1f}" fill="none" stroke="{lichen_rim}" stroke-width=".7" stroke-linecap="round" opacity=".5"/>')
+        else:
+            out.append(f'<path d="{organic_blob(x, y, r, r * 0.8, 1780 + i, 10, 0.16, 4)}" fill="{lichen}" opacity="{0.18 + hash01(i, 42, 784) * 0.14:.2f}"/>')
+            out.append(f'<circle cx="{x + r * 0.2:.1f}" cy="{y - r * 0.15:.1f}" r="{max(0.6, r * 0.22):.1f}" fill="{lichen_rim}" opacity=".55"/>')
+    # A few shelf fungi step out of the eastern side of the trunk.
+    shelf = mix_hex("#c99a62", pal["trunk_light"], 0.28)
+    shelf_light = lighten(shelf, 0.22)
+    shelf_dark = darken(shelf, 0.28)
+    for i, (sy, sw) in enumerate([(632, 17), (672, 13), (700, 20)]):
+        left, right = trunk_bounds(sy)
+        sx = right - 6
+        out.append(f'<path d="M {sx - 4:.1f} {sy:.1f} Q {sx + sw * 0.4:.1f} {sy - 5:.1f} {sx + sw:.1f} {sy + 1:.1f} Q {sx + sw * 0.55:.1f} {sy + 7:.1f} {sx - 3:.1f} {sy + 5:.1f} Z" fill="{shelf_dark}"/>')
+        out.append(f'<path d="M {sx - 3:.1f} {sy + 0.5:.1f} Q {sx + sw * 0.4:.1f} {sy - 3.4:.1f} {sx + sw * 0.9:.1f} {sy + 1.4:.1f} Q {sx + sw * 0.5:.1f} {sy + 4.4:.1f} {sx - 3:.1f} {sy + 3:.1f} Z" fill="{shelf}"/>')
+        out.append(f'<path d="M {sx - 2:.1f} {sy + 1.2:.1f} Q {sx + sw * 0.42:.1f} {sy - 1.6:.1f} {sx + sw * 0.78:.1f} {sy + 1.3:.1f}" fill="none" stroke="{shelf_light}" stroke-width="1" stroke-linecap="round" opacity=".55"/>')
+        for k in range(2):
+            out.append(f'<path d="M {sx + 2 + k * 4:.1f} {sy + 3.4:.1f} Q {sx + 4 + k * 4:.1f} {sy + 5.2:.1f} {sx + 1 + k * 4:.1f} {sy + 4.6:.1f}" fill="none" stroke="{shelf_dark}" stroke-width=".7" opacity=".55"/>')
+        if season == "winter":
+            out.append(f'<path d="M {sx - 2:.1f} {sy - 1.2:.1f} Q {sx + sw * 0.4:.1f} {sy - 4.4:.1f} {sx + sw * 0.88:.1f} {sy:.1f}" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity=".85"/>')
+    # Moss cushions at the foot, with fine spore stalks in the wet seasons.
+    moss = mix_hex("#6f8f45", pal["grass_dark"], 0.3)
+    moss_light = mix_hex(moss, pal["grass_light"], 0.5)
+    for i, (my, mw) in enumerate([(706, 19), (724, 15), (684, 12), (742, 23)]):
+        left, right = trunk_bounds(my)
+        mx = left + 4 + hash01(i, 43, 790) * 12
+        out.append(f'<path d="{organic_blob(mx, my, mw, 7, 1790 + i, 11, 0.18, 5)}" fill="{moss}" opacity=".62"/>')
+        out.append(f'<path d="{organic_blob(mx - 2, my - 3, mw * 0.6, 3.4, 1794 + i, 9, 0.2, 4)}" fill="{moss_light}" opacity=".4"/>')
+        if season != "winter":
+            for k in range(4):
+                sx2 = mx - mw * 0.5 + k * (mw * 0.32)
+                sh = 3.4 + hash01(i * 4 + k, 44, 791) * 4.6
+                out.append(f'<path d="M {sx2:.1f} {my - 3:.1f} Q {sx2 + 0.8:.1f} {my - 3 - sh * 0.6:.1f} {sx2 + 0.4:.1f} {my - 3 - sh:.1f}" fill="none" stroke="{moss_light}" stroke-width=".65" stroke-linecap="round" opacity=".7"/>')
+                out.append(f'<ellipse cx="{sx2 + 0.4:.1f}" cy="{my - 3 - sh:.1f}" rx=".9" ry="1.3" fill="{mix_hex(moss_light, "#d8c98a", 0.5)}" opacity=".75"/>')
     # Dappled light leaking through the leaves.
     for i in range(16):
         x = 216 + hash01(i, 15, 744) * 120
