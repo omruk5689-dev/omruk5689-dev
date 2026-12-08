@@ -1026,6 +1026,8 @@ def draw_bank_hedge(season, pal):
     for i in range(34):
         x = 870 + hash01(i, 1, 681) * 560
         y = 594 + hash01(i, 2, 682) * 38
+        if x > 1116 and y > 586:
+            continue
         w = 42 + hash01(i, 3, 683) * 54
         h = 20 + hash01(i, 4, 684) * 22
         out.append(f'<path d="{organic_blob(x, y - h / 2, w / 2, h / 2, 1200 + i, 13, 0.15, 4)}" fill="{colors[0]}" opacity=".5"/>')
@@ -2585,6 +2587,40 @@ def japanese_house(season, pal):
     out.append(f'<path d="M 80 -46 Q 90 -50 100 -46 L 97 -51 L 83 -51 Z" fill="{stone_dark}"/>')
     out.append(f'<circle cx="90" cy="-54" r="2.6" fill="{stone}"/>')
     out.append(f'<path d="M 90 -56 Q 89 -60 91 -62" fill="none" stroke="{stone_dark}" stroke-width="1.4" stroke-linecap="round"/>')
+    # A cat sleeps on the warm boards of the veranda.
+    cat = mix_hex("#f0ddbd", pal["sun_glow"], 0.08)
+    cat_patch = mix_hex("#c98245", pal["trunk"], 0.16)
+    cat_line = mix_hex(cat_patch, "#4a3122", 0.45)
+    out.append('<g class="veranda-cat">')
+    out.append(f'<ellipse cx="33" cy="-7.7" rx="10.2" ry="2.2" fill="{pal["trunk_dark"]}" opacity=".2"/>')
+    out.append(f'<path d="M 25 -13 Q 26 -17 31 -16 Q 37.6 -15.2 40 -11 Q 40 -8 35 -8 L 27 -8 Q 24 -9 25 -13 Z" fill="{cat}" stroke="{cat_line}" stroke-width=".6" opacity=".98"/>')
+    out.append(f'<circle cx="28.6" cy="-11.4" r="3.8" fill="{cat}" stroke="{cat_line}" stroke-width=".5"/>')
+    out.append(f'<path d="M 25 -9 Q 20 -8 20 -12 Q 20 -15 24 -14" fill="none" stroke="{cat}" stroke-width="2.6" stroke-linecap="round"/>')
+    out.append(f'<path d="M 25 -9 Q 20 -8 20 -12 Q 20 -15 24 -14" fill="none" stroke="{cat_line}" stroke-width=".5" stroke-linecap="round" opacity=".5"/>')
+    out.append(f'<circle cx="39.5" cy="-12.8" r="3.5" fill="{cat}" stroke="{cat_line}" stroke-width=".6"/>')
+    out.append(f'<path d="M 36.9 -15.1 L 37.2 -18.1 L 39.4 -15.6 Z" fill="{cat}" stroke="{cat_line}" stroke-width=".45"/>')
+    out.append(f'<path d="M 40.5 -15.9 L 42.1 -18.2 L 42.5 -15.1 Z" fill="{cat}" stroke="{cat_line}" stroke-width=".45"/>')
+    out.append(f'<path d="M 29 -15 Q 32.2 -17 35 -14.4 Q 33 -12 29 -13.4 Z" fill="{cat_patch}" opacity=".82"/>')
+    out.append(f'<circle cx="40.4" cy="-14.2" r="1.2" fill="{cat_patch}" opacity=".72"/>')
+    out.append(f'<ellipse cx="40.3" cy="-11.5" rx="1.7" ry="1.1" fill="#fff8ec" opacity=".92"/>')
+    out.append(f'<path d="M 38.7 -13.2 Q 39.4 -12.6 40.1 -13.2" fill="none" stroke="{cat_line}" stroke-width=".55" stroke-linecap="round"/>')
+    out.append(f'<circle cx="40.9" cy="-12" r=".38" fill="#b07a5a"/>')
+    out.append(f'<ellipse cx="35.2" cy="-8.5" rx="2.1" ry=".85" fill="{cat}"/>')
+    out.append('</g>')
+    # Potted ferns and a broom make the veranda edge feel used.
+    for i, (px, py, sc) in enumerate([(66, -9, 1.0), (74.5, -8, 0.82)]):
+        pot = mix_hex("#a9603a", pal["trunk"], 0.2)
+        out.append(f'<path d="M {px - 3.4 * sc:.1f} {py + 1:.1f} L {px + 3.4 * sc:.1f} {py + 1:.1f} L {px + 2.2 * sc:.1f} {py - 5 * sc:.1f} L {px - 2.2 * sc:.1f} {py - 5 * sc:.1f} Z" fill="{pot}"/>')
+        out.append(f'<path d="M {px - 2.8 * sc:.1f} {py - 4.4 * sc:.1f} L {px + 2.8 * sc:.1f} {py - 4.4 * sc:.1f}" stroke="{lighten(pot, 0.2)}" stroke-width="1" opacity=".6"/>')
+        for k in range(5):
+            a = -1.9 + k * 0.75
+            out.append(_leaf_blade(px + math.cos(a) * 2.4 * sc, py - 5 * sc + math.sin(a) * 1.2 * sc, 7 * sc, 3.2 * sc, a, pal["canopy"][2] if season != "winter" else "#9fb6bd", 0.9))
+    out.append(f'<path d="M -72 -8 L -68 -38" stroke="{mix_hex("#a98a5a", pal["trunk"], 0.25)}" stroke-width="2.4" stroke-linecap="round"/>')
+    out.append(f'<path d="M -70 -10 L -76 -2 M -69 -8 L -64 0 M -71 -6 L -78 0 M -70 0 L -66 2" stroke="{pal["grass_dark"] if season != "winter" else "#b9c9d3"}" stroke-width="1.1" stroke-linecap="round" opacity=".78"/>')
+    # Geta wait by the door.
+    for gx in (17.5, 21.5):
+        out.append(f'<path d="M {gx} -2.6 l 4.4 0.6 l 0 1.4 l -4.4 -0.6 Z" fill="{mix_hex(pal["trunk_dark"], "#7a5a3a", 0.25)}"/>')
+        out.append(f'<path d="M {gx + 0.8} -2.4 l 0 -1.6 M {gx + 3.2} -1.9 l 0 -1.6" stroke="{pal["trunk_dark"]}" stroke-width=".7"/>')
     # A clipped garden pine softens the left corner.
     out.append(f'<path d="M -90 0 Q -96 -20 -88 -36 Q -82 -48 -73 -54" fill="none" stroke="{pal["trunk_dark"]}" stroke-width="5" stroke-linecap="round"/>')
     for i, (cx, cy, rx, ry) in enumerate([(-80, -52, 18, 7), (-94, -42, 20, 8), (-73, -34, 16, 6), (-86, -24, 15, 6)]):
@@ -2844,12 +2880,41 @@ def house_garden(season, pal):
     return "".join(out)
 
 
+def hamlet_life(season, pal):
+    out = []
+    # A thin thread of hearth smoke climbs from the roof vent.
+    strength = {"winter": 0.3, "monsoon": 0.24, "autumn": 0.18, "spring": 0.13, "summer": 0.1}[season]
+    smoke = mix_hex(pal["cloud"][0], pal["sun_glow"], 0.12)
+    for i in range(7):
+        t = i / 6
+        cx = 1270 + t * 22 + math.sin(t * 4.2) * 5
+        cy = 568 - t * 74
+        rx = 5 + t * 11
+        ry = 4 + t * 7
+        out.append(f'<path d="{organic_blob(cx, cy, rx, ry, 5600 + i, 11, 0.2, 4)}" fill="{smoke}" opacity="{strength * (1 - t * 0.45):.2f}"/>')
+        if i % 2 == 0:
+            out.append(f'<path d="{organic_blob(cx + 5, cy - 4, rx * 0.6, ry * 0.7, 5610 + i, 9, 0.22, 4)}" fill="{mix_hex(smoke, "#ffffff", 0.3)}" opacity="{strength * 0.55:.2f}"/>')
+    # Rice straw left stacked by the storehouse after the harvest.
+    if season in ("autumn", "winter"):
+        straw = mix_hex("#c9a55e", pal["sun_glow"], 0.18)
+        straw_dark = darken(straw, 0.24)
+        for i, (sx, sy, sw, sh) in enumerate([(1398, 706, 20, 9), (1420, 706, 17, 8), (1408, 697, 18, 8)]):
+            out.append(f'<path d="{organic_blob(sx, sy, sw, sh, 5620 + i, 11, 0.09, 4)}" fill="{straw_dark}"/>')
+            out.append(f'<path d="{organic_blob(sx - 1, sy - 1.4, sw * 0.88, sh * 0.7, 5630 + i, 10, 0.08, 4)}" fill="{straw}"/>')
+            for k in range(4):
+                out.append(f'<path d="M {sx - sw * 0.7 + k * sw * 0.42:.1f} {sy - sh * 0.5:.1f} l 0 {sh * 0.9:.1f}" stroke="{straw_dark}" stroke-width=".7" opacity=".55"/>')
+            if season == "winter":
+                out.append(f'<ellipse cx="{sx}" cy="{sy - sh * 0.8:.1f}" rx="{sw * 0.8:.1f}" ry="1.8" fill="#ffffff" opacity=".85"/>')
+    return "".join(out)
+
+
 def draw_hamlet(season, pal):
     out = [
         draw_railway(season, pal),
         bamboo_fence(1364, 692, 66, 38, season, pal, seed=3),
         storehouse(season, pal),
         japanese_house(season, pal),
+        hamlet_life(season, pal),
         house_garden(season, pal),
     ]
     return "".join(out)
