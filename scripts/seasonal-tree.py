@@ -2347,6 +2347,7 @@ def japanese_house(season, pal):
         out.append(f'<path d="M -85 -46 Q -80 -49 -75 -46" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>')
         out.append(f'<path d="M 84 -47 Q 90 -50 96 -47" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>')
         out.append(f'<ellipse cx="90" cy="-52" rx="6" ry="2.2" fill="#ffffff" opacity=".9"/>')
+    out.append(house_seasonal_dressing(season, pal))
     out.append('</g>')
     return "".join(out)
 
@@ -2418,6 +2419,96 @@ def draw_railway(season, pal):
             out.append(f'<ellipse cx="{lx:.1f}" cy="{ly:.1f}" rx="{2 + hash01(i, 7, 3106) * 2.4:.1f}" ry="1" fill="{color}" opacity=".6" transform="rotate({-25 + i * 13} {lx:.1f} {ly:.1f})"/>')
     elif season == "monsoon":
         out.append(f'<path d="M {x0} {y + 4} Q 1100 {y + 2} {x1} {y + 4}" fill="none" stroke="{mix_hex(pal["water_light"], "#ffffff", 0.2)}" stroke-width="1.1" opacity=".35"/>')
+    return "".join(out)
+
+
+def house_seasonal_dressing(season, pal):
+    """Small seasonal cues around the farmhouse, all in local coordinates."""
+    out = []
+    glow = "#ffd17a"
+    if season == "spring":
+        # A blossom branch leans over the roof from the pond side.
+        branch = "M -126 6 Q -120 -30 -108 -62 Q -94 -98 -74 -124 Q -58 -145 -38 -153"
+        out.append(f'<path d="{branch}" fill="none" stroke="{pal["trunk_dark"]}" stroke-width="4.2" stroke-linecap="round"/>')
+        for i, (x0, y0, x1, y1) in enumerate([
+            (-94, -104, -112, -128), (-78, -128, -58, -146), (-55, -144, -34, -160),
+            (-104, -78, -122, -92), (-88, -88, -72, -104),
+        ]):
+            out.append(f'<path d="M {x0} {y0} Q {(x0 + x1) / 2:.1f} {y0 - 8:.1f} {x1} {y1}" fill="none" stroke="{pal["trunk_dark"]}" stroke-width="2.2" stroke-linecap="round"/>')
+        for i, (bx, by, sc) in enumerate([
+            (-34, -158, 0.75), (-56, -146, 0.8), (-74, -128, 0.7), (-94, -106, 0.65),
+            (-112, -88, 0.55), (-124, -66, 0.48), (-60, -128, 0.55),
+        ]):
+            out.append(blossom_cluster(bx, by, sc, pal, 3300 + i))
+        for i in range(12):
+            px = -100 + hash01(i, 1, 3301) * 110
+            py = -66 - hash01(i, 2, 3302) * 55
+            out.append(f'<ellipse cx="{px:.1f}" cy="{py:.1f}" rx="{1.5 + hash01(i, 3, 3303):.1f}" ry="1" fill="{pal["canopy"][4]}" opacity=".55" transform="rotate({i * 27} {px:.1f} {py:.1f})"/>')
+    elif season == "summer":
+        # Morning glories climb a bamboo trellis at the sunny corner.
+        for px in (60, 78):
+            out.append(f'<path d="M {px} 4 Q {px - 1} -26 {px - 3} -58" fill="none" stroke="#8f7445" stroke-width="2.2" stroke-linecap="round"/>')
+            out.append(f'<path d="M {px - 0.7} 2 Q {px - 1.7} -26 {px - 3.7} -57" fill="none" stroke="#c3a76c" stroke-width="0.8" stroke-linecap="round" opacity=".55"/>')
+        out.append(f'<path d="M 58 -40 Q 69 -44 80 -39" fill="none" stroke="#8f7445" stroke-width="1.8" stroke-linecap="round"/>')
+        vine = "M 66 6 Q 55 -16 58 -38 Q 62 -54 52 -66 Q 45 -74 50 -82"
+        out.append(f'<path d="{vine}" fill="none" stroke="{pal["grass_dark"]}" stroke-width="1.5" stroke-linecap="round"/>')
+        for i in range(9):
+            t = i / 8
+            vx = 66 - 16 * math.sin(t * math.pi * 1.4)
+            vy = 6 - t * 88
+            out.append(_leaf_blade(vx, vy, 6.5, 3.4, -0.7 + i * 0.22, pal["canopy"][2], 0.88))
+        for i, (fx, fy) in enumerate([(54, -64), (49, -79), (62, -50), (58, -32), (69, -44)]):
+            for k in range(5):
+                a = k * math.tau / 5 + i * 0.2
+                out.append(f'<ellipse cx="{fx + math.cos(a) * 2.8:.1f}" cy="{fy + math.sin(a) * 2.8:.1f}" rx="2" ry="2.9" fill="{pal["water"]}" opacity=".92" transform="rotate({math.degrees(a) + 90:.1f} {fx + math.cos(a) * 2.8:.1f} {fy + math.sin(a) * 2.8:.1f})"/>')
+            out.append(f'<circle cx="{fx}" cy="{fy}" r="1.5" fill="#f7f1d8"/>')
+        # A glass wind chime under the eave.
+        out.append(f'<path d="M 30 -66 L 30 -59" stroke="{pal["trunk_dark"]}" stroke-width="0.9"/>')
+        out.append(f'<path d="M 26 -59 Q 30 -62 34 -59 L 33 -52 Q 30 -49 27 -52 Z" fill="{mix_hex(pal["water_light"], "#ffffff", 0.2)}" opacity=".75"/>')
+        out.append(f'<path d="M 30 -50 L 30 -42" stroke="{pal["trunk_dark"]}" stroke-width="0.7"/>')
+        out.append(f'<path d="M 28 -42 L 32 -42 L 31 -35 L 29 -35 Z" fill="#f6edcf" opacity=".9"/>')
+    elif season == "autumn":
+        # A persimmon branch hangs over the storehouse, and fruit dries under the eave.
+        out.append(f'<path d="M 126 0 Q 122 -36 110 -66 Q 102 -86 84 -104" fill="none" stroke="{pal["trunk_dark"]}" stroke-width="3.4" stroke-linecap="round"/>')
+        out.append(f'<path d="M 112 -56 Q 102 -70 88 -76 M 106 -78 Q 118 -90 126 -100" fill="none" stroke="{pal["trunk_dark"]}" stroke-width="1.8" stroke-linecap="round"/>')
+        for i, (fx, fy, r) in enumerate([(85, -102, 5.4), (95, -86, 5), (107, -70, 5.6), (119, -100, 4.6), (112, -52, 4.8)]):
+            out.append(f'<circle cx="{fx}" cy="{fy}" r="{r}" fill="{pal["canopy"][3]}"/>')
+            out.append(f'<circle cx="{fx - 1.4}" cy="{fy - 1.6}" r="{r * 0.58:.1f}" fill="{lighten(pal["canopy"][4], 0.1)}" opacity=".55"/>')
+            out.append(f'<path d="M {fx - 3} {fy - r + 1} L {fx} {fy - r - 2} L {fx + 3} {fy - r + 1}" fill="none" stroke="{pal["canopy"][0]}" stroke-width="1.1" stroke-linecap="round"/>')
+        for i, hx in enumerate((36, 45, 54)):
+            out.append(f'<path d="M {hx} -64 L {hx} -47" stroke="#7a5a3a" stroke-width="0.8"/>')
+            out.append(f'<circle cx="{hx}" cy="-44" r="4.2" fill="{pal["canopy"][3]}"/>')
+            out.append(f'<circle cx="{hx - 1}" cy="-45.2" r="2.2" fill="{lighten(pal["canopy"][4], 0.12)}" opacity=".55"/>')
+        for i in range(10):
+            lx = -82 + hash01(i, 6, 3310) * 180
+            ly = -70 + hash01(i, 7, 3311) * 18
+            out.append(f'<ellipse cx="{lx:.1f}" cy="{ly:.1f}" rx="{2.2 + hash01(i, 8, 3312) * 1.6:.1f}" ry="1.1" fill="{pal["canopy"][2]}" opacity=".6" transform="rotate({i * 31} {lx:.1f} {ly:.1f})"/>')
+    elif season == "monsoon":
+        # Rain chains spill from the eaves; hydrangeas drink at the corner.
+        for i, rx in enumerate((-44, 22)):
+            out.append(f'<path d="M {rx} -64 L {rx} -61" stroke="{darken(pal["rock"], 0.2)}" stroke-width="1"/>')
+            for k in range(10):
+                cy = -59 + k * 4.9
+                out.append(f'<ellipse cx="{rx + math.sin(k * 0.7) * 0.8:.1f}" cy="{cy:.1f}" rx="2.2" ry="1.2" fill="{mix_hex(pal["rock"], "#d6b46a", 0.45)}" stroke="{darken(pal["rock"], 0.25)}" stroke-width="0.4"/>')
+            out.append(f'<ellipse cx="{rx}" cy="1" rx="9" ry="2.6" fill="{pal["water"]}" opacity=".45"/>')
+            out.append(f'<ellipse cx="{rx}" cy="1" rx="5" ry="1.4" fill="none" stroke="{pal["water_light"]}" stroke-width="0.7" opacity=".55"/>')
+        for i, (hx, hy, sc) in enumerate([(92, -2, 1.0), (112, 2, 0.8), (-86, 2, 0.7)]):
+            for k in range(3):
+                cx = hx + (k - 1) * 8 * sc
+                cy = hy - 8 * sc + (k % 2) * 4
+                out.append(f'<path d="{organic_blob(cx, cy, 8 * sc, 6 * sc, 3320 + i * 5 + k, 12, 0.16, 5)}" fill="{mix_hex(pal["canopy"][2], pal["water"], 0.35)}" opacity=".85"/>')
+                for j in range(6):
+                    a = j * math.tau / 6
+                    out.append(f'<circle cx="{cx + math.cos(a) * 4.4 * sc:.1f}" cy="{cy + math.sin(a) * 3.4 * sc:.1f}" r="{1.6 * sc:.1f}" fill="{mix_hex(pal["water_light"], pal["canopy"][4], 0.3)}" opacity=".85"/>')
+        out.append(f'<path d="M -104 -65 Q 0 -58 104 -65" fill="none" stroke="{mix_hex(pal["water_light"], "#ffffff", 0.2)}" stroke-width="1.2" opacity=".3"/>')
+    elif season == "winter":
+        # Icicles and a warmer glow behind the paper screens.
+        for i, ix in enumerate((-86, -62, -20, 16, 60, 92)):
+            length = 7 + (i % 3) * 4
+            out.append(f'<path d="M {ix} -59 Q {ix + 1:.1f} {-59 + length * 0.6:.1f} {ix} {-59 + length:.1f} Q {ix - 1:.1f} {-59 + length * 0.55:.1f} {ix} -59 Z" fill="#d8edf8" opacity=".85"/>')
+        out.append(f'<path d="M -56 -16 L -56 -61 L -34 -61 L -34 -16 Z M 16 -16 L 16 -61 L 38 -61 L 38 -16 Z" fill="{glow}" opacity=".16"/>')
+        out.append(f'<ellipse cx="90" cy="-46" rx="6" ry="2" fill="#ffffff" opacity=".85"/>')
+        out.append(f'<path d="M 84 -58 Q 90 -61 96 -58" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>')
     return "".join(out)
 
 
