@@ -234,6 +234,8 @@ def train_group() -> str:
         f'<path d="M 148 509 L 151 509" stroke="{green_dark}" stroke-width="2" stroke-linecap="round"/>',
         f'<circle cx="149.8" cy="507" r="2.2" fill="#fff0a8" opacity=".3"/>',
         f'<circle cx="149.8" cy="507" r="1.1" fill="#fff4b8"/>',
+        f'<path d="M 151 503 L 252 489 L 252 521 L 151 511 Z" fill="url(#trainBeam)" opacity=".7"/>',
+        f'<ellipse cx="157" cy="507" rx="12" ry="7" fill="#ffe9a8" opacity=".1"/>',
     ]
     # Pantograph on the first car.
     out += [
@@ -445,6 +447,11 @@ def build_card(preview: str | None = None) -> str:
     <path id="drop" d="M -1.6 -10 L 1.6 -10 L 1.6 10 L 0 13 L -1.6 10 Z"/>
     <clipPath id="cardClip"><rect width="{W}" height="{H}" rx="20"/></clipPath>
     <clipPath id="trainClip"><rect x="824" y="468" width="616" height="114"/></clipPath>
+    <linearGradient id="trainBeam" gradientUnits="userSpaceOnUse" x1="150" y1="0" x2="250" y2="0">
+      <stop offset="0" stop-color="#fff2bc" stop-opacity=".38"/>
+      <stop offset=".55" stop-color="#ffe6a0" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#ffe6a0" stop-opacity="0"/>
+    </linearGradient>
     <radialGradient id="vignette" cx=".5" cy=".44" r=".72">
       <stop offset=".55" stop-color="#07110c" stop-opacity="0"/>
       <stop offset="1" stop-color="#07110c" stop-opacity=".28"/>

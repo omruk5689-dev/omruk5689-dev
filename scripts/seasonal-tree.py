@@ -2639,6 +2639,7 @@ def japanese_house(season, pal):
         out.append(f'<path d="M 84 -47 Q 90 -50 96 -47" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>')
         out.append(f'<ellipse cx="90" cy="-52" rx="6" ry="2.2" fill="#ffffff" opacity=".9"/>')
     out.append(house_seasonal_dressing(season, pal))
+    out.append(house_light(season, pal))
     out.append('</g>')
     return "".join(out)
 
@@ -2857,6 +2858,32 @@ def house_seasonal_dressing(season, pal):
     return "".join(out)
 
 
+def house_light(season, pal):
+    """Warm light leaking from the paper screens, strongest after dark."""
+    out = []
+    strength = {"winter": 1.0, "monsoon": 0.72, "autumn": 0.48, "spring": 0.3, "summer": 0.24}[season]
+    glow = "#ffd27a"
+    warm = mix_hex(glow, "#fff2c8", 0.4)
+    # A soft halo cups the front of the house.
+    for i, (rx, ry, op) in enumerate([(94, 58, 0.055), (72, 42, 0.07), (52, 28, 0.09)]):
+        out.append(f'<ellipse cx="0" cy="-38" rx="{rx}" ry="{ry}" fill="{warm}" opacity="{op * strength:.3f}"/>')
+    # Light falls from each shoji panel onto the veranda boards.
+    for i, x0 in enumerate((-56, -34, 16, 38)):
+        x1 = x0 + 18
+        spread = 7 + i % 2 * 2
+        op = 0.14 * strength
+        out.append(f'<path d="M {x0 + 1} -16 L {x1 - 1} -16 L {x1 + spread} 2 L {x0 - spread} 2 Z" fill="{warm}" opacity="{op:.3f}"/>')
+        out.append(f'<path d="M {x0 + 3} -14 L {x1 - 3} -14 L {x1 + spread * 0.6:.1f} -2 L {x0 - spread * 0.6:.1f} -2 Z" fill="{glow}" opacity="{op * 0.7:.3f}"/>')
+    # The paper lantern and stone lantern carry small halos.
+    out.append(f'<circle cx="57" cy="-41" r="13" fill="{warm}" opacity="{0.12 * strength:.3f}"/>')
+    out.append(f'<circle cx="57" cy="-41" r="7" fill="{glow}" opacity="{0.16 * strength:.3f}"/>')
+    out.append(f'<circle cx="90" cy="-42" r="17" fill="{warm}" opacity="{0.08 * strength:.3f}"/>')
+    # A warm rim traces the sunward eave at golden hour.
+    rim_op = {"autumn": 0.5, "spring": 0.3, "summer": 0.24, "monsoon": 0.12, "winter": 0.2}[season]
+    out.append(f'<path d="M 6 -122 L 22 -111 L 56 -83 C 74 -78 92 -80 104 -67" fill="none" stroke="{mix_hex(warm, "#ffffff", 0.25)}" stroke-width="2.6" stroke-linecap="round" opacity="{rim_op:.2f}"/>')
+    return "".join(out)
+
+
 def storehouse(season, pal):
     """A little white kura tucked behind the farmhouse."""
     plaster = mix_hex("#f0e5ca", pal["grass_light"], 0.12)
@@ -2955,6 +2982,10 @@ def hamlet_life(season, pal):
         out.append(f'<path d="{organic_blob(cx, cy, rx, ry, 5600 + i, 11, 0.2, 4)}" fill="{smoke}" opacity="{strength * (1 - t * 0.45):.2f}"/>')
         if i % 2 == 0:
             out.append(f'<path d="{organic_blob(cx + 5, cy - 4, rx * 0.6, ry * 0.7, 5610 + i, 9, 0.22, 4)}" fill="{mix_hex(smoke, "#ffffff", 0.3)}" opacity="{strength * 0.55:.2f}"/>')
+    # Warm light spills from the veranda onto the path and snow.
+    spill = {"winter": 0.2, "monsoon": 0.14, "autumn": 0.08, "spring": 0.05, "summer": 0.04}[season]
+    out.append(f'<ellipse cx="1258" cy="724" rx="92" ry="15" fill="#ffd27a" opacity="{spill:.2f}"/>')
+    out.append(f'<ellipse cx="1258" cy="722" rx="62" ry="9" fill="#ffe4a8" opacity="{spill * 0.75:.2f}"/>')
     # Rice straw left stacked by the storehouse after the harvest.
     if season in ("autumn", "winter"):
         straw = mix_hex("#c9a55e", pal["sun_glow"], 0.18)
