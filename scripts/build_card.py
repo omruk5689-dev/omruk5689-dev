@@ -28,41 +28,74 @@ def season_group(season: str) -> str:
 
 
 CLOUD_COLORS = {
-    "summer": ("#ffffff", "#eaf8fd", "#cfe8f2"),
-    "winter": ("#ffffff", "#e3eef8", "#c4d7e5"),
-    "monsoon": ("#d4dfe0", "#aebfc2", "#8aa0a4"),
-    "autumn": ("#fff5dd", "#f8d8a8", "#e8b57b"),
-    "spring": ("#ffffff", "#fff0f5", "#fad2e1"),
+    "summer": ("#ffffff", "#f2fbff", "#bcdcec"),
+    "winter": ("#ffffff", "#edf5fc", "#b3c9dc"),
+    "monsoon": ("#e8eeee", "#c2d0d1", "#7f959b"),
+    "autumn": ("#fffaf0", "#ffe9c6", "#d5a678"),
+    "spring": ("#ffffff", "#fff5f9", "#f0c3d8"),
 }
 
 
 def cloud_bank(season: str) -> str:
-    """A few soft cumulus puffs drift above the painted sky."""
+    """Layered cumulus towers with lit crowns and soft, shaded feet."""
     light, mid, shade = CLOUD_COLORS[season]
+    crown = "#ffffff" if season != "monsoon" else "#f2f7f6"
+    warm = "#ffe0ae" if season == "autumn" else None
     clusters = [
-        (492, 94, 1.0, 0.5, 0),
-        (1180, 104, 0.78, 0.38, -31),
-        (836, 252, 0.6, 0.16, -57),
+        (470, 98, 1.12, 0.9, 0),
+        (1168, 108, 0.86, 0.7, -31),
+        (846, 252, 0.58, 0.34, -57),
+    ]
+    lobes = [
+        (-78, 16, 34, 12, shade, 0.6),
+        (-54, -2, 40, 22, mid, 0.85),
+        (-22, -24, 44, 28, light, 1.0),
+        (16, -30, 48, 32, light, 1.0),
+        (50, -14, 38, 24, light, 0.96),
+        (78, 8, 28, 12, mid, 0.75),
+        (10, 14, 46, 12, mid, 0.8),
+        (-38, 16, 30, 10, shade, 0.7),
+        (44, 16, 26, 9, shade, 0.55),
+        (-44, -28, 26, 15, crown, 0.9),
+        (0, -40, 30, 17, crown, 1.0),
+        (34, -36, 24, 14, crown, 0.85),
     ]
     parts = []
     for x, y, scale, opacity, delay in clusters:
         parts.append(
             f'<g class="cloud-bank" opacity="{opacity}" style="animation-delay:{delay}s">'
         )
-        for dx, dy, rx, ry, color, alpha in [
-            (-46, 6, 32, 15, mid, 0.55),
-            (-18, -4, 38, 21, light, 0.72),
-            (18, -8, 46, 23, light, 0.78),
-            (54, 4, 30, 14, light, 0.62),
-            (6, 12, 54, 12, shade, 0.35),
-        ]:
+        # The shaded base grounds the tower against the sky.
+        parts.append(
+            f'<ellipse cx="{x:.0f}" cy="{y + 26 * scale:.0f}" rx="{92 * scale:.0f}" ry="{17 * scale:.0f}" fill="{shade}" opacity=".2"/>'
+        )
+        for dx, dy, rx, ry, color, alpha in lobes:
             parts.append(
                 f'<ellipse cx="{x + dx * scale:.0f}" cy="{y + dy * scale:.0f}" '
                 f'rx="{rx * scale:.0f}" ry="{ry * scale:.0f}" fill="{color}" opacity="{alpha}"/>'
             )
+        # A curved crown highlight catches the sun along the upper-left lobes.
+        parts.append(
+            f'<path d="M {x - 50 * scale:.0f} {y - 18 * scale:.0f} '
+            f'Q {x - 20 * scale:.0f} {y - 54 * scale:.0f} {x + 18 * scale:.0f} {y - 46 * scale:.0f} '
+            f'Q {x + 42 * scale:.0f} {y - 34 * scale:.0f} {x + 54 * scale:.0f} {y - 8 * scale:.0f}" '
+            f'fill="none" stroke="{crown}" stroke-width="{3.6 * scale:.1f}" stroke-linecap="round" opacity=".7"/>'
+        )
+        if warm:
+            parts.append(
+                f'<path d="M {x - 42 * scale:.0f} {y + 8 * scale:.0f} '
+                f'Q {x:.0f} {y + 26 * scale:.0f} {x + 48 * scale:.0f} {y + 10 * scale:.0f}" '
+                f'fill="none" stroke="{warm}" stroke-width="{4.2 * scale:.1f}" stroke-linecap="round" opacity=".22"/>'
+            )
+        # A little ragged tail trails off the windward side.
+        for k, (dx, dy, rx, ry, alpha) in enumerate([
+            (-100, 20, 20, 6, 0.25), (-118, 26, 13, 4, 0.18), (-88, 27, 16, 5, 0.2),
+        ]):
+            parts.append(
+                f'<ellipse cx="{x + dx * scale:.0f}" cy="{y + dy * scale:.0f}" rx="{rx * scale:.0f}" ry="{ry * scale:.0f}" fill="{mid}" opacity="{alpha}"/>'
+            )
         parts.append('</g>')
     return "".join(parts)
-
 
 BIRD_COLORS = {"summer": "#2b4654", "spring": "#5a4650"}
 

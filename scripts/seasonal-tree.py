@@ -654,6 +654,40 @@ def ridge_folds(points, color, seed, count=15, reach=(26, 82), width=(1.0, 3.2),
     return "".join(out)
 
 
+def draw_horizon_clouds(season, pal):
+    """Low banks of cloud resting behind the first ranges."""
+    base = mix_hex(pal["cloud"][1], pal["sky"][3], 0.32)
+    light = mix_hex(pal["cloud"][0], pal["sun_glow"], 0.3 if season in ("autumn", "spring") else 0.12)
+    shade = mix_hex(pal["cloud"][2], pal["hill_far"], 0.24)
+    if season == "winter":
+        base = mix_hex(pal["cloud"][1], pal["sky"][2], 0.38)
+        light = mix_hex(pal["cloud"][0], pal["sky"][4], 0.2)
+        shade = mix_hex(pal["cloud"][2], pal["hill_mid"], 0.3)
+    if season == "monsoon":
+        base = mix_hex(pal["cloud"][1], pal["hill_far"], 0.3)
+        light = mix_hex(pal["cloud"][0], pal["sky"][3], 0.28)
+        shade = mix_hex(pal["cloud"][2], "#223a42", 0.24)
+    spots = [
+        (300, 330, 120, 13, 0.2),
+        (662, 306, 168, 15, 0.24),
+        (1030, 340, 148, 13, 0.21),
+        (1252, 362, 96, 10, 0.16),
+        (500, 384, 84, 8, 0.12),
+    ]
+    out = []
+    for i, (cx, cy, rx, ry, op) in enumerate(spots):
+        out.append(f'<path d="{organic_blob(cx + 8, cy + 8, rx * 0.85, ry * 0.9, 4400 + i, 13, 0.16, 5)}" fill="{shade}" opacity="{op * 0.6:.2f}"/>')
+        out.append(f'<path d="{organic_blob(cx, cy, rx, ry, 4410 + i, 14, 0.14, 5)}" fill="{base}" opacity="{op * 1.7:.2f}"/>')
+        out.append(f'<path d="{organic_blob(cx - rx * 0.18, cy - ry * 0.5, rx * 0.56, ry * 0.55, 4420 + i, 12, 0.15, 4)}" fill="{light}" opacity="{op * 1.1:.2f}"/>')
+        out.append(f'<path d="{organic_blob(cx + rx * 0.5, cy + ry * 0.2, rx * 0.4, ry * 0.6, 4430 + i, 10, 0.2, 4)}" fill="{base}" opacity="{op * 0.9:.2f}"/>')
+        if season == "monsoon":
+            # A soft curtain of rain hangs beneath the darkest bank.
+            for k in range(3):
+                dx = cx - rx * 0.4 + k * rx * 0.4
+                out.append(f'<path d="M {dx:.1f} {cy + ry:.1f} q 3 18 0 36" fill="none" stroke="{light}" stroke-width="1" stroke-linecap="round" opacity=".12"/>')
+    return "".join(out)
+
+
 def draw_ridges(season, pal):
     back = ridge_points(420, 52, 2.2, 3)
     far = ridge_points(455, 46, 0.9, 7)
@@ -3200,6 +3234,7 @@ def build_season_layer(season, pal, with_tree=True, with_details=True, group=Tru
         draw_aurora(season, pal),
         draw_stars(season),
         draw_sun(season, pal),
+        draw_horizon_clouds(season, pal),
         draw_ridges(season, pal),
         draw_terraces(season, pal),
         draw_land(season, pal),
