@@ -2658,6 +2658,60 @@ def draw_railway(season, pal):
     )
     out.append(f'<path d="{shelf}" fill="{darken(pal["grass_dark"], 0.1)}" opacity=".8"/>')
     out.append(f'<path d="M {x0} {y + 17} Q 1100 {y + 23} {x1} {y + 19}" fill="none" stroke="{darken(pal["grass_dark"], 0.25)}" stroke-width="5" opacity=".45"/>')
+    # A dry-stone retaining wall carries the shelf above the meadow.
+    stone = mix_hex(pal["rock"], pal["shore"], 0.3)
+    stone_light = lighten(stone, 0.2)
+    stone_dark = darken(stone, 0.26)
+    if season == "winter":
+        stone = mix_hex(stone, pal["sky"][2], 0.28)
+        stone_light = mix_hex(stone, "#ffffff", 0.34)
+        stone_dark = mix_hex(stone, "#4f687b", 0.35)
+    wall_top = y + 17
+    wall_bottom = y + 41
+    out.append(f'<path d="M {x0 + 6} {wall_top} Q 1110 {wall_top + 4} {x1} {wall_top + 1} L {x1} {wall_bottom} Q 1110 {wall_bottom + 3} {x0 + 6} {wall_bottom - 2} Z" fill="{stone_dark}"/>')
+    for row in range(3):
+        yy = wall_top + row * 8.2
+        xx = x0 + 8 - (row % 2) * 9
+        k = 0
+        while xx < x1 - 2:
+            w = 14 + hash01(row * 40 + k, 1, 3110) * 12
+            h = 6.4 + hash01(row * 40 + k, 2, 3111) * 2.6
+            bow = (hash01(row * 40 + k, 3, 3112) - 0.5) * 2
+            top = yy - 1.2 * math.sin((xx - x0) / 90 + row)
+            d = (f"M {xx + 0.8:.1f} {top + 0.8:.1f} "
+                 f"Q {xx + w * 0.45:.1f} {top - 1.4:.1f} {xx + w - 0.6:.1f} {top + 0.4:.1f} "
+                 f"L {xx + w - 1.4:.1f} {top + h + bow:.1f} "
+                 f"Q {xx + w * 0.4:.1f} {top + h + 1.2 + bow:.1f} {xx + 0.8:.1f} {top + h - 0.4:.1f} Z")
+            fill = stone_light if (row + k) % 4 == 0 else stone
+            out.append(f'<path d="{d}" fill="{fill}" stroke="{stone_dark}" stroke-width=".7" opacity=".97"/>')
+            if (row * 7 + k) % 5 == 0 and season != "winter":
+                out.append(f'<path d="{organic_blob(xx + w * 0.5, top + h - 0.6, w * 0.3, 1.8, 3200 + row * 40 + k, 8, 0.22, 4)}" fill="{pal["grass_dark"]}" opacity=".45"/>')
+            if season == "winter" and row == 0:
+                out.append(f'<path d="M {xx + 1:.1f} {top + 0.6:.1f} Q {xx + w * 0.45:.1f} {top - 1.8:.1f} {xx + w - 0.8:.1f} {top + 0.2:.1f}" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity=".78"/>')
+            xx += w + 1.4
+            k += 1
+    # A short flight of worn steps climbs from the meadow to the line.
+    sx = 906
+    for i in range(8):
+        sy = wall_top + 0.5 + i * 7.2
+        half = 10 + i * 2.15
+        out.append(f'<path d="M {sx - half - 1.2:.1f} {sy - 1:.1f} L {sx + half + 1.2:.1f} {sy - 1:.1f} L {sx + half + 2.6:.1f} {sy + 5.8:.1f} L {sx - half - 2.6:.1f} {sy + 5.8:.1f} Z" fill="{stone_dark}"/>')
+        out.append(f'<path d="M {sx - half + 1:.1f} {sy + 0.3:.1f} L {sx + half - 1:.1f} {sy + 0.3:.1f} L {sx + half + 0.8:.1f} {sy + 3.9:.1f} L {sx - half - 0.8:.1f} {sy + 3.9:.1f} Z" fill="{stone_light if i % 2 else stone}"/>')
+        out.append(f'<path d="M {sx - half + 2:.1f} {sy + 0.9:.1f} Q {sx:.1f} {sy - 0.8:.1f} {sx + half - 2:.1f} {sy + 0.9:.1f}" fill="none" stroke="{mix_hex(stone_light, "#ffffff", 0.25)}" stroke-width=".8" stroke-linecap="round" opacity=".55"/>')
+        if season == "winter":
+            out.append(f'<path d="M {sx - half + 2:.1f} {sy + 0.4:.1f} L {sx + half - 2:.1f} {sy + 0.4:.1f}" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity=".85"/>')
+    # The lowest treads settle into a worn patch of ground.
+    out.append(f'<path d="M {sx - 28:.1f} {wall_top + 58.5:.1f} Q {sx:.1f} {wall_top + 54:.1f} {sx + 28:.1f} {wall_top + 58.5:.1f} Q {sx + 24:.1f} {wall_top + 63:.1f} {sx:.1f} {wall_top + 64:.1f} Q {sx - 24:.1f} {wall_top + 63:.1f} {sx - 28:.1f} {wall_top + 58.5:.1f} Z" fill="{mix_hex(pal["soil"], stone, 0.45)}" opacity=".8"/>')
+    # Weeds and snow gather along the foot of the wall.
+    for i in range(34):
+        gx = x0 + 14 + hash01(i, 4, 3120) * (x1 - x0 - 28)
+        gy = wall_bottom - 0.5 + math.sin((gx - x0) / 70) * 1.6
+        if season == "winter":
+            out.append(f'<ellipse cx="{gx:.1f}" cy="{gy:.1f}" rx="{5 + hash01(i, 5, 3121) * 10:.1f}" ry="{1.8 + hash01(i, 6, 3122) * 1.6:.1f}" fill="#ffffff" opacity=".8"/>')
+        else:
+            h = 5 + hash01(i, 7, 3123) * 9
+            color = pal["grass_dark"] if i % 3 else pal["grass"]
+            out.append(f'<path d="M {gx:.1f} {gy:.1f} q {-1.4 + hash01(i, 8, 3124) * 2.8:.1f} {-h * 0.5:.1f} {0.6 + hash01(i, 9, 3125) * 2.4:.1f} {-h:.1f}" fill="none" stroke="{color}" stroke-width="1.2" stroke-linecap="round" opacity=".65"/>')
     # Ballast, a little wider than the sleepers.
     out.append(f'<path d="M {x0} {y - 2} Q 1100 {y - 5} {x1} {y - 1} L {x1} {y + 15} Q 1100 {y + 20} {x0} {y + 14} Z" fill="{ballast_dark}" opacity=".9"/>')
     out.append(f'<path d="M {x0 + 2} {y + 1} Q 1100 {y - 2} {x1 - 2} {y + 1} L {x1 - 2} {y + 12} Q 1100 {y + 17} {x0 + 2} {y + 12} Z" fill="{ballast}"/>')
