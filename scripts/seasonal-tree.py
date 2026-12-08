@@ -2751,6 +2751,26 @@ def draw_railway(season, pal):
             out.append(f'<path d="M {px - 6} {y - 27} Q {px} {y - 30} {px + 6} {y - 27}" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".9"/>')
     out.append(f'<path d="M {x0} {y - 24} Q 1100 {y - 30} {x1} {y - 24}" fill="none" stroke="#3f3a32" stroke-width="0.9" opacity=".55"/>')
     out.append(f'<path d="M {x0} {y - 20} Q 1100 {y - 26} {x1} {y - 20}" fill="none" stroke="#3f3a32" stroke-width="0.7" opacity=".4"/>')
+    # Sparrows rest on the lower wire, puffed up against the cold.
+    bcol = mix_hex(pal["bird"], "#26313a", 0.42)
+    bcol_light = lighten(bcol, 0.16)
+    count = 2 if season in ("winter", "monsoon") else 3
+    for i in range(count):
+        t = 0.15 + i * 0.043
+        px = x0 + 556 * t + 70 * t * t
+        py = y - 20 - 12 * t * (1 - t)
+        s = (0.9 + hash01(i, 9, 3140) * 0.16) * (1.14 if season == "winter" else 1.0)
+        flip = -1 if i % 2 else 1
+        out.append(f'<g transform="translate({px:.1f} {py:.1f}) scale({flip * s:.2f} {s:.2f})">')
+        out.append(f'<path d="M -1.9 -2.5 L -4.4 -3.4 L -3.8 -1.7 Z" fill="{bcol_light}" opacity=".9"/>')
+        out.append(f'<ellipse cx="0" cy="-2.2" rx="2.5" ry="1.7" fill="{bcol}"/>')
+        out.append(f'<circle cx="1.85" cy="-4.0" r="1.35" fill="{bcol}"/>')
+        out.append(f'<path d="M 3.1 -4.0 L 4.6 -3.6 L 3.1 -3.45 Z" fill="{mix_hex(pal["sun_glow"], "#d9a13d", 0.5)}"/>')
+        out.append(f'<circle cx="2.2" cy="-4.3" r=".24" fill="#1d2328" opacity=".85"/>')
+        out.append(f'<path d="M -0.7 -0.8 L -0.7 0 M 0.7 -0.8 L 0.7 0" stroke="{mix_hex(bcol, "#3a3129", 0.4)}" stroke-width=".45"/>')
+        if season == "winter":
+            out.append(f'<path d="M -1.7 -3.2 Q 0 -4.3 1.5 -3.3" fill="none" stroke="#ffffff" stroke-width=".8" stroke-linecap="round" opacity=".7"/>')
+        out.append('</g>')
     # Seasonal dressing along the line.
     if season == "winter":
         out.append(f'<path d="M {x0} {y - 2} Q 1100 {y - 5} {x1} {y - 1} L {x1} {y + 7} Q 1100 {y + 11} {x0} {y + 6} Z" fill="#ffffff" opacity=".72"/>')
