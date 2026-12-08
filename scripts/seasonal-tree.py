@@ -623,6 +623,37 @@ def mountain_profile(base, peaks, seed, step=18):
     return points
 
 
+def broadleaf_tree(x, y, scale, color, seed, snow=False):
+    """A round-crowned tree, small enough to read as ridge texture."""
+    out = [
+        f'<path d="M {x:.1f} {y:.1f} L {x + 1.2 * scale:.1f} {y - 9 * scale:.1f}" stroke="{darken(color, 0.3)}" stroke-width="{max(0.7, 1.5 * scale):.1f}" stroke-linecap="round"/>'
+    ]
+    for i in range(4):
+        cx = x + (hash01(seed, i, 946) - 0.5) * 9 * scale
+        cy = y - (10 + hash01(seed, i + 9, 947) * 7) * scale
+        rx = (4.2 + hash01(seed, i + 18, 948) * 2.6) * scale
+        ry = (3.4 + hash01(seed, i + 27, 949) * 2.2) * scale
+        tone = color if i % 2 == 0 else lighten(color, 0.1 + hash01(seed, i, 950) * 0.12)
+        out.append(f'<path d="{organic_blob(cx, cy, rx, ry, 4100 + seed * 7 + i, 10, 0.14, 4)}" fill="{tone}" opacity=".94"/>')
+    if snow:
+        out.append(f'<ellipse cx="{x + 1:.1f}" cy="{y - 17 * scale:.1f}" rx="{3.8 * scale:.1f}" ry="{1.4 * scale:.1f}" fill="#ffffff" opacity=".85"/>')
+    return "".join(out)
+
+
+def ridge_folds(points, color, seed, count=15, reach=(26, 82), width=(1.0, 3.2), opacity=0.12):
+    """Brush shadows running down the mountain face from the skyline."""
+    out = []
+    for i in range(count):
+        x = 24 + hash01(i, seed, 951) * (W - 48)
+        y0 = ridge_y(points, x)
+        length = reach[0] + hash01(i, seed + 1, 952) * (reach[1] - reach[0])
+        bow = (hash01(i, seed + 2, 953) - 0.5) * 18
+        w = width[0] + hash01(i, seed + 3, 954) * (width[1] - width[0])
+        d = f"M {x:.1f} {y0 + 1:.1f} Q {x + bow:.1f} {y0 + length * 0.55:.1f} {x + bow * 0.35:.1f} {y0 + length:.1f}"
+        out.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{w:.1f}" stroke-linecap="round" opacity="{opacity * (0.55 + hash01(i, seed + 4, 955) * 0.45):.2f}"/>')
+    return "".join(out)
+
+
 def draw_ridges(season, pal):
     back = ridge_points(420, 52, 2.2, 3)
     far = ridge_points(455, 46, 0.9, 7)
@@ -639,8 +670,8 @@ def draw_ridges(season, pal):
         (220, 82, 108), (510, 120, 94), (720, 54, 115),
         (940, 98, 112), (1190, 72, 95), (1390, 96, 128),
     ], 8.7)
-    far_peak_color = mix_hex(pal["hill_far"], pal["sky"][-1], 0.72)
-    near_peak_color = mix_hex(pal["hill_far"], pal["sky"][-1], 0.5)
+    far_peak_color = mix_hex(pal["hill_far"], pal["sky"][-1], 0.64)
+    near_peak_color = mix_hex(pal["hill_far"], pal["sky"][-1], 0.42)
     layers = [
         ("high-far", high_far, far_peak_color, 660, mix_hex(pal["hill_far_rim"], pal["sky"][-1], 0.45), 0.2),
         ("high-near", high_near, near_peak_color, 660, mix_hex(pal["hill_far_rim"], pal["sky"][-1], 0.28), 0.3),
@@ -667,6 +698,37 @@ def draw_ridges(season, pal):
         out.append(f'<path d="{rim_path}" fill="none" stroke="{rim}" stroke-width="22" opacity="{rim_opacity * 0.16:.2f}"/>')
         out.append(f'<path d="{rim_path}" fill="none" stroke="{rim}" stroke-width="7" opacity="{rim_opacity * 0.5:.2f}"/>')
         out.append(f'<path d="{rim_path}" fill="none" stroke="{mix_hex(rim, "#ffffff", 0.24)}" stroke-width="2" opacity="{rim_opacity * 0.7:.2f}"/>')
+        if name in ("high-far", "high-near"):
+            out.append(ridge_folds(points, darken(color, 0.2), 200 + len(name), 24, (56, 146), (1.8, 5.2), 0.3))
+            forest_color = mix_hex(pal["pine"], color, 0.68)
+            for i in range(34):
+                x = 6 + hash01(i, 41, 961) * (W - 20)
+                y = ridge_y(points, x) - 5
+                out.append(pine(x, y - 9, 0.15 + hash01(i, 42, 962) * 0.09, forest_color, seed=2400 + i))
+            for i in range(22):
+                x = 14 + hash01(i, 43, 963) * (W - 28)
+                y = ridge_y(points, x) - 4
+                out.append(broadleaf_tree(x, y - 8, 0.18 + hash01(i, 44, 964) * 0.09, forest_color, 2500 + i))
+            if name == "high-near":
+                # Pale rock catches the light at the crown of the tallest peaks.
+                ordered = sorted(points, key=lambda p: p[1])
+                chosen = []
+                for x, y in ordered:
+                    if all(abs(x - cx) > 120 for cx, _ in chosen):
+                        chosen.append((x, y))
+                    if len(chosen) == 4:
+                        break
+                for i, (px, py) in enumerate(chosen):
+                    d = (
+                        f"M {px - 20:.1f} {py + 20:.1f} "
+                        f"Q {px - 8:.1f} {py + 2:.1f} {px + 2:.1f} {py + 4:.1f} "
+                        f"Q {px + 10:.1f} {py + 6:.1f} {px + 22:.1f} {py + 19:.1f} "
+                        f"Q {px + 8:.1f} {py + 13:.1f} {px - 3:.1f} {py + 16:.1f} Z"
+                    )
+                    out.append(f'<path d="{d}" fill="{mix_hex(color, "#f4f2e8", 0.62)}" opacity=".55"/>')
+                    out.append(f'<path d="M {px - 7:.1f} {py + 9:.1f} Q {px + 1:.1f} {py + 12:.1f} {px + 9:.1f} {py + 10:.1f}" fill="none" stroke="{darken(color, 0.24)}" stroke-width="1.2" stroke-linecap="round" opacity=".35"/>')
+        elif name in ("back", "far", "mid", "near"):
+            out.append(ridge_folds(points, darken(color, 0.18), 300 + len(name), 18, (26, 76), (1.0, 2.8), 0.16))
     # Valley haze separates the four planes without touching the foreground.
     out.append(soft_wash(season, "valley-far", 500, 565, mix_hex(pal["sky"][-1], pal["hill_far"], 0.34), 0.16))
     out.append(soft_wash(season, "valley-near", 548, 610, mix_hex(pal["sky"][-1], pal["hill_near"], 0.2), 0.12))
@@ -687,6 +749,24 @@ def draw_ridges(season, pal):
         x = 22 + hash01(i, 3, 453) * (W - 80)
         y = ridge_y(near, x) - 10
         out.append(pine(x, y - 22, 0.7 + hash01(i, 4, 454) * 0.35, pal["pine"], snow=(season == "winter"), seed=1300 + i))
+    # Rounded broadleaf trees break up the conifer rhythm. They are tiny at
+    # this distance, but the mixed silhouette is what makes the hills read.
+    for i in range(20):
+        x = 30 + hash01(i, 4, 455) * (W - 70)
+        y = ridge_y(back, x) - 4
+        out.append(broadleaf_tree(x, y - 12, 0.24 + hash01(i, 5, 456) * 0.12, mix_hex(pal["pine"], pal["hill_far"], 0.55), 1500 + i))
+    for i in range(18):
+        x = 24 + hash01(i, 6, 457) * (W - 60)
+        y = ridge_y(far, x) - 5
+        out.append(broadleaf_tree(x, y - 14, 0.3 + hash01(i, 7, 458) * 0.14, mix_hex(pal["pine"], pal["hill_far"], 0.35), 1600 + i))
+    for i in range(15):
+        x = 36 + hash01(i, 8, 459) * (W - 72)
+        y = ridge_y(mid, x) - 6
+        out.append(broadleaf_tree(x, y - 16, 0.38 + hash01(i, 9, 460) * 0.16, mix_hex(pal["pine"], pal["hill_mid"], 0.3), 1700 + i, snow=(season == "winter")))
+    for i in range(12):
+        x = 44 + hash01(i, 10, 461) * (W - 88)
+        y = ridge_y(near, x) - 7
+        out.append(broadleaf_tree(x, y - 18, 0.46 + hash01(i, 11, 462) * 0.2, pal["pine"], 1800 + i, snow=(season == "winter")))
     if season == "winter":
         for ridge in (far, mid, near):
             for i in range(1, len(ridge) - 1):
