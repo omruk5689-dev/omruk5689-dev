@@ -142,6 +142,85 @@ def weather(season: str) -> str:
     return ""
 
 
+def train_group() -> str:
+    """A two-car local train, with windows lit against the hillside."""
+    body = "#f1e4c1"
+    body_light = "#fff6dc"
+    body_shade = "#d8c49b"
+    green = "#2f5b46"
+    green_dark = "#1d3d30"
+    trim = "#b6603c"
+    roof = "#3c4d45"
+    glass = "#ffd98a"
+    out = [
+        '<g clip-path="url(#trainClip)">',
+        '<g transform="translate(838,0)">',
+        '<g class="train">',
+        # Shadow under the cars.
+        '<ellipse cx="72" cy="524" rx="76" ry="4" fill="#15231b" opacity=".22"/>',
+        # Couplings and underframes.
+        '<path d="M 69 515 L 74 515" stroke="#2d2b25" stroke-width="2.4"/>',
+        '<path d="M 6 516 L 65 516 M 79 516 L 138 516" stroke="#3a3730" stroke-width="3" stroke-linecap="round"/>',
+    ]
+    for start in (2, 75):
+        # Each car: cream body, green skirt, a soft roof, windows, and doors.
+        out += [
+            f'<path d="M {start} 509 Q {start} 497 {start + 7} 496 L {start + 58} 496 Q {start + 65} 496 {start + 65} 503 L {start + 65} 516 L {start} 516 Z" fill="{body}"/>',
+            f'<path d="M {start + 1} 509 Q {start + 2} 499 {start + 8} 498 L {start + 58} 498 Q {start + 63} 498 {start + 63} 504 L {start + 63} 510 L {start + 1} 510 Z" fill="{body_light}" opacity=".55"/>',
+            f'<path d="M {start} 512 L {start + 65} 512 L {start + 65} 516 L {start} 516 Z" fill="{green}"/>',
+            f'<path d="M {start} 511 L {start + 65} 511" stroke="{trim}" stroke-width="1.2" opacity=".75"/>',
+            f'<path d="M {start + 2} 506 L {start + 63} 506" stroke="{body_shade}" stroke-width="1" opacity=".55"/>',
+            # Roof with a deep eave.
+            f'<path d="M {start - 2} 498 Q {start + 2} 491 {start + 10} 490 L {start + 55} 490 Q {start + 63} 490 {start + 67} 498 L {start + 62} 496 L {start + 4} 496 Z" fill="{roof}"/>',
+            f'<path d="M {start + 3} 493 Q {start + 32} 489 {start + 61} 493" fill="none" stroke="#748077" stroke-width="1" stroke-linecap="round" opacity=".45"/>',
+        ]
+        # Windows.
+        for j in range(4):
+            wx = start + 7 + j * 12.6
+            out += [
+                f'<rect x="{wx:.1f}" y="499" width="8.6" height="7.2" rx="1.2" fill="{glass}"/>',
+                f'<rect x="{wx:.1f}" y="499" width="8.6" height="7.2" rx="1.2" fill="none" stroke="{green_dark}" stroke-width="0.9"/>',
+                f'<path d="M {wx + 1.2:.1f} 500 L {wx + 7.4:.1f} 500 L {wx + 7.4:.1f} 503.8 L {wx + 1.2:.1f} 503.8 Z" fill="#fff6d8" opacity=".4"/>',
+            ]
+        # Door at the left end of each car.
+        out += [
+            f'<rect x="{start + 1.5}" y="498" width="5.4" height="14" rx="1" fill="{green_dark}" opacity=".9"/>',
+            f'<path d="M {start + 4.2} 500 L {start + 4.2} 511" stroke="#8ca092" stroke-width=".7" opacity=".6"/>',
+        ]
+        # Wheels.
+        for wx in (start + 10, start + 28, start + 46, start + 60):
+            out += [
+                f'<circle cx="{wx}" cy="517" r="3.2" fill="#25251f"/>',
+                f'<circle cx="{wx}" cy="517" r="1.3" fill="#8d826d"/>',
+                f'<path d="M {wx - 1.8} 516 L {wx + 1.8} 518" stroke="#b7aa8e" stroke-width=".6" opacity=".7"/>',
+            ]
+    # Front cab and headlight on the right-hand car.
+    out += [
+        f'<path d="M 140 497 Q 147 498 149 505 L 149 516 L 140 516 Z" fill="{body}"/>',
+        f'<path d="M 143 500 Q 147 501 147.6 505 L 147.6 508 L 143 508 Z" fill="{glass}" opacity=".9"/>',
+        f'<path d="M 148 509 L 151 509" stroke="{green_dark}" stroke-width="2" stroke-linecap="round"/>',
+        f'<circle cx="149.8" cy="507" r="2.2" fill="#fff0a8" opacity=".3"/>',
+        f'<circle cx="149.8" cy="507" r="1.1" fill="#fff4b8"/>',
+    ]
+    # Pantograph on the first car.
+    out += [
+        f'<path d="M 24 490 L 30 474 L 38 490" fill="none" stroke="#343d37" stroke-width="1.3" stroke-linejoin="round"/>',
+        f'<path d="M 30 474 L 38 489 M 30 474 L 24 489" stroke="#6c7b70" stroke-width=".6" opacity=".7"/>',
+        f'<path d="M 21 474 L 39 474" stroke="#343d37" stroke-width="1.4" stroke-linecap="round"/>',
+        f'<path d="M 24 495 L 36 495" stroke="#343d37" stroke-width="1.2" stroke-linecap="round"/>',
+    ]
+    # A little snow cap rides the train through winter.
+    out += [
+        '<g class="train-snow">',
+        '<path d="M 0 497 Q 8 491 16 495 L 61 493 Q 65 493 67 497" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity=".92"/>',
+        '<path d="M 73 497 Q 81 491 89 495 L 134 493 Q 138 493 140 497" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity=".92"/>',
+        '<ellipse cx="30" cy="473" rx="9" ry="1.6" fill="#ffffff" opacity=".85"/>',
+        '</g>',
+    ]
+    out += ['</g>', '</g>', '</g>']
+    return "".join(out)
+
+
 def swing_group() -> str:
     """The swing is one continuous piece of wood, hung on two soft ropes."""
     parts = [
@@ -250,6 +329,12 @@ STYLE = """
       79% { transform: rotate(-.8deg); }
     }
     .swing-snow { opacity: 0; animation: seasonFade 25s linear infinite; animation-delay: -20s; }
+    .train { animation: trainPass 24s linear infinite; }
+    @keyframes trainPass {
+      from { transform: translateX(-190px); }
+      to { transform: translateX(720px); }
+    }
+    .train-snow { opacity: 0; animation: seasonFade 25s linear infinite; animation-delay: -20s; }
     .firefly { animation: fireflyFloat 4s ease-in-out infinite; }
     @keyframes fireflyFloat {
       0%, 100% { opacity: .08; transform: translate(0, 0) scale(.85); }
@@ -297,11 +382,11 @@ STYLE = """
       100% { transform: translate(128px, -12px); opacity: 0; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .season, .cloud-bank, .swing, .swing-shadow, .swing-snow, .firefly, .snow, .rain, .leaf, .petal, .bird { animation: none !important; }
+      .season, .cloud-bank, .swing, .swing-shadow, .swing-snow, .train, .train-snow, .firefly, .snow, .rain, .leaf, .petal, .bird { animation: none !important; }
       .season { opacity: 0; }
       .s-summer { opacity: 1; }
       .s-winter, .s-monsoon, .s-autumn, .s-spring { opacity: 0; }
-      .firefly, .snow, .rain, .leaf, .petal, .bird, .swing-snow { display: none; }
+      .firefly, .snow, .rain, .leaf, .petal, .bird, .swing-snow, .train-snow { display: none; }
       .swing { transform: rotate(-2deg); }
       .swing-shadow { transform: translateX(-4px); opacity: .3; }
     }
@@ -318,6 +403,7 @@ def build_card(preview: str | None = None) -> str:
         for season in SEASONS:
             opacity = 1 if season == preview else 0
             rules.append(f".s-{season} {{ opacity: {opacity} !important; }}")
+        rules.append(".train { animation: none !important; transform: translateX(286px) !important; }")
         preview_css = "\n".join(rules)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="A painted landscape that moves through five seasons.">
   <title>Five seasons around an old tree</title>
@@ -325,6 +411,7 @@ def build_card(preview: str | None = None) -> str:
   <defs>
     <path id="drop" d="M -1.6 -10 L 1.6 -10 L 1.6 10 L 0 13 L -1.6 10 Z"/>
     <clipPath id="cardClip"><rect width="{W}" height="{H}" rx="20"/></clipPath>
+    <clipPath id="trainClip"><rect x="824" y="468" width="616" height="114"/></clipPath>
     <radialGradient id="vignette" cx=".5" cy=".44" r=".72">
       <stop offset=".55" stop-color="#07110c" stop-opacity="0"/>
       <stop offset="1" stop-color="#07110c" stop-opacity=".28"/>
@@ -334,6 +421,7 @@ def build_card(preview: str | None = None) -> str:
   <rect width="{W}" height="{H}" rx="20" fill="#0e1711"/>
   <g clip-path="url(#cardClip)">
     {body}
+    {train_group()}
     <rect width="{W}" height="{H}" fill="url(#vignette)"/>
     {swing_group()}
   </g>
