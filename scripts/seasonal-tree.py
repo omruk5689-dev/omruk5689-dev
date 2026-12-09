@@ -1684,6 +1684,7 @@ def draw_pond(season, pal):
     out.append(draw_koi(season, pal))
     out.append(floating_leaves(season, pal))
     out.append(draw_island(season, pal))
+    out.append(draw_water_sparkle(season, pal))
     if season == "winter":
         out.append(f'<path d="{water_edge}" fill="#eef8ff" opacity=".2"/>')
         for i in range(26):
@@ -1848,6 +1849,45 @@ def draw_lilies(season, pal):
                 out.append(f'<ellipse cx="{px:.1f}" cy="{py:.1f}" rx="3" ry="2" fill="{pal["lily_flower"]}" transform="rotate({p * 60} {px:.1f} {py:.1f})" opacity=".95"/>')
             out.append(f'<circle cx="{fx:.1f}" cy="{fy:.1f}" r="1.8" fill="#fff6d8"/>')
     return "".join(out)
+
+def draw_water_sparkle(season, pal):
+    """Pinpricks of sun dancing on the pond surface."""
+    if season == "monsoon":
+        tone, star_count, dot_count, strength = "#e6f2ee", 6, 5, 0.4
+    elif season == "winter":
+        tone, star_count, dot_count, strength = "#ecf8ff", 9, 7, 0.55
+    elif season == "autumn":
+        tone, star_count, dot_count, strength = "#ffe1a4", 13, 9, 0.78
+    elif season == "spring":
+        tone, star_count, dot_count, strength = "#fff4f6", 11, 8, 0.68
+    else:
+        tone, star_count, dot_count, strength = "#fff6cf", 15, 10, 0.86
+    out = ['<g class="water-sparkle">']
+    # Most glints gather in the broken ladder under the sun.
+    for i in range(star_count):
+        y = 622 + hash01(i, 81, 8900) * 170
+        x1, x2 = pond_edges(min(800, y))
+        if i % 3 == 0:
+            x = x1 + 22 + hash01(i, 82, 8901) * max(8, x2 - x1 - 44)
+        else:
+            x = 958 + (hash01(i, 83, 8902) - 0.5) * 190
+        if not (x1 + 14 <= x <= x2 - 14) or (752 < x < 912 and 676 < y < 734):
+            continue
+        r = 2.4 + hash01(i, 84, 8903) * 4.0
+        op = strength * (0.45 + hash01(i, 85, 8904) * 0.5)
+        out.append(f'<path d="M {x:.1f} {y - r:.1f} Q {x + 0.5:.1f} {y - 0.5:.1f} {x + r:.1f} {y:.1f} Q {x + 0.5:.1f} {y + 0.5:.1f} {x:.1f} {y + r:.1f} Q {x - 0.5:.1f} {y + 0.5:.1f} {x - r:.1f} {y:.1f} Q {x - 0.5:.1f} {y - 0.5:.1f} {x:.1f} {y - r:.1f} Z" fill="{tone}" opacity="{op:.2f}"/>')
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r * 0.8:.1f}" fill="{tone}" opacity="{op * 0.12:.2f}"/>')
+    for i in range(dot_count):
+        y = 630 + hash01(i, 86, 8905) * 158
+        x1, x2 = pond_edges(min(800, y))
+        x = x1 + 20 + hash01(i, 87, 8906) * max(8, x2 - x1 - 40)
+        if not (x1 + 12 <= x <= x2 - 12):
+            continue
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{0.7 + hash01(i, 88, 8907) * 1.2:.1f}" fill="{tone}" opacity="{strength * (0.4 + hash01(i, 89, 8908) * 0.4):.2f}"/>')
+    out.append('</g>')
+    return "".join(out)
+
+
 
 def draw_pond_rocks(season, pal):
     out = []
