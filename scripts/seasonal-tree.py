@@ -3466,6 +3466,26 @@ def draw_shrine_gate(season, pal):
     if snow:
         out.append(f'<path d="M {x - 32 * c:.1f} {y0 + 2.3 * c:.1f} Q {x - 25 * c:.1f} {y0 + 4.5 * c:.1f} {x - 16 * c:.1f} {y0 + 4.9 * c:.1f} L {x + 16 * c:.1f} {y0 + 4.9 * c:.1f} Q {x + 25 * c:.1f} {y0 + 4.5 * c:.1f} {x + 32 * c:.1f} {y0 + 2.3 * c:.1f}" fill="none" stroke="#ffffff" stroke-width="{2.8 * c:.1f}" stroke-linecap="round" opacity=".92"/>')
         out.append(f'<path d="M {x - 25 * c:.1f} {y0 + 11.3 * c:.1f} Q {x:.1f} {y0 + 13.6 * c:.1f} {x + 25 * c:.1f} {y0 + 11.3 * c:.1f} M {x - 25 * c:.1f} {y0 + 24.6 * c:.1f} Q {x:.1f} {y0 + 23 * c:.1f} {x + 25 * c:.1f} {y0 + 24.6 * c:.1f}" fill="none" stroke="#ffffff" stroke-width="{2 * c:.1f}" stroke-linecap="round" opacity=".88"/>')
+    # A twisted shimenawa and three paper streamers consecrate the gate.
+    rope = mix_hex("#cdb27a", pal["sun_glow"], 0.14)
+    rope_dark = darken(rope, 0.3)
+    rope_light = lighten(rope, 0.24)
+    ry = y0 + 31.0 * c
+    out.append(f'<path d="M {x - 23.5 * c:.1f} {ry - 1.4 * c:.1f} Q {x:.1f} {ry + 3.8 * c:.1f} {x + 23.5 * c:.1f} {ry - 1.4 * c:.1f}" fill="none" stroke="{rope_dark}" stroke-width="{3.1 * c:.1f}" stroke-linecap="round" opacity=".9"/>')
+    out.append(f'<path d="M {x - 23.5 * c:.1f} {ry - 2.1 * c:.1f} Q {x:.1f} {ry + 3.1 * c:.1f} {x + 23.5 * c:.1f} {ry - 2.1 * c:.1f}" fill="none" stroke="{rope}" stroke-width="{2.5 * c:.1f}" stroke-linecap="round"/>')
+    out.append(f'<path d="M {x - 22 * c:.1f} {ry - 2.7 * c:.1f} Q {x:.1f} {ry + 2.4 * c:.1f} {x + 22 * c:.1f} {ry - 2.7 * c:.1f}" fill="none" stroke="{rope_light}" stroke-width="{0.7 * c:.1f}" stroke-linecap="round" opacity=".55"/>')
+    for i in range(7):
+        t = (i + 0.5) / 7
+        px = x - 23.5 * c + 47 * c * t
+        py = ry - 1.7 * c + 4.4 * c * (4 * t * (1 - t))
+        out.append(f'<path d="M {px - 1.1 * c:.1f} {py - 0.9 * c:.1f} Q {px + 0.4 * c:.1f} {py + 1 * c:.1f} {px + 1.7 * c:.1f} {py + 0.1 * c:.1f}" fill="none" stroke="{rope_dark}" stroke-width="{0.65 * c:.1f}" stroke-linecap="round" opacity=".55"/>')
+    # The central knot and three zigzag streamers.
+    out.append(f'<path d="M {x - 2.2 * c:.1f} {ry + 1.4 * c:.1f} Q {x - 4 * c:.1f} {ry + 3.4 * c:.1f} {x - 1.6 * c:.1f} {ry + 3.9 * c:.1f} Q {x:.1f} {ry + 2.4 * c:.1f} {x + 1.6 * c:.1f} {ry + 3.9 * c:.1f} Q {x + 4 * c:.1f} {ry + 3.4 * c:.1f} {x + 2.2 * c:.1f} {ry + 1.4 * c:.1f}" fill="{rope}" stroke="{rope_dark}" stroke-width="{0.6 * c:.1f}"/>')
+    for sx in (-13.5, 0, 13.5):
+        out.append(f'<path d="M {x + sx * c:.1f} {ry + 1.3 * c:.1f} L {x + (sx + 2.2) * c:.1f} {ry + 3.9 * c:.1f} L {x + (sx - 1.8) * c:.1f} {ry + 5.4 * c:.1f} L {x + (sx + 1.8) * c:.1f} {ry + 7.5 * c:.1f} L {x + (sx - 1.4) * c:.1f} {ry + 9.1 * c:.1f} L {x + (sx + 0.9) * c:.1f} {ry + 11 * c:.1f}" fill="none" stroke="#f6f1df" stroke-width="{2.5 * c:.1f}" stroke-linejoin="miter" stroke-linecap="butt"/>')
+        out.append(f'<path d="M {x + sx * c:.1f} {ry + 1.8 * c:.1f} L {x + (sx + 1.8) * c:.1f} {ry + 4 * c:.1f} L {x + (sx - 1.4) * c:.1f} {ry + 5.5 * c:.1f} L {x + (sx + 1.4) * c:.1f} {ry + 7.6 * c:.1f} L {x + (sx - 1) * c:.1f} {ry + 9.2 * c:.1f}" fill="none" stroke="{mix_hex(pal["rock"], "#9b927e", 0.35)}" stroke-width="{0.55 * c:.1f}" stroke-linejoin="miter" stroke-linecap="butt" opacity=".5"/>')
+    if snow:
+        out.append(f'<path d="M {x - 21 * c:.1f} {ry - 3.2 * c:.1f} Q {x:.1f} {ry + 2 * c:.1f} {x + 21 * c:.1f} {ry - 3.2 * c:.1f}" fill="none" stroke="#ffffff" stroke-width="{1.7 * c:.1f}" stroke-linecap="round" opacity=".85"/>')
     # A weathered stone lantern keeps the gate company on the water side.
     lx = x - 45 * c
     ly = base_y + 1 * c
@@ -3481,6 +3501,34 @@ def draw_shrine_gate(season, pal):
     if snow:
         out.append(f'<path d="M {lx - 6.4 * c:.1f} {ly - 16.2 * c:.1f} Q {lx:.1f} {ly - 18.6 * c:.1f} {lx + 6.4 * c:.1f} {ly - 16.2 * c:.1f}" fill="none" stroke="#ffffff" stroke-width="{2.2 * c:.1f}" stroke-linecap="round" opacity=".9"/>')
         out.append(f'<ellipse cx="{lx:.1f}" cy="{ly + 0.2:.1f}" rx="{7 * c:.1f}" ry="{3 * c:.1f}" fill="#ffffff" opacity=".82"/>')
+    # A mossy stone fox watches the gate from the far side of the path.
+    fx, fy = x + 36 * c, base_y + 4
+    fox_stone = mix_hex(stone, "#d8cfb4", 0.35)
+    fox_dark = darken(fox_stone, 0.24)
+    fox_light = lighten(fox_stone, 0.22)
+    out.append(f'<ellipse cx="{fx:.1f}" cy="{fy + 1:.1f}" rx="{8.2 * c:.1f}" ry="{2.7 * c:.1f}" fill="{darken(pal["grass_dark"], 0.3)}" opacity=".32"/>')
+    out.append(f'<path d="{organic_blob(fx, fy - 0.6, 6.8 * c, 2.6 * c, 7780, 11, 0.16, 4)}" fill="{stone_dark}"/>')
+    out.append(f'<path d="{organic_blob(fx - 0.4, fy - 2.2, 6.0 * c, 1.9 * c, 7781, 10, 0.14, 4)}" fill="{stone_light}"/>')
+    # Curling tail, seated body, and a narrow head turned toward the gate.
+    out.append(f'<path d="M {fx + 1.4 * c:.1f} {fy - 4 * c:.1f} Q {fx + 8 * c:.1f} {fy - 4.4 * c:.1f} {fx + 8.6 * c:.1f} {fy - 11.4 * c:.1f} Q {fx + 8.4 * c:.1f} {fy - 14.2 * c:.1f} {fx + 5.6 * c:.1f} {fy - 14.8 * c:.1f} Q {fx + 7.2 * c:.1f} {fy - 11.6 * c:.1f} {fx + 5.6 * c:.1f} {fy - 9.4 * c:.1f} Q {fx + 3.6 * c:.1f} {fy - 7.6 * c:.1f} {fx + 1.4 * c:.1f} {fy - 7.4 * c:.1f} Z" fill="{fox_stone}" stroke="{fox_dark}" stroke-width="{0.55 * c:.1f}" stroke-linejoin="round"/>')
+    out.append(f'<ellipse cx="{fx - 0.6 * c:.1f}" cy="{fy - 8.4 * c:.1f}" rx="{4.5 * c:.1f}" ry="{6.2 * c:.1f}" fill="{fox_stone}" stroke="{fox_dark}" stroke-width="{0.55 * c:.1f}"/>')
+    out.append(f'<ellipse cx="{fx - 1.8 * c:.1f}" cy="{fy - 8.8 * c:.1f}" rx="{2.4 * c:.1f}" ry="{3.8 * c:.1f}" fill="{fox_light}" opacity=".45"/>')
+    out.append(f'<circle cx="{fx - 3.4 * c:.1f}" cy="{fy - 15.4 * c:.1f}" r="{3.5 * c:.1f}" fill="{fox_stone}" stroke="{fox_dark}" stroke-width="{0.55 * c:.1f}"/>')
+    # Ears, snout, and a dark eye.
+    out.append(f'<path d="M {fx - 5.9 * c:.1f} {fy - 17.3 * c:.1f} L {fx - 7 * c:.1f} {fy - 21.1 * c:.1f} L {fx - 3.6 * c:.1f} {fy - 18.2 * c:.1f} Z" fill="{fox_stone}" stroke="{fox_dark}" stroke-width="{0.45 * c:.1f}" stroke-linejoin="round"/>')
+    out.append(f'<path d="M {fx - 2.2 * c:.1f} {fy - 18.4 * c:.1f} L {fx - 0.6 * c:.1f} {fy - 21.6 * c:.1f} L {fx + 1.4 * c:.1f} {fy - 17.9 * c:.1f} Z" fill="{fox_stone}" stroke="{fox_dark}" stroke-width="{0.45 * c:.1f}" stroke-linejoin="round"/>')
+    out.append(f'<path d="M {fx - 6.7 * c:.1f} {fy - 15.8 * c:.1f} L {fx - 10.6 * c:.1f} {fy - 14.3 * c:.1f} L {fx - 6.5 * c:.1f} {fy - 12.9 * c:.1f} Z" fill="{fox_stone}" stroke="{fox_dark}" stroke-width="{0.45 * c:.1f}" stroke-linejoin="round"/>')
+    out.append(f'<circle cx="{fx - 4.6 * c:.1f}" cy="{fy - 16.1 * c:.1f}" r="{0.55 * c:.1f}" fill="{mix_hex(fox_dark, "#2b2620", 0.5)}"/>')
+    # The red bib and front paws.
+    out.append(f'<path d="M {fx - 5.1 * c:.1f} {fy - 12.4 * c:.1f} Q {fx - 3.2 * c:.1f} {fy - 10.3 * c:.1f} {fx - 1.2 * c:.1f} {fy - 12.4 * c:.1f} L {fx - 2 * c:.1f} {fy - 14.1 * c:.1f} Q {fx - 3.2 * c:.1f} {fy - 12.9 * c:.1f} {fx - 4.3 * c:.1f} {fy - 14.1 * c:.1f} Z" fill="#b64a3a" opacity=".92"/>')
+    out.append(f'<path d="M {fx - 3.8 * c:.1f} {fy - 2.3 * c:.1f} L {fx - 3.6 * c:.1f} {fy - 1.1 * c:.1f} M {fx - 0.6 * c:.1f} {fy - 2.2 * c:.1f} L {fx - 0.9 * c:.1f} {fy - 1 * c:.1f}" stroke="{fox_dark}" stroke-width="{0.8 * c:.1f}" stroke-linecap="round"/>')
+    if snow:
+        out.append(f'<path d="M {fx - 6.4 * c:.1f} {fy - 17.9 * c:.1f} Q {fx - 3.4 * c:.1f} {fy - 19.6 * c:.1f} {fx - 0.5 * c:.1f} {fy - 17.9 * c:.1f}" fill="none" stroke="#ffffff" stroke-width="{1.8 * c:.1f}" stroke-linecap="round" opacity=".92"/>')
+        out.append(f'<path d="M {fx - 5 * c:.1f} {fy - 4.8 * c:.1f} Q {fx - 1 * c:.1f} {fy - 6.8 * c:.1f} {fx + 3.8 * c:.1f} {fy - 5.2 * c:.1f}" fill="none" stroke="#ffffff" stroke-width="{1.8 * c:.1f}" stroke-linecap="round" opacity=".85"/>')
+        out.append(f'<ellipse cx="{fx:.1f}" cy="{fy - 2.4 * c:.1f}" rx="{6.2 * c:.1f}" ry="{2.2 * c:.1f}" fill="#ffffff" opacity=".8"/>')
+    # Moss gathers at the pedestal.
+    for i in range(3):
+        out.append(f'<ellipse cx="{fx - 5 * c + i * 4.2 * c:.1f}" cy="{fy - 1.1 * c:.1f}" rx="{1.8 * c:.1f}" ry="{0.8 * c:.1f}" fill="{pal["grass_dark"]}" opacity=".45"/>')
     # A few petals or leaves catch on the stone.
     if season in ("spring", "autumn"):
         color = pal["canopy"][4] if season == "spring" else pal["canopy"][2]
