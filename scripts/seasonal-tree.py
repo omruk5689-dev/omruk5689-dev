@@ -362,6 +362,33 @@ def draw_sky(season, pal):
         out.append(soft_wash(season, "autumn-air", 350, 660, "#ffb36b", 0.14))
     if season == "spring":
         out.append(soft_wash(season, "spring-air", 360, 640, "#ffe6ef", 0.1))
+    # A deeper zenith and a warm bloom around the sun give the sky the
+    # soft, painted falloff of a background plate rather than a flat wash.
+    zenith = {
+        "summer": "#1f5d78",
+        "winter": "#16294a",
+        "monsoon": "#243a3c",
+        "autumn": "#3c2a55",
+        "spring": "#2b7f9e",
+    }[season]
+    out.append(soft_wash(season, "zenith", 90, 210, zenith, 0.16))
+    out.append(soft_wash(season, "zenith-high", 0, 90, zenith, 0.1))
+    sun_x, sun_y, _ = SUN_POS[season]
+    warm = mix_hex(pal["sun_glow"], "#ffffff", 0.22)
+    out.append(
+        f'<ellipse cx="{sun_x}" cy="{sun_y + 36}" rx="430" ry="210" fill="{warm}" opacity=".07"/>'
+    )
+    out.append(
+        f'<ellipse cx="{sun_x}" cy="{sun_y + 24}" rx="250" ry="120" fill="{pal["sun_glow"]}" opacity=".06"/>'
+    )
+    # Two broad, feathered bands of high cloud drift above the peak.
+    band = mix_hex(pal["cloud"][0], pal["sky"][2], 0.4)
+    for i, (x, y, w, thickness, tilt, op) in enumerate([
+        (60, 84, 520, 16, -5, 0.08),
+        (760, 64, 600, 12, 4, 0.065),
+        (980, 150, 400, 9, -3, 0.05),
+    ]):
+        out.append(_cloud_ribbon(x, y, w, thickness, tilt, 0.8 + i, 380 + i, band, op))
     return "".join(out)
 
 
