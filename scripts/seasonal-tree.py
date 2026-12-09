@@ -746,116 +746,168 @@ def fuji_profile(season):
     return left + right[1:]
 
 
+def snow_dip(t):
+    """Irregular snowline height at a fraction t across the cone."""
+    notches = [
+        (0.08, 0.055, 9), (0.26, 0.06, 17), (0.45, 0.065, 11),
+        (0.62, 0.055, 21), (0.8, 0.06, 13), (0.93, 0.045, 8),
+    ]
+    dip = 0.0
+    for c, w, depth in notches:
+        dip += depth * math.exp(-((t - c) / w) ** 2)
+    dip += 3 * math.sin(t * 15.0 + 1.1) + 1.6 * math.sin(t * 33.0 + 0.3)
+    dip += 8 * (t - 0.5)
+    return dip
+
+
 def draw_fuji(season, pal):
     cx, peak_y, base_y, half = FUJI.values()
     points = fuji_profile(season)
     body = smooth_path(points) + f" L {cx + half + 90:.1f} {base_y + 50:.1f} L {cx - half - 90:.1f} {base_y + 50:.1f} Z"
     if season == "autumn":
-        rock = mix_hex("#7c4a46", pal["sky"][3], 0.16)
+        rock = mix_hex("#764540", pal["sky"][3], 0.12)
     elif season == "winter":
-        rock = mix_hex("#71879b", pal["sky"][2], 0.34)
+        rock = mix_hex("#687f95", pal["sky"][2], 0.28)
     elif season == "monsoon":
-        rock = mix_hex("#4f6868", pal["sky"][2], 0.26)
+        rock = mix_hex("#48605f", pal["sky"][2], 0.22)
     elif season == "spring":
-        rock = mix_hex("#687f94", pal["sky"][3], 0.2)
+        rock = mix_hex("#60798f", pal["sky"][3], 0.14)
     else:
-        rock = mix_hex("#4e6478", pal["sky"][3], 0.14)
-    top = lighten(rock, 0.16)
-    foot = mix_hex(rock, pal["sky"][-1], 0.52)
+        rock = mix_hex("#455d72", pal["sky"][3], 0.1)
+    top = lighten(rock, 0.14)
+    foot = mix_hex(rock, pal["sky"][-1], 0.4)
     snow = {
-        "summer": "#f7f5ea",
+        "summer": "#f7f4e8",
         "winter": "#ffffff",
-        "monsoon": "#dfe8e5",
-        "autumn": "#ffe8d0",
-        "spring": "#fff7f8",
+        "monsoon": "#dde7e4",
+        "autumn": "#ffead2",
+        "spring": "#fff6f7",
     }[season]
-    snow_shade = mix_hex(snow, rock, 0.24)
+    snow_shade = mix_hex(snow, rock, 0.28)
+    snow_deep = mix_hex(snow, rock, 0.46)
     snowline = FUJI_SNOWLINE[season]
     edge = []
-    for i in range(42):
-        t = i / 41
+    for i in range(56):
+        t = i / 55
         x = cx - half * 1.12 + half * 2.24 * t
-        dip = 18 * math.sin(t * 4.1 + 0.5) + 10 * math.sin(t * 8.3 + 2.2)
-        dip += 26 * max(0.0, math.sin(t * 9.4 + 0.7)) ** 4
-        dip += 12 * max(0.0, math.sin(t * 17.1 + 2.4)) ** 5
-        dip += (hash01(i, 3, 7100) - 0.5) * 7
-        edge.append((x, snowline + dip))
+        edge.append((x, snowline + snow_dip(t) + (hash01(i, 3, 7100) - 0.5) * 3))
     cap = smooth_path(edge) + f" L {cx + half * 1.12:.1f} {peak_y - 60:.1f} L {cx - half * 1.12:.1f} {peak_y - 60:.1f} Z"
     grad_id = f"fuji-{season}"
     snow_grad = f"fuji-snow-{season}"
+    cap_shade = f"fuji-capshade-{season}"
     shade_grad = f"fuji-shade-{season}"
     clip_id = f"fuji-clip-{season}"
+    cap_clip = f"fuji-capclip-{season}"
     out = [
         f'<defs><linearGradient id="{grad_id}" gradientUnits="userSpaceOnUse" x1="0" y1="{peak_y}" x2="0" y2="{base_y}">'
         f'<stop offset="0" stop-color="{top}"/>'
         f'<stop offset=".62" stop-color="{rock}"/>'
         f'<stop offset="1" stop-color="{foot}"/>'
         '</linearGradient>'
-        f'<linearGradient id="{snow_grad}" gradientUnits="userSpaceOnUse" x1="0" y1="{peak_y}" x2="0" y2="{snowline + 40}">'
-        f'<stop offset="0" stop-color="{lighten(snow, 0.35)}"/>'
-        f'<stop offset=".7" stop-color="{snow}"/>'
+        f'<linearGradient id="{snow_grad}" gradientUnits="userSpaceOnUse" x1="0" y1="{peak_y}" x2="0" y2="{snowline + 70}">'
+        f'<stop offset="0" stop-color="{lighten(snow, 0.22)}"/>'
+        f'<stop offset=".5" stop-color="{snow}"/>'
+        f'<stop offset=".82" stop-color="{mix_hex(snow, snow_shade, 0.55)}"/>'
         f'<stop offset="1" stop-color="{snow_shade}"/>'
         '</linearGradient>'
-        f'<linearGradient id="{shade_grad}" gradientUnits="userSpaceOnUse" x1="{cx - 30:.1f}" y1="0" x2="{cx + half:.1f}" y2="0">'
-        f'<stop offset="0" stop-color="{mix_hex(rock, "#2a3340", 0.45)}" stop-opacity="0"/>'
-        f'<stop offset=".55" stop-color="{mix_hex(rock, "#2a3340", 0.45)}" stop-opacity=".06"/>'
-        f'<stop offset="1" stop-color="{mix_hex(rock, "#2a3340", 0.45)}" stop-opacity=".32"/>'
+        f'<linearGradient id="{cap_shade}" gradientUnits="userSpaceOnUse" x1="{cx - 90:.1f}" y1="0" x2="{cx + half:.1f}" y2="0">'
+        f'<stop offset="0" stop-color="{mix_hex(rock, "#3a4a5c", 0.35)}" stop-opacity="0"/>'
+        f'<stop offset=".5" stop-color="{mix_hex(rock, "#3a4a5c", 0.35)}" stop-opacity="{0.05 if season == "winter" else 0.08}"/>'
+        f'<stop offset="1" stop-color="{mix_hex(rock, "#3a4a5c", 0.35)}" stop-opacity="{0.16 if season == "winter" else 0.3}"/>'
         '</linearGradient>'
-        f'<clipPath id="{clip_id}"><path d="{body}"/></clipPath></defs>',
+        f'<linearGradient id="{shade_grad}" gradientUnits="userSpaceOnUse" x1="{cx - 30:.1f}" y1="0" x2="{cx + half:.1f}" y2="0">'
+        f'<stop offset="0" stop-color="{mix_hex(rock, "#202b36", 0.4)}" stop-opacity="0"/>'
+        f'<stop offset=".55" stop-color="{mix_hex(rock, "#202b36", 0.4)}" stop-opacity=".07"/>'
+        f'<stop offset="1" stop-color="{mix_hex(rock, "#202b36", 0.4)}" stop-opacity=".4"/>'
+        '</linearGradient>'
+        f'<clipPath id="{clip_id}"><path d="{body}"/></clipPath>'
+        f'<clipPath id="{cap_clip}"><path d="{cap}"/></clipPath></defs>',
         f'<path d="{body}" fill="url(#{grad_id})"/>',
         f'<g clip-path="url(#{clip_id})">',
         f'<path d="{cap}" fill="url(#{snow_grad})"/>',
+        f'<g clip-path="url(#{cap_clip})"><rect x="{cx - 120:.1f}" y="{peak_y - 10:.1f}" width="{half + 130:.1f}" height="{snowline + 100 - peak_y:.1f}" fill="url(#{cap_shade})"/>',
     ]
+    # A few pale ribs suggest the rock skeleton under the snow.
+    cap_rib = mix_hex(rock, snow_deep, 0.3)
+    if season != "winter":
+        for i in range(3):
+            t = 0.22 + i * 0.2
+            x0 = cx - half * 0.34 + half * 0.68 * t
+            y0 = peak_y + 20 + hash01(i, 21, 7300) * 24
+            length = 34 + hash01(i, 22, 7301) * 50
+            x1 = cx + (x0 - cx) * (y0 + length - peak_y) / max(1.0, y0 - peak_y)
+            out.append(f'<path d="M {x0:.1f} {y0:.1f} Q {(x0 + x1) / 2 - 4:.1f} {(y0 + length) * 0.5:.1f} {x1:.1f} {y0 + length:.1f}" fill="none" stroke="{cap_rib}" stroke-width="{3.5 + i * 1.6:.1f}" stroke-linecap="round" opacity=".08"/>')
+    out.append('</g>')
     # Broad, soft shading rolls across the eastern flank.
     out.append(f'<rect x="{cx - 60:.1f}" y="{peak_y - 10:.1f}" width="{half + 90:.1f}" height="{base_y - peak_y + 40:.1f}" fill="url(#{shade_grad})"/>')
     # Long rock gullies and ridges run from the summit toward the piedmont.
-    dark_rib = mix_hex(rock, "#151d24", 0.3)
-    for i in range(18):
-        t = i / 17
+    dark_rib = mix_hex(rock, "#121a22", 0.36)
+    for i in range(16):
+        t = i / 15
         x = cx - half * 0.82 + half * 1.64 * t
-        span = half * (0.82 - 0.68 * abs(t - 0.5))
-        climb = (x - cx) / max(1.0, half)
-        y0 = peak_y + 26 + (snowline - peak_y) * (0.32 + 0.32 * abs(climb))
-        length = 36 + hash01(i, 1, 7110) * 92
-        bow = (hash01(i, 2, 7111) - 0.5) * 20
-        out.append(f'<path d="M {x:.1f} {y0:.1f} q {bow:.1f} {length * 0.52:.1f} {bow * 0.4:.1f} {length:.1f}" fill="none" stroke="{dark_rib}" stroke-width="{1.2 + hash01(i, 3, 7112) * 2.4:.1f}" stroke-linecap="round" opacity="{0.2 + hash01(i, 4, 7113) * 0.18:.2f}"/>')
-        if i % 3 == 0:
-            out.append(f'<path d="M {x + 2:.1f} {y0 + 4:.1f} q {bow:.1f} {length * 0.5:.1f} {bow * 0.4:.1f} {length * 0.9:.1f}" fill="none" stroke="{lighten(rock, 0.12)}" stroke-width="1" stroke-linecap="round" opacity=".16"/>')
+        tf = (x - (cx - half * 0.82)) / max(1.0, half * 1.64)
+        y0 = snowline + snow_dip(tf) - 2 + hash01(i, 1, 7109) * 18
+        length = 40 + hash01(i, 1, 7110) * 96
+        bow = (hash01(i, 2, 7111) - 0.5) * 26
+        out.append(f'<path d="M {x:.1f} {y0:.1f} q {bow:.1f} {length * 0.52:.1f} {bow * 0.4:.1f} {length:.1f}" fill="none" stroke="{dark_rib}" stroke-width="{1 + hash01(i, 3, 7112) * 2.2:.1f}" stroke-linecap="round" opacity="{0.16 + hash01(i, 4, 7113) * 0.14:.2f}"/>')
     # Broad shadow bands give the cone its weathered, painterly volume.
-    for i in range(7):
-        t = 0.08 + i * 0.135
+    band_count = 4 if season == "winter" else 7
+    band_alpha = 0.025 if season == "winter" else 0.05
+    for i in range(band_count):
+        t = 0.1 + i * (0.8 / max(1, band_count - 1))
         x = cx - half * 0.7 + half * 1.4 * t
-        y0 = peak_y + 44 + hash01(i, 9, 7130) * 60
-        length = 90 + hash01(i, 10, 7131) * 150
-        bend = (hash01(i, 11, 7132) - 0.5) * 34
-        out.append(f'<path d="M {x:.1f} {y0:.1f} Q {x + bend:.1f} {y0 + length * 0.55:.1f} {x + bend * 0.5:.1f} {y0 + length:.1f}" fill="none" stroke="{dark_rib}" stroke-width="{7 + hash01(i, 12, 7133) * 12:.1f}" stroke-linecap="round" opacity="{0.06 + hash01(i, 13, 7134) * 0.07:.3f}"/>')
-    # Snow reaches down the gullies in soft, tapering fingers.
-    for i in range(10):
-        t = 0.1 + i * 0.085
-        x = cx - half * 0.6 + half * 1.2 * t
-        length = 24 + hash01(i, 5, 7120) * 40
-        bend = (hash01(i, 6, 7121) - 0.5) * 14
-        wid = 2.4 + hash01(i, 7, 7122) * 3.4
-        top = snowline + 4 + 8 * math.sin(t * 4.1 + 0.5)
-        out.append(f'<path d="M {x - wid:.1f} {top:.1f} Q {x - wid * 0.5 + bend * 0.4:.1f} {top + length * 0.6:.1f} {x + bend:.1f} {top + length:.1f} Q {x + wid * 0.7 + bend * 0.5:.1f} {top + length * 0.55:.1f} {x + wid:.1f} {top - 2:.1f} Z" fill="{snow}" opacity="{0.4 + hash01(i, 8, 7123) * 0.34:.2f}"/>')
-    # Small snowfields linger in the shaded hollows below the main cap.
-    for i in range(6):
-        t = 0.16 + i * 0.14
-        x = cx - half * 0.45 + half * 0.9 * t
-        y = snowline + 24 + hash01(i, 14, 7140) * 34
-        w = 7 + hash01(i, 15, 7141) * 13
-        h = 2.6 + hash01(i, 16, 7142) * 3.4
-        out.append(f'<path d="{organic_blob(x, y, w, h, 7150 + i, 10, 0.16, 4)}" fill="{snow}" opacity="{0.26 + hash01(i, 17, 7143) * 0.24:.2f}"/>')
-    # A shallow crater lip softens the summit.
-    out.append(f'<ellipse cx="{cx + 1:.1f}" cy="{peak_y + 2.5:.1f}" rx="21" ry="4.2" fill="{snow_shade}" opacity=".55"/>')
-    out.append(f'<path d="M {cx - 24:.1f} {peak_y - 1:.1f} Q {cx:.1f} {peak_y - 7:.1f} {cx + 26:.1f} {peak_y - 1:.1f}" fill="none" stroke="{lighten(snow, 0.35)}" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>')
+        y0 = peak_y + 44 + hash01(i, 9, 7130) * 70
+        length = 100 + hash01(i, 10, 7131) * 170
+        bend = (hash01(i, 11, 7132) - 0.5) * 38
+        out.append(f'<path d="M {x:.1f} {y0:.1f} Q {x + bend:.1f} {y0 + length * 0.55:.1f} {x + bend * 0.5:.1f} {y0 + length:.1f}" fill="none" stroke="{dark_rib}" stroke-width="{8 + hash01(i, 12, 7133) * 12:.1f}" stroke-linecap="round" opacity="{band_alpha + hash01(i, 13, 7134) * band_alpha:.3f}"/>')
+    # Horizontal strata and old lava shelves wrap the lower cone.
+    for i in range(4):
+        y = snowline + 62 + i * 30
+        span = half * (0.3 + i * 0.09)
+        d = f"M {cx - span:.1f} {y + 4:.1f} Q {cx:.1f} {y + 10:.1f} {cx + span:.1f} {y - 4:.1f}"
+        out.append(f'<path d="{d}" fill="none" stroke="{dark_rib}" stroke-width="{1.3 + (i % 2) * 0.8:.1f}" stroke-linecap="round" opacity="{0.08 + (i % 2) * 0.03:.2f}"/>')
+    # Snow spills down a handful of broad gullies and fades into the rock.
+    if season != "winter":
+        for i in range(5):
+            t = 0.12 + i * 0.185 + (hash01(i, 30, 7310) - 0.5) * 0.02
+            x0 = cx - half * 1.0 + half * 2.0 * t
+            y0 = snowline + snow_dip(t) - 4
+            length = 20 + hash01(i, 5, 7120) * 34
+            if t > 0.55:
+                length *= 1.25
+            wid = 5.4 + hash01(i, 6, 7121) * 5.4
+            left = []
+            right = []
+            for k in range(4):
+                f = k / 3
+                y = y0 + length * f
+                xc = cx + (x0 - cx) * (y - peak_y) / max(1.0, y0 - peak_y)
+                w = wid * (1 - 0.62 * f)
+                left.append((xc - w + (hash01(i * 7 + k, 7, 7122) - 0.5) * 1.4, y))
+                right.append((xc + w + (hash01(i * 7 + k, 8, 7123) - 0.5) * 1.4, y))
+            tip = (cx + (x0 - cx) * (y0 + length - peak_y) / max(1.0, y0 - peak_y), y0 + length + 2)
+            d = smooth_path(left + [tip] + list(reversed(right)), closed=True)
+            out.append(f'<path d="{d}" fill="{snow}" opacity="{0.28 + hash01(i, 9, 7124) * 0.2:.2f}"/>')
+    # A few small snowfields linger below the cap in shaded hollows.
+    if season != "winter":
+        for i in range(3):
+            t = 0.2 + i * 0.22
+            x = cx - half * 0.45 + half * t
+            y = snowline + 30 + hash01(i, 14, 7140) * 26
+            w = 7 + hash01(i, 15, 7141) * 10
+            h = 2.4 + hash01(i, 16, 7142) * 2.4
+            out.append(f'<path d="{organic_blob(x, y, w, h, 7150 + i, 10, 0.16, 4)}" fill="{snow}" opacity="{0.16 + hash01(i, 17, 7143) * 0.14:.2f}"/>')
+    # A shallow crater lip and a soft shadow inside the summit.
+    out.append(f'<ellipse cx="{cx + 1:.1f}" cy="{peak_y + 3:.1f}" rx="27" ry="5" fill="{snow_shade}" opacity=".5"/>')
+    out.append(f'<ellipse cx="{cx + 1:.1f}" cy="{peak_y + 1:.1f}" rx="18" ry="2.8" fill="{mix_hex(snow, snow_deep, 0.45)}" opacity=".55"/>')
+    out.append(f'<path d="M {cx - 30:.1f} {peak_y - 1:.1f} Q {cx:.1f} {peak_y - 8:.1f} {cx + 32:.1f} {peak_y - 1:.1f}" fill="none" stroke="{lighten(snow, 0.25)}" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>')
     out.append('</g>')
     # A warm rim catches the sun along the summit and western shoulder.
     warm = mix_hex(pal["sun_glow"], "#ffffff", 0.3)
     rim_pts = [p for p in points if p[1] < snowline + 6]
     if len(rim_pts) > 2:
         out.append(f'<path d="{smooth_path(rim_pts)}" fill="none" stroke="{warm}" stroke-width="1.7" stroke-linecap="round" opacity=".5"/>')
-    left_rim = [p for p in points if p[0] <= cx and p[1] <= snowline + 24]
+    left_rim = [p for p in points if p[0] <= cx and p[1] <= snowline + 30]
     if len(left_rim) > 2:
         out.append(f'<path d="{smooth_path(left_rim)}" fill="none" stroke="{mix_hex(warm, "#ffffff", 0.35)}" stroke-width="2.4" stroke-linecap="round" opacity=".42"/>')
     return "".join(out)
@@ -884,12 +936,11 @@ def draw_cloud_sea(season, pal):
     for i in range(14):
         x = 560 + hash01(i, 5, 7220) * 700
         y = 382 + hash01(i, 6, 7221) * 18
-        w = 52 + hash01(i, 7, 7222) * 62
-        h = 13 + hash01(i, 8, 7223) * 11
-        out.append(f'<ellipse cx="{x:.1f}" cy="{y + h * 0.42:.1f}" rx="{w / 2:.1f}" ry="{h * 0.55:.1f}" fill="{shade}" opacity=".3"/>')
-        out.append(f'<ellipse cx="{x - 2:.1f}" cy="{y:.1f}" rx="{w / 2:.1f}" ry="{h:.1f}" fill="{mid}" opacity=".64"/>')
-        out.append(f'<ellipse cx="{x - w * 0.1:.1f}" cy="{y - h * 0.36:.1f}" rx="{w * 0.33:.1f}" ry="{h * 0.5:.1f}" fill="{light}" opacity=".78"/>')
-        out.append(f'<ellipse cx="{x + w * 0.2:.1f}" cy="{y - h * 0.2:.1f}" rx="{w * 0.2:.1f}" ry="{h * 0.34:.1f}" fill="{light}" opacity=".5"/>')
+        w = 72 + hash01(i, 7, 7222) * 86
+        h = 8 + hash01(i, 8, 7223) * 8
+        out.append(f'<ellipse cx="{x:.1f}" cy="{y + h * 0.5:.1f}" rx="{w / 2:.1f}" ry="{h * 0.5:.1f}" fill="{shade}" opacity=".22"/>')
+        out.append(f'<ellipse cx="{x - 2:.1f}" cy="{y:.1f}" rx="{w / 2:.1f}" ry="{h:.1f}" fill="{mid}" opacity=".52"/>')
+        out.append(f'<ellipse cx="{x - w * 0.08:.1f}" cy="{y - h * 0.34:.1f}" rx="{w * 0.38:.1f}" ry="{h * 0.48:.1f}" fill="{light}" opacity=".62"/>')
     # A few ragged banners peel away toward the valley.
     for i, (x, y, w, thick, tilt, op) in enumerate([
         (150, 390, 420, 8, -2, 0.14),
