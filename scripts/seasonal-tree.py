@@ -3369,9 +3369,103 @@ def pagoda(x, base_y, scale, season, pal):
     return "".join(out)
 
 
+def draw_shrine_gate(season, pal):
+    """A small vermilion torii and stone lantern beside the pond path."""
+    x, base_y, c = 1052.0, 680.0, 1.12
+    reds = {
+        "summer": ("#c6482e", "#e07450", "#80291c"),
+        "autumn": ("#c0432b", "#dc6b46", "#79281b"),
+        "winter": ("#b04334", "#cf6a53", "#6f2820"),
+        "spring": ("#c94a38", "#e37862", "#872b22"),
+        "monsoon": ("#ab4838", "#c86651", "#6b2a21"),
+    }
+    red, light, dark = reds[season]
+    ink = mix_hex(dark, "#211716", 0.4)
+    stone = mix_hex(pal["rock"], "#7d7b70", 0.28)
+    stone_dark = darken(stone, 0.24)
+    stone_light = lighten(stone, 0.18)
+    snow = season == "winter"
+    y0 = base_y - 62 * c
+    out = []
+    # A soft pool of shade grounds the gate on the path.
+    out.append(f'<ellipse cx="{x:.1f}" cy="{base_y + 2:.1f}" rx="{39 * c:.1f}" ry="{5.4 * c:.1f}" fill="{darken(pal["grass_dark"], 0.28)}" opacity=".24"/>')
+    # Worn slabs lead under the gate and on toward the water.
+    for i, (sx, sy, rx, ry) in enumerate([
+        (x - 1, base_y - 15, 6.4, 2.3), (x + 4, base_y - 8, 7.2, 2.5),
+        (x - 2, base_y - 1, 7.8, 2.7), (x + 5, base_y + 6, 8.6, 2.9),
+        (x + 1, base_y + 14, 9.4, 3.1),
+    ]):
+        out.append(f'<path d="{organic_blob(sx, sy, rx * c, ry * c, 7700 + i, 11, 0.18, 4)}" fill="{stone_dark}" opacity=".88"/>')
+        out.append(f'<ellipse cx="{sx - 0.8:.1f}" cy="{sy - 1:.1f}" rx="{rx * c * 0.64:.1f}" ry="{ry * c * 0.52:.1f}" fill="{stone_light}" opacity=".42"/>')
+        if snow:
+            out.append(f'<ellipse cx="{sx:.1f}" cy="{sy - 1.4:.1f}" rx="{rx * c * 0.8:.1f}" ry="{ry * c * 0.7:.1f}" fill="#ffffff" opacity=".8"/>')
+    # Two footings, then the tapered pillars.
+    for sgn in (-1, 1):
+        bx = x + sgn * 20 * c
+        tx = x + sgn * 14.5 * c
+        out.append(f'<ellipse cx="{bx:.1f}" cy="{base_y + 0.6:.1f}" rx="{6.6 * c:.1f}" ry="{2.9 * c:.1f}" fill="{stone_dark}"/>')
+        out.append(f'<path d="M {bx - 5 * c:.1f} {base_y + 0.2:.1f} L {bx - 4 * c:.1f} {base_y - 3 * c:.1f} L {bx + 4 * c:.1f} {base_y - 3 * c:.1f} L {bx + 5 * c:.1f} {base_y + 0.2:.1f} Z" fill="{stone}"/>')
+        out.append(f'<path d="M {bx - 3.4 * c:.1f} {base_y - 3 * c:.1f} L {tx - 2.7 * c:.1f} {y0 + 9 * c:.1f} L {tx + 2.7 * c:.1f} {y0 + 9 * c:.1f} L {bx + 3.4 * c:.1f} {base_y - 3 * c:.1f} Z" fill="{red}"/>')
+        out.append(f'<path d="M {bx - 2.5 * c:.1f} {base_y - 5 * c:.1f} L {tx - 1.8 * c:.1f} {y0 + 10 * c:.1f}" stroke="{light}" stroke-width="{1.3 * c:.1f}" stroke-linecap="round" opacity=".62"/>')
+        out.append(f'<path d="M {bx + 2.7 * c:.1f} {base_y - 5 * c:.1f} L {tx + 2 * c:.1f} {y0 + 10 * c:.1f}" stroke="{dark}" stroke-width="{1.2 * c:.1f}" stroke-linecap="round" opacity=".7"/>')
+        if snow:
+            out.append(f'<ellipse cx="{bx:.1f}" cy="{base_y - 0.5:.1f}" rx="{6.8 * c:.1f}" ry="{3.2 * c:.1f}" fill="#ffffff" opacity=".85"/>')
+    # Nuki tie beam, proud of the pillars.
+    out.append(f'<path d="M {x - 27 * c:.1f} {y0 + 25 * c:.1f} Q {x:.1f} {y0 + 23.4 * c:.1f} {x + 27 * c:.1f} {y0 + 25 * c:.1f} L {x + 27 * c:.1f} {y0 + 28.4 * c:.1f} Q {x:.1f} {y0 + 26.8 * c:.1f} {x - 27 * c:.1f} {y0 + 28.4 * c:.1f} Z" fill="{red}"/>')
+    out.append(f'<path d="M {x - 26 * c:.1f} {y0 + 28 * c:.1f} Q {x:.1f} {y0 + 26.6 * c:.1f} {x + 26 * c:.1f} {y0 + 28 * c:.1f}" fill="none" stroke="{dark}" stroke-width="{1.2 * c:.1f}" stroke-linecap="round" opacity=".75"/>')
+    out.append(f'<path d="M {x - 25 * c:.1f} {y0 + 25.2 * c:.1f} Q {x:.1f} {y0 + 23.8 * c:.1f} {x + 25 * c:.1f} {y0 + 25.2 * c:.1f}" fill="none" stroke="{light}" stroke-width="1" stroke-linecap="round" opacity=".6"/>')
+    # The black plaque with a gold border and two painted characters.
+    out.append(f'<rect x="{x - 3.8 * c:.1f}" y="{y0 + 14.4 * c:.1f}" width="{7.6 * c:.1f}" height="{8.6 * c:.1f}" rx="{0.8 * c:.1f}" fill="{ink}" stroke="#c9a05a" stroke-width="{0.8 * c:.1f}"/>')
+    for i in range(2):
+        cy = y0 + 16.6 * c + i * 2.8 * c
+        out.append(f'<path d="M {x - 1.8 * c:.1f} {cy:.1f} L {x + 1.8 * c:.1f} {cy:.1f} M {x - 1.3 * c:.1f} {cy - 1.3 * c:.1f} L {x + 1.3 * c:.1f} {cy - 1.3 * c:.1f}" stroke="#e5c47e" stroke-width="{0.6 * c:.1f}" stroke-linecap="round" opacity=".9"/>')
+    # Shimaki, then the broad kasagi with lightly upturned tips.
+    out.append(f'<path d="M {x - 27 * c:.1f} {y0 + 10.8 * c:.1f} Q {x:.1f} {y0 + 13.2 * c:.1f} {x + 27 * c:.1f} {y0 + 10.8 * c:.1f} L {x + 27 * c:.1f} {y0 + 14 * c:.1f} Q {x:.1f} {y0 + 16.4 * c:.1f} {x - 27 * c:.1f} {y0 + 14 * c:.1f} Z" fill="{mix_hex(red, dark, 0.2)}"/>')
+    out.append(f'<path d="M {x - 26 * c:.1f} {y0 + 11.2 * c:.1f} Q {x:.1f} {y0 + 13.5 * c:.1f} {x + 26 * c:.1f} {y0 + 11.2 * c:.1f}" fill="none" stroke="{light}" stroke-width="{1 * c:.1f}" stroke-linecap="round" opacity=".55"/>')
+    kasagi = (
+        f'<path d="M {x - 34 * c:.1f} {y0 + 2 * c:.1f} '
+        f'Q {x - 26 * c:.1f} {y0 + 4.4 * c:.1f} {x - 16 * c:.1f} {y0 + 4.8 * c:.1f} '
+        f'L {x + 16 * c:.1f} {y0 + 4.8 * c:.1f} '
+        f'Q {x + 26 * c:.1f} {y0 + 4.4 * c:.1f} {x + 34 * c:.1f} {y0 + 2 * c:.1f} '
+        f'L {x + 34 * c:.1f} {y0 + 7.2 * c:.1f} '
+        f'Q {x + 26 * c:.1f} {y0 + 9.2 * c:.1f} {x + 16 * c:.1f} {y0 + 9.4 * c:.1f} '
+        f'L {x - 16 * c:.1f} {y0 + 9.4 * c:.1f} '
+        f'Q {x - 26 * c:.1f} {y0 + 9.2 * c:.1f} {x - 34 * c:.1f} {y0 + 7.2 * c:.1f} Z" '
+        f'fill="{red}" stroke="{mix_hex(dark, ink, 0.35)}" stroke-width="{0.8 * c:.1f}" stroke-opacity=".55"/>'
+    )
+    out.append(kasagi)
+    out.append(f'<path d="M {x - 31 * c:.1f} {y0 + 3.2 * c:.1f} Q {x - 25 * c:.1f} {y0 + 5 * c:.1f} {x - 16 * c:.1f} {y0 + 5.4 * c:.1f} L {x + 16 * c:.1f} {y0 + 5.4 * c:.1f} Q {x + 25 * c:.1f} {y0 + 5 * c:.1f} {x + 31 * c:.1f} {y0 + 3.2 * c:.1f}" fill="none" stroke="{light}" stroke-width="{1.4 * c:.1f}" stroke-linecap="round" opacity=".7"/>')
+    out.append(f'<path d="M {x - 32 * c:.1f} {y0 + 7.4 * c:.1f} Q {x - 24 * c:.1f} {y0 + 9 * c:.1f} {x - 15 * c:.1f} {y0 + 9.1 * c:.1f} L {x + 15 * c:.1f} {y0 + 9.1 * c:.1f} Q {x + 24 * c:.1f} {y0 + 9 * c:.1f} {x + 32 * c:.1f} {y0 + 7.4 * c:.1f}" fill="none" stroke="{dark}" stroke-width="{1 * c:.1f}" stroke-linecap="round" opacity=".7"/>')
+    if snow:
+        out.append(f'<path d="M {x - 32 * c:.1f} {y0 + 2.3 * c:.1f} Q {x - 25 * c:.1f} {y0 + 4.5 * c:.1f} {x - 16 * c:.1f} {y0 + 4.9 * c:.1f} L {x + 16 * c:.1f} {y0 + 4.9 * c:.1f} Q {x + 25 * c:.1f} {y0 + 4.5 * c:.1f} {x + 32 * c:.1f} {y0 + 2.3 * c:.1f}" fill="none" stroke="#ffffff" stroke-width="{2.8 * c:.1f}" stroke-linecap="round" opacity=".92"/>')
+        out.append(f'<path d="M {x - 25 * c:.1f} {y0 + 11.3 * c:.1f} Q {x:.1f} {y0 + 13.6 * c:.1f} {x + 25 * c:.1f} {y0 + 11.3 * c:.1f} M {x - 25 * c:.1f} {y0 + 24.6 * c:.1f} Q {x:.1f} {y0 + 23 * c:.1f} {x + 25 * c:.1f} {y0 + 24.6 * c:.1f}" fill="none" stroke="#ffffff" stroke-width="{2 * c:.1f}" stroke-linecap="round" opacity=".88"/>')
+    # A weathered stone lantern keeps the gate company on the water side.
+    lx = x - 45 * c
+    ly = base_y + 1 * c
+    out.append(f'<ellipse cx="{lx:.1f}" cy="{ly + 0.8:.1f}" rx="{7.2 * c:.1f}" ry="{3.2 * c:.1f}" fill="{stone_dark}"/>')
+    out.append(f'<path d="M {lx - 4.2 * c:.1f} {ly - 1 * c:.1f} L {lx - 3.1 * c:.1f} {ly - 8 * c:.1f} L {lx + 3.1 * c:.1f} {ly - 8 * c:.1f} L {lx + 4.2 * c:.1f} {ly - 1 * c:.1f} Z" fill="{stone}"/>')
+    out.append(f'<path d="M {lx - 2.4 * c:.1f} {ly - 2 * c:.1f} L {lx - 1.6 * c:.1f} {ly - 8 * c:.1f}" stroke="{stone_light}" stroke-width="{0.9 * c:.1f}" stroke-linecap="round" opacity=".6"/>')
+    out.append(f'<rect x="{lx - 4.6 * c:.1f}" y="{ly - 13.6 * c:.1f}" width="{9.2 * c:.1f}" height="{5.8 * c:.1f}" rx="{0.8 * c:.1f}" fill="{stone}"/>')
+    out.append(f'<rect x="{lx - 2.5 * c:.1f}" y="{ly - 12.6 * c:.1f}" width="{5 * c:.1f}" height="{3.8 * c:.1f}" fill="#f2d79c" opacity=".66"/>')
+    out.append(f'<path d="M {lx - 6.8 * c:.1f} {ly - 13.6 * c:.1f} Q {lx - 6 * c:.1f} {ly - 17 * c:.1f} {lx - 2.5 * c:.1f} {ly - 16.4 * c:.1f} L {lx + 2.5 * c:.1f} {ly - 16.4 * c:.1f} Q {lx + 6 * c:.1f} {ly - 17 * c:.1f} {lx + 6.8 * c:.1f} {ly - 13.6 * c:.1f} L {lx + 5.2 * c:.1f} {ly - 12.8 * c:.1f} L {lx - 5.2 * c:.1f} {ly - 12.8 * c:.1f} Z" fill="{stone_dark}"/>')
+    out.append(f'<circle cx="{lx:.1f}" cy="{ly - 18.4 * c:.1f}" r="{1.9 * c:.1f}" fill="{stone}"/>')
+    out.append(f'<path d="M {lx:.1f} {ly - 20.6 * c:.1f} Q {lx - 1.2 * c:.1f} {ly - 23.2 * c:.1f} {lx + 0.6 * c:.1f} {ly - 24.4 * c:.1f}" fill="none" stroke="{stone_dark}" stroke-width="{1.1 * c:.1f}" stroke-linecap="round"/>')
+    out.append(f'<circle cx="{lx:.1f}" cy="{ly - 10.7 * c:.1f}" r="{6.6 * c:.1f}" fill="{pal["sun_glow"]}" opacity=".09"/>')
+    if snow:
+        out.append(f'<path d="M {lx - 6.4 * c:.1f} {ly - 16.2 * c:.1f} Q {lx:.1f} {ly - 18.6 * c:.1f} {lx + 6.4 * c:.1f} {ly - 16.2 * c:.1f}" fill="none" stroke="#ffffff" stroke-width="{2.2 * c:.1f}" stroke-linecap="round" opacity=".9"/>')
+        out.append(f'<ellipse cx="{lx:.1f}" cy="{ly + 0.2:.1f}" rx="{7 * c:.1f}" ry="{3 * c:.1f}" fill="#ffffff" opacity=".82"/>')
+    # A few petals or leaves catch on the stone.
+    if season in ("spring", "autumn"):
+        color = pal["canopy"][4] if season == "spring" else pal["canopy"][2]
+        for i, (px, py) in enumerate([(x - 12, base_y + 7), (x + 9, base_y + 12), (x - 20, base_y + 3)]):
+            out.append(f'<ellipse cx="{px:.1f}" cy="{py:.1f}" rx="{1.8 * c:.1f}" ry="{1.1 * c:.1f}" fill="{color}" opacity=".78" transform="rotate({-24 + i * 21} {px:.1f} {py:.1f})"/>')
+    return "".join(out)
+
+
 def draw_hamlet(season, pal):
     out = [
         pagoda(1318, 478, 1.0, season, pal),
+        draw_shrine_gate(season, pal),
         draw_railway(season, pal),
         bamboo_fence(1364, 692, 66, 38, season, pal, seed=3),
         storehouse(season, pal),
