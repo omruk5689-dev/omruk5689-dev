@@ -975,6 +975,55 @@ def draw_cloud_sea(season, pal):
     return "".join(out)
 
 
+def draw_golden_light(season, pal):
+    """Shafts of low sun spill between the ranges and warm the valley air."""
+    sx, sy, _ = SUN_POS[season]
+    if season == "monsoon":
+        warm, strength = mix_hex(pal["sun_glow"], "#cfe4de", 0.55), 0.05
+    elif season == "winter":
+        warm, strength = "#ffe3d2", 0.08
+    elif season == "autumn":
+        warm, strength = "#ffc978", 0.2
+    elif season == "spring":
+        warm, strength = "#ffe2bd", 0.13
+    else:
+        warm, strength = "#ffe7a6", 0.15
+    beams = [
+        (sx - 26, sy + 16, 640, 630, 34, 150, 1.0, 0.22),
+        (sx + 10, sy + 22, 986, 660, 24, 112, 0.72, 0.3),
+        (sx + 38, sy + 26, 1290, 610, 18, 84, 0.5, 0.34),
+    ]
+    soft = f"golden-soft-{season}"
+    out = [
+        f'<defs><filter id="{soft}" x="-25%" y="-25%" width="150%" height="150%">'
+        '<feGaussianBlur stdDeviation="7"/></filter></defs>'
+    ]
+    for i, (x0, y0, x1, y1, w0, w1, k, peak) in enumerate(beams):
+        dx, dy = x1 - x0, y1 - y0
+        length = math.hypot(dx, dy)
+        nx, ny = -dy / length, dx / length
+        d = (f"M {x0 - nx * w0:.1f} {y0 - ny * w0:.1f} "
+             f"L {x0 + nx * w0:.1f} {y0 + ny * w0:.1f} "
+             f"L {x1 + nx * w1:.1f} {y1 + ny * w1:.1f} "
+             f"L {x1 - nx * w1:.1f} {y1 - ny * w1:.1f} Z")
+        gid = f"golden-beam-{season}-{i}"
+        op = strength * k
+        out.append(
+            f'<defs><linearGradient id="{gid}" gradientUnits="userSpaceOnUse" x1="{x0:.1f}" y1="{y0:.1f}" x2="{x1:.1f}" y2="{y1:.1f}">'
+            f'<stop offset="0" stop-color="{warm}" stop-opacity="0"/>'
+            f'<stop offset="{peak:.2f}" stop-color="{warm}" stop-opacity="{op:.3f}"/>'
+            f'<stop offset=".7" stop-color="{warm}" stop-opacity="{op * 0.55:.3f}"/>'
+            f'<stop offset="1" stop-color="{warm}" stop-opacity="0"/>'
+            '</linearGradient></defs>'
+            f'<path d="{d}" fill="url(#{gid})" filter="url(#{soft})"/>'
+        )
+    # A warm bloom settles where the shafts meet the far valley floor.
+    out.append(soft_wash(season, "golden-floor", 490, 640,
+                         mix_hex(warm, pal["hill_near"], 0.28),
+                         0.04 + strength * 0.55))
+    return "".join(out)
+
+
 def draw_ridges(season, pal):
     back = ridge_points(420, 52, 2.2, 3)
     far = ridge_points(455, 46, 0.9, 7)
@@ -1145,6 +1194,7 @@ def draw_ridges(season, pal):
     ]):
         out.append(_cloud_ribbon(x, y, w, thickness, tilt, 1.2 + i, 970 + i, mist, op))
     out.append(soft_wash(season, "peak-glow", 320, 470, mix_hex(pal["sun_glow"], pal["sky"][-1], 0.4), 0.06))
+    out.append(draw_golden_light(season, pal))
     return "".join(out)
 
 
@@ -3672,6 +3722,30 @@ def wildflower_drift(season, pal, cx, cy, rx, ry, count, seed):
     return "".join(out)
 
 
+def draw_gold_motes(season, pal):
+    """Pollen and fine dust catch the late light in front of the valley."""
+    if season == "monsoon":
+        return ""
+    if season == "winter":
+        tone, count, alpha = "#eef4ff", 10, 0.3
+    else:
+        tone = mix_hex(pal["sun_glow"], "#fff2c8", 0.55)
+        count = 22 if season in ("summer", "autumn") else 16
+        alpha = 0.45 if season != "autumn" else 0.5
+    out = ['<g class="gold-motes">']
+    for i in range(count):
+        x = 620 + hash01(i, 71, 8810) * 760
+        y = 498 + hash01(i, 72, 8811) * 292
+        r = 0.6 + hash01(i, 73, 8812) * 1.2
+        o = alpha * (0.3 + hash01(i, 74, 8813) * 0.5)
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="{tone}" opacity="{o:.2f}"/>')
+        if i % 8 == 0:
+            # Now and then a seed hangs in the air inside a faint halo.
+            out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r * 3.4:.1f}" fill="{tone}" opacity="{o * 0.12:.2f}"/>')
+    out.append('</g>')
+    return "".join(out)
+
+
 def draw_details(season, pal):
     out = []
     spots = [
@@ -3741,6 +3815,7 @@ def draw_details(season, pal):
             out.append(f'<ellipse cx="{x:.1f}" cy="{y - h - 4:.1f}" rx="4" ry="1.8" fill="#ffffff" opacity=".9"/>')
     out.append(draw_seasonal_life(season, pal))
     out.append(draw_foliage_life(season, pal))
+    out.append(draw_gold_motes(season, pal))
     return "".join(out)
 
 
