@@ -1710,6 +1710,7 @@ def draw_pond(season, pal):
         out.append(f'<ellipse cx="514" cy="630" rx="28" ry="4" fill="#f4faff" opacity=".5"/>')
     else:
         out.append(draw_lilies(season, pal))
+    out.append(draw_pond_life(season, pal))
     out.append(draw_pond_rocks(season, pal))
     # Grassy overhang softens the rim.
     for i in range(42):
@@ -1887,6 +1888,58 @@ def draw_water_sparkle(season, pal):
     out.append('</g>')
     return "".join(out)
 
+
+def draw_pond_life(season, pal):
+    """A turtle on the island stone and a carp breaking the surface."""
+    if season == "winter":
+        return ""
+    out = []
+    # A basking turtle, its shell still wet from the climb.
+    shell = mix_hex("#6d6034", pal["soil"], 0.24)
+    shell_dark = darken(shell, 0.34)
+    shell_light = lighten(shell, 0.24)
+    skin = mix_hex("#8f8a4c", pal["grass"], 0.24)
+    out.append(f'<ellipse cx="852" cy="704" rx="8.4" ry="2.4" fill="{pal["water_deep"]}" opacity=".28"/>')
+    out.append(f'<path d="M 843 702 Q 843 694 852 693 Q 861 694 861 702 Q 861 705 852 705 Q 843 705 843 702 Z" fill="{shell}" stroke="{shell_dark}" stroke-width="0.7"/>')
+    out.append(f'<path d="M 845 699 Q 849 696 853 697 Q 857 697 859 700" fill="none" stroke="{shell_light}" stroke-width="1.1" stroke-linecap="round" opacity=".7"/>')
+    out.append(f'<path d="M 850 693.4 L 852 697 L 856 695.4 M 846.5 697 L 849.5 699.5" fill="none" stroke="{shell_dark}" stroke-width="0.55" opacity=".65"/>')
+    # Head stretches toward the water, one eye catching the light.
+    out.append(f'<path d="M 860 699 Q 866 697 867 700 Q 867 702 862 702 Z" fill="{skin}"/>')
+    out.append(f'<circle cx="865" cy="699.3" r="0.75" fill="#2c2a1c"/>')
+    out.append(f'<path d="M 844 702 Q 841 704 842 705 M 858 702 Q 862 704 861 705" fill="none" stroke="{skin}" stroke-width="1.5" stroke-linecap="round"/>')
+    if season == "monsoon":
+        out.append(f'<path d="M 845 694 Q 852 691 860 694" fill="none" stroke="#ffffff" stroke-width="1" stroke-linecap="round" opacity=".45"/>')
+    out.append(draw_leaping_carp(season, pal))
+    return "".join(out)
+
+
+def draw_leaping_carp(season, pal):
+    """A small carp arcs out of the water beside the boat, scattering drops."""
+    cx, cy = 628, 714
+    body = mix_hex("#e7c98b", pal["sun_glow"], 0.28)
+    back = mix_hex(body, "#8d5b32", 0.45)
+    belly = lighten(body, 0.34)
+    out = [f'<g class="leaping-carp">']
+    # Splash rings and flung droplets.
+    for i, (rx, ry, op) in enumerate(((20, 5.2, 0.34), (13, 3.4, 0.26), (7, 1.9, 0.18))):
+        out.append(f'<ellipse cx="{cx}" cy="{cy + 14}" rx="{rx}" ry="{ry}" fill="none" stroke="{pal["water_light"]}" stroke-width="{1.2 - i * 0.2:.1f}" opacity="{op:.2f}"/>')
+    drops = [(-16, 9, 1.7), (-8, 2, 1.2), (10, 2, 1.5), (17, 8, 1.9), (4, 12, 1.1), (-2, -6, 1.0)]
+    for i, (dx, dy, r) in enumerate(drops):
+        out.append(f'<circle cx="{cx + dx}" cy="{cy + dy + 8}" r="{r}" fill="{pal["water_light"]}" opacity="{0.42 + (i % 3) * 0.1:.2f}"/>')
+    out.append(f'<path d="M {cx - 21} {cy + 20} Q {cx - 12} {cy + 16} {cx - 2} {cy + 17} M {cx + 3} {cy + 17} Q {cx + 13} {cy + 16} {cx + 21} {cy + 19}" fill="none" stroke="{pal["water_light"]}" stroke-width="1" stroke-linecap="round" opacity=".28"/>')
+    # The fish itself, arcing up and to the right.
+    out.append(f'<g transform="translate({cx} {cy}) rotate(-24)">')
+    out.append(f'<path d="M -11 0 C -7 -4.4 3 -4.6 8 -1.4 C 10 -0.4 10 0.6 8 1.4 C 3 4.4 -7 4.6 -11 0 Z" fill="{body}"/>')
+    out.append(f'<path d="M -8 -1.8 C -3 -4.4 4 -4.4 8 -1.6 C 3 -2.6 -3 -2.8 -8 -1.8 Z" fill="{back}" opacity=".85"/>')
+    out.append(f'<path d="M -8 1.8 C -3 4.2 3 4.2 7 1.6 C 2 2.7 -3 2.8 -8 1.8 Z" fill="{belly}" opacity=".9"/>')
+    out.append(f'<path d="M -11 0 L -17.5 -4.4 L -16.4 0 L -17.5 4.4 Z" fill="{mix_hex(body, pal["water_light"], 0.25)}" opacity=".92"/>')
+    out.append(f'<path d="M -2 -4.2 Q 1 -7.4 5 -5.6" fill="none" stroke="{back}" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>')
+    out.append(f'<path d="M -1 2.6 Q 0 4.6 2 3.4" fill="none" stroke="{back}" stroke-width="1" stroke-linecap="round" opacity=".55"/>')
+    out.append(f'<circle cx="6.2" cy="-1.2" r="0.85" fill="#2f2a1e"/>')
+    out.append(f'<path d="M 0 -3.6 Q 4 -5 7 -2.6" fill="none" stroke="#fff8e6" stroke-width="0.9" stroke-linecap="round" opacity=".6"/>')
+    out.append('</g>')
+    out.append('</g>')
+    return "".join(out)
 
 
 def draw_pond_rocks(season, pal):
