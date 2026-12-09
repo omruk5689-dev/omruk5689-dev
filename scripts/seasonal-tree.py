@@ -715,14 +715,14 @@ def draw_horizon_clouds(season, pal):
     return "".join(out)
 
 
-FUJI = {"cx": 930, "peak_y": 224, "base_y": 584, "half": 428}
+FUJI = {"cx": 930, "peak_y": 202, "base_y": 562, "half": 452}
 
 FUJI_SNOWLINE = {
-    "summer": 304,
-    "winter": 468,
-    "monsoon": 388,
-    "autumn": 332,
-    "spring": 318,
+    "summer": 268,
+    "winter": 444,
+    "monsoon": 320,
+    "autumn": 296,
+    "spring": 284,
 }
 
 
@@ -861,6 +861,46 @@ def draw_fuji(season, pal):
     return "".join(out)
 
 
+def draw_cloud_sea(season, pal):
+    """A low sea of morning cloud pools against Fuji's foot."""
+    if season == "winter":
+        light, mid, shade = "#f6fbff", "#dce9f3", "#b3c8d8"
+    elif season == "monsoon":
+        light, mid, shade = "#eef4f2", "#c9d6d5", "#93a6a7"
+    elif season == "autumn":
+        light, mid, shade = "#fff6e4", "#f3ddbf", "#cbaa88"
+    elif season == "spring":
+        light, mid, shade = "#fffafd", "#f7e4ec", "#d8bccb"
+    else:
+        light, mid, shade = "#ffffff", "#eef8fb", "#c3dbe4"
+    out = [f'<g opacity="{0.72 if season not in ("monsoon", "winter") else 0.62}">']
+    # The far bank of vapour is barely more than tinted air.
+    for i in range(9):
+        x = 540 + i * 82 + (hash01(i, 1, 7210) - 0.5) * 44
+        y = 362 + (hash01(i, 2, 7211) - 0.5) * 12
+        w = 120 + hash01(i, 3, 7212) * 70
+        out.append(f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{w / 2:.1f}" ry="{9 + hash01(i, 4, 7213) * 7:.1f}" fill="{mid}" opacity=".34"/>')
+    # Rounded puffs gather a little lower and catch the light on top.
+    for i in range(14):
+        x = 560 + hash01(i, 5, 7220) * 700
+        y = 382 + hash01(i, 6, 7221) * 18
+        w = 52 + hash01(i, 7, 7222) * 62
+        h = 13 + hash01(i, 8, 7223) * 11
+        out.append(f'<ellipse cx="{x:.1f}" cy="{y + h * 0.42:.1f}" rx="{w / 2:.1f}" ry="{h * 0.55:.1f}" fill="{shade}" opacity=".3"/>')
+        out.append(f'<ellipse cx="{x - 2:.1f}" cy="{y:.1f}" rx="{w / 2:.1f}" ry="{h:.1f}" fill="{mid}" opacity=".64"/>')
+        out.append(f'<ellipse cx="{x - w * 0.1:.1f}" cy="{y - h * 0.36:.1f}" rx="{w * 0.33:.1f}" ry="{h * 0.5:.1f}" fill="{light}" opacity=".78"/>')
+        out.append(f'<ellipse cx="{x + w * 0.2:.1f}" cy="{y - h * 0.2:.1f}" rx="{w * 0.2:.1f}" ry="{h * 0.34:.1f}" fill="{light}" opacity=".5"/>')
+    # A few ragged banners peel away toward the valley.
+    for i, (x, y, w, thick, tilt, op) in enumerate([
+        (150, 390, 420, 8, -2, 0.14),
+        (760, 404, 520, 6, 3, 0.1),
+        (520, 414, 380, 5, -3, 0.08),
+    ]):
+        out.append(_cloud_ribbon(x, y, w, thick, tilt, 2.4 + i, 7250 + i, light, op))
+    out.append('</g>')
+    return "".join(out)
+
+
 def draw_ridges(season, pal):
     back = ridge_points(420, 52, 2.2, 3)
     far = ridge_points(455, 46, 0.9, 7)
@@ -945,6 +985,8 @@ def draw_ridges(season, pal):
                     out.append(f'<path d="M {px - w * 0.16:.1f} {py + 26:.1f} Q {px - w * 0.1:.1f} {py + 35:.1f} {px - w * 0.14:.1f} {py + 44:.1f}" fill="none" stroke="{darken(color, 0.24)}" stroke-width="1.4" stroke-linecap="round" opacity=".26"/>')
         elif name in ("back", "far", "mid", "near"):
             out.append(ridge_folds(points, darken(color, 0.18), 300 + len(name), 18, (26, 76), (1.0, 2.8), 0.16))
+        if name == "back":
+            out.append(draw_cloud_sea(season, pal))
     # Valley haze separates the four planes without touching the foreground.
     out.append(soft_wash(season, "valley-far", 500, 565, mix_hex(pal["sky"][-1], pal["hill_far"], 0.34), 0.11))
     out.append(soft_wash(season, "valley-near", 548, 610, mix_hex(pal["sky"][-1], pal["hill_near"], 0.2), 0.08))
