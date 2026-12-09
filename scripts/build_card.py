@@ -42,9 +42,9 @@ def cloud_bank(season: str) -> str:
     crown = "#ffffff" if season != "monsoon" else "#f2f7f6"
     warm = "#ffe0ae" if season == "autumn" else None
     clusters = [
-        (470, 98, 1.12, 0.9, 0),
-        (1168, 108, 0.86, 0.7, -31),
-        (846, 252, 0.58, 0.34, -57),
+        (452, 92, 1.22, 0.92, 0),
+        (1206, 104, 0.92, 0.66, -31),
+        (836, 262, 0.5, 0.3, -57),
     ]
     lobes = [
         (-78, 16, 34, 12, shade, 0.6),
@@ -79,7 +79,12 @@ def cloud_bank(season: str) -> str:
             f'<path d="M {x - 50 * scale:.0f} {y - 18 * scale:.0f} '
             f'Q {x - 20 * scale:.0f} {y - 54 * scale:.0f} {x + 18 * scale:.0f} {y - 46 * scale:.0f} '
             f'Q {x + 42 * scale:.0f} {y - 34 * scale:.0f} {x + 54 * scale:.0f} {y - 8 * scale:.0f}" '
-            f'fill="none" stroke="{crown}" stroke-width="{3.6 * scale:.1f}" stroke-linecap="round" opacity=".7"/>'
+            f'fill="none" stroke="{crown}" stroke-width="{4.2 * scale:.1f}" stroke-linecap="round" opacity=".8"/>'
+        )
+        parts.append(
+            f'<path d="M {x - 26 * scale:.0f} {y - 40 * scale:.0f} '
+            f'Q {x + 2 * scale:.0f} {y - 54 * scale:.0f} {x + 26 * scale:.0f} {y - 42 * scale:.0f}" '
+            f'fill="none" stroke="#fff6de" stroke-width="{2.2 * scale:.1f}" stroke-linecap="round" opacity=".55"/>'
         )
         if warm:
             parts.append(
