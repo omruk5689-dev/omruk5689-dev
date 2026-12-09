@@ -926,6 +926,19 @@ def draw_ridges(season, pal):
         x = 10 + hash01(i, 31, 457) * (W - 60)
         y = ridge_y(back, x) - 8
         out.append(pine(x, y - 18, 0.32 + hash01(i, 32, 458) * 0.16, mix_hex(pal["pine"], pal["hill_far"], 0.66), seed=1000 + i))
+    # A denser wooded belt gathers at Fuji's foot and breaks the ridge line.
+    foot_color = mix_hex(pal["pine"], pal["hill_far"], 0.56)
+    foot_light = mix_hex(foot_color, pal["grass_dark"], 0.35)
+    for i in range(30):
+        x = 620 + hash01(i, 61, 7150) * 620
+        y = ridge_y(back, x) - 8
+        scale = 0.33 + hash01(i, 62, 7151) * 0.22
+        color = foot_color if i % 3 else foot_light
+        out.append(pine(x, y - 20, scale, color, snow=(season == "winter"), seed=2800 + i))
+    for i in range(20):
+        x = 650 + hash01(i, 63, 7152) * 570
+        y = ridge_y(back, x) - 6
+        out.append(broadleaf_tree(x, y - 14, 0.3 + hash01(i, 64, 7153) * 0.18, foot_light, 2900 + i, snow=(season == "winter")))
     for i in range(34):
         x = 14 + hash01(i, 33, 459) * (W - 68)
         y = ridge_y(far, x) - 8
@@ -981,7 +994,9 @@ def draw_ridges(season, pal):
     mist = mix_hex(pal["sky"][-1], "#ffffff", 0.45)
     for i, (x, y, w, thickness, tilt, op) in enumerate([
         (120, 356, 560, 7.0, -4, 0.18),
+        (560, 372, 780, 5.4, -3, 0.12),
         (620, 398, 740, 6.0, 3, 0.15),
+        (690, 416, 620, 4.4, 2, 0.1),
         (210, 438, 520, 5.0, -2, 0.13),
         (760, 468, 640, 4.6, 4, 0.11),
     ]):
