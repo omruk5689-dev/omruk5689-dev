@@ -3303,8 +3303,75 @@ def hamlet_life(season, pal):
     return "".join(out)
 
 
+def pagoda(x, base_y, scale, season, pal):
+    """A five-story pagoda on the eastern ridge, seen against the sky."""
+    tones = {
+        "summer": ("#3e4652", "#eee2c6", "#7a4733"),
+        "autumn": ("#493b3a", "#f0d9b0", "#8a4a30"),
+        "winter": ("#5a6b7d", "#dfe8ef", "#5f3d2e"),
+        "spring": ("#48505e", "#f7e8ea", "#8a4a40"),
+        "monsoon": ("#3c4a4a", "#d8ddd2", "#5c3c2e"),
+    }
+    roof, wall, wood = tones[season]
+    snow = season == "winter"
+    out = []
+    w = 78 * scale
+    y = base_y
+    # A stone podium grounds the tower on the terrace.
+    out.append(f'<rect x="{x - w * 0.4:.1f}" y="{y - 5:.1f}" width="{w * 0.8:.1f}" height="5" fill="{mix_hex(pal["rock_dark"], "#3d3a34", 0.25)}"/>')
+    out.append(f'<rect x="{x - w * 0.34:.1f}" y="{y - 8:.1f}" width="{w * 0.68:.1f}" height="4" fill="{mix_hex(pal["rock"], "#8a857a", 0.3)}"/>')
+    y -= 8
+    for i in range(5):
+        body_h = (21 - i * 2.4) * scale
+        bw = w * (0.56 - i * 0.072)
+        # Body, with a lit left edge and a shadowed right edge.
+        out.append(f'<rect x="{x - bw / 2:.1f}" y="{y - body_h:.1f}" width="{bw:.1f}" height="{body_h:.1f}" fill="{wall}"/>')
+        out.append(f'<rect x="{x + bw * 0.24:.1f}" y="{y - body_h:.1f}" width="{bw * 0.26:.1f}" height="{body_h:.1f}" fill="{mix_hex(wall, roof, 0.18)}" opacity=".7"/>')
+        for px in (-bw * 0.3, 0, bw * 0.3):
+            out.append(f'<path d="M {x + px:.1f} {y - body_h:.1f} L {x + px:.1f} {y:.1f}" stroke="{wood}" stroke-width="{1.3 * scale:.1f}" opacity=".8"/>')
+        # A small dark window sits between the pillars.
+        wh = body_h * 0.42
+        out.append(f'<rect x="{x - bw * 0.1:.1f}" y="{y - body_h + body_h * 0.28:.1f}" width="{bw * 0.2:.1f}" height="{wh:.1f}" fill="{mix_hex(wood, "#241a18", 0.4)}" opacity=".85"/>')
+        # Balcony rail.
+        out.append(f'<rect x="{x - bw * 0.62:.1f}" y="{y - 2.2 * scale:.1f}" width="{bw * 1.24:.1f}" height="{1.6 * scale:.1f}" fill="{wood}"/>')
+        # The broad roof with upturned eaves.
+        rw = w * (0.98 - i * 0.13)
+        top = y - body_h - 9 * scale
+        bot = y - body_h + 1.5 * scale
+        left = x - rw / 2 - 4 * scale
+        right = x + rw / 2 + 4 * scale
+        roof_fill = "#f4f9fc" if snow else roof
+        out.append(
+            f'<path d="M {left:.1f} {bot:.1f} '
+            f'Q {x - rw * 0.3:.1f} {top + 3 * scale:.1f} {x - rw * 0.13:.1f} {top:.1f} '
+            f'L {x + rw * 0.13:.1f} {top:.1f} '
+            f'Q {x + rw * 0.3:.1f} {top + 3 * scale:.1f} {right:.1f} {bot:.1f} '
+            f'Q {x + rw * 0.3:.1f} {bot + 2 * scale:.1f} {x + rw * 0.16:.1f} {bot + 1.4 * scale:.1f} '
+            f'L {x - rw * 0.16:.1f} {bot + 1.4 * scale:.1f} '
+            f'Q {x - rw * 0.3:.1f} {bot + 2 * scale:.1f} {left:.1f} {bot:.1f} Z" '
+            f'fill="{roof_fill}"/>'
+        )
+        out.append(
+            f'<path d="M {left:.1f} {bot:.1f} Q {x - rw * 0.3:.1f} {bot + 2 * scale:.1f} {x - rw * 0.16:.1f} {bot + 1.4 * scale:.1f} '
+            f'L {x + rw * 0.16:.1f} {bot + 1.4 * scale:.1f} Q {x + rw * 0.3:.1f} {bot + 2 * scale:.1f} {right:.1f} {bot:.1f}" '
+            f'fill="none" stroke="{mix_hex(roof, "#12161c", 0.4)}" stroke-width="{1.5 * scale:.1f}" stroke-linecap="round" opacity=".7"/>'
+        )
+        if snow:
+            out.append(f'<path d="M {x - rw * 0.14:.1f} {top + 1:.1f} L {x + rw * 0.14:.1f} {top + 1:.1f}" stroke="#ffffff" stroke-width="{2.4 * scale:.1f}" stroke-linecap="round"/>')
+        y = top - 1.5 * scale
+    # The sorin finial: a mast with nine rings.
+    mast_top = y - 24 * scale
+    out.append(f'<path d="M {x:.1f} {y:.1f} L {x:.1f} {mast_top:.1f}" stroke="{mix_hex(wood, "#2c221c", 0.3)}" stroke-width="{2 * scale:.1f}" stroke-linecap="round"/>')
+    for i in range(5):
+        ry = y - 4 * scale - i * 3.6 * scale
+        out.append(f'<ellipse cx="{x:.1f}" cy="{ry:.1f}" rx="{4.4 * scale - i * 0.35 * scale:.1f}" ry="{1.3 * scale:.1f}" fill="none" stroke="{mix_hex("#b78a4a", roof, 0.25)}" stroke-width="{1.1 * scale:.1f}" opacity=".9"/>')
+    out.append(f'<circle cx="{x:.1f}" cy="{mast_top - 2 * scale:.1f}" r="{2.2 * scale:.1f}" fill="#c9a05a"/>')
+    return "".join(out)
+
+
 def draw_hamlet(season, pal):
     out = [
+        pagoda(1318, 478, 1.0, season, pal),
         draw_railway(season, pal),
         bamboo_fence(1364, 692, 66, 38, season, pal, seed=3),
         storehouse(season, pal),
