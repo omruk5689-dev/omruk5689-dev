@@ -1400,6 +1400,33 @@ def draw_terraces(season, pal):
         if snow:
             out.append(f'<path d="{top_d}" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".72"/>')
             out.append(f'<path d="{top_d}" fill="none" stroke="{mix_hex(pal["hill_far"], "#7d96aa", 0.4)}" stroke-width="0.8" stroke-linecap="round" opacity=".5" transform="translate(0 2.4)"/>')
+    # Clipped tea hedges contour the upper shelves around the pagoda.
+    tea_base = {
+        "summer": mix_hex("#315c36", pal["grass_dark"], 0.16),
+        "autumn": mix_hex("#385c34", pal["grass_dark"], 0.18),
+        "winter": mix_hex("#4d685d", pal["hill_far_rim"], 0.24),
+        "spring": mix_hex("#3b663f", pal["grass_dark"], 0.15),
+        "monsoon": mix_hex("#3c6147", pal["grass_dark"], 0.18),
+    }[season]
+    tea_light = lighten(tea_base, 0.2)
+    tea_shadow = darken(tea_base, 0.3)
+    for i in (0, 1, 2):
+        x0, x1, y, h, phase = bands[i]
+        start = 1112 if i < 2 else 1172
+        for r in range(2):
+            row_y = y + 3.6 + r * 4.8
+            x = start + (r % 2) * 3.2
+            idx = 0
+            while x < x1 - 9:
+                t = (x - x0) / (x1 - x0)
+                yy = row_y - 3.4 * math.sin(t * 3.4 + phase) - 1.5 * math.sin(t * 10 + i)
+                out.append(f'<ellipse cx="{x:.1f}" cy="{yy + 0.9:.1f}" rx="{4.3:.1f}" ry="{2.1:.1f}" fill="{tea_shadow}" opacity=".48"/>')
+                out.append(f'<ellipse cx="{x:.1f}" cy="{yy:.1f}" rx="{4.0:.1f}" ry="{2.2:.1f}" fill="{tea_base}" opacity=".92"/>')
+                out.append(f'<ellipse cx="{x - 0.9:.1f}" cy="{yy - 0.7:.1f}" rx="{2.1:.1f}" ry="{1.05:.1f}" fill="{tea_light}" opacity=".5"/>')
+                if snow:
+                    out.append(f'<path d="M {x - 2.8:.1f} {yy - 1.2:.1f} Q {x:.1f} {yy - 2.6:.1f} {x + 2.8:.1f} {yy - 1.2:.1f}" fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity=".78"/>')
+                x += 6.6
+                idx += 1
     # A tiny field hut with a steep roof sits on the middle shelf.
     hx, hy = 1208, 490
     out.append(f'<path d="M {hx} {hy} l 0 -13 l 12 0 l 0 13 Z" fill="{mix_hex(pal["soil"], pal["grass_dark"], 0.15)}"/>')
