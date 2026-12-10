@@ -5,7 +5,7 @@ import argparse
 import math
 from pathlib import Path
 
-from art_common import hash01, mix_hex, organic_blob, smooth_path, tapered_limb
+from art_common import hash01, mix_hex, organic_blob, petal, smooth_path, tapered_limb
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUT = ROOT / "assets" / "fuji-lake.svg"
@@ -425,6 +425,54 @@ def draw_reflection():
     return "".join(out)
 
 
+def draw_tree_reflection():
+    """A soft, broken shadow of the foreground tree in the near water."""
+    out = [
+        f'<g clip-path="url(#water-clip)">'
+    ]
+    for i, (cx, cy, rx, ry) in enumerate([
+        (60, 760, 70, 150), (160, 800, 90, 130), (250, 860, 70, 100),
+        (20, 620, 55, 110), (120, 650, 60, 120),
+    ]):
+        out.append(
+            f'<path d="{organic_blob(cx, cy, rx, ry, 5200 + i, 12, 0.18, 4)}" fill="#b96e8c" opacity=".04"/>'
+        )
+    for i in range(18):
+        x = 10 + hash01(i, 191, 5210) * 260
+        y = 610 + hash01(i, 192, 5211) * 330
+        out.append(
+            f'<path d="M {x:.1f} {y:.1f} q {-10 - hash01(i, 193, 5212) * 14:.1f} {18 + hash01(i, 194, 5213) * 34:.1f} {-6 - hash01(i, 195, 5214) * 18:.1f} {58 + hash01(i, 196, 5215) * 56:.1f}" '
+            f'fill="none" stroke="#3a2630" stroke-width="{2 + hash01(i, 197, 5216) * 5:.1f}" stroke-linecap="round" opacity="{0.025 + hash01(i, 198, 5217) * 0.03:.2f}"/>'
+        )
+    out.append('</g>')
+    return "".join(out)
+
+
+def draw_low_blossoms():
+    """Small flower clusters hanging from the lowest boughs."""
+    out = []
+    clumps = [
+        (424, 414, 34, 20), (382, 450, 30, 18), (330, 478, 26, 16),
+        (272, 496, 24, 14), (212, 506, 20, 12), (446, 348, 30, 18),
+        (304, 440, 22, 14), (158, 498, 18, 11),
+    ]
+    for i, (cx, cy, rx, ry) in enumerate(clumps):
+        out.append(
+            f'<path d="{organic_blob(cx, cy, rx, ry, 5300 + i, 12, 0.16, 4)}" fill="#f2b3c8" opacity=".86"/>'
+        )
+        out.append(
+            f'<path d="{organic_blob(cx + rx * 0.18, cy + ry * 0.28, rx * 0.72, ry * 0.44, 5400 + i, 10, 0.16, 4)}" fill="#d987a5" opacity=".17"/>'
+        )
+        for j in range(6):
+            x = cx + (hash01(i, j, 5410) - 0.5) * rx * 1.5
+            y = cy + (hash01(i, j, 5411) - 0.5) * ry * 1.5
+            variant = ["blossom-a", "blossom-b", "blossom-c"][(i + j) % 3]
+            out.append(
+                f'<use href="#{variant}" transform="translate({x:.1f} {y:.1f}) scale({0.45 + hash01(i, j, 5412) * 0.35:.2f}) rotate({hash01(i, j, 5413) * 360:.0f})" opacity="{0.45 + hash01(i, j, 5414) * 0.3:.2f}"/>'
+            )
+    return "".join(out)
+
+
 def draw_left_bank():
     out = [
         f'<defs>'
@@ -460,9 +508,9 @@ def draw_left_bank():
         out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{0.6 + hash01(i, 130, 3709) * 0.5:.1f}" fill="#fff4f7" opacity=".9"/>')
     # Three old trunks carry the blossom boughs.
     trunks = [
-        ([(70, 988), (84, 860), (78, 730), (98, 610), (92, 492)], 54, 20, 3810),
-        ([(186, 988), (180, 858), (196, 742), (182, 620), (204, 536)], 35, 13, 3820),
-        ([(18, 988), (34, 870), (26, 760), (42, 660), (36, 574)], 30, 11, 3830),
+        ([(70, 988), (84, 860), (78, 730), (98, 610), (92, 492)], 74, 27, 3810),
+        ([(186, 988), (180, 858), (196, 742), (182, 620), (204, 536)], 49, 18, 3820),
+        ([(18, 988), (34, 870), (26, 760), (42, 660), (36, 574)], 40, 15, 3830),
     ]
     for points, w0, w1, seed in trunks:
         body, spine = tapered_limb(points, w0, w1, seed)
@@ -478,6 +526,15 @@ def draw_left_bank():
                 f'fill="none" stroke="#1b1318" stroke-width="{1.0 + hash01(j, seed, 3845) * 1.3:.1f}" stroke-linecap="round" opacity=".38"/>'
             )
         out.append(f'<path d="{spine}" fill="none" stroke="#8e6a6f" stroke-width="1" stroke-linecap="round" opacity=".18" transform="translate(2 0)"/>')
+    # Roots flare into the moss so the trunks do not look planted like posts.
+    for x, tip_x, tip_y, seed in [(70, 18, 936, 3860), (186, 238, 930, 3870), (18, -18, 944, 3880)]:
+        out.append(
+            f'<path d="M {x - 28} 956 Q {x - 10} 930 {tip_x} {tip_y} Q {x - 2} 948 {x + 26} 958 Z" fill="url(#trunk)" opacity=".92"/>'
+        )
+        out.append(
+            f'<path d="M {x + 6} 958 Q {x + 26} 938 {x + 48} 942 Q {x + 36} 956 {x + 20} 966 Z" fill="url(#trunk)" opacity=".85"/>'
+        )
+    out.append(f'<ellipse cx="120" cy="938" rx="170" ry="28" fill="#101a13" opacity=".38"/>')
     # Moss and a knot or two.
     for i, (x, y, rx, ry) in enumerate([(76, 700, 11, 6), (188, 760, 8, 5), (30, 808, 9, 5), (96, 610, 7, 4)]):
         out.append(f'<path d="{organic_blob(x, y, rx, ry, 3850 + i, 10, 0.18, 4)}" fill="#5b7052" opacity=".55"/>')
@@ -497,6 +554,18 @@ BRANCHES = [
     ([(300, 450), (338, 410), (365, 372)], 5, 2, 3970),
 ]
 
+UPPER_BRANCHES = [
+    ([(92, 492), (124, 462), (142, 430), (170, 416), (198, 398), (230, 380), (260, 360), (292, 342)], 18, 4, 6000),
+    ([(92, 492), (134, 486), (158, 468), (184, 452), (214, 440), (246, 428), (280, 418), (316, 404)], 13, 3, 6010),
+    ([(204, 536), (232, 512), (254, 486), (286, 466), (316, 444), (350, 426), (386, 410), (422, 398)], 13, 3, 6020),
+    ([(204, 536), (240, 526), (268, 512), (300, 496), (336, 482), (370, 472)], 9, 2, 6030),
+    ([(36, 574), (62, 552), (88, 532), (116, 512), (146, 496), (176, 480)], 10, 2, 6040),
+    ([(176, 480), (200, 462), (224, 448), (252, 436)], 6, 2, 6050),
+    ([(292, 342), (316, 320), (342, 302), (368, 288)], 5, 2, 6060),
+    ([(386, 410), (406, 384), (422, 356)], 5, 2, 6070),
+]
+
+
 CANOPY_CLUMPS = [
     (-30, 252, 162, 130),
     (72, 184, 150, 124),
@@ -514,7 +583,7 @@ CANOPY_CLUMPS = [
 
 def draw_cherry_branches():
     out = []
-    for points, w0, w1, seed in BRANCHES:
+    for points, w0, w1, seed in BRANCHES + UPPER_BRANCHES:
         body, spine = tapered_limb(points, w0, w1, seed)
         out.append(f'<path d="{body}" fill="url(#trunk)"/>')
         out.append(f'<path d="{spine}" fill="none" stroke="#7b5960" stroke-width="{1.4 + w0 * 0.04:.1f}" stroke-linecap="round" opacity=".25"/>')
@@ -536,8 +605,8 @@ def draw_canopy_base():
         f'<defs>'
         f'<linearGradient id="blossom-base" gradientUnits="userSpaceOnUse" x1="0" y1="90" x2="0" y2="540">'
         f'<stop offset="0" stop-color="#f9cfdd"/>'
-        f'<stop offset=".46" stop-color="#f2b1c8"/>'
-        f'<stop offset="1" stop-color="#de93ae"/>'
+        f'<stop offset=".46" stop-color="#f0a8c2"/>'
+        f'<stop offset="1" stop-color="#d886a2"/>'
         f'</linearGradient>'
         f'</defs>'
     ]
@@ -609,8 +678,14 @@ def draw_blossom_masses():
     for i, (cx, cy, rx, ry) in enumerate([
         (118, 270, 46, 34), (238, 242, 42, 30), (348, 300, 38, 28),
         (196, 412, 52, 30), (330, 418, 36, 26), (58, 356, 40, 28),
+        (150, 340, 42, 30), (272, 350, 38, 26), (402, 330, 30, 22),
+        (86, 210, 36, 26), (214, 316, 34, 24), (356, 388, 28, 20),
     ]):
-        out.append(f'<path d="{organic_blob(cx, cy, rx, ry, 5000 + i, 12, 0.16, 5)}" fill="#b96788" opacity=".10"/>')
+        out.append(f'<path d="{organic_blob(cx, cy, rx, ry, 5000 + i, 12, 0.16, 5)}" fill="#b25f80" opacity=".14"/>')
+    # A cooler rim under the crown seats it against the sky and water.
+    out.append(
+        f'<path d="{organic_blob(210, 520, 250, 26, 5090, 14, 0.12, 5)}" fill="#b96e8c" opacity=".12"/>'
+    )
     # A last few boughs fray out beyond the blossom.
     for i, (x, y, dx, dy) in enumerate([(430, 190, 30, -20), (462, 264, 26, -8), (446, 336, 22, 14), (-46, 140, -24, -18)]):
         out.append(
@@ -619,11 +694,125 @@ def draw_blossom_masses():
     return "".join(out)
 
 
+def _flower_symbols():
+    out = ['<defs>']
+    for name, petal_fill, center in [
+        ("blossom-a", "#fbe7ee", "#f7d68a"),
+        ("blossom-b", "#f6bfd3", "#f9e3a0"),
+        ("blossom-c", "#ea94b4", "#f7d68a"),
+    ]:
+        out.append(f'<g id="{name}">')
+        for k in range(5):
+            out.append(
+                f'<ellipse cx="0" cy="-4.1" rx="2.55" ry="4.15" fill="{petal_fill}" transform="rotate({k * 72})"/>'
+            )
+        out.append(f'<circle r="1.35" fill="{center}"/>')
+        out.append(f'<circle r="0.55" fill="#b96f48" opacity=".55"/>')
+        out.append('</g>')
+    out.append('</defs>')
+    return "".join(out)
+
+
+def draw_blossom_detail():
+    out = [
+        _flower_symbols(),
+        f'<defs>'
+        f'<radialGradient id="canopy-light" gradientUnits="userSpaceOnUse" cx="120" cy="150" r="300">'
+        f'<stop offset="0" stop-color="#fff3f6" stop-opacity=".26"/>'
+        f'<stop offset=".62" stop-color="#fff3f6" stop-opacity=".08"/>'
+        f'<stop offset="1" stop-color="#fff3f6" stop-opacity="0"/>'
+        f'</radialGradient>'
+        f'<radialGradient id="canopy-deep" gradientUnits="userSpaceOnUse" cx="360" cy="430" r="300">'
+        f'<stop offset="0" stop-color="#a95274" stop-opacity=".20"/>'
+        f'<stop offset=".6" stop-color="#a95274" stop-opacity=".08"/>'
+        f'<stop offset="1" stop-color="#a95274" stop-opacity="0"/>'
+        f'</radialGradient>'
+        f'</defs>'
+        f'<rect x="-40" y="0" width="560" height="560" fill="url(#canopy-light)"/>'
+        f'<rect x="-40" y="0" width="560" height="560" fill="url(#canopy-deep)"/>',
+    ]
+    # A dense veil of small five-petal flowers across the crown.
+    variants = ["blossom-a", "blossom-b", "blossom-a", "blossom-c"]
+    count = 0
+    for i, (cx, cy, rx, ry) in enumerate(CANOPY_CLUMPS):
+        for j in range(26):
+            angle = hash01(i, j, 5100) * math.tau
+            radius = math.sqrt(hash01(i, j, 5101)) * 0.88
+            x = cx + math.cos(angle) * rx * radius
+            y = cy + math.sin(angle) * ry * radius
+            scale = 0.34 + hash01(i, j, 5102) * 0.46
+            rot = hash01(i, j, 5103) * 360
+            variant = variants[(i + j) % 4]
+            op = 0.34 + hash01(i, j, 5104) * 0.34
+            out.append(
+                f'<use href="#{variant}" transform="translate({x:.1f} {y:.1f}) scale({scale:.2f}) rotate({rot:.1f})" opacity="{op:.2f}"/>'
+            )
+            count += 1
+    # A fringe of larger flowers catches the eye along the outer silhouette.
+    edge = [
+        (12, 94, 1.35), (92, 54, 1.2), (190, 48, 1.3), (296, 84, 1.15),
+        (386, 144, 1.05), (446, 220, 1.1), (470, 294, 1.0), (446, 366, 1.05),
+        (392, 424, 1.1), (292, 474, 1.15), (180, 500, 1.0), (66, 510, 1.1),
+        (-18, 452, 1.2), (-30, 330, 1.2), (-22, 210, 1.15), (44, 132, 1.1),
+    ]
+    for i, (x, y, s) in enumerate(edge):
+        variant = variants[(i + 1) % 4]
+        out.append(
+            f'<use href="#{variant}" transform="translate({x} {y}) scale({s:.2f}) rotate({(i * 47) % 360})" opacity="{0.46 + hash01(i, 151, 5110) * 0.28:.2f}"/>'
+        )
+    # Dark buds and a few loose petals sit between the open flowers.
+    for i in range(70):
+        angle = hash01(i, 161, 5120) * math.tau
+        radius = math.sqrt(hash01(i, 162, 5121)) * 1.0
+        x = 220 + math.cos(angle) * 240 * radius
+        y = 290 + math.sin(angle) * 230 * radius
+        out.append(
+            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{0.9 + hash01(i, 163, 5122) * 1.4:.1f}" fill="#cf7899" opacity="{0.30 + hash01(i, 164, 5123) * 0.34:.2f}"/>'
+        )
+    # Redraw the upper boughs so the branch skeleton survives the blossom veil.
+    for points, w0, w1, seed in UPPER_BRANCHES:
+        body, spine = tapered_limb(points, w0 * 0.88, w1, seed + 2)
+        out.append(f'<path d="{body}" fill="#4b343c" opacity=".74"/>')
+        out.append(f'<path d="{spine}" fill="none" stroke="#8a6268" stroke-width="1.2" stroke-linecap="round" opacity=".22"/>')
+    for i, (x, y, dx, dy) in enumerate([
+        (142, 430, -8, -34), (198, 398, 10, -30), (246, 428, 6, -28),
+        (286, 466, 2, -32), (386, 410, 4, -28), (116, 512, -6, -24),
+        (316, 444, 8, -26), (230, 380, 4, -24),
+    ]):
+        out.append(
+            f'<path d="M {x} {y} q {dx * 0.4:.1f} {dy * 0.65:.1f} {dx:.1f} {dy:.1f} m {-dx * 0.15:.1f} {-dy * 0.2:.1f} q {dx * 0.55:.1f} {dy * 0.3:.1f} {dx * 0.85:.1f} {dy * 0.55:.1f}" '
+            f'fill="none" stroke="#4b343c" stroke-width="{1.0 + hash01(i, 201, 6110) * 1.1:.1f}" stroke-linecap="round" opacity=".62"/>'
+        )
+    # A few flower sprays sit directly on those boughs.
+    for i, (x, y) in enumerate([(210, 438), (270, 414), (306, 452), (360, 420), (248, 510), (124, 502), (342, 314)]):
+        for j in range(3):
+            variant = ["blossom-a", "blossom-b", "blossom-c"][(i + j) % 3]
+            out.append(
+                f'<use href="#{variant}" transform="translate({x + (j - 1) * 7} {y + (j % 2) * 5}) scale({0.5 + j * 0.08:.2f}) rotate({(i * 31 + j * 53) % 360})" opacity=".58"/>'
+            )
+    # Drifting petals cross the sky and settle over the lake.
+    for i in range(26):
+        x = 360 + hash01(i, 171, 5130) * 1000
+        y = 80 + hash01(i, 172, 5131) * 800
+        size = 4 + hash01(i, 173, 5132) * 6
+        angle = hash01(i, 174, 5133) * 360
+        out.append(petal(x, y, size, size * 0.42, angle, "#f9d7e2", 0.35 + hash01(i, 175, 5134) * 0.35))
+    for i in range(8):
+        x = 280 + hash01(i, 181, 5140) * 520
+        y = 700 + hash01(i, 182, 5141) * 210
+        out.append(
+            f'<ellipse cx="{x:.1f}" cy="{y + 3:.1f}" rx="{7 + hash01(i, 183, 5142) * 5:.1f}" ry="1.6" fill="none" stroke="#dfeef5" stroke-width="1" opacity=".28"/>'
+        )
+        out.append(petal(x, y, 5 + hash01(i, 184, 5143) * 4, 2.4, hash01(i, 185, 5144) * 360, "#f7c9d9", 0.72))
+    return "".join(out)
+
+
 def build_scene():
     return (
         draw_sky() + draw_clouds() + draw_fuji_body() + draw_snow() + draw_far_shore()
-        + draw_lake() + draw_reflection() + draw_left_bank() + draw_cherry_branches()
-        + draw_canopy_base() + draw_blossom_masses()
+        + draw_lake() + draw_reflection() + draw_tree_reflection() + draw_left_bank()
+        + draw_cherry_branches() + draw_canopy_base() + draw_blossom_masses()
+        + draw_blossom_detail() + draw_low_blossoms()
     )
 
 
