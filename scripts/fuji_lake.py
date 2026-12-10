@@ -352,15 +352,17 @@ def draw_lake():
         f'<rect x="0" y="{HORIZON}" width="{W}" height="180" fill="url(#water-warm)"/>'
         f'<rect x="0" y="{H - 220}" width="{W}" height="220" fill="url(#water-foot)"/>'
     ]
-    # Broad, quiet bands keep the water from reading as a flat fill.
+    # Broken surface bands keep the water from reading as a flat fill.
     band_colors = ["#b9d5e2", "#8db5cc", "#6b9bb9", "#4d80a6"]
-    for i in range(9):
-        y = HORIZON + 18 + i * 43 + hash01(i, 81, 3500) * 12
-        amp = 1.2 + hash01(i, 82, 3501) * 2.4
+    for i in range(30):
+        y = HORIZON + 14 + i * 13.2 + hash01(i, 81, 3500) * 9
+        x = hash01(i, 85, 3504) * (W + 240) - 120
+        length = 110 + hash01(i, 86, 3505) * 320
+        amp = 0.8 + hash01(i, 82, 3501) * 2.0
         out.append(
-            f'<path d="M -20 {y:.1f} Q 240 {y - amp:.1f} 480 {y + amp * 0.4:.1f} T 960 {y - amp * 0.3:.1f} T 1460 {y + amp * 0.2:.1f}" '
-            f'fill="none" stroke="{band_colors[i % len(band_colors)]}" stroke-width="{8 + hash01(i, 83, 3502) * 18:.1f}" '
-            f'stroke-linecap="round" opacity="{0.035 + hash01(i, 84, 3503) * 0.045:.3f}"/>'
+            f'<path d="M {x:.1f} {y:.1f} q {length * 0.25:.1f} {-amp:.1f} {length * 0.5:.1f} 0 t {length * 0.5:.1f} 0" '
+            f'fill="none" stroke="{band_colors[i % len(band_colors)]}" stroke-width="{3 + hash01(i, 83, 3502) * 8:.1f}" '
+            f'stroke-linecap="round" opacity="{0.025 + hash01(i, 84, 3503) * 0.035:.3f}"/>'
         )
     # Fine surface lines and a pale waterline.
     for i in range(54):
@@ -807,6 +809,65 @@ def draw_blossom_detail():
     return "".join(out)
 
 
+def draw_water_detail():
+    out = []
+    # Cloudlight smears across the eastern water.
+    for i in range(7):
+        x = 930 + hash01(i, 221, 6300) * 380
+        y = HORIZON + 16 + i * 13
+        out.append(
+            f'<path d="M {x:.1f} {y:.1f} q 40 {-2:.1f} 80 0 t 80 0" fill="none" stroke="#ffeff0" '
+            f'stroke-width="{4 + hash01(i, 222, 6301) * 8:.1f}" stroke-linecap="round" '
+            f'opacity="{0.05 + hash01(i, 223, 6302) * 0.06:.2f}"/>'
+        )
+    # Fine ripple arcs breathe across the surface.
+    for i in range(34):
+        x = hash01(i, 231, 6310) * (W + 80) - 40
+        y = HORIZON + 60 + hash01(i, 232, 6311) * (H - HORIZON - 90)
+        rx = 9 + hash01(i, 233, 6312) * 34
+        out.append(
+            f'<path d="M {x - rx:.1f} {y:.1f} q {rx:.1f} {-1.6 - hash01(i, 234, 6313) * 2.4:.1f} {rx * 2:.1f} 0" '
+            f'fill="none" stroke="#dceef6" stroke-width="{0.7 + hash01(i, 235, 6314) * 0.9:.1f}" '
+            f'stroke-linecap="round" opacity="{0.10 + hash01(i, 236, 6315) * 0.14:.2f}"/>'
+        )
+    # Petals resting on the lake, each with its own small ring.
+    for i in range(14):
+        x = 40 + hash01(i, 241, 6320) * (W - 80)
+        y = HORIZON + 80 + hash01(i, 242, 6321) * (H - HORIZON - 120)
+        size = 4 + hash01(i, 243, 6322) * 4.5
+        out.append(
+            f'<ellipse cx="{x:.1f}" cy="{y + size * 0.55:.1f}" rx="{size * 2.4:.1f}" ry="{size * 0.7:.1f}" '
+            f'fill="none" stroke="#e7f4f9" stroke-width="0.9" opacity=".30"/>'
+        )
+        tone = ["#f9d3df", "#f6c2d3", "#fce6ed"][i % 3]
+        out.append(petal(x, y, size, size * 0.42, hash01(i, 244, 6323) * 360, tone, 0.72))
+    # A scatter of sparkle where the summit reflection meets the light.
+    for i in range(46):
+        x = CX - 240 + hash01(i, 251, 6330) * 480
+        y = HORIZON + 110 + hash01(i, 252, 6331) * 310
+        r = 0.7 + hash01(i, 253, 6332) * 1.5
+        out.append(
+            f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{r * 1.9:.1f}" ry="{r * 0.55:.1f}" fill="#fff8ee" '
+            f'opacity="{0.16 + hash01(i, 254, 6333) * 0.34:.2f}"/>'
+        )
+    for i in range(12):
+        x = CX - 190 + hash01(i, 261, 6340) * 380
+        y = HORIZON + 140 + hash01(i, 262, 6341) * 260
+        length = 6 + hash01(i, 263, 6342) * 18
+        out.append(
+            f'<path d="M {x:.1f} {y:.1f} h {length:.1f}" stroke="#fffaf0" stroke-width="1.1" '
+            f'stroke-linecap="round" opacity="{0.20 + hash01(i, 264, 6343) * 0.26:.2f}"/>'
+        )
+    # A little foam where the lake meets the bank.
+    for i in range(4):
+        x = 6 + i * 54
+        y = 918 + hash01(i, 271, 6350) * 12
+        out.append(
+            f'<path d="M {x} {y:.1f} q 26 {-4:.1f} 52 0" fill="none" stroke="#e9f1e2" '
+            f'stroke-width="{1.4 + i * 0.3:.1f}" stroke-linecap="round" opacity=".30"/>'
+        )
+    return "".join(out)
+
 def draw_atmosphere():
     out = [
         f'<defs>'
@@ -856,7 +917,7 @@ def build_scene():
         draw_sky() + draw_clouds() + draw_fuji_body() + draw_snow() + draw_far_shore()
         + draw_lake() + draw_reflection() + draw_tree_reflection() + draw_left_bank()
         + draw_cherry_branches() + draw_canopy_base() + draw_blossom_masses()
-        + draw_blossom_detail() + draw_low_blossoms() + draw_atmosphere()
+        + draw_blossom_detail() + draw_low_blossoms() + draw_water_detail() + draw_atmosphere()
     )
 
 
