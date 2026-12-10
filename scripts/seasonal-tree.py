@@ -26,16 +26,16 @@ PALETTES = {
         "hill_near": "#36633f",
         "hill_near_rim": "#75965b",
         "pine": "#24472f",
-        "grass": "#6f9f51",
-        "grass_dark": "#3f6934",
-        "grass_light": "#b8cc7c",
+        "grass": "#5f9147",
+        "grass_dark": "#315a2a",
+        "grass_light": "#c6dc8a",
         "soil": "#6a4a2e",
         "soil_dark": "#3f2b1c",
         "water": "#3f8fa3",
         "water_deep": "#286a80",
         "water_light": "#d6f1e9",
         "shore": "#d6bb86",
-        "canopy": ["#1e4026", "#2d5b32", "#447b3d", "#6ba24d", "#a5ca77"],
+        "canopy": ["#16321c", "#24512a", "#3d7a37", "#6fae4b", "#c3df86"],
         "trunk": "#69452c",
         "trunk_light": "#a0764d",
         "trunk_dark": "#3b271a",
@@ -96,16 +96,16 @@ PALETTES = {
         "hill_near": "#2f4c43",
         "hill_near_rim": "#557566",
         "pine": "#233f34",
-        "grass": "#4f7658",
-        "grass_dark": "#365640",
-        "grass_light": "#88a878",
+        "grass": "#466d50",
+        "grass_dark": "#2c4937",
+        "grass_light": "#8fb07c",
         "soil": "#3f3325",
         "soil_dark": "#292116",
         "water": "#5b8b93",
         "water_deep": "#3a6570",
         "water_light": "#cfe6e4",
         "shore": "#8f9a7d",
-        "canopy": ["#1d3f2c", "#2b5739", "#3f7448", "#5b925c", "#86b27e"],
+        "canopy": ["#143226", "#204832", "#32663f", "#4c8450", "#7cae76"],
         "trunk": "#4b3626",
         "trunk_light": "#6a4e38",
         "trunk_dark": "#2e2118",
@@ -131,16 +131,16 @@ PALETTES = {
         "hill_near": "#392a30",
         "hill_near_rim": "#6a4a43",
         "pine": "#382525",
-        "grass": "#a47d42",
-        "grass_dark": "#6f5128",
-        "grass_light": "#d4aa5e",
+        "grass": "#9b7338",
+        "grass_dark": "#5f431e",
+        "grass_light": "#e0b562",
         "soil": "#523a25",
         "soil_dark": "#362415",
         "water": "#5b7f92",
         "water_deep": "#3a5f75",
         "water_light": "#e3e7dc",
         "shore": "#c9a86c",
-        "canopy": ["#6b2416", "#a23c1b", "#d06b25", "#eb9537", "#ffc668"],
+        "canopy": ["#4e180d", "#852c14", "#c0541c", "#ec8a2c", "#ffd47e"],
         "trunk": "#553824",
         "trunk_light": "#765033",
         "trunk_dark": "#362216",
@@ -166,16 +166,16 @@ PALETTES = {
         "hill_near": "#3f7a57",
         "hill_near_rim": "#78aa75",
         "pine": "#35684e",
-        "grass": "#6ba55f",
-        "grass_dark": "#457a43",
-        "grass_light": "#b4d18b",
+        "grass": "#5f9a55",
+        "grass_dark": "#3a6e3d",
+        "grass_light": "#bfdc92",
         "soil": "#54432d",
         "soil_dark": "#382c1e",
         "water": "#5fa9b3",
         "water_deep": "#3d8493",
         "water_light": "#dcf5f3",
         "shore": "#d6c79d",
-        "canopy": ["#703453", "#a34c70", "#c96f92", "#e59bb4", "#f7cbd9"],
+        "canopy": ["#5c2540", "#903b5d", "#c25f83", "#e894ad", "#ffd3df"],
         "trunk": "#6b4a2f",
         "trunk_light": "#8a6440",
         "trunk_dark": "#4a3020",
@@ -749,13 +749,13 @@ def fuji_profile(season):
 def snow_dip(t):
     """Irregular snowline height at a fraction t across the cone."""
     notches = [
-        (0.08, 0.055, 9), (0.26, 0.06, 17), (0.45, 0.065, 11),
-        (0.62, 0.055, 21), (0.8, 0.06, 13), (0.93, 0.045, 8),
+        (0.08, 0.055, 15), (0.26, 0.06, 27), (0.45, 0.065, 18),
+        (0.62, 0.055, 32), (0.8, 0.06, 21), (0.93, 0.045, 13),
     ]
     dip = 0.0
     for c, w, depth in notches:
         dip += depth * math.exp(-((t - c) / w) ** 2)
-    dip += 3 * math.sin(t * 15.0 + 1.1) + 1.6 * math.sin(t * 33.0 + 0.3)
+    dip += 4.5 * math.sin(t * 15.0 + 1.1) + 2.2 * math.sin(t * 33.0 + 0.3)
     dip += 8 * (t - 0.5)
     return dip
 
@@ -765,11 +765,11 @@ def draw_fuji(season, pal):
     points = fuji_profile(season)
     body = smooth_path(points) + f" L {cx + half + 90:.1f} {base_y + 50:.1f} L {cx - half - 90:.1f} {base_y + 50:.1f} Z"
     rock_tones = {
-        "summer": ("#415870", "#5c7288", "#6e8596"),
-        "autumn": ("#6b3d3a", "#87524c", "#865d52"),
-        "winter": ("#5a6f84", "#7d91a3", "#7e95a8"),
-        "spring": ("#5b728a", "#8091a5", "#8b94a3"),
-        "monsoon": ("#425d5b", "#687d78", "#6d827c"),
+        "summer": ("#34495e", "#4e657a", "#5e7688"),
+        "autumn": ("#5e3230", "#7a4540", "#7a5147"),
+        "winter": ("#465b70", "#667d92", "#6f879c"),
+        "spring": ("#4c637b", "#6c8095", "#7a8595"),
+        "monsoon": ("#334f4d", "#57706c", "#5d746f"),
     }
     rock, top, foot = rock_tones[season]
     blush, blush_op = {
@@ -782,7 +782,7 @@ def draw_fuji(season, pal):
     base_haze = mix_hex(pal["sky"][-1], "#ffffff", 0.18)
     snow = {
         "summer": "#f7f4e8",
-        "winter": "#ffffff",
+        "winter": "#f2f8fd",
         "monsoon": "#dde7e4",
         "autumn": "#ffead2",
         "spring": "#fff6f7",
@@ -811,7 +811,7 @@ def draw_fuji(season, pal):
         f'<stop offset="1" stop-color="{foot}"/>'
         '</linearGradient>'
         f'<linearGradient id="{snow_grad}" gradientUnits="userSpaceOnUse" x1="0" y1="{peak_y}" x2="0" y2="{snowline + 70}">'
-        f'<stop offset="0" stop-color="{lighten(snow, 0.12 if season == "winter" else 0.22)}"/>'
+        f'<stop offset="0" stop-color="{lighten(snow, 0.05 if season == "winter" else 0.22)}"/>'
         f'<stop offset="{0.42 if season == "winter" else 0.5}" stop-color="{snow}"/>'
         f'<stop offset="{0.76 if season == "winter" else 0.82}" stop-color="{mix_hex(snow, snow_shade, 0.55)}"/>'
         f'<stop offset="1" stop-color="{snow_shade}"/>'
@@ -824,7 +824,7 @@ def draw_fuji(season, pal):
         f'<linearGradient id="{shade_grad}" gradientUnits="userSpaceOnUse" x1="{cx - 30:.1f}" y1="0" x2="{cx + half:.1f}" y2="0">'
         f'<stop offset="0" stop-color="{mix_hex(rock, "#202b36", 0.4)}" stop-opacity="0"/>'
         f'<stop offset=".55" stop-color="{mix_hex(rock, "#202b36", 0.4)}" stop-opacity=".04"/>'
-        f'<stop offset="1" stop-color="{mix_hex(rock, "#202b36", 0.4)}" stop-opacity=".24"/>'
+        f'<stop offset="1" stop-color="{mix_hex(rock, "#202b36", 0.4)}" stop-opacity=".32"/>'
         '</linearGradient>'
         f'<linearGradient id="{blush_grad}" gradientUnits="userSpaceOnUse" x1="{cx - half:.1f}" y1="{peak_y - 20:.1f}" x2="{cx + half:.1f}" y2="{base_y:.1f}">'
         f'<stop offset="0" stop-color="{blush}" stop-opacity="0"/>'
@@ -842,6 +842,7 @@ def draw_fuji(season, pal):
         f'<path d="{body}" fill="url(#{grad_id})"/>',
         f'<g clip-path="url(#{clip_id})">',
         f'<path d="{cap}" fill="url(#{snow_grad})"/>',
+        f'<path d="{smooth_path(edge)}" fill="none" stroke="{mix_hex(snow_deep, rock, 0.22)}" stroke-width="5" stroke-linecap="round" opacity=".18"/>',
         f'<g clip-path="url(#{cap_clip})"><rect x="{cx - 120:.1f}" y="{peak_y - 10:.1f}" width="{half + 130:.1f}" height="{snowline + 100 - peak_y:.1f}" fill="url(#{cap_shade})"/>',
     ]
     # A few pale ribs suggest the rock skeleton under the snow.
@@ -914,6 +915,34 @@ def draw_fuji(season, pal):
             w = 7 + hash01(i, 15, 7141) * 10
             h = 2.4 + hash01(i, 16, 7142) * 2.4
             out.append(f'<path d="{organic_blob(x, y, w, h, 7150 + i, 10, 0.16, 4)}" fill="{snow}" opacity="{0.16 + hash01(i, 17, 7143) * 0.14:.2f}"/>')
+    # Wind-carved folds keep the white cap from reading as one flat sheet.
+    for i in range(5):
+        t = 0.16 + i * 0.17
+        x0 = cx - half * 0.52 + half * 1.04 * t
+        y0 = peak_y + 14 + hash01(i, 41, 7350) * 16
+        length = (snowline - peak_y) * (0.42 + hash01(i, 42, 7351) * 0.28)
+        y1 = y0 + length
+        x1 = cx + (x0 - cx) * (y1 - peak_y) / max(1.0, y0 - peak_y)
+        shade = mix_hex(snow_shade, rock, 0.12)
+        fold_op = (0.16 if season == "winter" else 0.10) + hash01(i, 44, 7353) * (0.09 if season == "winter" else 0.06)
+        out.append(f'<path d="M {x0:.1f} {y0:.1f} Q {(x0 + x1) / 2 + 8:.1f} {(y0 + y1) / 2:.1f} {x1:.1f} {y1:.1f}" fill="none" stroke="{shade}" stroke-width="{2.6 + hash01(i, 43, 7352) * 2.2:.1f}" stroke-linecap="round" opacity="{fold_op:.2f}"/>')
+        out.append(f'<path d="M {x0 - 3:.1f} {y0 + 2:.1f} Q {(x0 + x1) / 2 + 4:.1f} {(y0 + y1) / 2 - 2:.1f} {x1 - 4:.1f} {y1 - 3:.1f}" fill="none" stroke="{lighten(snow, 0.12)}" stroke-width="{1.4 + hash01(i, 45, 7354) * 1.4:.1f}" stroke-linecap="round" opacity="{0.16 + hash01(i, 46, 7355) * 0.08:.2f}"/>')
+    if season == "winter":
+        # Wind-combed snow grain and long blue shadows give the white cap
+        # a surface instead of a flat paper cut-out.
+        cap_shadow = mix_hex(snow_shade, "#7f9bb2", 0.38)
+        for i in range(42):
+            y = peak_y + 20 + hash01(i, 51, 7400) * (snowline - peak_y - 34)
+            frac = (y - peak_y) / max(1.0, snowline - peak_y)
+            span = half * frac
+            x = cx + (hash01(i, 52, 7401) - 0.5) * span * 1.55
+            length = 8 + hash01(i, 53, 7402) * 20
+            lean = (cx - x) * 0.018
+            tone = "#ffffff" if i % 4 == 0 else cap_shadow
+            op = (0.20 if i % 4 == 0 else 0.13) + hash01(i, 54, 7403) * 0.11
+            out.append(f'<path d="M {x:.1f} {y:.1f} Q {x + lean:.1f} {y + length * 0.52:.1f} {x + lean * 1.7:.1f} {y + length:.1f}" fill="none" stroke="{tone}" stroke-width="{1.3 + hash01(i, 55, 7404) * 2.0:.1f}" stroke-linecap="round" opacity="{op:.2f}"/>')
+        out.append(f'<path d="{organic_blob(cx + half * 0.30, snowline - 52, half * 0.30, 42, 7420, 14, 0.18, 5)}" fill="{cap_shadow}" opacity=".26"/>')
+        out.append(f'<path d="{organic_blob(cx + half * 0.12, snowline - 86, half * 0.22, 26, 7421, 12, 0.16, 4)}" fill="{cap_shadow}" opacity=".18"/>')
     # A shallow crater lip and a soft shadow inside the summit.
     out.append(f'<ellipse cx="{cx + 1:.1f}" cy="{peak_y + 3:.1f}" rx="27" ry="5" fill="{snow_shade}" opacity=".5"/>')
     out.append(f'<ellipse cx="{cx + 1:.1f}" cy="{peak_y + 1:.1f}" rx="18" ry="2.8" fill="{mix_hex(snow, snow_deep, 0.45)}" opacity=".55"/>')
@@ -933,6 +962,27 @@ def draw_fuji(season, pal):
     left_rim = [p for p in points if p[0] <= cx and p[1] <= snowline + 30]
     if len(left_rim) > 2:
         out.append(f'<path d="{smooth_path(left_rim)}" fill="none" stroke="{mix_hex(warm, "#ffffff", 0.35)}" stroke-width="2.4" stroke-linecap="round" opacity=".42"/>')
+    # Thin cloud banners cross the waist of the cone, a classic painted
+    # mountain device that gives Fuji scale and pushes it into the air.
+    waist_light = mix_hex(pal["cloud"][0], pal["sky"][3], 0.35)
+    out.append(_cloud_ribbon(cx - 360, 330, 470, 6.5, 3, 5.2, 7600, waist_light, 0.16))
+    out.append(_cloud_ribbon(cx - 110, 352, 410, 5.0, -2, 6.1, 7610, waist_light, 0.12))
+    out.append(_cloud_ribbon(cx + 90, 312, 320, 4.2, 2, 4.4, 7620, "#ffffff", 0.10))
+    if season == "winter":
+        # A cold summit rim separates the white peak from the white sun.
+        summit_rim = [p for p in points if p[1] <= peak_y + 150]
+        if len(summit_rim) > 2:
+            out.append(f'<path d="{smooth_path(summit_rim)}" fill="none" stroke="{mix_hex("#cfe0ee", "#7f9bb2", 0.32)}" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>')
+        # Deeper blue folds on the visible eastern face.
+        cap_shadow = mix_hex(snow_shade, "#7f9bb2", 0.38)
+        out.append(f'<path d="{organic_blob(cx + half * 0.20, peak_y + 82, half * 0.24, 32, 7430, 14, 0.16, 5)}" fill="{cap_shadow}" opacity=".16"/>')
+        out.append(f'<path d="{organic_blob(cx + half * 0.34, peak_y + 142, half * 0.22, 38, 7431, 14, 0.16, 5)}" fill="{cap_shadow}" opacity=".14"/>')
+        for i in range(4):
+            x0 = cx + (hash01(i, 61, 7440) - 0.5) * half * 0.42
+            y0 = peak_y + 14 + hash01(i, 62, 7441) * 26
+            length = 66 + hash01(i, 63, 7442) * 96
+            x1 = cx + (x0 - cx) * (y0 + length - peak_y) / max(1.0, y0 - peak_y)
+            out.append(f'<path d="M {x0:.1f} {y0:.1f} Q {(x0 + x1) / 2 + 8:.1f} {(y0 + length) * 0.52:.1f} {x1:.1f} {y0 + length:.1f}" fill="none" stroke="{cap_shadow}" stroke-width="{4.0 + i * 1.4:.1f}" stroke-linecap="round" opacity=".12"/>')
     # A torn banner of snow streams from the winter summit into the sky.
     if season == "winter":
         plume_col = mix_hex("#ffffff", pal["sky"][-1], 0.2)
@@ -1407,7 +1457,7 @@ def draw_bank_hedge(season, pal):
 
 
 def draw_terraces(season, pal):
-    """Rice terraces step down the near hill toward the railway shelf."""
+    """Rice terraces step down the near hill toward the pond shelf."""
     out = []
     wet = season in ("spring", "monsoon")
     gold = season == "autumn"
@@ -2445,15 +2495,6 @@ def draw_trunk(season, pal):
         out.append(f'<ellipse cx="270" cy="740" rx="58" ry="7" fill="#ffffff" opacity=".7"/>')
     return "".join(out)
 
-CANOPY_GAPS = [
-    (238, 210, 20, 15),
-    (490, 220, 17, 13),
-    (326, 398, 19, 14),
-    (568, 332, 17, 13),
-    (520, 178, 16, 12),
-]
-
-
 def _canopy_index(base, tint):
     return max(0, min(4, base + tint))
 
@@ -2465,92 +2506,145 @@ def _leaf_mark(x, y, length, width, angle, fill, opacity=0.92):
     )
 
 
+def _inside_other_clump(x, y, skip):
+    """True when a rim point falls inside a neighbouring canopy mass."""
+    for j, (cx, cy, rx, ry, tint) in enumerate(CANOPY_CLUMPS):
+        if j == skip:
+            continue
+        px = cx + rx * 0.03
+        py = cy + ry * 0.08
+        if ((x - px) / (rx * 0.99)) ** 2 + ((y - py) / (ry * 0.95)) ** 2 < 0.96:
+            return True
+    return False
+
+
 def canopy(season, pal):
     if season == "winter":
         return ""
     colors = pal["canopy"]
-    out = [
-        f'<defs><filter id="canopy-soft-{season}" x="-30%" y="-30%" width="160%" height="160%">'
-        '<feGaussianBlur stdDeviation="2.4"/></filter>'
-        f'<mask id="canopy-holes-{season}" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}">'
-        f'<rect x="0" y="0" width="{W}" height="{H}" fill="#ffffff"/>'
-    ]
-    for i, (gx, gy, grx, gry) in enumerate(CANOPY_GAPS):
-        out.append(f'<path d="{organic_blob(gx, gy, grx, gry, 1800 + i, 12, 0.18, 5)}" fill="#000000" filter="url(#canopy-soft-{season})"/>')
-    out.append('</mask></defs>')
-    out.append(f'<g class="canopy-sway" mask="url(#canopy-holes-{season})">')
-    # A dark base, then a body of overlapping lobes, then two lifted light
-    # passes. Same-colour lobes merge into one mass; the soft edges keep the
-    # crown from reading as a pile of separate circles.
+    out = [f'<defs>']
+    # One silhouette clip means the light can wash across the whole crown
+    # instead of repeating a separate sphere inside every clump.
+    out.append(f'<clipPath id="canopy-shape-{season}">')
     for i, (cx, cy, rx, ry, tint) in enumerate(CANOPY_CLUMPS):
         blob = organic_blob(cx + rx * 0.03, cy + ry * 0.08, rx * 0.99, ry * 0.95, 2100 + i, 18, 0.085, 6)
-        out.append(f'<path d="{blob}" fill="{colors[_canopy_index(1, tint)]}" opacity=".93"/>')
+        out.append(f'<path d="{blob}"/>')
+    out.append('</clipPath>')
+    sunward = mix_hex(colors[4], "#fff3b0", 0.36)
+    canopy_hi = mix_hex(colors[4], colors[3], 0.28)
+    canopy_hi_light = lighten(canopy_hi, 0.08)
+    out.append(
+        f'<linearGradient id="canopy-body-{season}" gradientUnits="userSpaceOnUse" x1="700" y1="70" x2="40" y2="540">'
+        f'<stop offset="0" stop-color="{canopy_hi_light}"/>'
+        f'<stop offset=".20" stop-color="{canopy_hi}"/>'
+        f'<stop offset=".46" stop-color="{colors[3]}"/>'
+        f'<stop offset=".73" stop-color="{colors[2]}"/>'
+        f'<stop offset="1" stop-color="{mix_hex(colors[0], colors[1], 0.45)}"/>'
+        '</linearGradient>'
+        f'<radialGradient id="canopy-sun-{season}" gradientUnits="userSpaceOnUse" cx="620" cy="190" r="440">'
+        f'<stop offset="0" stop-color="{sunward}" stop-opacity=".26"/>'
+        f'<stop offset=".52" stop-color="{colors[4]}" stop-opacity=".08"/>'
+        f'<stop offset="1" stop-color="{colors[4]}" stop-opacity="0"/>'
+        '</radialGradient>'
+        f'<radialGradient id="canopy-shade-{season}" gradientUnits="userSpaceOnUse" cx="90" cy="480" r="450">'
+        f'<stop offset="0" stop-color="{colors[0]}" stop-opacity=".38"/>'
+        f'<stop offset=".56" stop-color="{colors[0]}" stop-opacity=".12"/>'
+        f'<stop offset="1" stop-color="{colors[0]}" stop-opacity="0"/>'
+        '</radialGradient></defs>'
+    )
+    out.append(f'<g class="canopy-sway">')
+    # A solid base closes the silhouette beneath the painted light.
     for i, (cx, cy, rx, ry, tint) in enumerate(CANOPY_CLUMPS):
-        for k in range(5):
-            angle = k * math.tau / 5 + hash01(i, k, 2105) * 0.8
-            dist = 0.2 + hash01(i, k, 2106) * 0.2
-            x = cx + math.cos(angle) * rx * dist
-            y = cy + math.sin(angle) * ry * dist
-            sx = 0.4 + hash01(i, k, 2107) * 0.16
-            sy = 0.38 + hash01(i, k, 2108) * 0.14
-            blob = organic_blob(x, y, rx * sx, ry * sy, 2200 + i * 5 + k, 14, 0.13, 5)
-            out.append(f'<path d="{blob}" fill="{colors[_canopy_index(2, tint)]}" opacity=".88"/>')
+        blob = organic_blob(cx + rx * 0.03, cy + ry * 0.08, rx * 0.99, ry * 0.95, 2100 + i, 18, 0.085, 6)
+        out.append(f'<path d="{blob}" fill="{colors[1]}" opacity=".98"/>')
+    out.append(f'<g clip-path="url(#canopy-shape-{season})">')
+    out.append(f'<rect x="0" y="60" width="770" height="480" fill="url(#canopy-body-{season})"/>')
+    out.append(f'<rect x="0" y="60" width="770" height="480" fill="url(#canopy-sun-{season})"/>')
+    out.append(f'<rect x="0" y="60" width="770" height="480" fill="url(#canopy-shade-{season})"/>')
+    # A few broad blooms and shadow pools keep the wash from feeling synthetic.
     for i, (cx, cy, rx, ry, tint) in enumerate(CANOPY_CLUMPS):
-        light = mix_hex(colors[_canopy_index(2, tint)], colors[_canopy_index(3, tint)], 0.62)
-        for k in range(3):
-            angle = k * math.tau / 3 + hash01(i, k, 2111) * 0.9
-            x = cx - rx * 0.14 + math.cos(angle) * rx * 0.18
-            y = cy - ry * 0.18 + math.sin(angle) * ry * 0.16
-            blob = organic_blob(x, y, rx * (0.24 + hash01(i, k, 2114) * 0.13), ry * (0.22 + hash01(i, k, 2115) * 0.11), 2300 + i * 3 + k, 12, 0.15, 4)
-            out.append(f'<path d="{blob}" fill="{light}" opacity=".52"/>')
+        if cy > 360:
+            continue
+        x = cx + rx * 0.18
+        y = cy - ry * 0.22
+        blob = organic_blob(x, y, rx * 0.62, ry * 0.42, 2650 + i, 14, 0.16, 5)
+        out.append(f'<path d="{blob}" fill="{sunward}" opacity=".10"/>')
     for i, (cx, cy, rx, ry, tint) in enumerate(CANOPY_CLUMPS):
-        x = cx - rx * 0.26
-        y = cy - ry * 0.32
-        highlight = mix_hex(colors[_canopy_index(3, tint)], colors[_canopy_index(4, tint)], 0.55)
-        blob = organic_blob(x, y, rx * 0.2, ry * 0.18, 2400 + i, 11, 0.18, 4)
-        out.append(f'<path d="{blob}" fill="{highlight}" opacity=".36"/>')
+        if cy < 220:
+            continue
+        x = cx - rx * 0.10
+        y = cy + ry * 0.36
+        blob = organic_blob(x, y, rx * 0.82, ry * 0.40, 2750 + i, 14, 0.16, 5)
+        out.append(f'<path d="{blob}" fill="{colors[0]}" opacity=".10"/>')
+    # Soft interior blooms and pockets suggest leaf masses without putting a
+    # separate little sphere inside every clump.
+    for i, (cx, cy, rx, ry, tint) in enumerate(CANOPY_CLUMPS):
+        x = cx + rx * 0.22
+        y = cy - ry * 0.24
+        blob = organic_blob(x, y, rx * 0.52, ry * 0.34, 2900 + i, 13, 0.16, 4)
+        out.append(f'<path d="{blob}" fill="{colors[3]}" opacity=".055"/>')
+        x = cx - rx * 0.16
+        y = cy + ry * 0.30
+        blob = organic_blob(x, y, rx * 0.68, ry * 0.34, 3000 + i, 13, 0.16, 4)
+        out.append(f'<path d="{blob}" fill="{colors[1]}" opacity=".05"/>')
+    out.append('</g>')
     # Leafy fringe: small leaves follow each mass edge and break the outline.
     for i, (cx, cy, rx, ry, tint) in enumerate(CANOPY_CLUMPS):
-        count = 14 if i < 12 else 10
+        count = 16 if i < 12 else 12
         for j in range(count):
             angle = j / count * math.tau + hash01(i, j, 2201) * 0.45
             wobble = 0.91 + hash01(i, j, 2202) * 0.14
             x = cx + math.cos(angle) * rx * wobble
             y = cy + math.sin(angle) * ry * wobble
-            length = (3.4 + hash01(i, j, 2203) * 3.4) * (0.84 if i > 12 else 1)
-            width = 2.0 + hash01(i, j, 2204) * 1.3
-            if math.sin(angle) < -0.35 and math.cos(angle) < 0.2:
+            if _inside_other_clump(x, y, i):
+                continue
+            length = (5.8 + hash01(i, j, 2203) * 5.8) * (0.84 if i > 12 else 1)
+            width = 2.6 + hash01(i, j, 2204) * 1.9
+            if math.cos(angle) > 0.25 and math.sin(angle) < 0.2:
                 fill = colors[_canopy_index(4, tint)]
-                opacity = 0.72
+                opacity = 0.86
             elif math.sin(angle) > 0.35:
                 fill = colors[_canopy_index(1, tint)]
-                opacity = 0.7
+                opacity = 0.8
             else:
                 fill = colors[_canopy_index(3, tint)]
-                opacity = 0.62
+                opacity = 0.72
             out.append(_leaf_mark(x, y, length, width, math.degrees(angle) + 90, fill, opacity))
-    # Curved flecks of light and shade give the interior some leaf texture.
+            if j % 2 == 0:
+                out.append(_leaf_mark(
+                    x - math.cos(angle) * 3.2,
+                    y - math.sin(angle) * 2.4,
+                    length * 0.72,
+                    width * 0.78,
+                    math.degrees(angle) + 108,
+                    fill,
+                    opacity * 0.78,
+                ))
+    # A dense veil of small painted leaves gives the crown its surface
+    # texture and breaks up the broad light wash.
     for i, (cx, cy, rx, ry, tint) in enumerate(CANOPY_CLUMPS):
-        for j in range(4):
-            angle = hash01(i, j, 2211) * math.tau
-            r = 0.2 + hash01(i, j, 2212) * 0.48
+        for j in range(12):
+            angle = hash01(i, j, 2810) * math.tau
+            r = math.sqrt(hash01(i, j, 2811)) * 0.94
             x = cx + math.cos(angle) * rx * r
             y = cy + math.sin(angle) * ry * r
-            size = 4 + hash01(i, j, 2213) * 10
-            lift = 2 + hash01(i, j, 2214) * 4
-            if math.sin(angle) > 0.25:
-                fill = colors[_canopy_index(0, tint)]
-            else:
-                fill = colors[_canopy_index(4, tint)]
-            d = f"M {x:.1f} {y:.1f} Q {x + size:.1f} {y - lift:.1f} {x + size * 1.5:.1f} {y + 0.5:.1f}"
-            out.append(f'<path d="{d}" fill="none" stroke="{fill}" stroke-width="{1.2 + hash01(i, j, 2215) * 1.2:.1f}" stroke-linecap="round" opacity="{0.1 + hash01(i, j, 2216) * 0.1:.2f}"/>')
-    # A few shadow pockets sit under the lowest masses.
+            lit = math.cos(angle) > -0.15 and math.sin(angle) < 0.2
+            fill = colors[_canopy_index(3 if lit else 2, tint)] if season in ("spring", "autumn") else colors[_canopy_index(4 if lit else 3, tint)]
+            out.append(_leaf_mark(
+                x, y,
+                1.6 + hash01(i, j, 2812) * 4.4,
+                0.8 + hash01(i, j, 2813) * 1.4,
+                hash01(i, j, 2814) * 180,
+                fill,
+                (0.035 if lit else 0.03) + hash01(i, j, 2815) * 0.04,
+            ))
+    # A few deep pockets settle under the lowest masses.
     for i, (cx, cy, rx, ry, tint) in enumerate(CANOPY_CLUMPS):
         if cy < 330:
             continue
-        x = cx - rx * 0.1
+        x = cx - rx * 0.10
         y = cy + ry * 0.55
-        out.append(f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{rx * 0.56:.1f}" ry="{ry * 0.25:.1f}" fill="{colors[_canopy_index(0, tint)]}" opacity=".12"/>')
+        out.append(f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{rx * 0.56:.1f}" ry="{ry * 0.25:.1f}" fill="{colors[_canopy_index(0, tint)]}" opacity=".14"/>')
     out.append("</g>")
     return "".join(out)
 
@@ -2745,7 +2839,9 @@ def draw_tree(season, pal):
             (768, 338, 20, 13), (786, 334, 16, 11),
         ]
         for i, (cx, cy, rx, ry) in enumerate(shelves):
-            over += leaf_clump(cx, cy, rx, ry, pal, 701 + i, 0)
+            over += leaf_clump(cx, cy, rx * 1.24, ry * 1.24, pal, 701 + i, 0)
+            if i % 2 == 0:
+                over += leaf_clump(cx - 8, cy + 5, rx * 0.82, ry * 0.92, pal, 720 + i, -1)
         # Tuck the bare upward stubs into a chain of small leaf caps so no
         # brown lollipop stems are left poking out of the foliage.
         for i, (cx, cy) in enumerate([(462, 352), (586, 340), (716, 320), (778, 308)]):
@@ -3126,28 +3222,16 @@ def japanese_house(season, pal):
     return "".join(out)
 
 
-RAIL_Y = 522
-RAIL_X0 = 822
-RAIL_X1 = 1448
+WALL_Y = 526
+WALL_X0 = 822
+WALL_X1 = 1448
 
 
-def draw_railway(season, pal):
-    """A single-track country line on a shelf above the hamlet."""
-    y = RAIL_Y
-    x0, x1 = RAIL_X0, RAIL_X1
-    ballast = mix_hex(pal["rock"], pal["shore"], 0.38)
-    ballast_light = lighten(ballast, 0.2)
-    ballast_dark = darken(ballast, 0.2)
-    rail = mix_hex("#3b3b38", pal["trunk_dark"], 0.18)
-    rail_light = mix_hex("#d6c9ac", pal["sun_glow"], 0.18)
+def draw_hillside_wall(season, pal):
+    """A dry-stone terrace wall holds the upper meadow above the hamlet."""
+    y = WALL_Y
+    x0, x1 = WALL_X0, WALL_X1
     out = []
-    # The grassy shelf and its shadowed toe.
-    shelf = (
-        f"M {x0} {y - 6} Q 1100 {y - 9} {x1} {y - 5} "
-        f"L {x1} {y + 22} Q 1100 {y + 27} {x0} {y + 21} Z"
-    )
-    out.append(f'<path d="{shelf}" fill="{darken(pal["grass_dark"], 0.1)}" opacity=".8"/>')
-    out.append(f'<path d="M {x0} {y + 17} Q 1100 {y + 23} {x1} {y + 19}" fill="none" stroke="{darken(pal["grass_dark"], 0.25)}" stroke-width="5" opacity=".45"/>')
     # A dry-stone retaining wall carries the shelf above the meadow.
     stone = mix_hex(pal["rock"], pal["shore"], 0.3)
     stone_light = lighten(stone, 0.2)
@@ -3202,71 +3286,31 @@ def draw_railway(season, pal):
             h = 5 + hash01(i, 7, 3123) * 9
             color = pal["grass_dark"] if i % 3 else pal["grass"]
             out.append(f'<path d="M {gx:.1f} {gy:.1f} q {-1.4 + hash01(i, 8, 3124) * 2.8:.1f} {-h * 0.5:.1f} {0.6 + hash01(i, 9, 3125) * 2.4:.1f} {-h:.1f}" fill="none" stroke="{color}" stroke-width="1.2" stroke-linecap="round" opacity=".65"/>')
-    # Ballast, a little wider than the sleepers.
-    out.append(f'<path d="M {x0} {y - 2} Q 1100 {y - 5} {x1} {y - 1} L {x1} {y + 15} Q 1100 {y + 20} {x0} {y + 14} Z" fill="{ballast_dark}" opacity=".9"/>')
-    out.append(f'<path d="M {x0 + 2} {y + 1} Q 1100 {y - 2} {x1 - 2} {y + 1} L {x1 - 2} {y + 12} Q 1100 {y + 17} {x0 + 2} {y + 12} Z" fill="{ballast}"/>')
-    # Sleepers, slightly irregular, half-buried in the ballast.
-    sx = x0 + 4
-    i = 0
-    while sx < x1 - 6:
-        lean = (hash01(i, 1, 3100) - 0.5) * 1.4
-        shade = darken(ballast, 0.34) if i % 3 else darken(ballast, 0.22)
-        out.append(f'<path d="M {sx:.1f} {y + 1.5:.1f} L {sx + lean:.1f} {y + 12.5:.1f}" stroke="{shade}" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>')
-        if i % 4 == 0:
-            out.append(f'<path d="M {sx + 0.7:.1f} {y + 2:.1f} L {sx + lean + 0.7:.1f} {y + 12:.1f}" stroke="{ballast_light}" stroke-width="0.7" stroke-linecap="round" opacity=".35"/>')
-        sx += 7.4
-        i += 1
-    # Two rails with a fine highlight along the crown.
-    for offset in (-2.7, 2.7):
-        d = f"M {x0} {y + 3 + offset:.1f} Q 1100 {y + offset:.1f} {x1} {y + 3 + offset:.1f}"
-        out.append(f'<path d="{d}" fill="none" stroke="{rail}" stroke-width="1.9" stroke-linecap="round"/>')
-        out.append(f'<path d="{d}" fill="none" stroke="{rail_light}" stroke-width="0.55" stroke-linecap="round" opacity=".48"/>')
-    # Catenary poles and a pair of soft wires.
-    pole_x = [866, 1004, 1142, 1280, 1418]
-    for i, px in enumerate(pole_x):
-        out.append(f'<path d="M {px} {y + 8} L {px} {y - 27}" stroke="#4a4034" stroke-width="2.2" stroke-linecap="round"/>')
-        out.append(f'<path d="M {px - 0.7} {y + 8} L {px - 0.7} {y - 27}" stroke="#8a7253" stroke-width="0.7" stroke-linecap="round" opacity=".5"/>')
-        out.append(f'<path d="M {px - 7} {y - 25} L {px + 7} {y - 25}" stroke="#4a4034" stroke-width="1.8" stroke-linecap="round"/>')
-        out.append(f'<circle cx="{px - 6}" cy="{y - 24}" r="1.1" fill="#d8ccb2" opacity=".8"/>')
-        out.append(f'<circle cx="{px + 6}" cy="{y - 24}" r="1.1" fill="#d8ccb2" opacity=".8"/>')
-        if season == "winter":
-            out.append(f'<path d="M {px - 6} {y - 27} Q {px} {y - 30} {px + 6} {y - 27}" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".9"/>')
-    out.append(f'<path d="M {x0} {y - 24} Q 1100 {y - 30} {x1} {y - 24}" fill="none" stroke="#3f3a32" stroke-width="0.9" opacity=".55"/>')
-    out.append(f'<path d="M {x0} {y - 20} Q 1100 {y - 26} {x1} {y - 20}" fill="none" stroke="#3f3a32" stroke-width="0.7" opacity=".4"/>')
-    # Sparrows rest on the lower wire, puffed up against the cold.
-    bcol = mix_hex(pal["bird"], "#26313a", 0.42)
-    bcol_light = lighten(bcol, 0.16)
-    count = 2 if season in ("winter", "monsoon") else 3
-    for i in range(count):
-        t = 0.15 + i * 0.043
-        px = x0 + 556 * t + 70 * t * t
-        py = y - 20 - 12 * t * (1 - t)
-        s = (0.9 + hash01(i, 9, 3140) * 0.16) * (1.14 if season == "winter" else 1.0)
-        flip = -1 if i % 2 else 1
-        out.append(f'<g transform="translate({px:.1f} {py:.1f}) scale({flip * s:.2f} {s:.2f})">')
-        out.append(f'<path d="M -1.9 -2.5 L -4.4 -3.4 L -3.8 -1.7 Z" fill="{bcol_light}" opacity=".9"/>')
-        out.append(f'<ellipse cx="0" cy="-2.2" rx="2.5" ry="1.7" fill="{bcol}"/>')
-        out.append(f'<circle cx="1.85" cy="-4.0" r="1.35" fill="{bcol}"/>')
-        out.append(f'<path d="M 3.1 -4.0 L 4.6 -3.6 L 3.1 -3.45 Z" fill="{mix_hex(pal["sun_glow"], "#d9a13d", 0.5)}"/>')
-        out.append(f'<circle cx="2.2" cy="-4.3" r=".24" fill="#1d2328" opacity=".85"/>')
-        out.append(f'<path d="M -0.7 -0.8 L -0.7 0 M 0.7 -0.8 L 0.7 0" stroke="{mix_hex(bcol, "#3a3129", 0.4)}" stroke-width=".45"/>')
-        if season == "winter":
-            out.append(f'<path d="M -1.7 -3.2 Q 0 -4.3 1.5 -3.3" fill="none" stroke="#ffffff" stroke-width=".8" stroke-linecap="round" opacity=".7"/>')
-        out.append('</g>')
-    # Seasonal dressing along the line.
+    # A low fringe of grasses and shrubs crowns the old wall.
     if season == "winter":
-        out.append(f'<path d="M {x0} {y - 2} Q 1100 {y - 5} {x1} {y - 1} L {x1} {y + 7} Q 1100 {y + 11} {x0} {y + 6} Z" fill="#ffffff" opacity=".72"/>')
-        for i in range(16):
-            lx = x0 + 10 + hash01(i, 2, 3101) * (x1 - x0 - 20)
-            out.append(f'<ellipse cx="{lx:.1f}" cy="{y + 18 + hash01(i, 3, 3102) * 5:.1f}" rx="{5 + hash01(i, 4, 3103) * 8:.1f}" ry="1.5" fill="#ffffff" opacity=".55"/>')
-    elif season in ("autumn", "spring"):
-        color = pal["canopy"][3] if season == "autumn" else pal["canopy"][4]
-        for i in range(20):
-            lx = x0 + 8 + hash01(i, 5, 3104) * (x1 - x0 - 16)
-            ly = y + 15 + hash01(i, 6, 3105) * 8
-            out.append(f'<ellipse cx="{lx:.1f}" cy="{ly:.1f}" rx="{2 + hash01(i, 7, 3106) * 2.4:.1f}" ry="1" fill="{color}" opacity=".6" transform="rotate({-25 + i * 13} {lx:.1f} {ly:.1f})"/>')
-    elif season == "monsoon":
-        out.append(f'<path d="M {x0} {y + 4} Q 1100 {y + 2} {x1} {y + 4}" fill="none" stroke="{mix_hex(pal["water_light"], "#ffffff", 0.2)}" stroke-width="1.1" opacity=".35"/>')
+        out.append(f'<path d="M {x0 + 8} {wall_top - 1} Q 1110 {wall_top + 2} {x1 - 4} {wall_top - 1}" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" opacity=".9"/>')
+        for i in range(18):
+            gx = x0 + 16 + hash01(i, 4, 3430) * (x1 - x0 - 32)
+            out.append(f'<ellipse cx="{gx:.1f}" cy="{wall_top - 1 - hash01(i, 5, 3431) * 2:.1f}" rx="{5 + hash01(i, 6, 3432) * 9:.1f}" ry="{1.8 + hash01(i, 7, 3433) * 1.4:.1f}" fill="#ffffff" opacity=".85"/>')
+    else:
+        for i in range(30):
+            gx = x0 + 14 + hash01(i, 4, 3440) * (x1 - x0 - 28)
+            gh = 6 + hash01(i, 5, 3441) * 12
+            lean = (hash01(i, 6, 3442) - 0.5) * 4
+            color = pal["grass"] if i % 4 else pal["grass_light"]
+            out.append(f'<path d="M {gx:.1f} {wall_top - 1:.1f} q {lean * 0.5:.1f} {-gh * 0.55:.1f} {lean:.1f} {-gh:.1f}" fill="none" stroke="{color}" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>')
+        for i in range(5):
+            bx = x0 + 60 + i * 112 + hash01(i, 8, 3443) * 26
+            by = wall_top - 4 - hash01(i, 9, 3444) * 3
+            rx = 12 + hash01(i, 10, 3445) * 10
+            ry = 5 + hash01(i, 11, 3446) * 3
+            out.append(f'<path d="{organic_blob(bx, by, rx, ry, 3450 + i, 12, 0.18, 4)}" fill="{pal["canopy"][1] if season == "autumn" else pal["grass_dark"]}" opacity=".85"/>')
+            out.append(f'<path d="{organic_blob(bx - rx * 0.15, by - ry * 0.55, rx * 0.6, ry * 0.55, 3460 + i, 11, 0.2, 4)}" fill="{pal["canopy"][2] if season == "autumn" else pal["grass"]}" opacity=".8"/>')
+            if season in ("spring", "summer"):
+                for k in range(3):
+                    fx = bx - rx * 0.5 + k * rx * 0.5
+                    fy = by - ry - 1
+                    out.append(f'<circle cx="{fx:.1f}" cy="{fy:.1f}" r="1.5" fill="{pal["canopy"][4] if season == "spring" else pal["canopy"][-1]}" opacity=".85"/>')
     return "".join(out)
 
 
@@ -3713,7 +3757,7 @@ def draw_hamlet(season, pal):
     out = [
         pagoda(1318, 478, 1.0, season, pal),
         draw_shrine_gate(season, pal),
-        draw_railway(season, pal),
+        draw_hillside_wall(season, pal),
         bamboo_fence(1364, 692, 66, 38, season, pal, seed=3),
         storehouse(season, pal),
         japanese_house(season, pal),
@@ -4119,6 +4163,51 @@ def draw_horizon_wash(season, pal):
     return ""
 
 
+def draw_painterly_grade(season, pal):
+    """A last pass of sun bloom, cool air, and loose brush marks."""
+    sx, sy, _ = SUN_POS[season]
+    warm, cool = {
+        "summer": ("#ffe08a", "#2f607a"),
+        "winter": ("#ffd9c8", "#3f5a78"),
+        "monsoon": ("#e8d7a8", "#2f4a4c"),
+        "autumn": ("#ffb85e", "#4b3a63"),
+        "spring": ("#ffe0c0", "#3f6f8f"),
+    }[season]
+    out = [
+        f'<defs><radialGradient id="grade-sun-{season}" gradientUnits="userSpaceOnUse" cx="{sx}" cy="{sy}" r="680">'
+        f'<stop offset="0" stop-color="{warm}" stop-opacity=".10"/>'
+        f'<stop offset=".38" stop-color="{warm}" stop-opacity=".045"/>'
+        f'<stop offset="1" stop-color="{warm}" stop-opacity="0"/>'
+        '</radialGradient>'
+        f'<linearGradient id="grade-split-{season}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="{W}" y2="{H}">'
+        f'<stop offset="0" stop-color="{warm}" stop-opacity=".035"/>'
+        f'<stop offset=".55" stop-color="{warm}" stop-opacity="0"/>'
+        f'<stop offset="1" stop-color="{cool}" stop-opacity=".05"/>'
+        '</linearGradient></defs>'
+        f'<rect width="{W}" height="{H}" fill="url(#grade-sun-{season})"/>'
+        f'<rect width="{W}" height="{H}" fill="url(#grade-split-{season})"/>'
+    ]
+    # Loose horizontal sky strokes break the gradient into paint.
+    sky_a = mix_hex(pal["sky"][2], "#ffffff", 0.2)
+    sky_b = mix_hex(pal["sky"][1], warm, 0.16)
+    for i in range(64):
+        x = 20 + hash01(i, 51, 9100) * (W - 120)
+        y = 30 + hash01(i, 52, 9101) * 330
+        length = 24 + hash01(i, 53, 9102) * 104
+        color = sky_a if i % 3 else sky_b
+        out.append(f'<path d="M {x:.1f} {y:.1f} Q {x + length * 0.5:.1f} {y - 2:.1f} {x + length:.1f} {y + 0.6:.1f}" fill="none" stroke="{color}" stroke-width="{1.2 + hash01(i, 54, 9103) * 2.2:.1f}" stroke-linecap="round" opacity="{0.03 + hash01(i, 55, 9104) * 0.04:.2f}"/>')
+    # Short dabs of meadow light and shade settle the near ground.
+    for i in range(120):
+        x = 24 + hash01(i, 61, 9200) * (W - 48)
+        y = 570 + hash01(i, 62, 9201) * 214
+        if in_pond(x, y):
+            continue
+        length = 4 + hash01(i, 63, 9202) * 12
+        color = pal["grass_light"] if i % 3 else darken(pal["grass_dark"], 0.08)
+        out.append(f'<path d="M {x:.1f} {y:.1f} Q {x + length * 0.5:.1f} {y - 1.6:.1f} {x + length:.1f} {y + 0.4:.1f}" fill="none" stroke="{color}" stroke-width="{0.8 + hash01(i, 64, 9203) * 1.2:.1f}" stroke-linecap="round" opacity="{0.04 + hash01(i, 65, 9204) * 0.05:.2f}"/>')
+    return "".join(out)
+
+
 def build_season_layer(season, pal, with_tree=True, with_details=True, group=True):
     parts = [
         draw_sky(season, pal),
@@ -4129,6 +4218,7 @@ def build_season_layer(season, pal, with_tree=True, with_details=True, group=Tru
         draw_sun(season, pal),
         draw_horizon_clouds(season, pal),
         draw_ridges(season, pal),
+        soft_wash(season, "depth-haze", 390, 590, mix_hex(pal["sky"][-1], "#ffffff", 0.18), 0.14),
         draw_terraces(season, pal),
         draw_land(season, pal),
         draw_pond(season, pal),
@@ -4140,6 +4230,7 @@ def build_season_layer(season, pal, with_tree=True, with_details=True, group=Tru
         parts.append(draw_details(season, pal))
     parts.append(draw_hamlet(season, pal))
     parts.append(draw_foreground(season, pal))
+    parts.append(draw_painterly_grade(season, pal))
     body = "".join(parts)
     if not group:
         return body

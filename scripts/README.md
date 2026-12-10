@@ -10,13 +10,13 @@ background tradition associated with Studio Ghibli, especially art director
 original vector work; no film frames or characters are used.
 
 1. `seasonal-tree.py` draws one season on a 1440x800 canvas: sky, Mount Fuji,
-   layered ridges, pond, tree, bank, rice terraces, a hillside railway, a
+   layered ridges, pond, tree, bank, rice terraces, a dry-stone wall, a
    farmhouse hamlet, a torii and pagoda, and foreground detail.
 2. `scene_source.py` pulls out the textless scene for a single season and can
    wrap it in a standalone SVG when you want a quick look.
 3. `build_card.py` stacks the five season groups, then adds the drifting
-   clouds, weather, birds, swing, and the passing train. The crossfade and
-   looping motion live in the SVG's own CSS.
+   clouds, weather, birds, and swing. The crossfade and looping motion live in
+   the SVG's own CSS.
 
 Rebuild the committed card:
 
