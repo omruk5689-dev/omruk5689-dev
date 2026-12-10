@@ -486,8 +486,91 @@ def draw_left_bank():
     return "".join(out)
 
 
+BRANCHES = [
+    ([(92, 492), (150, 460), (222, 440), (300, 450), (374, 470)], 18, 4, 3900),
+    ([(120, 522), (180, 502), (250, 506), (322, 532)], 12, 3, 3910),
+    ([(204, 536), (262, 510), (330, 490), (412, 506)], 13, 3, 3920),
+    ([(96, 602), (150, 562), (200, 542), (252, 552)], 10, 2, 3930),
+    ([(36, 574), (72, 546), (122, 530), (172, 536)], 10, 2, 3940),
+    ([(250, 506), (280, 470), (302, 432)], 6, 2, 3950),
+    ([(330, 490), (372, 452), (410, 422)], 6, 2, 3960),
+    ([(300, 450), (338, 410), (365, 372)], 5, 2, 3970),
+]
+
+CANOPY_CLUMPS = [
+    (-30, 252, 162, 130),
+    (72, 184, 150, 124),
+    (198, 156, 146, 116),
+    (312, 206, 124, 104),
+    (400, 286, 94, 84),
+    (352, 356, 114, 88),
+    (250, 336, 146, 102),
+    (126, 338, 158, 112),
+    (32, 420, 136, 94),
+    (168, 444, 128, 76),
+    (300, 438, 108, 68),
+]
+
+
+def draw_cherry_branches():
+    out = []
+    for points, w0, w1, seed in BRANCHES:
+        body, spine = tapered_limb(points, w0, w1, seed)
+        out.append(f'<path d="{body}" fill="url(#trunk)"/>')
+        out.append(f'<path d="{spine}" fill="none" stroke="#7b5960" stroke-width="{1.4 + w0 * 0.04:.1f}" stroke-linecap="round" opacity=".25"/>')
+    # Fine twigs keep the boughs from ending in blunt tips.
+    for i, (x, y, dx, dy) in enumerate([
+        (374, 470, 28, -18), (322, 532, 26, 16), (412, 506, 22, -12),
+        (252, 552, 22, 8), (172, 536, 18, -8), (302, 432, 18, -22),
+        (410, 422, 18, -16), (365, 372, 16, -24),
+    ]):
+        out.append(
+            f'<path d="M {x} {y} q {dx * 0.45:.1f} {dy * 0.6:.1f} {dx:.1f} {dy:.1f} m {-dx * 0.22:.1f} {-dy * 0.25:.1f} q {dx * 0.45:.1f} {dy * 0.8:.1f} {dx * 0.78:.1f} {dy * 1.2:.1f}" '
+            f'fill="none" stroke="#3a2a31" stroke-width="{1.2 + hash01(i, 141, 3980) * 1.4:.1f}" stroke-linecap="round" opacity=".82"/>'
+        )
+    return "".join(out)
+
+
+def draw_canopy_base():
+    out = [
+        f'<defs>'
+        f'<linearGradient id="blossom-base" gradientUnits="userSpaceOnUse" x1="0" y1="90" x2="0" y2="540">'
+        f'<stop offset="0" stop-color="#f9cfdd"/>'
+        f'<stop offset=".46" stop-color="#f2b1c8"/>'
+        f'<stop offset="1" stop-color="#de93ae"/>'
+        f'</linearGradient>'
+        f'</defs>'
+    ]
+    for i, (cx, cy, rx, ry) in enumerate(CANOPY_CLUMPS):
+        out.append(
+            f'<path d="{organic_blob(cx, cy, rx, ry, 4000 + i, 18, 0.10, 6)}" fill="url(#blossom-base)" opacity=".97"/>'
+        )
+    # A soft underside and a few warm crowns give the mass volume.
+    for i, (cx, cy, rx, ry) in enumerate(CANOPY_CLUMPS):
+        if cy < 280:
+            continue
+        out.append(
+            f'<path d="{organic_blob(cx + rx * 0.12, cy + ry * 0.34, rx * 0.72, ry * 0.40, 4200 + i, 14, 0.14, 5)}" fill="#c97796" opacity=".16"/>'
+        )
+    for i, (cx, cy, rx, ry) in enumerate(CANOPY_CLUMPS):
+        if cy > 330:
+            continue
+        out.append(
+            f'<path d="{organic_blob(cx - rx * 0.10, cy - ry * 0.28, rx * 0.62, ry * 0.42, 4300 + i, 14, 0.14, 5)}" fill="#fbe2ea" opacity=".34"/>'
+        )
+    # Keep a few dark boughs visible through the blossom.
+    for points, w0, w1, seed in BRANCHES[:5]:
+        body, _ = tapered_limb(points, w0 * 0.62, w1, seed + 1)
+        out.append(f'<path d="{body}" fill="#4a333b" opacity=".78"/>')
+    return "".join(out)
+
+
 def build_scene():
-    return draw_sky() + draw_clouds() + draw_fuji_body() + draw_snow() + draw_far_shore() + draw_lake() + draw_reflection() + draw_left_bank()
+    return (
+        draw_sky() + draw_clouds() + draw_fuji_body() + draw_snow() + draw_far_shore()
+        + draw_lake() + draw_reflection() + draw_left_bank() + draw_cherry_branches()
+        + draw_canopy_base()
+    )
 
 
 def build_svg():
