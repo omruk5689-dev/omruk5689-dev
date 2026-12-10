@@ -108,6 +108,7 @@ def draw_clouds():
     out = [
         cloud_bank(1128, 286, 1.18, 4100, "#fff8f3", "#f6d8d9", "#d8aebc", 0.95),
         cloud_bank(318, 178, 0.5, 4200, "#fffdfb", "#f8e6e6", "#e5ccd5", 0.72),
+        cloud_bank(1002, 352, 0.42, 4300, "#fffaf6", "#f7e3e3", "#e3c5cf", 0.52),
         cloud_ribbon(880, 392, 500, 15, 1.4, "#fbe4e2", 0.18),
         cloud_ribbon(1040, 438, 340, 9, 2.2, "#fff0e9", 0.22),
         cloud_ribbon(70, 118, 360, 10, 0.6, "#f7e6ea", 0.12),
@@ -149,9 +150,9 @@ def draw_fuji_body():
         f'<defs>'
         f'<linearGradient id="fuji-rock" gradientUnits="userSpaceOnUse" x1="0" y1="{PEAK_Y}" x2="0" y2="{BASE_Y + 14}">'
         f'<stop offset="0" stop-color="#4d7098"/>'
-        f'<stop offset=".42" stop-color="#3a5c80"/>'
-        f'<stop offset=".76" stop-color="#2d4b69"/>'
-        f'<stop offset="1" stop-color="#33516f"/>'
+        f'<stop offset=".42" stop-color="#41648a"/>'
+        f'<stop offset=".76" stop-color="#345675"/>'
+        f'<stop offset="1" stop-color="#3a5977"/>'
         f'</linearGradient>'
         f'<linearGradient id="fuji-east" gradientUnits="userSpaceOnUse" x1="{CX - 40}" y1="0" x2="{CX + HALF}" y2="0">'
         f'<stop offset="0" stop-color="#13283d" stop-opacity="0"/>'
@@ -241,6 +242,15 @@ def draw_snow():
         f'<ellipse cx="{CX + 2:.1f}" cy="{PEAK_Y + 5:.1f}" rx="19" ry="3" fill="#ffffff" opacity=".55"/>'
         f'</g>'
         f'<path d="M {CX - 168:.1f} {SNOWLINE + 8:.1f} Q {CX - 120:.1f} {SNOWLINE - 8:.1f} {CX - 56:.1f} {SNOWLINE - 4:.1f}" fill="none" stroke="#ffe7dc" stroke-width="3" stroke-linecap="round" opacity=".30"/>'
+    ] + [
+        f'<path d="M {fx:.1f} {edge[min(63, max(0, round((fx - (CX - 200)) / 400 * 63)))][1] + 1:.1f} '
+        f'q {-fw * 0.4:.1f} {fl * 0.45:.1f} 0 {fl:.1f} q {fw * 0.4:.1f} {-fl * 0.45:.1f} 0 {-fl:.1f} Z" '
+        f'fill="#eaf4fb" opacity="{fo:.2f}"/>'
+        for fx, fw, fl, fo in [
+            (CX - 138, 5.5, 34, 0.26), (CX - 74, 4.2, 22, 0.20),
+            (CX - 18, 6.0, 42, 0.24), (CX + 56, 4.6, 28, 0.20),
+            (CX + 118, 5.0, 36, 0.18), (CX + 158, 3.4, 18, 0.14),
+        ]
     ])
 
 
@@ -387,14 +397,14 @@ def draw_reflection():
         f'<linearGradient id="reflect-fade" gradientUnits="userSpaceOnUse" x1="0" y1="{HORIZON}" x2="0" y2="{H}">'
         f'<stop offset="0" stop-color="#6e9cba" stop-opacity=".05"/>'
         f'<stop offset=".45" stop-color="#4e80a4" stop-opacity=".16"/>'
-        f'<stop offset="1" stop-color="#2a5478" stop-opacity=".38"/>'
+        f'<stop offset="1" stop-color="#1c4162" stop-opacity=".50"/>'
         f'</linearGradient>'
         f'</defs>'
         f'<g clip-path="url(#water-clip)">'
-        f'<g transform="translate(0,{HORIZON * 2}) scale(1,-1)" opacity=".43">'
+        f'<g transform="translate(0,{HORIZON * 2}) scale(1,-1)" opacity=".40">'
         f'<g clip-path="url(#fuji-clip)">'
         f'<path d="{mountain}" fill="url(#fuji-rock)"/>'
-        f'<g opacity=".55"><path d="{cap}" fill="url(#snow)"/></g>'
+        f'<g opacity=".45"><path d="{cap}" fill="url(#snow)"/></g>'
         f'</g>'
         f'</g>'
         f'<rect x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}" fill="url(#reflect-fade)"/>'
