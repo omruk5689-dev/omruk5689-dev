@@ -811,15 +811,15 @@ def draw_fuji(season, pal):
         f'<stop offset="1" stop-color="{foot}"/>'
         '</linearGradient>'
         f'<linearGradient id="{snow_grad}" gradientUnits="userSpaceOnUse" x1="0" y1="{peak_y}" x2="0" y2="{snowline + 70}">'
-        f'<stop offset="0" stop-color="{lighten(snow, 0.22)}"/>'
-        f'<stop offset=".5" stop-color="{snow}"/>'
-        f'<stop offset=".82" stop-color="{mix_hex(snow, snow_shade, 0.55)}"/>'
+        f'<stop offset="0" stop-color="{lighten(snow, 0.12 if season == "winter" else 0.22)}"/>'
+        f'<stop offset="{0.42 if season == "winter" else 0.5}" stop-color="{snow}"/>'
+        f'<stop offset="{0.76 if season == "winter" else 0.82}" stop-color="{mix_hex(snow, snow_shade, 0.55)}"/>'
         f'<stop offset="1" stop-color="{snow_shade}"/>'
         '</linearGradient>'
         f'<linearGradient id="{cap_shade}" gradientUnits="userSpaceOnUse" x1="{cx - 90:.1f}" y1="0" x2="{cx + half:.1f}" y2="0">'
         f'<stop offset="0" stop-color="{mix_hex(rock, "#3a4a5c", 0.35)}" stop-opacity="0"/>'
-        f'<stop offset=".5" stop-color="{mix_hex(rock, "#3a4a5c", 0.35)}" stop-opacity="{0.04 if season == "winter" else 0.07}"/>'
-        f'<stop offset="1" stop-color="{mix_hex(rock, "#3a4a5c", 0.35)}" stop-opacity="{0.14 if season == "winter" else 0.26}"/>'
+        f'<stop offset=".5" stop-color="{mix_hex(rock, "#3a4a5c", 0.35)}" stop-opacity="{0.1 if season == "winter" else 0.07}"/>'
+        f'<stop offset="1" stop-color="{mix_hex(rock, "#3a4a5c", 0.35)}" stop-opacity="{0.32 if season == "winter" else 0.26}"/>'
         '</linearGradient>'
         f'<linearGradient id="{shade_grad}" gradientUnits="userSpaceOnUse" x1="{cx - 30:.1f}" y1="0" x2="{cx + half:.1f}" y2="0">'
         f'<stop offset="0" stop-color="{mix_hex(rock, "#202b36", 0.4)}" stop-opacity="0"/>'
@@ -868,8 +868,8 @@ def draw_fuji(season, pal):
         bow = (hash01(i, 2, 7111) - 0.5) * 34
         out.append(f'<path d="M {x:.1f} {y0:.1f} q {bow:.1f} {length * 0.52:.1f} {bow * 0.4:.1f} {length:.1f}" fill="none" stroke="{dark_rib}" stroke-width="{1 + hash01(i, 3, 7112) * 1.8:.1f}" stroke-linecap="round" opacity="{0.1 + hash01(i, 4, 7113) * 0.1:.2f}"/>')
     # Broad shadow bands give the cone its weathered, painterly volume.
-    band_count = 4 if season == "winter" else 7
-    band_alpha = 0.025 if season == "winter" else 0.05
+    band_count = 0 if season == "winter" else 7
+    band_alpha = 0.05
     for i in range(band_count):
         t = 0.1 + i * (0.8 / max(1, band_count - 1))
         x = cx - half * 0.7 + half * 1.4 * t
@@ -933,6 +933,12 @@ def draw_fuji(season, pal):
     left_rim = [p for p in points if p[0] <= cx and p[1] <= snowline + 30]
     if len(left_rim) > 2:
         out.append(f'<path d="{smooth_path(left_rim)}" fill="none" stroke="{mix_hex(warm, "#ffffff", 0.35)}" stroke-width="2.4" stroke-linecap="round" opacity=".42"/>')
+    # A torn banner of snow streams from the winter summit into the sky.
+    if season == "winter":
+        plume_col = mix_hex("#ffffff", pal["sky"][-1], 0.2)
+        out.append(_cloud_ribbon(cx + 16, peak_y + 17, 196, 10, 7, 1.6, 7500, plume_col, 0.42))
+        out.append(_cloud_ribbon(cx + 34, peak_y + 25, 156, 4.6, 4, 2.4, 7510, "#ffffff", 0.34))
+        out.append(_cloud_ribbon(cx + 92, peak_y + 37, 108, 2.6, 2, 3.1, 7520, plume_col, 0.22))
     return "".join(out)
 
 
