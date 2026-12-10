@@ -115,8 +115,74 @@ def draw_clouds():
     return "".join(out)
 
 
+MOUNTAIN = [
+    (CX - HALF, BASE_Y + 14),
+    (CX - HALF * 0.94, 474),
+    (CX - HALF * 0.82, 428),
+    (CX - HALF * 0.64, 368),
+    (CX - HALF * 0.44, 298),
+    (CX - HALF * 0.24, 230),
+    (CX - HALF * 0.10, 166),
+    (CX, PEAK_Y),
+    (CX + HALF * 0.10, 166),
+    (CX + HALF * 0.24, 230),
+    (CX + HALF * 0.44, 298),
+    (CX + HALF * 0.64, 368),
+    (CX + HALF * 0.82, 428),
+    (CX + HALF * 0.94, 474),
+    (CX + HALF, BASE_Y + 14),
+]
+
+
+def mountain_path():
+    # Close the silhouette with a flat base so the Catmull-Rom curve cannot
+    # balloon the foot of the cone into a skirt.
+    return (
+        smooth_path(MOUNTAIN)
+        + f" L {CX + HALF:.2f} {BASE_Y + 14:.2f} L {CX - HALF:.2f} {BASE_Y + 14:.2f} Z"
+    )
+
+
+def draw_fuji_body():
+    body = mountain_path()
+    return "".join([
+        f'<defs>'
+        f'<linearGradient id="fuji-rock" gradientUnits="userSpaceOnUse" x1="0" y1="{PEAK_Y}" x2="0" y2="{BASE_Y + 14}">'
+        f'<stop offset="0" stop-color="#4d7098"/>'
+        f'<stop offset=".42" stop-color="#3a5c80"/>'
+        f'<stop offset=".76" stop-color="#2d4b69"/>'
+        f'<stop offset="1" stop-color="#33516f"/>'
+        f'</linearGradient>'
+        f'<linearGradient id="fuji-east" gradientUnits="userSpaceOnUse" x1="{CX - 40}" y1="0" x2="{CX + HALF}" y2="0">'
+        f'<stop offset="0" stop-color="#13283d" stop-opacity="0"/>'
+        f'<stop offset=".55" stop-color="#13283d" stop-opacity=".05"/>'
+        f'<stop offset="1" stop-color="#13283d" stop-opacity=".28"/>'
+        f'</linearGradient>'
+        f'<linearGradient id="fuji-foot" gradientUnits="userSpaceOnUse" x1="0" y1="{BASE_Y - 120}" x2="0" y2="{BASE_Y + 10}">'
+        f'<stop offset="0" stop-color="#f8e1dc" stop-opacity="0"/>'
+        f'<stop offset=".68" stop-color="#f8e1dc" stop-opacity=".22"/>'
+        f'<stop offset="1" stop-color="#f8e1dc" stop-opacity=".62"/>'
+        f'</linearGradient>'
+        f'<clipPath id="fuji-clip"><path d="{body}"/></clipPath>'
+        f'</defs>'
+        f'<path d="{body}" fill="url(#fuji-rock)"/>'
+        f'<g clip-path="url(#fuji-clip)">'
+        f'<rect x="{CX - 80}" y="{PEAK_Y - 20}" width="{HALF + 120}" height="{BASE_Y - PEAK_Y + 50}" fill="url(#fuji-east)"/>'
+    ] + [
+        f'<path d="M {CX + (hash01(i, 21, 3100) - 0.5) * HALF * 1.25:.1f} {PEAK_Y + 96 + hash01(i, 22, 3101) * 120:.1f} '
+        f'q {(hash01(i, 23, 3102) - 0.5) * 30:.1f} 120 {(hash01(i, 24, 3103) - 0.5) * 44:.1f} 240" '
+        f'fill="none" stroke="#1b344d" stroke-width="{1.2 + hash01(i, 25, 3104) * 2.2:.1f}" '
+        f'stroke-linecap="round" opacity="{0.08 + hash01(i, 26, 3105) * 0.08:.2f}"/>'
+        for i in range(12)
+    ] + [
+        f'<rect x="{CX - HALF}" y="{BASE_Y - 120}" width="{HALF * 2}" height="140" fill="url(#fuji-foot)"/>'
+        f'</g>'
+        f'<path d="{body}" fill="none" stroke="#7d9bb9" stroke-width="1.4" opacity=".18"/>'
+    ])
+
+
 def build_scene():
-    return draw_sky() + draw_clouds()
+    return draw_sky() + draw_clouds() + draw_fuji_body()
 
 
 def build_svg():
