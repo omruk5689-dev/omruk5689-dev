@@ -565,11 +565,65 @@ def draw_canopy_base():
     return "".join(out)
 
 
+def draw_blossom_masses():
+    out = []
+    clusters = []
+    for i, (cx, cy, rx, ry) in enumerate(CANOPY_CLUMPS):
+        for j in range(4):
+            ox = (hash01(i, j, 4400) - 0.5) * rx * 1.22
+            oy = (hash01(i, j, 4401) - 0.48) * ry * 1.06
+            rr = 0.26 + hash01(i, j, 4402) * 0.30
+            clusters.append((cx + ox, cy + oy, rx * rr, ry * rr, i, j))
+    # Edge clumps soften the silhouette and keep it from becoming a dome.
+    for i, (cx, cy, rx, ry) in enumerate([
+        (-46, 140, 78, 66), (18, 76, 88, 68), (116, 58, 92, 66),
+        (232, 62, 82, 60), (350, 116, 62, 52), (430, 190, 48, 42),
+        (462, 264, 42, 38), (446, 336, 46, 38), (418, 402, 52, 40),
+        (330, 472, 64, 44), (214, 492, 62, 36), (92, 508, 58, 32),
+        (-18, 468, 72, 48),
+    ]):
+        clusters.append((cx, cy, rx, ry, -1, i))
+    # Lower masses first so the light crowns sit on top.
+    clusters.sort(key=lambda item: item[1])
+    for index, (cx, cy, rx, ry, ci, cj) in enumerate(clusters):
+        if cy < 230:
+            fill = "#f8cddb"
+            op = 0.72
+        elif cy < 370:
+            fill = "#f4b9cd"
+            op = 0.68
+        else:
+            fill = "#e9a0ba"
+            op = 0.60
+        blob = organic_blob(cx, cy, rx, ry, 4500 + index, 14, 0.13, 5)
+        out.append(f'<path d="{blob}" fill="{fill}" opacity="{op:.2f}"/>')
+        if cy < 260:
+            out.append(
+                f'<path d="{organic_blob(cx - rx * 0.12, cy - ry * 0.20, rx * 0.52, ry * 0.40, 4700 + index, 12, 0.15, 4)}" fill="#fbe6ed" opacity=".42"/>'
+            )
+        if cy > 340 and index % 2 == 0:
+            out.append(
+                f'<path d="{organic_blob(cx + rx * 0.18, cy + ry * 0.28, rx * 0.46, ry * 0.32, 4900 + index, 12, 0.15, 4)}" fill="#cb7898" opacity=".16"/>'
+            )
+    # A few shadow pockets read as space between flowering branches.
+    for i, (cx, cy, rx, ry) in enumerate([
+        (118, 270, 46, 34), (238, 242, 42, 30), (348, 300, 38, 28),
+        (196, 412, 52, 30), (330, 418, 36, 26), (58, 356, 40, 28),
+    ]):
+        out.append(f'<path d="{organic_blob(cx, cy, rx, ry, 5000 + i, 12, 0.16, 5)}" fill="#b96788" opacity=".10"/>')
+    # A last few boughs fray out beyond the blossom.
+    for i, (x, y, dx, dy) in enumerate([(430, 190, 30, -20), (462, 264, 26, -8), (446, 336, 22, 14), (-46, 140, -24, -18)]):
+        out.append(
+            f'<path d="M {x} {y} q {dx * 0.5:.1f} {dy * 0.4:.1f} {dx:.1f} {dy:.1f}" fill="none" stroke="#4a333b" stroke-width="{2.6 - i * 0.3:.1f}" stroke-linecap="round" opacity=".72"/>'
+        )
+    return "".join(out)
+
+
 def build_scene():
     return (
         draw_sky() + draw_clouds() + draw_fuji_body() + draw_snow() + draw_far_shore()
         + draw_lake() + draw_reflection() + draw_left_bank() + draw_cherry_branches()
-        + draw_canopy_base()
+        + draw_canopy_base() + draw_blossom_masses()
     )
 
 
