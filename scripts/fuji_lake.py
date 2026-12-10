@@ -2,9 +2,10 @@
 """Build the painted Fuji lake card: still water, cherry blossom, spring sky."""
 
 import argparse
+import math
 from pathlib import Path
 
-from art_common import mix_hex
+from art_common import hash01, mix_hex, organic_blob, smooth_path
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUT = ROOT / "assets" / "fuji-lake.svg"
@@ -51,8 +52,71 @@ def draw_sky():
     ])
 
 
+def cloud_bank(cx, cy, scale, seed, light, mid, shade, opacity=1.0):
+    """A soft cumulus cluster built from overlapping painted lobes."""
+    out = [
+        f'<g opacity="{opacity:.2f}">',
+        f'<path d="{organic_blob(cx, cy + 25 * scale, 188 * scale, 42 * scale, seed + 1, 14, 0.16, 4)}" fill="{shade}" opacity=".55"/>',
+    ]
+    base = [
+        (-152, 8, 54, 34), (-120, -4, 72, 46), (-72, -14, 82, 54),
+        (-18, -22, 92, 60), (38, -18, 88, 56), (92, -6, 76, 48),
+        (138, 10, 54, 32), (172, 18, 38, 22),
+    ]
+    for i, (dx, dy, rx, ry) in enumerate(base):
+        wobble = 0.9 + hash01(i, seed, 1200) * 0.18
+        out.append(
+            f'<path d="{organic_blob(cx + dx * scale, cy + dy * scale, rx * scale * wobble, ry * scale * wobble, seed * 13 + i, 13, 0.12, 5)}" '
+            f'fill="{mid}" opacity=".94"/>'
+        )
+    crown = [
+        (-112, -28, 56, 38), (-58, -42, 64, 46), (4, -48, 70, 50),
+        (62, -40, 62, 44), (112, -24, 48, 32),
+    ]
+    for i, (dx, dy, rx, ry) in enumerate(crown):
+        out.append(
+            f'<path d="{organic_blob(cx + dx * scale, cy + dy * scale, rx * scale, ry * scale, seed * 17 + i, 12, 0.1, 4)}" '
+            f'fill="{light}" opacity=".9"/>'
+        )
+    for i in range(5):
+        x = cx + (-96 + i * 48) * scale
+        y = cy - (36 + hash01(i, seed, 1201) * 14) * scale
+        out.append(
+            f'<path d="{organic_blob(x, y, (24 + hash01(i, seed, 1202) * 24) * scale, (10 + hash01(i, seed, 1203) * 8) * scale, seed * 31 + i, 10, 0.12, 4)}" '
+            f'fill="#ffffff" opacity=".38"/>'
+        )
+    out.append(
+        f'<path d="{organic_blob(cx + 30 * scale, cy + 38 * scale, 150 * scale, 20 * scale, seed + 9, 13, 0.15, 4)}" fill="{shade}" opacity=".22"/>'
+    )
+    out.append("</g>")
+    return "".join(out)
+
+
+def cloud_ribbon(x, y, w, thickness, seed, fill, opacity=1.0):
+    top = []
+    bottom = []
+    for i in range(9):
+        t = i / 8
+        xx = x + w * t
+        yy = y + math.sin(t * math.pi * 2 + seed) * thickness * 0.24
+        top.append((xx, yy - thickness * (0.3 + 0.7 * math.sin(t * math.pi))))
+        bottom.append((xx, yy + thickness * (0.18 + 0.5 * math.sin(t * math.pi))))
+    return f'<path d="{smooth_path(top + list(reversed(bottom)), closed=True)}" fill="{fill}" opacity="{opacity:.2f}"/>'
+
+
+def draw_clouds():
+    out = [
+        cloud_bank(1128, 286, 1.18, 4100, "#fff8f3", "#f6d8d9", "#d8aebc", 0.95),
+        cloud_bank(318, 178, 0.5, 4200, "#fffdfb", "#f8e6e6", "#e5ccd5", 0.72),
+        cloud_ribbon(880, 392, 500, 15, 1.4, "#fbe4e2", 0.18),
+        cloud_ribbon(1040, 438, 340, 9, 2.2, "#fff0e9", 0.22),
+        cloud_ribbon(70, 118, 360, 10, 0.6, "#f7e6ea", 0.12),
+    ]
+    return "".join(out)
+
+
 def build_scene():
-    return draw_sky()
+    return draw_sky() + draw_clouds()
 
 
 def build_svg():
