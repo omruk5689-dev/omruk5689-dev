@@ -200,9 +200,13 @@ def snow_edge():
     return edge
 
 
+def snow_cap_path():
+    return smooth_path(snow_edge()) + f" L {CX + 200:.1f} {PEAK_Y - 50:.1f} L {CX - 200:.1f} {PEAK_Y - 50:.1f} Z"
+
+
 def draw_snow():
     edge = snow_edge()
-    cap = smooth_path(edge) + f" L {CX + 200:.1f} {PEAK_Y - 50:.1f} L {CX - 200:.1f} {PEAK_Y - 50:.1f} Z"
+    cap = snow_cap_path()
     return "".join([
         f'<defs>'
         f'<linearGradient id="snow" gradientUnits="userSpaceOnUse" x1="0" y1="{PEAK_Y}" x2="0" y2="{SNOWLINE + 50}">'
@@ -323,8 +327,106 @@ def draw_far_shore():
     return "".join(out)
 
 
+def draw_lake():
+    out = [
+        f'<defs>'
+        f'<linearGradient id="water" gradientUnits="userSpaceOnUse" x1="0" y1="{HORIZON}" x2="0" y2="{H}">'
+        f'<stop offset="0" stop-color="#b7d1df"/>'
+        f'<stop offset=".08" stop-color="#8fb6cd"/>'
+        f'<stop offset=".30" stop-color="#5d8fb3"/>'
+        f'<stop offset=".62" stop-color="#3b6e98"/>'
+        f'<stop offset=".86" stop-color="#29577e"/>'
+        f'<stop offset="1" stop-color="#21486b"/>'
+        f'</linearGradient>'
+        f'<linearGradient id="water-warm" gradientUnits="userSpaceOnUse" x1="0" y1="{HORIZON}" x2="0" y2="{HORIZON + 150}">'
+        f'<stop offset="0" stop-color="#f6cdd0" stop-opacity=".42"/>'
+        f'<stop offset=".48" stop-color="#e8bfca" stop-opacity=".16"/>'
+        f'<stop offset="1" stop-color="#e8bfca" stop-opacity="0"/>'
+        f'</linearGradient>'
+        f'<linearGradient id="water-foot" gradientUnits="userSpaceOnUse" x1="0" y1="{H - 220}" x2="0" y2="{H}">'
+        f'<stop offset="0" stop-color="#173b5c" stop-opacity="0"/>'
+        f'<stop offset="1" stop-color="#173b5c" stop-opacity=".34"/>'
+        f'</linearGradient>'
+        f'</defs>'
+        f'<rect x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}" fill="url(#water)"/>'
+        f'<rect x="0" y="{HORIZON}" width="{W}" height="180" fill="url(#water-warm)"/>'
+        f'<rect x="0" y="{H - 220}" width="{W}" height="220" fill="url(#water-foot)"/>'
+    ]
+    # Broad, quiet bands keep the water from reading as a flat fill.
+    band_colors = ["#b9d5e2", "#8db5cc", "#6b9bb9", "#4d80a6"]
+    for i in range(9):
+        y = HORIZON + 18 + i * 43 + hash01(i, 81, 3500) * 12
+        amp = 1.2 + hash01(i, 82, 3501) * 2.4
+        out.append(
+            f'<path d="M -20 {y:.1f} Q 240 {y - amp:.1f} 480 {y + amp * 0.4:.1f} T 960 {y - amp * 0.3:.1f} T 1460 {y + amp * 0.2:.1f}" '
+            f'fill="none" stroke="{band_colors[i % len(band_colors)]}" stroke-width="{8 + hash01(i, 83, 3502) * 18:.1f}" '
+            f'stroke-linecap="round" opacity="{0.035 + hash01(i, 84, 3503) * 0.045:.3f}"/>'
+        )
+    # Fine surface lines and a pale waterline.
+    for i in range(54):
+        y = HORIZON + 8 + hash01(i, 91, 3510) * (H - HORIZON - 20)
+        x = hash01(i, 92, 3511) * (W + 100) - 50
+        length = 28 + hash01(i, 93, 3512) * 150
+        out.append(
+            f'<path d="M {x:.1f} {y:.1f} q {length * 0.25:.1f} {-1 - hash01(i, 94, 3513) * 1.6:.1f} {length * 0.5:.1f} 0 t {length * 0.5:.1f} 0" '
+            f'fill="none" stroke="#d8ebf3" stroke-width="{0.7 + hash01(i, 95, 3514) * 1.2:.1f}" '
+            f'stroke-linecap="round" opacity="{0.05 + hash01(i, 96, 3515) * 0.08:.2f}"/>'
+        )
+    out.append(f'<path d="M 0 {HORIZON} H {W}" stroke="#fbe7e3" stroke-width="2" opacity=".45"/>')
+    return "".join(out)
+
+
+def draw_reflection():
+    mountain = mountain_path()
+    cap = snow_cap_path()
+    out = [
+        f'<defs>'
+        f'<clipPath id="water-clip"><rect x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}"/></clipPath>'
+        f'<linearGradient id="reflect-fade" gradientUnits="userSpaceOnUse" x1="0" y1="{HORIZON}" x2="0" y2="{H}">'
+        f'<stop offset="0" stop-color="#6e9cba" stop-opacity=".05"/>'
+        f'<stop offset=".45" stop-color="#4e80a4" stop-opacity=".16"/>'
+        f'<stop offset="1" stop-color="#2a5478" stop-opacity=".38"/>'
+        f'</linearGradient>'
+        f'</defs>'
+        f'<g clip-path="url(#water-clip)">'
+        f'<g transform="translate(0,{HORIZON * 2}) scale(1,-1)" opacity=".43">'
+        f'<g clip-path="url(#fuji-clip)">'
+        f'<path d="{mountain}" fill="url(#fuji-rock)"/>'
+        f'<path d="{cap}" fill="url(#snow)"/>'
+        f'</g>'
+        f'</g>'
+        f'<rect x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}" fill="url(#reflect-fade)"/>'
+    ]
+    # The pink bank and its trees smear into soft horizontal colour.
+    for i in range(16):
+        y = HORIZON + 10 + i * 8.5
+        width = 0.0
+        out.append(
+            f'<path d="M 0 {y:.1f} Q 240 {y - 2.5:.1f} 480 {y + 1.5:.1f} T 960 {y - 1.0:.1f} T 1440 {y + 1.5:.1f}" '
+            f'fill="none" stroke="{["#f5cdd7", "#eab3c4", "#f9dde5"][i % 3]}" stroke-width="{3 + hash01(i, 101, 3600) * 7:.1f}" '
+            f'stroke-linecap="round" opacity="{0.10 + hash01(i, 102, 3601) * 0.09:.2f}"/>'
+        )
+    # Ripple cuts break the mirrored cone into moving water.
+    for i in range(74):
+        y = HORIZON + 4 + hash01(i, 111, 3610) * (H - HORIZON - 12)
+        x = hash01(i, 112, 3611) * (W + 120) - 60
+        length = 20 + hash01(i, 113, 3612) * 170
+        color = "#d9ebf3" if i % 4 else "#2a5478"
+        out.append(
+            f'<path d="M {x:.1f} {y:.1f} q {length * 0.24:.1f} {-1.2 - hash01(i, 114, 3613) * 1.8:.1f} {length * 0.5:.1f} 0 t {length * 0.5:.1f} 0" '
+            f'fill="none" stroke="{color}" stroke-width="{0.8 + hash01(i, 115, 3614) * 1.5:.1f}" '
+            f'stroke-linecap="round" opacity="{0.06 + hash01(i, 116, 3615) * 0.10:.2f}"/>'
+        )
+    # A pale column of summit light settles below the peak.
+    out.append(
+        f'<ellipse cx="{CX}" cy="{HORIZON + 190}" rx="120" ry="170" fill="#d8ebf3" opacity=".055"/>'
+    )
+    out.append('</g>')
+    return "".join(out)
+
+
 def build_scene():
-    return draw_sky() + draw_clouds() + draw_fuji_body() + draw_snow() + draw_far_shore()
+    return draw_sky() + draw_clouds() + draw_fuji_body() + draw_snow() + draw_far_shore() + draw_lake() + draw_reflection()
 
 
 def build_svg():
