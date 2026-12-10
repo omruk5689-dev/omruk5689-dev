@@ -392,7 +392,7 @@ def draw_reflection():
         f'<g transform="translate(0,{HORIZON * 2}) scale(1,-1)" opacity=".43">'
         f'<g clip-path="url(#fuji-clip)">'
         f'<path d="{mountain}" fill="url(#fuji-rock)"/>'
-        f'<path d="{cap}" fill="url(#snow)"/>'
+        f'<g opacity=".55"><path d="{cap}" fill="url(#snow)"/></g>'
         f'</g>'
         f'</g>'
         f'<rect x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}" fill="url(#reflect-fade)"/>'
@@ -807,12 +807,56 @@ def draw_blossom_detail():
     return "".join(out)
 
 
+def draw_atmosphere():
+    out = [
+        f'<defs>'
+        f'<radialGradient id="sun-glow" gradientUnits="userSpaceOnUse" cx="1150" cy="238" r="430">'
+        f'<stop offset="0" stop-color="#fff6e8" stop-opacity=".34"/>'
+        f'<stop offset=".48" stop-color="#ffe9e2" stop-opacity=".15"/>'
+        f'<stop offset="1" stop-color="#ffe9e2" stop-opacity="0"/>'
+        f'</radialGradient>'
+        f'<linearGradient id="atmo-haze" gradientUnits="userSpaceOnUse" x1="0" y1="418" x2="0" y2="602">'
+        f'<stop offset="0" stop-color="#ffe4dd" stop-opacity="0"/>'
+        f'<stop offset=".46" stop-color="#ffdfd9" stop-opacity=".20"/>'
+        f'<stop offset="1" stop-color="#ffdfd9" stop-opacity="0"/>'
+        f'</linearGradient>'
+        f'<linearGradient id="grade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="{H}">'
+        f'<stop offset="0" stop-color="#ffd9e4" stop-opacity=".10"/>'
+        f'<stop offset=".52" stop-color="#ffeede" stop-opacity=".05"/>'
+        f'<stop offset="1" stop-color="#cfe3ee" stop-opacity=".07"/>'
+        f'</linearGradient>'
+        f'<radialGradient id="vignette" gradientUnits="userSpaceOnUse" cx="{CX}" cy="486" r="840">'
+        f'<stop offset=".60" stop-color="#1d2f47" stop-opacity="0"/>'
+        f'<stop offset="1" stop-color="#1d2f47" stop-opacity=".22"/>'
+        f'</radialGradient>'
+        f'</defs>'
+        f'<rect x="0" y="0" width="{W}" height="{H}" fill="url(#sun-glow)"/>'
+        f'<rect x="0" y="418" width="{W}" height="184" fill="url(#atmo-haze)"/>'
+    ]
+    # Loose sky strokes give the flat gradient a brushed, painted surface.
+    tones = ["#fff4f5", "#ffe3e8", "#d9ebf6", "#f9dde7"]
+    for i in range(48):
+        y = 26 + hash01(i, 211, 6200) * 436
+        x = hash01(i, 212, 6201) * (W + 160) - 80
+        length = 34 + hash01(i, 213, 6202) * 96
+        rise = (hash01(i, 214, 6203) - 0.5) * 16
+        out.append(
+            f'<path d="M {x:.1f} {y:.1f} q {length * 0.5:.1f} {rise:.1f} {length:.1f} 0" '
+            f'fill="none" stroke="{tones[i % 4]}" stroke-width="{1.4 + hash01(i, 215, 6204) * 3.2:.1f}" '
+            f'stroke-linecap="round" opacity="{0.025 + hash01(i, 216, 6205) * 0.045:.3f}"/>'
+        )
+    # A pale wash lifts the centre of the lake where the reflection sits.
+    out.append(f'<ellipse cx="{CX}" cy="{HORIZON + 160}" rx="330" ry="210" fill="#e7f2f7" opacity=".045"/>')
+    out.append(f'<rect x="0" y="0" width="{W}" height="{H}" fill="url(#grade)"/>')
+    out.append(f'<rect x="0" y="0" width="{W}" height="{H}" fill="url(#vignette)"/>')
+    return "".join(out)
+
 def build_scene():
     return (
         draw_sky() + draw_clouds() + draw_fuji_body() + draw_snow() + draw_far_shore()
         + draw_lake() + draw_reflection() + draw_tree_reflection() + draw_left_bank()
         + draw_cherry_branches() + draw_canopy_base() + draw_blossom_masses()
-        + draw_blossom_detail() + draw_low_blossoms()
+        + draw_blossom_detail() + draw_low_blossoms() + draw_atmosphere()
     )
 
 
