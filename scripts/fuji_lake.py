@@ -5,7 +5,7 @@ import argparse
 import math
 from pathlib import Path
 
-from art_common import hash01, mix_hex, organic_blob, smooth_path
+from art_common import hash01, mix_hex, organic_blob, smooth_path, tapered_limb
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUT = ROOT / "assets" / "fuji-lake.svg"
@@ -425,8 +425,69 @@ def draw_reflection():
     return "".join(out)
 
 
+def draw_left_bank():
+    out = [
+        f'<defs>'
+        f'<linearGradient id="bank" gradientUnits="userSpaceOnUse" x1="0" y1="880" x2="0" y2="{H}">'
+        f'<stop offset="0" stop-color="#384d3c"/>'
+        f'<stop offset=".55" stop-color="#2a3d30"/>'
+        f'<stop offset="1" stop-color="#18251d"/>'
+        f'</linearGradient>'
+        f'<linearGradient id="trunk" gradientUnits="userSpaceOnUse" x1="0" y1="420" x2="0" y2="{H}">'
+        f'<stop offset="0" stop-color="#4b3840"/>'
+        f'<stop offset=".45" stop-color="#392a31"/>'
+        f'<stop offset="1" stop-color="#241a20"/>'
+        f'</linearGradient>'
+        f'</defs>'
+        f'<path d="M -30 {H} L 300 {H} Q 268 930 230 906 Q 170 878 100 898 Q 42 914 -30 900 Z" fill="url(#bank)"/>'
+        f'<path d="M -30 902 Q 70 914 142 894 Q 210 878 272 906 L 300 {H} L -30 {H} Z" fill="#1c2a21" opacity=".55"/>'
+    ]
+    # Grass and a few spring flowers hold the bank together.
+    for i in range(34):
+        x = hash01(i, 121, 3700) * 292 - 8
+        y = 902 + hash01(i, 122, 3701) * 56
+        h = 5 + hash01(i, 123, 3702) * 15
+        lean = (hash01(i, 124, 3703) - 0.5) * 8
+        out.append(
+            f'<path d="M {x:.1f} {y:.1f} Q {x + lean * 0.4:.1f} {y - h * 0.55:.1f} {x + lean:.1f} {y - h:.1f}" '
+            f'fill="none" stroke="{mix_hex("#527052", "#8ba26f", hash01(i, 125, 3704))}" stroke-width="{0.8 + hash01(i, 126, 3705) * 1.1:.1f}" '
+            f'stroke-linecap="round" opacity=".72"/>'
+        )
+    for i in range(9):
+        x = 30 + hash01(i, 127, 3706) * 220
+        y = 912 + hash01(i, 128, 3707) * 36
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{1.5 + hash01(i, 129, 3708) * 1.6:.1f}" fill="#f9d5df" opacity=".82"/>')
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{0.6 + hash01(i, 130, 3709) * 0.5:.1f}" fill="#fff4f7" opacity=".9"/>')
+    # Three old trunks carry the blossom boughs.
+    trunks = [
+        ([(70, 988), (84, 860), (78, 730), (98, 610), (92, 492)], 54, 20, 3810),
+        ([(186, 988), (180, 858), (196, 742), (182, 620), (204, 536)], 35, 13, 3820),
+        ([(18, 988), (34, 870), (26, 760), (42, 660), (36, 574)], 30, 11, 3830),
+    ]
+    for points, w0, w1, seed in trunks:
+        body, spine = tapered_limb(points, w0, w1, seed)
+        out.append(f'<path d="{body}" fill="url(#trunk)"/>')
+        out.append(f'<path d="{spine}" fill="none" stroke="#6b4e55" stroke-width="2.2" stroke-linecap="round" opacity=".28"/>')
+        # Bark cracks and a cool rim keep the trunks from reading as flat posts.
+        for j in range(9):
+            t = 0.12 + j * 0.095
+            y = points[0][1] + (points[-1][1] - points[0][1]) * t
+            x = points[0][0] + (points[-1][0] - points[0][0]) * t + (hash01(j, seed, 3840) - 0.5) * w0 * 0.5
+            out.append(
+                f'<path d="M {x:.1f} {y:.1f} q {(hash01(j, seed, 3841) - 0.5) * 7:.1f} {-8 - hash01(j, seed, 3842) * 12:.1f} {(hash01(j, seed, 3843) - 0.5) * 4:.1f} {-18 - hash01(j, seed, 3844) * 16:.1f}" '
+                f'fill="none" stroke="#1b1318" stroke-width="{1.0 + hash01(j, seed, 3845) * 1.3:.1f}" stroke-linecap="round" opacity=".38"/>'
+            )
+        out.append(f'<path d="{spine}" fill="none" stroke="#8e6a6f" stroke-width="1" stroke-linecap="round" opacity=".18" transform="translate(2 0)"/>')
+    # Moss and a knot or two.
+    for i, (x, y, rx, ry) in enumerate([(76, 700, 11, 6), (188, 760, 8, 5), (30, 808, 9, 5), (96, 610, 7, 4)]):
+        out.append(f'<path d="{organic_blob(x, y, rx, ry, 3850 + i, 10, 0.18, 4)}" fill="#5b7052" opacity=".55"/>')
+    out.append(f'<ellipse cx="83" cy="650" rx="8" ry="12" fill="#1c1419" opacity=".55"/>')
+    out.append(f'<ellipse cx="83" cy="648" rx="5" ry="8" fill="#3a2a31"/>')
+    return "".join(out)
+
+
 def build_scene():
-    return draw_sky() + draw_clouds() + draw_fuji_body() + draw_snow() + draw_far_shore() + draw_lake() + draw_reflection()
+    return draw_sky() + draw_clouds() + draw_fuji_body() + draw_snow() + draw_far_shore() + draw_lake() + draw_reflection() + draw_left_bank()
 
 
 def build_svg():
