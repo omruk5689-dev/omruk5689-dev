@@ -446,8 +446,8 @@ def build_card(preview: str | None = None) -> str:
         rules.append(".train { animation: none !important; transform: translateX(286px) !important; }")
         preview_css = "\n".join(rules)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="A painted landscape that moves through five seasons.">
-  <title>Five seasons in a Japanese countryside</title>
-  <desc>A painted rural Japanese landscape. An old tree leans over a broad pond where a rowboat rests near a small island, while a timber farmhouse and storehouse sit below a hillside railway. A two-car train passes the rice terraces and dry-stone wall, and layered mountains recede into the haze. The scene moves from summer to winter, monsoon, autumn, and spring.</desc>
+  <title>Five seasons below Mount Fuji</title>
+  <desc>A painted rural Japanese landscape below Mount Fuji. The snow-capped cone rises above a sea of valley cloud and layered ridges. An old tree leans over a broad pond where a rowboat rests near a small island, while a timber farmhouse and storehouse sit below a hillside railway. A vermilion torii and stone fox guard the pond path, a five-story pagoda stands on the eastern ridge, and tea hedges contour the terraces. A two-car train passes the rice fields and dry-stone wall. The scene moves from summer to winter, monsoon, autumn, and spring.</desc>
   <defs>
     <path id="drop" d="M -1.6 -10 L 1.6 -10 L 1.6 10 L 0 13 L -1.6 10 Z"/>
     <clipPath id="cardClip"><rect width="{W}" height="{H}" rx="20"/></clipPath>

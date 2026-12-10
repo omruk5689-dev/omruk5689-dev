@@ -3,9 +3,15 @@
 The card is drawn by a script, not by hand. Everything in the finished SVG is
 vector, with no raster tiles anywhere.
 
-1. `seasonal-tree.py` draws one season on a 1440x800 canvas: sky, layered
-   ridges, pond, tree, bank, rice terraces, a hillside railway, a farmhouse
-   hamlet, and foreground detail.
+Visual notes came from public references on [Mount Fuji](https://en.wikipedia.org/wiki/Mount_Fuji)
+(its symmetric cone, long snow season, and summit light) and the hand-painted
+background tradition associated with Studio Ghibli, especially art director
+[Kazuo Oga](https://en.wikipedia.org/wiki/Kazuo_Oga). The scene itself is
+original vector work; no film frames or characters are used.
+
+1. `seasonal-tree.py` draws one season on a 1440x800 canvas: sky, Mount Fuji,
+   layered ridges, pond, tree, bank, rice terraces, a hillside railway, a
+   farmhouse hamlet, a torii and pagoda, and foreground detail.
 2. `scene_source.py` pulls out the textless scene for a single season and can
    wrap it in a standalone SVG when you want a quick look.
 3. `build_card.py` stacks the five season groups, then adds the drifting

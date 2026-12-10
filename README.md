@@ -1,6 +1,6 @@
 <div align="center">
   <a href="https://omruk5689-dev.github.io/omruk5689-dev/">
-    <img src="./assets/seasonal-tree.svg?v=8" width="1440" alt="A painted Japanese countryside in five moods: an old tree with a low branch, a pond with a small island and rowboat, a farmhouse below a hillside railway, layered mountains, and a small train passing through.">
+    <img src="./assets/seasonal-tree.svg?v=9" width="1440" alt="A painted Japanese countryside in five moods: snow-capped Mount Fuji above rice terraces, a farmhouse below a hillside railway, a vermilion torii, a five-story pagoda, a pond with a small island and rowboat, and a small train passing through.">
   </a>
 </div>
 
@@ -20,7 +20,7 @@ I'm 18, and most of my spare time goes into hardware. A lot of what I know came 
 
 EasyEDA Pro and C/C++ take up most of my time. I've built flight controllers, macropads, development boards, and a flight computer for model rockets. MACROPeX is still a favorite because it was the first PCB I took all the way from schematic to a case that actually closed.
 
-The card up top is one SVG, drawn entirely in code. An old tree, a pond, a farmhouse under a hillside railway, and a small train move through five seasons on a 25-second loop. GitHub treats it as an ordinary image, so it keeps moving without a script. On the [live page](https://omruk5689-dev.github.io/omruk5689-dev/) you can hold a season and let it run.
+The card up top is one SVG, drawn entirely in code. Mount Fuji rises over a valley of rice terraces, a timber farmhouse, a vermilion torii, and a five-story pagoda, while an old tree, a pond, and a small train move through five seasons on a 25-second loop. GitHub treats it as an ordinary image, so it keeps moving without a script. On the [live page](https://omruk5689-dev.github.io/omruk5689-dev/) you can hold a season and let it run.
 
 <details>
 <summary>the old avatar</summary>
