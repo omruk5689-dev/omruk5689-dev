@@ -302,8 +302,8 @@ def draw_far_shore():
         )
     # A continuous ribbon of spring blossom runs the length of the far bank.
     tones = ["#f8d2df", "#f3b6cb", "#ea9eb9", "#fbe4eb", "#e9a7bf"]
-    for i in range(92):
-        x = -8 + i * 16 + (hash01(i, 61, 3420) - 0.5) * 10
+    for i in range(132):
+        x = -8 + i * 11 + (hash01(i, 61, 3420) - 0.5) * 8
         back = i % 3 == 0
         y = (497 if back else 502) - hash01(i, 62, 3421) * 7
         rx = (7 + hash01(i, 63, 3422) * 11) * (0.8 if back else 1.0)
@@ -332,7 +332,20 @@ def draw_far_shore():
                 f'<path d="{organic_blob(x + ox, base + oy, 8 + hash01(i, j, 3435) * 6, 4 + hash01(i, j, 3436) * 3.5, 3440 + i * 5 + j, 10, 0.18, 4)}" '
                 f'fill="{tones[(i + j) % 4]}" opacity="{0.62 + hash01(i, j, 3437) * 0.24:.2f}"/>'
             )
-    # A handful of taller cherries lift above the ribbon.
+    # A faint lakeside town sits at the foot of the mountain.
+    for i in range(58):
+        x = 356 + i * 9.6 + (hash01(i, 81, 3460) - 0.5) * 5
+        bw = 3.4 + hash01(i, 82, 3461) * 5.4
+        bh = 2.6 + hash01(i, 83, 3462) * 4.2
+        base = 511 - hash01(i, 84, 3463) * 2
+        tone = ["#e3e9ee", "#d3dde5", "#ece5e0", "#c9d5de"][i % 4]
+        out.append(
+            f'<rect x="{x:.1f}" y="{base - bh:.1f}" width="{bw:.1f}" height="{bh:.1f}" fill="{tone}" opacity="{0.5 + hash01(i, 85, 3464) * 0.28:.2f}"/>'
+        )
+        if i % 7 == 0:
+            out.append(
+                f'<rect x="{x:.1f}" y="{base - bh - 2.4:.1f}" width="{bw * 0.5:.1f}" height="2.4" fill="#b9c6d0" opacity=".55"/>'
+            )
     # A handful of taller cherries lift above the ribbon.
     for i, (x, h, s) in enumerate([(1120, 27, 1.2), (1192, 34, 1.45), (1268, 24, 1.1), (1340, 30, 1.3), (1402, 18, 0.9)]):
         out.append(
@@ -422,13 +435,12 @@ def draw_reflection():
         f'<rect x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}" fill="url(#reflect-fade)"/>'
     ]
     # The pink bank and its trees smear into soft horizontal colour.
-    for i in range(16):
-        y = HORIZON + 10 + i * 8.5
-        width = 0.0
+    for i in range(22):
+        y = HORIZON + 8 + i * 7.2
         out.append(
             f'<path d="M 0 {y:.1f} Q 240 {y - 2.5:.1f} 480 {y + 1.5:.1f} T 960 {y - 1.0:.1f} T 1440 {y + 1.5:.1f}" '
             f'fill="none" stroke="{["#f5cdd7", "#eab3c4", "#f9dde5"][i % 3]}" stroke-width="{3 + hash01(i, 101, 3600) * 7:.1f}" '
-            f'stroke-linecap="round" opacity="{0.10 + hash01(i, 102, 3601) * 0.09:.2f}"/>'
+            f'stroke-linecap="round" opacity="{0.14 + hash01(i, 102, 3601) * 0.11:.2f}"/>'
         )
     # Ripple cuts break the mirrored cone into moving water.
     for i in range(74):
