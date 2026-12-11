@@ -641,8 +641,8 @@ def draw_canopy_base():
         f'<defs>'
         f'<linearGradient id="blossom-base" gradientUnits="userSpaceOnUse" x1="0" y1="90" x2="0" y2="540">'
         f'<stop offset="0" stop-color="#f9cfdd"/>'
-        f'<stop offset=".46" stop-color="#f0a8c2"/>'
-        f'<stop offset="1" stop-color="#d886a2"/>'
+        f'<stop offset=".46" stop-color="#f4b1c9"/>'
+        f'<stop offset="1" stop-color="#e093ae"/>'
         f'</linearGradient>'
         f'</defs>'
     ]
@@ -698,7 +698,7 @@ def draw_blossom_masses():
             fill = "#f4b9cd"
             op = 0.68
         else:
-            fill = "#e9a0ba"
+            fill = "#efadc4"
             op = 0.60
         blob = organic_blob(cx, cy, rx, ry, 4500 + index, 14, 0.13, 5)
         out.append(f'<path d="{blob}" fill="{fill}" opacity="{op:.2f}"/>')
@@ -922,7 +922,7 @@ def draw_atmosphere():
         f'</linearGradient>'
         f'<radialGradient id="vignette" gradientUnits="userSpaceOnUse" cx="{CX}" cy="486" r="840">'
         f'<stop offset=".60" stop-color="#1d2f47" stop-opacity="0"/>'
-        f'<stop offset="1" stop-color="#1d2f47" stop-opacity=".22"/>'
+        f'<stop offset="1" stop-color="#1d2f47" stop-opacity=".15"/>'
         f'</radialGradient>'
         f'</defs>'
         f'<rect x="0" y="0" width="{W}" height="{H}" fill="url(#sun-glow)"/>'
