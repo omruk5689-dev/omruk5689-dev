@@ -21,7 +21,7 @@ SNOWLINE = 288
 # always cut by the silhouette instead of stopping short of it.
 SNOW_HALF = 260
 
-SKY_TOP = "#3f86bf"
+SKY_TOP = "#3a83c4"
 SKY_MID = "#79b2d6"
 SKY_PALE = "#c4dce8"
 SKY_WARM = "#f2d3d7"
@@ -115,6 +115,12 @@ def draw_clouds():
         cloud_ribbon(880, 392, 500, 15, 1.4, "#fbe4e2", 0.18),
         cloud_ribbon(1040, 438, 340, 9, 2.2, "#fff0e9", 0.22),
         cloud_ribbon(70, 118, 360, 10, 0.6, "#f7e6ea", 0.12),
+        # Thin high streaks keep the upper sky from reading as a flat wash.
+        cloud_ribbon(848, 86, 540, 12, 2.4, "#fdeef1", 0.15),
+        cloud_ribbon(474, 322, 250, 8, 1.2, "#eef6fb", 0.13),
+        cloud_ribbon(96, 300, 300, 9, 3.4, "#f6ecf3", 0.10),
+        cloud_bank(1338, 452, 0.3, 4400, "#fffdfb", "#f9e9e9", "#e8d2d8", 0.45),
+        cloud_bank(1246, 176, 0.34, 4500, "#fffdfc", "#f7e7ea", "#e4ccd6", 0.40),
     ]
     return "".join(out)
 
