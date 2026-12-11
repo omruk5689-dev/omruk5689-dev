@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>hi omer · five seasons</title>
-<meta name="description" content="A painted landscape below Mount Fuji that drifts through five seasons: an old tree, a quiet pond, a wooden swing, and whatever weather each mood brings.">
+<title>hi omer · fuji lake</title>
+<meta name="description" content="A painted spring morning at Lake Kawaguchi: snow-capped Fuji, a still mirrored lake, and an old cherry tree in bloom.">
 <meta name="theme-color" content="#07110c">
-<meta property="og:title" content="hi omer · five seasons">
-<meta property="og:description" content="Mount Fuji, an old tree, a pond, and a wooden swing, drawn in code and moving through five seasons.">
+<meta property="og:title" content="hi omer · fuji lake">
+<meta property="og:description" content="Mount Fuji reflected in a still lake, framed by cherry blossoms, drawn in code.">
 <style>
   :root {
     --bg: #050b07;
@@ -111,119 +111,26 @@
   .card {
     position: relative;
     width: min(1400px, 94vw);
-    border: 1px solid rgba(126, 231, 135, 0.14);
+    border: 1px solid rgba(255, 214, 224, 0.18);
     border-radius: 20px;
     overflow: hidden;
-    background: #07110c;
+    background: #1a2b3c;
     box-shadow:
       0 30px 100px rgba(0, 0, 0, 0.65),
-      0 0 80px rgba(57, 211, 83, 0.08);
+      0 0 80px rgba(255, 158, 196, 0.09);
   }
 
   #scene {
     display: block;
     width: 100%;
-    aspect-ratio: 1440 / 800;
+    aspect-ratio: 1440 / 960;
+    border: 0;
   }
 
   #scene img {
     display: block;
     width: 100%;
     height: auto;
-  }
-
-  .moods {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    margin: 18px auto 0;
-  }
-
-  .mood {
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    border: 1px solid var(--line);
-    border-radius: 50%;
-    background: #0a120d;
-    color: inherit;
-    appearance: none;
-    cursor: pointer;
-    transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
-  }
-
-  .mood:hover { transform: translateY(-1px); border-color: var(--line-soft); }
-  .mood:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-  .mood:disabled { opacity: 0.35; cursor: not-allowed; }
-
-  .mood i {
-    display: block;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 10px var(--accent);
-    opacity: 0.55;
-  }
-
-  .mood[data-season="auto"] i {
-    width: 9px;
-    height: 9px;
-    background: conic-gradient(#7ee787, #cfe8ff, #56d4dd, #ffb347, #ff9ec4, #7ee787);
-    box-shadow: 0 0 12px rgba(126, 231, 135, 0.65);
-  }
-
-  .mood[data-season="summer"] { --accent: #7ee787; }
-  .mood[data-season="winter"] { --accent: #cfe8ff; }
-  .mood[data-season="monsoon"] { --accent: #56d4dd; }
-  .mood[data-season="autumn"] { --accent: #ffb347; }
-  .mood[data-season="spring"] { --accent: #ff9ec4; }
-
-  .mood.is-current {
-    border-color: var(--accent);
-    background: #101b14;
-    box-shadow: 0 0 22px rgba(126, 231, 135, 0.12);
-  }
-  .mood.is-current i { opacity: 1; }
-
-  .track {
-    width: min(360px, 70vw);
-    height: 2px;
-    margin: 14px auto 0;
-    border-radius: 999px;
-    background: #16241b;
-    overflow: hidden;
-  }
-
-  .track span {
-    display: block;
-    width: 0;
-    height: 100%;
-    background: var(--accent);
-    box-shadow: 0 0 10px var(--accent);
-  }
-
-  .hint {
-    margin: 14px auto 0;
-    color: var(--dim);
-    font-size: 10px;
-    letter-spacing: 0.04em;
-    text-align: center;
-  }
-
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
   }
 
   .under {
@@ -263,9 +170,6 @@
     .under { font-size: 10px; }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .mood { transition: none; }
-  }
 </style>
 </head>
 <body>
@@ -283,25 +187,12 @@
     <h1>hi omer</h1>
   </section>
 
-  <section class="stage" aria-label="A painted Mount Fuji landscape that changes with the seasons">
+  <section class="stage" aria-label="A painted spring morning at Lake Kawaguchi">
     <div class="card" id="card">
-      <object id="scene" data="./assets/seasonal-tree.svg?v=10" type="image/svg+xml" aria-label="A painted Japanese landscape around Mount Fuji that moves through five seasons.">
-        <img src="./assets/seasonal-tree.svg?v=10" width="1440" height="800" alt="A painted Japanese landscape with snow-capped Mount Fuji, rice terraces, a timber farmhouse behind a low stone wall, a vermilion torii, a five-story pagoda, and a pond with a rowboat.">
+      <object id="scene" data="./assets/fuji-lake.svg?v=11" type="image/svg+xml" aria-label="A painted spring landscape with snow-capped Mount Fuji reflected in a still lake, framed by a flowering cherry tree.">
+        <img src="./assets/fuji-lake.svg?v=11" width="1440" height="960" alt="A painted spring landscape: snow-capped Mount Fuji centered above a still lake, its reflection mirrored in the blue water, with a large cherry tree in pink bloom along the left bank and a line of cherry trees on the far shore.">
       </object>
     </div>
-
-    <div class="moods" role="group" aria-label="Pick a season, or let it drift">
-      <button class="mood" type="button" data-season="auto" aria-label="Let the seasons change on their own" aria-pressed="true"><i aria-hidden="true"></i></button>
-      <button class="mood" type="button" data-season="summer" aria-label="Stay on summer" aria-pressed="false"><i aria-hidden="true"></i></button>
-      <button class="mood" type="button" data-season="winter" aria-label="Stay on winter" aria-pressed="false"><i aria-hidden="true"></i></button>
-      <button class="mood" type="button" data-season="monsoon" aria-label="Stay on monsoon" aria-pressed="false"><i aria-hidden="true"></i></button>
-      <button class="mood" type="button" data-season="autumn" aria-label="Stay on autumn" aria-pressed="false"><i aria-hidden="true"></i></button>
-      <button class="mood" type="button" data-season="spring" aria-label="Stay on spring" aria-pressed="false"><i aria-hidden="true"></i></button>
-    </div>
-
-    <div class="track" aria-hidden="true"><span id="progress"></span></div>
-    <p class="hint">pick a light to hold that season · auto lets it drift</p>
-    <p class="sr-only" id="status" aria-live="polite"></p>
   </section>
 
   <div class="under">
@@ -312,155 +203,7 @@
 </main>
 
 <footer class="foot">
-  <p>Five seasons, one mountain, one SVG, and a 25-second loop. No tracking, no analytics — just weather.</p>
+  <p>One mountain, one still lake, one cherry tree in bloom. Drawn in code, spring all year. No tracking, no analytics — just weather.</p>
 </footer>
-
-<script>
-(() => {
-  "use strict";
-
-  const SEASONS = ["summer", "winter", "monsoon", "autumn", "spring"];
-  const COLORS = {
-    summer: "#7ee787",
-    winter: "#cfe8ff",
-    monsoon: "#56d4dd",
-    autumn: "#ffb347",
-    spring: "#ff9ec4"
-  };
-  const SLOT = 5000;
-  const AUTO = "auto";
-
-  const scene = document.getElementById("scene");
-  const moods = Array.from(document.querySelectorAll(".mood"));
-  const statusEl = document.getElementById("status");
-  const barEl = document.getElementById("progress");
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  let start = performance.now();
-  let frozen = reduced ? "summer" : AUTO;
-  let styleEl = null;
-
-  if (reduced) {
-    const autoButton = document.querySelector('.mood[data-season="auto"]');
-    if (autoButton) {
-      autoButton.disabled = true;
-      autoButton.setAttribute("aria-label", "The seasons stay still because reduced motion is on");
-    }
-  }
-
-  function svgDoc() {
-    try {
-      return scene.contentDocument || null;
-    } catch (error) {
-      return null;
-    }
-  }
-
-  function installFreezeStyle() {
-    const doc = svgDoc();
-    if (!doc || !doc.documentElement) return false;
-    if (styleEl && styleEl.parentNode === doc.documentElement) return true;
-
-    styleEl = doc.createElementNS("http://www.w3.org/2000/svg", "style");
-    const rules = [];
-    for (const season of SEASONS) {
-      rules.push(
-        `svg[data-season="${season}"] .s-${season} { animation: none !important; opacity: 1 !important; }`
-      );
-      for (const other of SEASONS) {
-        if (other !== season) {
-          rules.push(
-            `svg[data-season="${season}"] .s-${other} { animation: none !important; opacity: 0 !important; }`
-          );
-        }
-      }
-    }
-    styleEl.textContent = rules.join("\n");
-    doc.documentElement.appendChild(styleEl);
-    return true;
-  }
-
-  function show(season) {
-    document.documentElement.style.setProperty("--accent", COLORS[season]);
-    statusEl.textContent = season;
-  }
-
-  function paintButtons() {
-    for (const mood of moods) {
-      const active = frozen === AUTO
-        ? mood.dataset.season === AUTO
-        : mood.dataset.season === frozen;
-      mood.classList.toggle("is-current", active);
-      mood.setAttribute("aria-pressed", String(active));
-    }
-  }
-
-  function tick() {
-    if (frozen !== AUTO) {
-      show(frozen);
-      barEl.style.width = "100%";
-      return;
-    }
-
-    if (reduced) {
-      show("summer");
-      barEl.style.width = "100%";
-      return;
-    }
-
-    const elapsed = performance.now() - start;
-    const index = Math.floor(elapsed / SLOT) % SEASONS.length;
-    const within = elapsed % SLOT;
-    show(SEASONS[index]);
-    barEl.style.width = (within / SLOT) * 100 + "%";
-  }
-
-  function applyFrozen() {
-    paintButtons();
-    const doc = svgDoc();
-    if (doc && doc.documentElement) {
-      if (frozen === AUTO) {
-        doc.documentElement.removeAttribute("data-season");
-      } else {
-        doc.documentElement.setAttribute("data-season", frozen);
-      }
-    }
-    if (frozen === AUTO) {
-      start = performance.now();
-    }
-    tick();
-  }
-
-  function hold(season) {
-    if (season === AUTO && frozen === AUTO) return;
-    frozen = season;
-    applyFrozen();
-  }
-
-  for (const mood of moods) {
-    mood.addEventListener("click", () => hold(mood.dataset.season));
-  }
-
-  scene.addEventListener("load", () => {
-    installFreezeStyle();
-    start = performance.now();
-    if (frozen === AUTO) {
-      tick();
-    } else {
-      applyFrozen();
-    }
-  });
-
-  setTimeout(() => {
-    if (installFreezeStyle() && frozen !== AUTO) {
-      applyFrozen();
-    }
-  }, 1200);
-
-  paintButtons();
-  setInterval(tick, 100);
-  tick();
-})();
-</script>
 </body>
 </html>
