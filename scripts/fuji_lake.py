@@ -15,8 +15,11 @@ HORIZON = 516
 CX = 720
 PEAK_Y = 132
 BASE_Y = HORIZON
-HALF = 360
+HALF = 520
 SNOWLINE = 288
+# The snowline runs wider than the cone at that height so the jagged edge is
+# always cut by the silhouette instead of stopping short of it.
+SNOW_HALF = 260
 
 SKY_TOP = "#3f86bf"
 SKY_MID = "#79b2d6"
@@ -108,7 +111,7 @@ def draw_clouds():
     out = [
         cloud_bank(1128, 286, 1.18, 4100, "#fff8f3", "#f6d8d9", "#d8aebc", 0.95),
         cloud_bank(318, 178, 0.5, 4200, "#fffdfb", "#f8e6e6", "#e5ccd5", 0.72),
-        cloud_bank(1002, 352, 0.42, 4300, "#fffaf6", "#f7e3e3", "#e3c5cf", 0.52),
+        cloud_bank(1178, 356, 0.42, 4300, "#fffaf6", "#f7e3e3", "#e3c5cf", 0.52),
         cloud_ribbon(880, 392, 500, 15, 1.4, "#fbe4e2", 0.18),
         cloud_ribbon(1040, 438, 340, 9, 2.2, "#fff0e9", 0.22),
         cloud_ribbon(70, 118, 360, 10, 0.6, "#f7e6ea", 0.12),
@@ -195,14 +198,17 @@ def snow_edge():
         for c, w, depth in notches:
             dip += depth * math.exp(-((t - c) / w) ** 2)
         dip += 4.5 * math.sin(t * 17.0 + 0.7) + 2.0 * math.sin(t * 37.0 + 0.2)
-        x = CX - 200 + 400 * t
+        x = CX - SNOW_HALF + 2 * SNOW_HALF * t
         y = SNOWLINE + 12 - 24 * t + dip + (hash01(i, 4, 3200) - 0.5) * 3
         edge.append((x, y))
     return edge
 
 
 def snow_cap_path():
-    return smooth_path(snow_edge()) + f" L {CX + 200:.1f} {PEAK_Y - 50:.1f} L {CX - 200:.1f} {PEAK_Y - 50:.1f} Z"
+    return (
+        smooth_path(snow_edge())
+        + f" L {CX + SNOW_HALF:.1f} {PEAK_Y - 50:.1f} L {CX - SNOW_HALF:.1f} {PEAK_Y - 50:.1f} Z"
+    )
 
 
 def draw_snow():
@@ -216,7 +222,7 @@ def draw_snow():
         f'<stop offset=".78" stop-color="#e3eef8"/>'
         f'<stop offset="1" stop-color="#c6d9e9"/>'
         f'</linearGradient>'
-        f'<linearGradient id="snow-east" gradientUnits="userSpaceOnUse" x1="{CX - 30}" y1="0" x2="{CX + 190}" y2="0">'
+        f'<linearGradient id="snow-east" gradientUnits="userSpaceOnUse" x1="{CX - 40}" y1="0" x2="{CX + SNOW_HALF}" y2="0">'
         f'<stop offset="0" stop-color="#8aa9c1" stop-opacity="0"/>'
         f'<stop offset=".48" stop-color="#8aa9c1" stop-opacity=".10"/>'
         f'<stop offset="1" stop-color="#718ea8" stop-opacity=".46"/>'
@@ -228,28 +234,28 @@ def draw_snow():
         f'<g clip-path="url(#snow-clip)">'
         f'<rect x="{CX - 40}" y="{PEAK_Y - 30}" width="{HALF + 80}" height="{SNOWLINE - PEAK_Y + 80}" fill="url(#snow-east)"/>'
     ] + [
-        f'<path d="M {CX + (i / 8 - 0.5) * 236:.1f} {PEAK_Y + 16 + hash01(i, 31, 3300) * 14:.1f} '
-        f'Q {CX + (i / 8 - 0.5) * 190:.1f} {(PEAK_Y + SNOWLINE) * 0.55:.1f} '
-        f'{CX + (i / 8 - 0.5) * 300:.1f} {SNOWLINE - 12 - hash01(i, 32, 3301) * 18:.1f}" '
+        f'<path d="M {CX + (i / 8 - 0.5) * 306:.1f} {PEAK_Y + 16 + hash01(i, 31, 3300) * 14:.1f} '
+        f'Q {CX + (i / 8 - 0.5) * 246:.1f} {(PEAK_Y + SNOWLINE) * 0.55:.1f} '
+        f'{CX + (i / 8 - 0.5) * 390:.1f} {SNOWLINE - 12 - hash01(i, 32, 3301) * 18:.1f}" '
         f'fill="none" stroke="#a5bfd5" stroke-width="{2.2 + hash01(i, 33, 3302) * 2.4:.1f}" stroke-linecap="round" opacity="{0.10 + hash01(i, 34, 3303) * 0.08:.2f}"/>'
         for i in range(9)
     ] + [
-        f'<path d="M {CX - 130:.1f} {SNOWLINE - 40:.1f} Q {CX - 60:.1f} {SNOWLINE - 16:.1f} {CX + 10:.1f} {SNOWLINE - 34:.1f} Q {CX + 100:.1f} {SNOWLINE - 52:.1f} {CX + 160:.1f} {SNOWLINE - 22:.1f}" fill="none" stroke="#9eb8cf" stroke-width="7" stroke-linecap="round" opacity=".10"/>'
-        f'<path d="M {CX + 34:.1f} {SNOWLINE - 60:.1f} Q {CX + 88:.1f} {SNOWLINE - 40:.1f} {CX + 130:.1f} {SNOWLINE - 18:.1f}" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".26"/>'
+        f'<path d="M {CX - 169:.1f} {SNOWLINE - 40:.1f} Q {CX - 78:.1f} {SNOWLINE - 16:.1f} {CX + 13:.1f} {SNOWLINE - 34:.1f} Q {CX + 130:.1f} {SNOWLINE - 52:.1f} {CX + 208:.1f} {SNOWLINE - 22:.1f}" fill="none" stroke="#9eb8cf" stroke-width="7" stroke-linecap="round" opacity=".10"/>'
+        f'<path d="M {CX + 44:.1f} {SNOWLINE - 60:.1f} Q {CX + 114:.1f} {SNOWLINE - 40:.1f} {CX + 169:.1f} {SNOWLINE - 18:.1f}" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".26"/>'
         f'</g>'
         f'<path d="{smooth_path(edge)}" fill="none" stroke="#aac3d8" stroke-width="2.2" stroke-linecap="round" opacity=".28"/>'
         f'<ellipse cx="{CX + 6:.1f}" cy="{PEAK_Y + 9:.1f}" rx="34" ry="6" fill="#b9cddd" opacity=".22"/>'
         f'<ellipse cx="{CX + 2:.1f}" cy="{PEAK_Y + 5:.1f}" rx="19" ry="3" fill="#ffffff" opacity=".55"/>'
         f'</g>'
-        f'<path d="M {CX - 168:.1f} {SNOWLINE + 8:.1f} Q {CX - 120:.1f} {SNOWLINE - 8:.1f} {CX - 56:.1f} {SNOWLINE - 4:.1f}" fill="none" stroke="#ffe7dc" stroke-width="3" stroke-linecap="round" opacity=".30"/>'
+        f'<path d="M {CX - 218:.1f} {SNOWLINE + 8:.1f} Q {CX - 156:.1f} {SNOWLINE - 8:.1f} {CX - 73:.1f} {SNOWLINE - 4:.1f}" fill="none" stroke="#ffe7dc" stroke-width="3" stroke-linecap="round" opacity=".30"/>'
     ] + [
-        f'<path d="M {fx:.1f} {edge[min(63, max(0, round((fx - (CX - 200)) / 400 * 63)))][1] + 1:.1f} '
+        f'<path d="M {fx:.1f} {edge[min(63, max(0, round((fx - (CX - SNOW_HALF)) / (2 * SNOW_HALF) * 63)))][1] + 1:.1f} '
         f'q {-fw * 0.4:.1f} {fl * 0.45:.1f} 0 {fl:.1f} q {fw * 0.4:.1f} {-fl * 0.45:.1f} 0 {-fl:.1f} Z" '
         f'fill="#eaf4fb" opacity="{fo:.2f}"/>'
         for fx, fw, fl, fo in [
-            (CX - 138, 5.5, 34, 0.26), (CX - 74, 4.2, 22, 0.20),
-            (CX - 18, 6.0, 42, 0.24), (CX + 56, 4.6, 28, 0.20),
-            (CX + 118, 5.0, 36, 0.18), (CX + 158, 3.4, 18, 0.14),
+            (CX - 179, 5.5, 34, 0.26), (CX - 96, 4.2, 22, 0.20),
+            (CX - 23, 6.0, 42, 0.24), (CX + 73, 4.6, 28, 0.20),
+            (CX + 153, 5.0, 36, 0.18), (CX + 205, 3.4, 18, 0.14),
         ]
     ])
 
@@ -431,7 +437,7 @@ def draw_reflection():
         )
     # A pale column of summit light settles below the peak.
     out.append(
-        f'<ellipse cx="{CX}" cy="{HORIZON + 190}" rx="120" ry="170" fill="#d8ebf3" opacity=".055"/>'
+        f'<ellipse cx="{CX}" cy="{HORIZON + 190}" rx="175" ry="170" fill="#d8ebf3" opacity=".055"/>'
     )
     out.append('</g>')
     return "".join(out)
