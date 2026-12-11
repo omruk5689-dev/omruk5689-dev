@@ -2,7 +2,7 @@
 """Render an SVG to a PNG with an offscreen WebKit view.
 
 This is a preview-only helper: the committed card is pure SVG. It needs
-PyGObject and WebKit2GTK, while build_card.py uses only the standard library.
+PyGObject and WebKit2GTK, while fuji_lake.py uses only the standard library.
 """
 from __future__ import annotations
 

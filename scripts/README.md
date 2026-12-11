@@ -9,40 +9,37 @@ background tradition associated with Studio Ghibli, especially art director
 [Kazuo Oga](https://en.wikipedia.org/wiki/Kazuo_Oga). The scene itself is
 original vector work; no film frames or characters are used.
 
-1. `seasonal-tree.py` draws one season on a 1440x800 canvas: sky, Mount Fuji,
-   layered ridges, pond, tree, bank, rice terraces, a dry-stone wall, a
-   farmhouse hamlet, a torii and pagoda, and foreground detail.
-2. `scene_source.py` pulls out the textless scene for a single season and can
-   wrap it in a standalone SVG when you want a quick look.
-3. `build_card.py` stacks the five season groups, then adds the drifting
-   clouds, weather, birds, and swing. The crossfade and looping motion live in
-   the SVG's own CSS.
+1. `art_common.py` holds the shared helpers: a seeded hash, colour mixing,
+   Catmull-Rom smoothing, organic blobs, tapered limbs, and petals. Keeping
+   them apart means the scene file reads as a list of layers rather than a
+   pile of geometry.
+2. `fuji_lake.py` composes the whole picture on a 1440x960 canvas, one layer
+   at a time: sky and painted clouds, the Fuji cone with its snow cap, the far
+   shore with its blossom line and lakeside town, the lake and the mirror
+   folded into it, then the near bank, the old cherry tree, the blossom veil,
+   the water detail, and a final atmospheric grade.
+3. `render_svg.py` renders any SVG to a PNG so you can look at it.
 
 Rebuild the committed card:
 
 ```sh
-python3 scripts/build_card.py --out assets/seasonal-tree.svg
+python3 scripts/fuji_lake.py --out assets/fuji-lake.svg
 ```
 
-Freeze one season for a quick look:
+Preview it at full size:
 
 ```sh
-python3 scripts/build_card.py --preview spring --out /tmp/spring.svg
+python3 scripts/render_svg.py assets/fuji-lake.svg /tmp/fuji.png 1440 960
 ```
 
-To see a scene without the card around it, write and render the source:
+Render at 1440x960. A smaller viewport crops the scene and adds scrollbars, so
+downscale the PNG afterwards if you want a smaller look.
 
-```sh
-python3 scripts/scene_source.py spring /tmp/spring.svg
-python3 scripts/render_svg.py /tmp/spring.svg /tmp/spring.png 1440 800
-```
+The canvas is 1440x960 with the horizon at y=516, the summit at y=132, and
+Fuji centred on x=720. The lake mirrors the cone across the horizon, so moving
+the horizon moves the reflection with it.
 
-Everything shares the same 1440x800 canvas, so the tree, ridges, pond, and
-foreground line up with the card. The order is summer -> winter -> monsoon ->
-autumn -> spring: five seconds per season with a one-second crossfade. If
-reduced motion is on, the card settles on summer instead.
-
-The normal build needs nothing beyond Python. `render_svg.py` is only for
+`fuji_lake.py` needs nothing beyond Python. `render_svg.py` is only for
 previews and wants PyGObject and WebKit2GTK 4.1. Rebuild after touching
-`seasonal-tree.py`, `scene_source.py`, or `build_card.py`, then bump the `?v=`
-query in `README.md` and `index.html` so browsers pick up the new file.
+`art_common.py` or `fuji_lake.py`, then bump the `?v=` query in `README.md`
+and `index.html` so browsers pick up the new file.
