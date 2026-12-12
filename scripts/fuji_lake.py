@@ -448,7 +448,7 @@ def draw_reflection():
         f'<rect x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}" fill="#fff"/>'
         + "".join(
             f'<rect x="0" y="{HORIZON + 4 + i * 13.2 + hash01(i, 120, 3620) * 6:.1f}" width="{W}" '
-            f'height="{2.4 + hash01(i, 121, 3621) * 5.2:.1f}" fill="#000" opacity="{0.30 + hash01(i, 122, 3622) * 0.36:.2f}"/>'
+            f'height="{2.4 + hash01(i, 121, 3621) * 5.2:.1f}" fill="#000" opacity="{0.24 + hash01(i, 122, 3622) * 0.30:.2f}"/>'
             for i in range(18)
         ) +
         f'</mask>'
@@ -517,9 +517,9 @@ BRANCHES = [
     # A thin fringe twig hangs inside the left edge.
     ([(90, 64), (56, 148), (76, 236), (44, 318)], 9, 2, 3920),
     # A small offshoot dips toward the summit.
-    ([(900, 108), (868, 172), (890, 236), (858, 292)], 7, 2, 3930),
+    ([(900, 108), (874, 160), (884, 206)], 7, 2, 3930),
     # A second offshoot breaks up the right-hand fall.
-    ([(1090, 132), (1112, 202), (1094, 266)], 6, 2, 3940),
+    ([(1090, 132), (1108, 186), (1100, 220)], 6, 2, 3940),
 ]
 
 UPPER_BRANCHES = [
@@ -552,12 +552,15 @@ CANOPY_CLUMPS = [
     (1010, 130, 118, 68),
     (1210, 138, 124, 74),
     (1400, 152, 124, 80),
+    (560, 96, 100, 50),
+    (720, 90, 100, 48),
     # The right-hand column falls toward the far shore.
     (1450, 250, 100, 90),
     (1400, 360, 92, 84),
     (1360, 460, 82, 72),
     (1290, 540, 70, 58),
     # A light spray hangs inside the left edge.
+    (-16, 176, 88, 72),
     (-40, 240, 96, 84),
     (60, 320, 78, 68),
     (130, 400, 62, 54),
@@ -635,9 +638,8 @@ def draw_cherry_branches():
         out.append(f'<path d="{spine}" fill="none" stroke="#7b5960" stroke-width="{1.4 + w0 * 0.04:.1f}" stroke-linecap="round" opacity=".25"/>')
     # Fine twigs keep the boughs from ending in blunt tips.
     for i, (x, y, dx, dy) in enumerate([
-        (1450, 168, 26, 10), (1340, 220, 18, 26), (1322, 316, 14, 28),
+        (1450, 168, 26, 10), (1340, 220, 18, 26),
         (1372, 404, 16, 24), (1340, 486, 12, 26), (44, 318, 10, 18),
-        (858, 292, 8, 16), (1094, 266, 8, 14),
     ]):
         out.append(
             f'<path d="M {x} {y} q {dx * 0.45:.1f} {dy * 0.6:.1f} {dx:.1f} {dy:.1f} m {-dx * 0.22:.1f} {-dy * 0.25:.1f} q {dx * 0.45:.1f} {dy * 0.8:.1f} {dx * 0.78:.1f} {dy * 1.2:.1f}" '
@@ -966,14 +968,14 @@ def draw_near_shore():
     out = [
         f'<defs>'
         f'<linearGradient id="near-bank" gradientUnits="userSpaceOnUse" x1="0" y1="900" x2="0" y2="960">'
-        f'<stop offset="0" stop-color="#45543f"/>'
-        f'<stop offset=".48" stop-color="#2b3b2d"/>'
-        f'<stop offset="1" stop-color="#152018"/>'
+        f'<stop offset="0" stop-color="#4b5a45"/>'
+        f'<stop offset=".48" stop-color="#334437"/>'
+        f'<stop offset="1" stop-color="#1a2620"/>'
         f'</linearGradient>'
         f'<clipPath id="near-clip"><path d="{bank}"/></clipPath>'
         f'</defs>'
         f'<path d="{bank}" fill="url(#near-bank)"/>'
-        f'<path d="{bank}" fill="#101a13" opacity=".34" transform="translate(0 7)"/>'
+        f'<path d="{bank}" fill="#101a13" opacity=".28" transform="translate(0 7)"/>'
         f'<path d="{edge_path}" fill="none" stroke="#b7c6b0" stroke-width="1.8" stroke-linecap="round" opacity=".34"/>'
         f'<path d="{edge_path}" fill="none" stroke="#e8f2e9" stroke-width="1.2" stroke-linecap="round" opacity=".26" transform="translate(0 -2)"/>'
     ]
