@@ -341,8 +341,8 @@ def draw_far_shore():
                 f'fill="{tones[(i + j) % 4]}" opacity="{0.62 + hash01(i, j, 3437) * 0.24:.2f}"/>'
             )
     # A faint lakeside town sits at the foot of the mountain.
-    for i in range(58):
-        x = 356 + i * 9.6 + (hash01(i, 81, 3460) - 0.5) * 5
+    for i in range(76):
+        x = 246 + i * 9.8 + (hash01(i, 81, 3460) - 0.5) * 5
         bw = 3.4 + hash01(i, 82, 3461) * 5.4
         bh = 2.6 + hash01(i, 83, 3462) * 4.2
         base = water - 5 - hash01(i, 84, 3463) * 2
