@@ -1105,10 +1105,11 @@ def build_scene():
 def build_svg():
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
-        f'role="img" aria-label="A painted spring lake below Mount Fuji, with a cherry tree in blossom.">'
-        '<title>Fuji over a still spring lake</title>'
-        '<desc>A Ghibli-inspired painted landscape: Mount Fuji reflected in a calm blue lake, '
-        'a cherry tree in full blossom on the left bank, pink clouds, and drifting petals.</desc>'
+        f'role="img" aria-label="A painted spring lake below Mount Fuji, framed by overhanging cherry boughs.">'
+        '<title>Fuji over a spring lake</title>'
+        '<desc>A Ghibli-inspired painted landscape: Mount Fuji slightly left of center above a '
+        'lakeside town, framed by overhanging cherry boughs, with a shallow rippled reflection '
+        'and petals drifting over the water.</desc>'
         f'{build_scene()}'
         '</svg>'
     )
