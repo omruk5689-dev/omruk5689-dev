@@ -770,6 +770,31 @@ def draw_blossom_detail():
     return "".join(out)
 
 
+def draw_low_blossoms():
+    """Loose flower sprays dangling from the tips of the framing boughs."""
+    out = []
+    clumps = [
+        (44, 330, 32, 20), (74, 392, 26, 17), (30, 452, 20, 13),
+        (858, 302, 28, 18), (892, 348, 22, 14),
+        (1282, 560, 32, 20), (1344, 510, 36, 22), (1402, 452, 32, 20),
+    ]
+    for i, (cx, cy, rx, ry) in enumerate(clumps):
+        out.append(
+            f'<path d="{organic_blob(cx, cy, rx, ry, 5300 + i, 12, 0.16, 4)}" fill="#f2b3c8" opacity=".86"/>'
+        )
+        out.append(
+            f'<path d="{organic_blob(cx + rx * 0.18, cy + ry * 0.28, rx * 0.72, ry * 0.44, 5400 + i, 10, 0.16, 4)}" fill="#d987a5" opacity=".17"/>'
+        )
+        for j in range(6):
+            x = cx + (hash01(i, j, 5410) - 0.5) * rx * 1.5
+            y = cy + (hash01(i, j, 5411) - 0.5) * ry * 1.5
+            variant = ["blossom-a", "blossom-b", "blossom-c"][(i + j) % 3]
+            out.append(
+                f'<use href="#{variant}" transform="translate({x:.1f} {y:.1f}) scale({0.45 + hash01(i, j, 5412) * 0.35:.2f}) rotate({hash01(i, j, 5413) * 360:.0f})" opacity="{0.45 + hash01(i, j, 5414) * 0.3:.2f}"/>'
+            )
+    return "".join(out)
+
+
 def draw_water_detail():
     out = []
     # Cloudlight smears across the eastern water.
@@ -870,7 +895,7 @@ def build_scene():
         draw_sky() + draw_clouds() + draw_fuji_body() + draw_snow() + draw_far_shore()
         + draw_lake() + draw_reflection()
         + draw_cherry_branches() + draw_canopy_base() + draw_blossom_masses()
-        + draw_blossom_detail() + draw_water_detail() + draw_atmosphere()
+        + draw_blossom_detail() + draw_low_blossoms() + draw_water_detail() + draw_atmosphere()
     )
 
 
