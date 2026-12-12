@@ -1065,9 +1065,9 @@ def draw_atmosphere():
         f'<stop offset=".52" stop-color="#ffeede" stop-opacity=".05"/>'
         f'<stop offset="1" stop-color="#cfe3ee" stop-opacity=".07"/>'
         f'</linearGradient>'
-        f'<radialGradient id="vignette" gradientUnits="userSpaceOnUse" cx="{CX}" cy="{HORIZON - 30}" r="840">'
-        f'<stop offset=".60" stop-color="#1d2f47" stop-opacity="0"/>'
-        f'<stop offset="1" stop-color="#1d2f47" stop-opacity=".15"/>'
+        f'<radialGradient id="vignette" gradientUnits="userSpaceOnUse" cx="{CX}" cy="{HORIZON - 40}" r="900">'
+        f'<stop offset=".82" stop-color="#1d2f47" stop-opacity="0"/>'
+        f'<stop offset="1" stop-color="#1d2f47" stop-opacity=".10"/>'
         f'</radialGradient>'
         f'</defs>'
         f'<rect x="0" y="0" width="{W}" height="{H}" fill="url(#sun-glow)"/>'
@@ -1086,7 +1086,7 @@ def draw_atmosphere():
             f'stroke-linecap="round" opacity="{0.025 + hash01(i, 216, 6205) * 0.045:.3f}"/>'
         )
     # A pale wash lifts the centre of the lake where the reflection sits.
-    out.append(f'<ellipse cx="{CX}" cy="{HORIZON + 160}" rx="330" ry="210" fill="#e7f2f7" opacity=".045"/>')
+    out.append(f'<ellipse cx="{CX}" cy="{HORIZON + 130}" rx="300" ry="150" fill="#e7f2f7" opacity=".028"/>')
     out.append(f'<rect x="0" y="0" width="{W}" height="{H}" fill="url(#grade)"/>')
     out.append(f'<rect x="0" y="0" width="{W}" height="{H}" fill="url(#vignette)"/>')
     return "".join(out)
