@@ -272,37 +272,39 @@ def draw_snow():
 
 
 def draw_far_shore():
+    # Everything on the bank hangs off the waterline so the horizon can move.
+    water = HORIZON
     out = [
         f'<defs>'
-        f'<linearGradient id="shore" gradientUnits="userSpaceOnUse" x1="0" y1="496" x2="0" y2="530">'
+        f'<linearGradient id="shore" gradientUnits="userSpaceOnUse" x1="0" y1="{water - 20}" x2="0" y2="{water + 14}">'
         f'<stop offset="0" stop-color="#5f7d95"/>'
         f'<stop offset=".5" stop-color="#415e76"/>'
         f'<stop offset="1" stop-color="#2f4b64"/>'
         f'</linearGradient>'
-        f'<linearGradient id="shore-haze" gradientUnits="userSpaceOnUse" x1="0" y1="470" x2="0" y2="530">'
+        f'<linearGradient id="shore-haze" gradientUnits="userSpaceOnUse" x1="0" y1="{water - 46}" x2="0" y2="{water + 14}">'
         f'<stop offset="0" stop-color="#f7dfdc" stop-opacity="0"/>'
         f'<stop offset="1" stop-color="#f7dfdc" stop-opacity=".35"/>'
         f'</linearGradient>'
         f'</defs>'
-        f'<path d="M 0 512 Q 240 500 480 508 T 960 505 T 1440 510 L 1440 532 L 0 532 Z" fill="url(#shore)"/>'
+        f'<path d="M 0 {water - 4} Q 240 {water - 16} 480 {water - 8} T 960 {water - 11} T 1440 {water - 6} L 1440 {water + 16} L 0 {water + 16} Z" fill="url(#shore)"/>'
     ]
     # A low blue forest rides the bank behind the blossom line.
     for layer in range(2):
         trees = []
         for i in range(26):
             x = -20 + i * 58 + (layer * 11)
-            y = 506 + hash01(i, layer, 3400) * 8
+            y = water - 10 + hash01(i, layer, 3400) * 8
             h = 10 + hash01(i, layer, 3401) * 18
             trees.append((x, y - h))
         out.append(
-            f'<path d="{smooth_path(trees)} L 1440 516 L 0 516 Z" fill="{mix_hex("#35526b", "#6d8ca1", 0.25 + layer * 0.2)}" opacity="{0.55 - layer * 0.16:.2f}"/>'
+            f'<path d="{smooth_path(trees)} L 1440 {water} L 0 {water} Z" fill="{mix_hex("#35526b", "#6d8ca1", 0.25 + layer * 0.2)}" opacity="{0.55 - layer * 0.16:.2f}"/>'
         )
     # Small dark trunks give the distant grove a little structure.
     for i in range(34):
         x = 10 + hash01(i, 51, 3410) * (W - 20)
         h = 8 + hash01(i, 52, 3411) * 20
         out.append(
-            f'<path d="M {x:.1f} 514 Q {x + (hash01(i, 53, 3412) - 0.5) * 3:.1f} {514 - h * 0.55:.1f} {x + (hash01(i, 54, 3413) - 0.5) * 5:.1f} {514 - h:.1f}" '
+            f'<path d="M {x:.1f} {water - 2} Q {x + (hash01(i, 53, 3412) - 0.5) * 3:.1f} {water - 2 - h * 0.55:.1f} {x + (hash01(i, 54, 3413) - 0.5) * 5:.1f} {water - 2 - h:.1f}" '
             f'fill="none" stroke="#2f4960" stroke-width="{0.7 + hash01(i, 55, 3414) * 0.9:.1f}" stroke-linecap="round" opacity=".58"/>'
         )
     # A continuous ribbon of spring blossom runs the length of the far bank.
@@ -310,7 +312,7 @@ def draw_far_shore():
     for i in range(132):
         x = -8 + i * 11 + (hash01(i, 61, 3420) - 0.5) * 8
         back = i % 3 == 0
-        y = (497 if back else 502) - hash01(i, 62, 3421) * 7
+        y = (water - 19 if back else water - 14) - hash01(i, 62, 3421) * 7
         rx = (7 + hash01(i, 63, 3422) * 11) * (0.8 if back else 1.0)
         ry = (3.2 + hash01(i, 64, 3423) * 4.6) * (0.8 if back else 1.0)
         tone = tones[i % 4]
@@ -325,7 +327,7 @@ def draw_far_shore():
     for i in range(24):
         x = 28 + i * 59 + (hash01(i, 71, 3430) - 0.5) * 28
         h = 12 + hash01(i, 72, 3431) * 22
-        base = 513 - hash01(i, 73, 3432) * 4
+        base = water - 3 - hash01(i, 73, 3432) * 4
         out.append(
             f'<path d="M {x:.1f} {base:.1f} Q {x - 1.5:.1f} {base - h * 0.5:.1f} {x + 1.5:.1f} {base - h:.1f}" '
             f'fill="none" stroke="#3b3037" stroke-width="{1.2 + hash01(i, 74, 3433) * 1.1:.1f}" stroke-linecap="round" opacity=".72"/>'
@@ -342,7 +344,7 @@ def draw_far_shore():
         x = 356 + i * 9.6 + (hash01(i, 81, 3460) - 0.5) * 5
         bw = 3.4 + hash01(i, 82, 3461) * 5.4
         bh = 2.6 + hash01(i, 83, 3462) * 4.2
-        base = 511 - hash01(i, 84, 3463) * 2
+        base = water - 5 - hash01(i, 84, 3463) * 2
         tone = ["#e3e9ee", "#d3dde5", "#ece5e0", "#c9d5de"][i % 4]
         out.append(
             f'<rect x="{x:.1f}" y="{base - bh:.1f}" width="{bw:.1f}" height="{bh:.1f}" fill="{tone}" opacity="{0.5 + hash01(i, 85, 3464) * 0.28:.2f}"/>'
@@ -354,16 +356,16 @@ def draw_far_shore():
     # A handful of taller cherries lift above the ribbon.
     for i, (x, h, s) in enumerate([(1120, 27, 1.2), (1192, 34, 1.45), (1268, 24, 1.1), (1340, 30, 1.3), (1402, 18, 0.9)]):
         out.append(
-            f'<path d="M {x:.1f} 516 Q {x - 2:.1f} {516 - h * 0.55:.1f} {x + 2:.1f} {516 - h:.1f}" fill="none" stroke="#3b3037" stroke-width="2.2" stroke-linecap="round" opacity=".75"/>'
+            f'<path d="M {x:.1f} {water} Q {x - 2:.1f} {water - h * 0.55:.1f} {x + 2:.1f} {water - h:.1f}" fill="none" stroke="#3b3037" stroke-width="2.2" stroke-linecap="round" opacity=".75"/>'
         )
         for j in range(4):
             ox = (j - 1.5) * 9 * s
             oy = -h + (j % 2) * 5 + 3
             out.append(
-                f'<path d="{organic_blob(x + ox, 516 + oy, 10 * s, 5.5 * s, 3450 + i * 7 + j, 10, 0.18, 4)}" fill="{tones[(i + j) % 3]}" opacity=".82"/>'
+                f'<path d="{organic_blob(x + ox, water + oy, 10 * s, 5.5 * s, 3450 + i * 7 + j, 10, 0.18, 4)}" fill="{tones[(i + j) % 3]}" opacity=".82"/>'
             )
-    out.append(f'<rect x="0" y="476" width="{W}" height="60" fill="url(#shore-haze)"/>')
-    out.append(f'<path d="M 0 516 Q 240 510 480 514 T 960 512 T 1440 516" fill="none" stroke="#ffe9e5" stroke-width="1.4" opacity=".35"/>')
+    out.append(f'<rect x="0" y="{water - 40}" width="{W}" height="60" fill="url(#shore-haze)"/>')
+    out.append(f'<path d="M 0 {water} Q 240 {water - 6} 480 {water - 2} T 960 {water - 4} T 1440 {water}" fill="none" stroke="#ffe9e5" stroke-width="1.4" opacity=".35"/>')
     return "".join(out)
 
 
@@ -915,7 +917,7 @@ def draw_atmosphere():
         f'<stop offset=".48" stop-color="#ffe9e2" stop-opacity=".15"/>'
         f'<stop offset="1" stop-color="#ffe9e2" stop-opacity="0"/>'
         f'</radialGradient>'
-        f'<linearGradient id="atmo-haze" gradientUnits="userSpaceOnUse" x1="0" y1="418" x2="0" y2="602">'
+        f'<linearGradient id="atmo-haze" gradientUnits="userSpaceOnUse" x1="0" y1="{HORIZON - 98}" x2="0" y2="{HORIZON + 86}">'
         f'<stop offset="0" stop-color="#ffe4dd" stop-opacity="0"/>'
         f'<stop offset=".46" stop-color="#ffdfd9" stop-opacity=".20"/>'
         f'<stop offset="1" stop-color="#ffdfd9" stop-opacity="0"/>'
@@ -925,13 +927,13 @@ def draw_atmosphere():
         f'<stop offset=".52" stop-color="#ffeede" stop-opacity=".05"/>'
         f'<stop offset="1" stop-color="#cfe3ee" stop-opacity=".07"/>'
         f'</linearGradient>'
-        f'<radialGradient id="vignette" gradientUnits="userSpaceOnUse" cx="{CX}" cy="486" r="840">'
+        f'<radialGradient id="vignette" gradientUnits="userSpaceOnUse" cx="{CX}" cy="{HORIZON - 30}" r="840">'
         f'<stop offset=".60" stop-color="#1d2f47" stop-opacity="0"/>'
         f'<stop offset="1" stop-color="#1d2f47" stop-opacity=".15"/>'
         f'</radialGradient>'
         f'</defs>'
         f'<rect x="0" y="0" width="{W}" height="{H}" fill="url(#sun-glow)"/>'
-        f'<rect x="0" y="418" width="{W}" height="184" fill="url(#atmo-haze)"/>'
+        f'<rect x="0" y="{HORIZON - 98}" width="{W}" height="184" fill="url(#atmo-haze)"/>'
     ]
     # Loose sky strokes give the flat gradient a brushed, painted surface.
     tones = ["#fff4f5", "#ffe3e8", "#d9ebf6", "#f9dde7"]
