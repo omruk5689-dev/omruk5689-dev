@@ -588,54 +588,79 @@ def draw_left_bank():
 
 
 BRANCHES = [
-    ([(92, 492), (150, 460), (222, 440), (300, 450), (374, 470)], 18, 4, 3900),
-    ([(120, 522), (180, 502), (250, 506), (322, 532)], 12, 3, 3910),
-    ([(204, 536), (262, 510), (330, 490), (412, 506)], 13, 3, 3920),
-    ([(96, 602), (150, 562), (200, 542), (252, 552)], 10, 2, 3930),
-    ([(36, 574), (72, 546), (122, 530), (172, 536)], 10, 2, 3940),
-    ([(250, 506), (280, 470), (302, 432)], 6, 2, 3950),
-    ([(330, 490), (372, 452), (410, 422)], 6, 2, 3960),
-    ([(300, 450), (338, 410), (365, 372)], 5, 2, 3970),
+    # The main bough sweeps in from the top-left and runs across the frame.
+    ([(-70, 26), (90, 64), (270, 78), (470, 92), (690, 112), (900, 108), (1090, 132), (1280, 136), (1450, 168)], 24, 4, 3900),
+    # A heavy limb drops down the right edge toward the water.
+    ([(1280, 136), (1340, 220), (1322, 316), (1372, 404), (1340, 486), (1282, 548)], 15, 3, 3910),
+    # A thin fringe twig hangs inside the left edge.
+    ([(90, 64), (56, 148), (76, 236), (44, 318)], 9, 2, 3920),
+    # A small offshoot dips toward the summit.
+    ([(900, 108), (868, 172), (890, 236), (858, 292)], 7, 2, 3930),
+    # A second offshoot breaks up the right-hand fall.
+    ([(1090, 132), (1112, 202), (1094, 266)], 6, 2, 3940),
 ]
 
 UPPER_BRANCHES = [
-    ([(92, 492), (124, 462), (142, 430), (170, 416), (198, 398), (230, 380), (260, 360), (292, 342)], 18, 4, 6000),
-    ([(92, 492), (134, 486), (158, 468), (184, 452), (214, 440), (246, 428), (280, 418), (316, 404)], 13, 3, 6010),
-    ([(204, 536), (232, 512), (254, 486), (286, 466), (316, 444), (350, 426), (386, 410), (422, 398)], 13, 3, 6020),
-    ([(204, 536), (240, 526), (268, 512), (300, 496), (336, 482), (370, 472)], 9, 2, 6030),
-    ([(36, 574), (62, 552), (88, 532), (116, 512), (146, 496), (176, 480)], 10, 2, 6040),
-    ([(176, 480), (200, 462), (224, 448), (252, 436)], 6, 2, 6050),
-    ([(292, 342), (316, 320), (342, 302), (368, 288)], 5, 2, 6060),
-    ([(386, 410), (406, 384), (422, 356)], 5, 2, 6070),
+    ([(-70, 26), (40, 44), (170, 40), (300, 24), (440, 30)], 14, 3, 6000),
+    ([(300, 24), (420, 58), (540, 52), (660, 34)], 7, 2, 6010),
+    ([(1090, 132), (1180, 110), (1280, 108), (1380, 124), (1480, 150)], 12, 3, 6020),
+    ([(1280, 136), (1320, 196), (1352, 250)], 8, 2, 6030),
+    ([(1372, 404), (1404, 450), (1420, 512)], 6, 2, 6040),
+    ([(900, 108), (960, 152), (1010, 196)], 5, 2, 6050),
 ]
 
 
 CANOPY_CLUMPS = [
-    (-30, 252, 162, 130),
-    (72, 184, 150, 124),
-    (198, 156, 146, 116),
-    (312, 206, 124, 104),
-    (400, 286, 94, 84),
-    (352, 356, 114, 88),
-    (250, 336, 146, 102),
-    (126, 338, 158, 112),
-    (32, 420, 136, 94),
-    (168, 444, 128, 76),
-    (300, 438, 108, 68),
+    # Back rank, riding the top edge of the canvas.
+    (-60, 62, 150, 78),
+    (110, 46, 150, 72),
+    (280, 36, 146, 70),
+    (450, 30, 140, 66),
+    (620, 26, 142, 66),
+    (790, 32, 146, 68),
+    (960, 42, 150, 72),
+    (1130, 52, 156, 76),
+    (1300, 58, 160, 80),
+    (1470, 76, 150, 84),
+    # Front rank, with a gap that lets the summit breathe.
+    (-10, 150, 120, 76),
+    (180, 130, 118, 70),
+    (390, 128, 110, 64),
+    (800, 120, 112, 64),
+    (1010, 130, 118, 68),
+    (1210, 138, 124, 74),
+    (1400, 152, 124, 80),
+    # The right-hand column falls toward the far shore.
+    (1450, 250, 100, 90),
+    (1400, 360, 92, 84),
+    (1360, 460, 82, 72),
+    (1290, 540, 70, 58),
+    # A light spray hangs inside the left edge.
+    (-40, 240, 96, 84),
+    (60, 320, 78, 68),
+    (130, 400, 62, 54),
 ]
 
 
 def draw_cherry_branches():
-    out = []
+    out = [
+        f'<defs>'
+        f'<linearGradient id="bark" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="580">'
+        f'<stop offset="0" stop-color="#5a4148"/>'
+        f'<stop offset=".52" stop-color="#3d2c33"/>'
+        f'<stop offset="1" stop-color="#241a20"/>'
+        f'</linearGradient>'
+        f'</defs>'
+    ]
     for points, w0, w1, seed in BRANCHES + UPPER_BRANCHES:
         body, spine = tapered_limb(points, w0, w1, seed)
-        out.append(f'<path d="{body}" fill="url(#trunk)"/>')
+        out.append(f'<path d="{body}" fill="url(#bark)"/>')
         out.append(f'<path d="{spine}" fill="none" stroke="#7b5960" stroke-width="{1.4 + w0 * 0.04:.1f}" stroke-linecap="round" opacity=".25"/>')
     # Fine twigs keep the boughs from ending in blunt tips.
     for i, (x, y, dx, dy) in enumerate([
-        (374, 470, 28, -18), (322, 532, 26, 16), (412, 506, 22, -12),
-        (252, 552, 22, 8), (172, 536, 18, -8), (302, 432, 18, -22),
-        (410, 422, 18, -16), (365, 372, 16, -24),
+        (1450, 168, 26, 10), (1340, 220, 18, 26), (1322, 316, 14, 28),
+        (1372, 404, 16, 24), (1340, 486, 12, 26), (44, 318, 10, 18),
+        (858, 292, 8, 16), (1094, 266, 8, 14),
     ]):
         out.append(
             f'<path d="M {x} {y} q {dx * 0.45:.1f} {dy * 0.6:.1f} {dx:.1f} {dy:.1f} m {-dx * 0.22:.1f} {-dy * 0.25:.1f} q {dx * 0.45:.1f} {dy * 0.8:.1f} {dx * 0.78:.1f} {dy * 1.2:.1f}" '
@@ -647,10 +672,10 @@ def draw_cherry_branches():
 def draw_canopy_base():
     out = [
         f'<defs>'
-        f'<linearGradient id="blossom-base" gradientUnits="userSpaceOnUse" x1="0" y1="90" x2="0" y2="540">'
-        f'<stop offset="0" stop-color="#f9cfdd"/>'
-        f'<stop offset=".46" stop-color="#f4b1c9"/>'
-        f'<stop offset="1" stop-color="#e093ae"/>'
+        f'<linearGradient id="blossom-base" gradientUnits="userSpaceOnUse" x1="0" y1="-20" x2="0" y2="600">'
+        f'<stop offset="0" stop-color="#f9d3e0"/>'
+        f'<stop offset=".46" stop-color="#f3b3cb"/>'
+        f'<stop offset="1" stop-color="#e394af"/>'
         f'</linearGradient>'
         f'</defs>'
     ]
@@ -660,13 +685,13 @@ def draw_canopy_base():
         )
     # A soft underside and a few warm crowns give the mass volume.
     for i, (cx, cy, rx, ry) in enumerate(CANOPY_CLUMPS):
-        if cy < 280:
+        if cy < 220:
             continue
         out.append(
             f'<path d="{organic_blob(cx + rx * 0.12, cy + ry * 0.34, rx * 0.72, ry * 0.40, 4200 + i, 14, 0.14, 5)}" fill="#c97796" opacity=".16"/>'
         )
     for i, (cx, cy, rx, ry) in enumerate(CANOPY_CLUMPS):
-        if cy > 330:
+        if cy > 260:
             continue
         out.append(
             f'<path d="{organic_blob(cx - rx * 0.10, cy - ry * 0.28, rx * 0.62, ry * 0.42, 4300 + i, 14, 0.14, 5)}" fill="#fbe2ea" opacity=".34"/>'
