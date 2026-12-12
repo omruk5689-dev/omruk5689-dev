@@ -941,6 +941,98 @@ def draw_water_detail():
         )
     return "".join(out)
 
+def draw_near_shore():
+    """A low pebbled shoreline anchors the bottom of the frame."""
+    edge = [
+        (-40, 936), (130, 922), (300, 940), (470, 930), (640, 946),
+        (810, 928), (980, 934), (1150, 914), (1310, 904), (1480, 916),
+    ]
+    edge_path = smooth_path(edge)
+    bank = edge_path + " L 1480 980 L -40 980 Z"
+    out = [
+        f'<defs>'
+        f'<linearGradient id="near-bank" gradientUnits="userSpaceOnUse" x1="0" y1="900" x2="0" y2="960">'
+        f'<stop offset="0" stop-color="#45543f"/>'
+        f'<stop offset=".48" stop-color="#2b3b2d"/>'
+        f'<stop offset="1" stop-color="#152018"/>'
+        f'</linearGradient>'
+        f'<clipPath id="near-clip"><path d="{bank}"/></clipPath>'
+        f'</defs>'
+        f'<path d="{bank}" fill="url(#near-bank)"/>'
+        f'<path d="{bank}" fill="#101a13" opacity=".34" transform="translate(0 7)"/>'
+        f'<path d="{edge_path}" fill="none" stroke="#b7c6b0" stroke-width="1.8" stroke-linecap="round" opacity=".34"/>'
+        f'<path d="{edge_path}" fill="none" stroke="#e8f2e9" stroke-width="1.2" stroke-linecap="round" opacity=".26" transform="translate(0 -2)"/>'
+    ]
+    # Pebbles and moss, clipped to the bank.
+    out.append('<g clip-path="url(#near-clip)">')
+    for i in range(86):
+        x = hash01(i, 301, 6400) * (W + 40) - 20
+        y = 906 + hash01(i, 302, 6401) * 58
+        rx = 1.8 + hash01(i, 303, 6402) * 6.4
+        ry = rx * (0.32 + hash01(i, 304, 6403) * 0.30)
+        tone = mix_hex("#5b6a57", "#939e88", hash01(i, 305, 6404))
+        out.append(
+            f'<path d="{organic_blob(x, y, rx, ry, 6410 + i, 10, 0.18, 4)}" fill="{tone}" opacity="{0.42 + hash01(i, 306, 6405) * 0.34:.2f}"/>'
+        )
+        if i % 4 == 0:
+            out.append(
+                f'<path d="{organic_blob(x - rx * 0.2, y - ry * 0.3, rx * 0.42, ry * 0.3, 6510 + i, 8, 0.2, 4)}" fill="#c3cdb8" opacity=".22"/>'
+            )
+    # Grass and a few tiny flowers.
+    for i in range(38):
+        x = hash01(i, 311, 6420) * W
+        y = 918 + hash01(i, 312, 6421) * 40
+        h = 5 + hash01(i, 313, 6422) * 14
+        lean = (hash01(i, 314, 6423) - 0.5) * 7
+        out.append(
+            f'<path d="M {x:.1f} {y:.1f} Q {x + lean * 0.4:.1f} {y - h * 0.55:.1f} {x + lean:.1f} {y - h:.1f}" '
+            f'fill="none" stroke="{mix_hex("#52684c", "#8fa273", hash01(i, 315, 6424))}" stroke-width="{0.7 + hash01(i, 316, 6425) * 1.0:.1f}" '
+            f'stroke-linecap="round" opacity=".72"/>'
+        )
+    for i in range(10):
+        x = 80 + hash01(i, 321, 6430) * (W - 160)
+        y = 924 + hash01(i, 322, 6431) * 30
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{1.2 + hash01(i, 323, 6432) * 1.2:.1f}" fill="#f7cede" opacity=".72"/>')
+    out.append('</g>')
+    # A few larger wet stones break the top edge.
+    for i, (x, y, rx, ry) in enumerate([
+        (300, 938, 17, 8), (420, 928, 11, 6), (760, 928, 14, 7),
+        (1040, 930, 19, 9), (1200, 914, 15, 7), (1340, 906, 11, 6),
+    ]):
+        out.append(
+            f'<ellipse cx="{x - 3}" cy="{y + 3}" rx="{rx * 1.08:.1f}" ry="{ry * 0.55:.1f}" fill="#1d3c58" opacity=".22"/>'
+        )
+        out.append(
+            f'<path d="{organic_blob(x, y, rx, ry, 6440 + i, 10, 0.16, 5)}" fill="{mix_hex("#606d5b", "#8e9983", hash01(i, 331, 6441))}" opacity=".92"/>'
+        )
+        out.append(
+            f'<path d="{organic_blob(x - rx * 0.15, y - ry * 0.35, rx * 0.55, ry * 0.34, 6460 + i, 8, 0.18, 4)}" fill="#b8c2ad" opacity=".38"/>'
+        )
+    # Small arcs of foam where the lake laps the stones.
+    for i, x in enumerate([220, 560, 900, 1120, 1380]):
+        y = 930 - 8 * math.sin(i * 1.1) + hash01(i, 341, 6450) * 6
+        out.append(
+            f'<path d="M {x - 22} {y:.1f} q 11 {-3.2:.1f} 22 0 t 22 0" fill="none" stroke="#eaf3e9" '
+            f'stroke-width="{1.1 + hash01(i, 342, 6451) * 0.8:.1f}" stroke-linecap="round" opacity="{0.18 + hash01(i, 343, 6452) * 0.14:.2f}"/>'
+        )
+    # A couple of reed clumps lean over the water.
+    for i, (bx, by, s) in enumerate([(208, 934, 1.0), (1116, 918, 0.8)]):
+        for j in range(7):
+            lean = (j - 3) * 3.2 + (hash01(i, j, 6460) - 0.5) * 3
+            h = (18 + hash01(i, j, 6461) * 16) * s
+            out.append(
+                f'<path d="M {bx + (j - 3) * 2.2:.1f} {by:.1f} Q {bx + lean * 0.4:.1f} {by - h * 0.55:.1f} {bx + lean:.1f} {by - h:.1f}" '
+                f'fill="none" stroke="{mix_hex("#455c42", "#7e9466", hash01(i, j, 6462))}" stroke-width="{0.9 + hash01(i, j, 6463) * 0.7:.1f}" '
+                f'stroke-linecap="round" opacity=".78"/>'
+            )
+    # Petals that have blown onto the stones.
+    for i in range(9):
+        x = 60 + hash01(i, 351, 6470) * (W - 120)
+        y = 936 + hash01(i, 352, 6471) * 18
+        out.append(petal(x, y, 4 + hash01(i, 353, 6472) * 3, 1.7, hash01(i, 354, 6473) * 360, "#f7cede", 0.62))
+    return "".join(out)
+
+
 def draw_atmosphere():
     out = [
         f'<defs>'
@@ -990,7 +1082,7 @@ def build_scene():
         draw_sky() + draw_clouds() + draw_fuji_body() + draw_snow() + draw_far_shore()
         + draw_lake() + draw_reflection() + draw_boats()
         + draw_cherry_branches() + draw_canopy_base() + draw_blossom_masses()
-        + draw_blossom_detail() + draw_low_blossoms() + draw_water_detail() + draw_atmosphere()
+        + draw_blossom_detail() + draw_low_blossoms() + draw_water_detail() + draw_near_shore() + draw_atmosphere()
     )
 
 
