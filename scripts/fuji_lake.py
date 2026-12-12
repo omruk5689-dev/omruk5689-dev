@@ -340,20 +340,6 @@ def draw_far_shore():
                 f'<path d="{organic_blob(x + ox, base + oy, 8 + hash01(i, j, 3435) * 6, 4 + hash01(i, j, 3436) * 3.5, 3440 + i * 5 + j, 10, 0.18, 4)}" '
                 f'fill="{tones[(i + j) % 4]}" opacity="{0.62 + hash01(i, j, 3437) * 0.24:.2f}"/>'
             )
-    # A faint lakeside town sits at the foot of the mountain.
-    for i in range(76):
-        x = 246 + i * 9.8 + (hash01(i, 81, 3460) - 0.5) * 5
-        bw = 3.4 + hash01(i, 82, 3461) * 5.4
-        bh = 2.6 + hash01(i, 83, 3462) * 4.2
-        base = water - 5 - hash01(i, 84, 3463) * 2
-        tone = ["#e3e9ee", "#d3dde5", "#ece5e0", "#c9d5de"][i % 4]
-        out.append(
-            f'<rect x="{x:.1f}" y="{base - bh:.1f}" width="{bw:.1f}" height="{bh:.1f}" fill="{tone}" opacity="{0.5 + hash01(i, 85, 3464) * 0.28:.2f}"/>'
-        )
-        if i % 7 == 0:
-            out.append(
-                f'<rect x="{x:.1f}" y="{base - bh - 2.4:.1f}" width="{bw * 0.5:.1f}" height="2.4" fill="#b9c6d0" opacity=".55"/>'
-            )
     # A handful of taller cherries lift above the ribbon.
     for i, (x, h, s) in enumerate([(1120, 27, 1.2), (1192, 34, 1.45), (1268, 24, 1.1), (1340, 30, 1.3), (1402, 18, 0.9)]):
         out.append(
@@ -365,8 +351,39 @@ def draw_far_shore():
             out.append(
                 f'<path d="{organic_blob(x + ox, water + oy, 10 * s, 5.5 * s, 3450 + i * 7 + j, 10, 0.18, 4)}" fill="{tones[(i + j) % 3]}" opacity=".82"/>'
             )
+    # Haze softens the grove before the town sits down in front of it.
     out.append(f'<rect x="0" y="{water - 40}" width="{W}" height="60" fill="url(#shore-haze)"/>')
-    out.append(f'<path d="M 0 {water} Q 240 {water - 6} 480 {water - 2} T 960 {water - 4} T 1440 {water}" fill="none" stroke="#ffe9e5" stroke-width="1.4" opacity=".35"/>')
+    # A compact lakeside town runs along the foot of the mountain.
+    town_tones = ["#eef1f2", "#e3e9ec", "#f4efe8", "#d8e1e6", "#e9e2dc"]
+    roof_tones = ["#8b97a0", "#7b8791", "#9aa4ab", "#6f7c87"]
+    # A dark sea wall and a back row give the town depth.
+    out.append(f'<path d="M 196 {water - 4} Q 420 {water - 8} 620 {water - 5} T 1040 {water - 4} L 1040 {water + 2} L 196 {water + 2} Z" fill="#526a7b" opacity=".52"/>')
+    for i in range(46):
+        x = 212 + i * 18 + (hash01(i, 82, 3461) - 0.5) * 8
+        bw = 5 + hash01(i, 83, 3462) * 8
+        bh = 5 + hash01(i, 84, 3463) * 9
+        base = water - 8 - hash01(i, 85, 3464) * 3
+        tone = town_tones[i % 5]
+        out.append(f'<rect x="{x:.1f}" y="{base - bh:.1f}" width="{bw:.1f}" height="{bh:.1f}" fill="{tone}" opacity=".84"/>')
+        out.append(f'<path d="M {x - 1:.1f} {base - bh:.1f} L {x + bw / 2:.1f} {base - bh - 2 - hash01(i, 86, 3465) * 1.6:.1f} L {x + bw + 1:.1f} {base - bh:.1f} Z" fill="{roof_tones[i % 4]}" opacity=".88"/>')
+    # Front row, with pitched roofs and a scatter of lit windows.
+    for i in range(86):
+        x = 206 + i * 9.7 + (hash01(i, 81, 3460) - 0.5) * 4
+        bw = 4.2 + hash01(i, 82, 3461) * 5.4
+        bh = 3.6 + hash01(i, 83, 3462) * 5.2
+        base = water - 3 - hash01(i, 84, 3463) * 2
+        tone = town_tones[(i + 1) % 5]
+        roof = roof_tones[(i + 2) % 4]
+        out.append(f'<rect x="{x:.1f}" y="{base - bh:.1f}" width="{bw:.1f}" height="{bh:.1f}" fill="{tone}" opacity=".9"/>')
+        out.append(f'<path d="M {x - 0.9:.1f} {base - bh:.1f} L {x + bw / 2:.1f} {base - bh - 1.8:.1f} L {x + bw + 0.9:.1f} {base - bh:.1f} Z" fill="{roof}" opacity=".9"/>')
+        if i % 5 == 1:
+            out.append(f'<rect x="{x + bw * 0.3:.1f}" y="{base - bh + 1.2:.1f}" width="{max(0.7, bw * 0.18):.1f}" height="1.2" fill="#f5cd86" opacity=".72"/>')
+        if i % 11 == 4:
+            out.append(f'<rect x="{x + bw * 0.3:.1f}" y="{base - bh - 3.6:.1f}" width="{bw * 0.42:.1f}" height="1.4" fill="#b8c4cc" opacity=".72"/>')
+        if i % 13 == 7:
+            out.append(f'<path d="M {x - 2:.1f} {base - bh - 2.2:.1f} Q {x + bw / 2:.1f} {base - bh - 5.4:.1f} {x + bw + 2:.1f} {base - bh - 2.2:.1f} Z" fill="#6f7c87" opacity=".92"/>')
+    # A thin bright rim where the town meets the lake.
+    out.append(f'<path d="M 200 {water - 2} Q 430 {water - 5} 620 {water - 3} T 1040 {water - 2}" fill="none" stroke="#dfe9ec" stroke-width="1.1" opacity=".55"/>')
     return "".join(out)
 
 
