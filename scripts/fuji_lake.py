@@ -594,13 +594,16 @@ def draw_blossom_masses():
             oy = (hash01(i, j, 4401) - 0.48) * ry * 1.06
             rr = 0.26 + hash01(i, j, 4402) * 0.30
             clusters.append((cx + ox, cy + oy, rx * rr, ry * rr, i, j))
-    # Edge clumps soften the silhouette and keep it from becoming a dome.
+    # Edge clumps soften the silhouette along the top and side rails.
     for i, (cx, cy, rx, ry) in enumerate([
-        (-46, 140, 78, 66), (18, 76, 88, 68), (116, 58, 92, 66),
-        (232, 62, 82, 60), (350, 116, 62, 52), (430, 190, 48, 42),
-        (462, 264, 42, 38), (446, 336, 46, 38), (418, 402, 52, 40),
-        (330, 472, 64, 44), (214, 492, 62, 36), (92, 508, 58, 32),
-        (-18, 468, 72, 48),
+        (-50, 18, 72, 52), (110, 2, 80, 50), (290, -8, 84, 48),
+        (470, -12, 82, 46), (650, -14, 80, 44), (830, -8, 82, 46),
+        (1010, 2, 84, 48), (1190, 12, 86, 52), (1370, 28, 84, 56),
+        (1500, 64, 72, 62),
+        (-52, 130, 62, 62), (-52, 250, 64, 66), (20, 348, 58, 58),
+        (96, 432, 50, 48),
+        (1500, 180, 66, 66), (1476, 300, 62, 62), (1432, 412, 58, 56),
+        (1368, 508, 52, 48), (1282, 582, 46, 38),
     ]):
         clusters.append((cx, cy, rx, ry, -1, i))
     # Lower masses first so the light crowns sit on top.
@@ -627,18 +630,22 @@ def draw_blossom_masses():
             )
     # A few shadow pockets read as space between flowering branches.
     for i, (cx, cy, rx, ry) in enumerate([
-        (118, 270, 46, 34), (238, 242, 42, 30), (348, 300, 38, 28),
-        (196, 412, 52, 30), (330, 418, 36, 26), (58, 356, 40, 28),
-        (150, 340, 42, 30), (272, 350, 38, 26), (402, 330, 30, 22),
-        (86, 210, 36, 26), (214, 316, 34, 24), (356, 388, 28, 20),
+        (60, 96, 40, 26), (230, 82, 38, 24), (410, 74, 34, 22),
+        (590, 68, 32, 20), (770, 74, 34, 22), (950, 84, 38, 24),
+        (1130, 96, 40, 26), (1310, 112, 42, 28),
+        (30, 260, 34, 28), (1420, 300, 32, 26), (1380, 432, 28, 22),
+        (900, 176, 30, 20), (1200, 210, 34, 24),
     ]):
         out.append(f'<path d="{organic_blob(cx, cy, rx, ry, 5000 + i, 12, 0.16, 5)}" fill="#b25f80" opacity=".14"/>')
-    # A cooler rim under the crown seats it against the sky and water.
+    # Cool washes seat the flowering rails against the sky.
     out.append(
-        f'<path d="{organic_blob(210, 520, 250, 26, 5090, 14, 0.12, 5)}" fill="#b96e8c" opacity=".12"/>'
+        f'<path d="{organic_blob(660, 210, 340, 26, 5090, 14, 0.12, 5)}" fill="#b96e8c" opacity=".06"/>'
+    )
+    out.append(
+        f'<path d="{organic_blob(1380, 340, 105, 180, 5091, 14, 0.12, 5)}" fill="#b96e8c" opacity=".09"/>'
     )
     # A last few boughs fray out beyond the blossom.
-    for i, (x, y, dx, dy) in enumerate([(430, 190, 30, -20), (462, 264, 26, -8), (446, 336, 22, 14), (-46, 140, -24, -18)]):
+    for i, (x, y, dx, dy) in enumerate([(1500, 64, 24, 18), (-52, 130, -22, -14), (1500, 180, 22, 8), (1282, 582, 10, 20), (-40, 250, -16, 14)]):
         out.append(
             f'<path d="M {x} {y} q {dx * 0.5:.1f} {dy * 0.4:.1f} {dx:.1f} {dy:.1f}" fill="none" stroke="#4a333b" stroke-width="{2.6 - i * 0.3:.1f}" stroke-linecap="round" opacity=".72"/>'
         )
