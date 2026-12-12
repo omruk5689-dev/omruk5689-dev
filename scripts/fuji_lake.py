@@ -109,18 +109,18 @@ def cloud_ribbon(x, y, w, thickness, seed, fill, opacity=1.0):
 
 def draw_clouds():
     out = [
-        cloud_bank(1128, 286, 1.18, 4100, "#fff8f3", "#f6d8d9", "#d8aebc", 0.95),
-        cloud_bank(318, 178, 0.5, 4200, "#fffdfb", "#f8e6e6", "#e5ccd5", 0.72),
-        cloud_bank(1178, 356, 0.42, 4300, "#fffaf6", "#f7e3e3", "#e3c5cf", 0.52),
-        cloud_ribbon(880, 392, 500, 15, 1.4, "#fbe4e2", 0.18),
-        cloud_ribbon(1040, 438, 340, 9, 2.2, "#fff0e9", 0.22),
+        cloud_bank(1086, 306, 1.10, 4100, "#fff8f3", "#f6d8d9", "#d8aebc", 0.95),
+        cloud_bank(344, 236, 0.46, 4200, "#fffdfb", "#f8e6e6", "#e5ccd5", 0.68),
+        cloud_bank(1240, 392, 0.38, 4300, "#fffaf6", "#f7e3e3", "#e3c5cf", 0.48),
+        cloud_ribbon(820, 386, 520, 14, 1.4, "#fbe4e2", 0.17),
+        cloud_ribbon(980, 428, 360, 9, 2.2, "#fff0e9", 0.20),
         cloud_ribbon(70, 118, 360, 10, 0.6, "#f7e6ea", 0.12),
         # Thin high streaks keep the upper sky from reading as a flat wash.
         cloud_ribbon(848, 86, 540, 12, 2.4, "#fdeef1", 0.15),
-        cloud_ribbon(474, 322, 250, 8, 1.2, "#eef6fb", 0.13),
-        cloud_ribbon(96, 300, 300, 9, 3.4, "#f6ecf3", 0.10),
-        cloud_bank(1338, 452, 0.3, 4400, "#fffdfb", "#f9e9e9", "#e8d2d8", 0.45),
-        cloud_bank(1246, 176, 0.34, 4500, "#fffdfc", "#f7e7ea", "#e4ccd6", 0.40),
+        cloud_ribbon(468, 300, 280, 8, 1.2, "#eef6fb", 0.12),
+        cloud_ribbon(150, 292, 280, 9, 3.4, "#f6ecf3", 0.10),
+        cloud_bank(1268, 470, 0.26, 4400, "#fffdfb", "#f9e9e9", "#e8d2d8", 0.42),
+        cloud_bank(1370, 190, 0.30, 4500, "#fffdfc", "#f7e7ea", "#e4ccd6", 0.36),
     ]
     return "".join(out)
 
@@ -1050,8 +1050,8 @@ def draw_near_shore():
 def draw_atmosphere():
     out = [
         f'<defs>'
-        f'<radialGradient id="sun-glow" gradientUnits="userSpaceOnUse" cx="1150" cy="238" r="430">'
-        f'<stop offset="0" stop-color="#fff6e8" stop-opacity=".34"/>'
+        f'<radialGradient id="sun-glow" gradientUnits="userSpaceOnUse" cx="1110" cy="262" r="460">'
+        f'<stop offset="0" stop-color="#fff6e8" stop-opacity=".30"/>'
         f'<stop offset=".48" stop-color="#ffe9e2" stop-opacity=".15"/>'
         f'<stop offset="1" stop-color="#ffe9e2" stop-opacity="0"/>'
         f'</radialGradient>'
