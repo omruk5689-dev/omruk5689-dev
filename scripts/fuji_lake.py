@@ -902,14 +902,28 @@ def draw_water_detail():
             f'opacity="{0.05 + hash01(i, 223, 6302) * 0.06:.2f}"/>'
         )
     # Fine ripple arcs breathe across the surface.
-    for i in range(34):
+    for i in range(58):
         x = hash01(i, 231, 6310) * (W + 80) - 40
-        y = HORIZON + 60 + hash01(i, 232, 6311) * (H - HORIZON - 90)
-        rx = 9 + hash01(i, 233, 6312) * 34
+        y = HORIZON + 40 + hash01(i, 232, 6311) * (H - HORIZON - 60)
+        rx = 9 + hash01(i, 233, 6312) * 40
         out.append(
             f'<path d="M {x - rx:.1f} {y:.1f} q {rx:.1f} {-1.6 - hash01(i, 234, 6313) * 2.4:.1f} {rx * 2:.1f} 0" '
             f'fill="none" stroke="#dceef6" stroke-width="{0.7 + hash01(i, 235, 6314) * 0.9:.1f}" '
-            f'stroke-linecap="round" opacity="{0.10 + hash01(i, 236, 6315) * 0.14:.2f}"/>'
+            f'stroke-linecap="round" opacity="{0.08 + hash01(i, 236, 6315) * 0.13:.2f}"/>'
+        )
+    # Short dark ticks give the near water a directional chop.
+    for i in range(30):
+        x = hash01(i, 237, 6316) * (W + 60) - 30
+        y = HORIZON + 150 + hash01(i, 238, 6317) * (H - HORIZON - 180)
+        length = 6 + hash01(i, 239, 6318) * 26
+        out.append(
+            f'<path d="M {x:.1f} {y:.1f} h {length:.1f}" stroke="#2b567a" stroke-width="{0.7 + hash01(i, 240, 6319) * 0.6:.1f}" '
+            f'stroke-linecap="round" opacity="{0.10 + hash01(i, 245, 6324) * 0.10:.2f}"/>'
+        )
+    # Small rings lap around the moored boats.
+    for i, (bx, by) in enumerate([(901, 672), (1001, 680), (1051, 670)]):
+        out.append(
+            f'<ellipse cx="{bx}" cy="{by}" rx="{14 + i * 3}" ry="1.6" fill="none" stroke="#dceef6" stroke-width="0.9" opacity=".24"/>'
         )
     # Petals resting on the lake, each with its own small ring.
     for i in range(14):
@@ -923,9 +937,9 @@ def draw_water_detail():
         tone = ["#f9d3df", "#f6c2d3", "#fce6ed"][i % 3]
         out.append(petal(x, y, size, size * 0.42, hash01(i, 244, 6323) * 360, tone, 0.72))
     # A scatter of sparkle where the summit reflection meets the light.
-    for i in range(46):
+    for i in range(42):
         x = CX - 240 + hash01(i, 251, 6330) * 480
-        y = HORIZON + 110 + hash01(i, 252, 6331) * 310
+        y = HORIZON + 64 + hash01(i, 252, 6331) * 220
         r = 0.7 + hash01(i, 253, 6332) * 1.5
         out.append(
             f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{r * 1.9:.1f}" ry="{r * 0.55:.1f}" fill="#fff8ee" '
@@ -933,7 +947,7 @@ def draw_water_detail():
         )
     for i in range(12):
         x = CX - 190 + hash01(i, 261, 6340) * 380
-        y = HORIZON + 140 + hash01(i, 262, 6341) * 260
+        y = HORIZON + 84 + hash01(i, 262, 6341) * 190
         length = 6 + hash01(i, 263, 6342) * 18
         out.append(
             f'<path d="M {x:.1f} {y:.1f} h {length:.1f}" stroke="#fffaf0" stroke-width="1.1" '
