@@ -469,124 +469,6 @@ def draw_reflection():
     return "".join(out)
 
 
-def draw_tree_reflection():
-    """A soft, broken shadow of the foreground tree in the near water."""
-    out = [
-        f'<g clip-path="url(#water-clip)">'
-    ]
-    for i, (cx, cy, rx, ry) in enumerate([
-        (60, 760, 70, 150), (160, 800, 90, 130), (250, 860, 70, 100),
-        (20, 620, 55, 110), (120, 650, 60, 120),
-    ]):
-        out.append(
-            f'<path d="{organic_blob(cx, cy, rx, ry, 5200 + i, 12, 0.18, 4)}" fill="#b96e8c" opacity=".04"/>'
-        )
-    for i in range(18):
-        x = 10 + hash01(i, 191, 5210) * 260
-        y = 610 + hash01(i, 192, 5211) * 330
-        out.append(
-            f'<path d="M {x:.1f} {y:.1f} q {-10 - hash01(i, 193, 5212) * 14:.1f} {18 + hash01(i, 194, 5213) * 34:.1f} {-6 - hash01(i, 195, 5214) * 18:.1f} {58 + hash01(i, 196, 5215) * 56:.1f}" '
-            f'fill="none" stroke="#3a2630" stroke-width="{2 + hash01(i, 197, 5216) * 5:.1f}" stroke-linecap="round" opacity="{0.025 + hash01(i, 198, 5217) * 0.03:.2f}"/>'
-        )
-    out.append('</g>')
-    return "".join(out)
-
-
-def draw_low_blossoms():
-    """Small flower clusters hanging from the lowest boughs."""
-    out = []
-    clumps = [
-        (424, 414, 34, 20), (382, 450, 30, 18), (330, 478, 26, 16),
-        (272, 496, 24, 14), (212, 506, 20, 12), (446, 348, 30, 18),
-        (304, 440, 22, 14), (158, 498, 18, 11),
-    ]
-    for i, (cx, cy, rx, ry) in enumerate(clumps):
-        out.append(
-            f'<path d="{organic_blob(cx, cy, rx, ry, 5300 + i, 12, 0.16, 4)}" fill="#f2b3c8" opacity=".86"/>'
-        )
-        out.append(
-            f'<path d="{organic_blob(cx + rx * 0.18, cy + ry * 0.28, rx * 0.72, ry * 0.44, 5400 + i, 10, 0.16, 4)}" fill="#d987a5" opacity=".17"/>'
-        )
-        for j in range(6):
-            x = cx + (hash01(i, j, 5410) - 0.5) * rx * 1.5
-            y = cy + (hash01(i, j, 5411) - 0.5) * ry * 1.5
-            variant = ["blossom-a", "blossom-b", "blossom-c"][(i + j) % 3]
-            out.append(
-                f'<use href="#{variant}" transform="translate({x:.1f} {y:.1f}) scale({0.45 + hash01(i, j, 5412) * 0.35:.2f}) rotate({hash01(i, j, 5413) * 360:.0f})" opacity="{0.45 + hash01(i, j, 5414) * 0.3:.2f}"/>'
-            )
-    return "".join(out)
-
-
-def draw_left_bank():
-    out = [
-        f'<defs>'
-        f'<linearGradient id="bank" gradientUnits="userSpaceOnUse" x1="0" y1="880" x2="0" y2="{H}">'
-        f'<stop offset="0" stop-color="#384d3c"/>'
-        f'<stop offset=".55" stop-color="#2a3d30"/>'
-        f'<stop offset="1" stop-color="#18251d"/>'
-        f'</linearGradient>'
-        f'<linearGradient id="trunk" gradientUnits="userSpaceOnUse" x1="0" y1="420" x2="0" y2="{H}">'
-        f'<stop offset="0" stop-color="#4b3840"/>'
-        f'<stop offset=".45" stop-color="#392a31"/>'
-        f'<stop offset="1" stop-color="#241a20"/>'
-        f'</linearGradient>'
-        f'</defs>'
-        f'<path d="M -30 {H} L 300 {H} Q 268 930 230 906 Q 170 878 100 898 Q 42 914 -30 900 Z" fill="url(#bank)"/>'
-        f'<path d="M -30 902 Q 70 914 142 894 Q 210 878 272 906 L 300 {H} L -30 {H} Z" fill="#1c2a21" opacity=".55"/>'
-    ]
-    # Grass and a few spring flowers hold the bank together.
-    for i in range(34):
-        x = hash01(i, 121, 3700) * 292 - 8
-        y = 902 + hash01(i, 122, 3701) * 56
-        h = 5 + hash01(i, 123, 3702) * 15
-        lean = (hash01(i, 124, 3703) - 0.5) * 8
-        out.append(
-            f'<path d="M {x:.1f} {y:.1f} Q {x + lean * 0.4:.1f} {y - h * 0.55:.1f} {x + lean:.1f} {y - h:.1f}" '
-            f'fill="none" stroke="{mix_hex("#527052", "#8ba26f", hash01(i, 125, 3704))}" stroke-width="{0.8 + hash01(i, 126, 3705) * 1.1:.1f}" '
-            f'stroke-linecap="round" opacity=".72"/>'
-        )
-    for i in range(9):
-        x = 30 + hash01(i, 127, 3706) * 220
-        y = 912 + hash01(i, 128, 3707) * 36
-        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{1.5 + hash01(i, 129, 3708) * 1.6:.1f}" fill="#f9d5df" opacity=".82"/>')
-        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{0.6 + hash01(i, 130, 3709) * 0.5:.1f}" fill="#fff4f7" opacity=".9"/>')
-    # Three old trunks carry the blossom boughs.
-    trunks = [
-        ([(70, 988), (84, 860), (78, 730), (98, 610), (92, 492)], 74, 27, 3810),
-        ([(186, 988), (180, 858), (196, 742), (182, 620), (204, 536)], 49, 18, 3820),
-        ([(18, 988), (34, 870), (26, 760), (42, 660), (36, 574)], 40, 15, 3830),
-    ]
-    for points, w0, w1, seed in trunks:
-        body, spine = tapered_limb(points, w0, w1, seed)
-        out.append(f'<path d="{body}" fill="url(#trunk)"/>')
-        out.append(f'<path d="{spine}" fill="none" stroke="#6b4e55" stroke-width="2.2" stroke-linecap="round" opacity=".28"/>')
-        # Bark cracks and a cool rim keep the trunks from reading as flat posts.
-        for j in range(9):
-            t = 0.12 + j * 0.095
-            y = points[0][1] + (points[-1][1] - points[0][1]) * t
-            x = points[0][0] + (points[-1][0] - points[0][0]) * t + (hash01(j, seed, 3840) - 0.5) * w0 * 0.5
-            out.append(
-                f'<path d="M {x:.1f} {y:.1f} q {(hash01(j, seed, 3841) - 0.5) * 7:.1f} {-8 - hash01(j, seed, 3842) * 12:.1f} {(hash01(j, seed, 3843) - 0.5) * 4:.1f} {-18 - hash01(j, seed, 3844) * 16:.1f}" '
-                f'fill="none" stroke="#1b1318" stroke-width="{1.0 + hash01(j, seed, 3845) * 1.3:.1f}" stroke-linecap="round" opacity=".38"/>'
-            )
-        out.append(f'<path d="{spine}" fill="none" stroke="#8e6a6f" stroke-width="1" stroke-linecap="round" opacity=".18" transform="translate(2 0)"/>')
-    # Roots flare into the moss so the trunks do not look planted like posts.
-    for x, tip_x, tip_y, seed in [(70, 18, 936, 3860), (186, 238, 930, 3870), (18, -18, 944, 3880)]:
-        out.append(
-            f'<path d="M {x - 28} 956 Q {x - 10} 930 {tip_x} {tip_y} Q {x - 2} 948 {x + 26} 958 Z" fill="url(#trunk)" opacity=".92"/>'
-        )
-        out.append(
-            f'<path d="M {x + 6} 958 Q {x + 26} 938 {x + 48} 942 Q {x + 36} 956 {x + 20} 966 Z" fill="url(#trunk)" opacity=".85"/>'
-        )
-    out.append(f'<ellipse cx="120" cy="938" rx="170" ry="28" fill="#101a13" opacity=".38"/>')
-    # Moss and a knot or two.
-    for i, (x, y, rx, ry) in enumerate([(76, 700, 11, 6), (188, 760, 8, 5), (30, 808, 9, 5), (96, 610, 7, 4)]):
-        out.append(f'<path d="{organic_blob(x, y, rx, ry, 3850 + i, 10, 0.18, 4)}" fill="#5b7052" opacity=".55"/>')
-    out.append(f'<ellipse cx="83" cy="650" rx="8" ry="12" fill="#1c1419" opacity=".55"/>')
-    out.append(f'<ellipse cx="83" cy="648" rx="5" ry="8" fill="#3a2a31"/>')
-    return "".join(out)
-
-
 BRANCHES = [
     # The main bough sweeps in from the top-left and runs across the frame.
     ([(-70, 26), (90, 64), (270, 78), (470, 92), (690, 112), (900, 108), (1090, 132), (1280, 136), (1450, 168)], 24, 4, 3900),
@@ -925,14 +807,6 @@ def draw_water_detail():
             f'<path d="M {x:.1f} {y:.1f} h {length:.1f}" stroke="#fffaf0" stroke-width="1.1" '
             f'stroke-linecap="round" opacity="{0.20 + hash01(i, 264, 6343) * 0.26:.2f}"/>'
         )
-    # A little foam where the lake meets the bank.
-    for i in range(4):
-        x = 6 + i * 54
-        y = 918 + hash01(i, 271, 6350) * 12
-        out.append(
-            f'<path d="M {x} {y:.1f} q 26 {-4:.1f} 52 0" fill="none" stroke="#e9f1e2" '
-            f'stroke-width="{1.4 + i * 0.3:.1f}" stroke-linecap="round" opacity=".30"/>'
-        )
     return "".join(out)
 
 def draw_atmosphere():
@@ -982,9 +856,9 @@ def draw_atmosphere():
 def build_scene():
     return (
         draw_sky() + draw_clouds() + draw_fuji_body() + draw_snow() + draw_far_shore()
-        + draw_lake() + draw_reflection() + draw_tree_reflection() + draw_left_bank()
+        + draw_lake() + draw_reflection()
         + draw_cherry_branches() + draw_canopy_base() + draw_blossom_masses()
-        + draw_blossom_detail() + draw_low_blossoms() + draw_water_detail() + draw_atmosphere()
+        + draw_blossom_detail() + draw_water_detail() + draw_atmosphere()
     )
 
 
