@@ -11,15 +11,15 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUT = ROOT / "assets" / "fuji-lake.svg"
 
 W, H = 1440, 960
-HORIZON = 516
+HORIZON = 648
 CX = 720
-PEAK_Y = 132
+PEAK_Y = 352
 BASE_Y = HORIZON
-HALF = 520
-SNOWLINE = 288
+HALF = 445
+SNOWLINE = 476
 # The snowline runs wider than the cone at that height so the jagged edge is
 # always cut by the silhouette instead of stopping short of it.
-SNOW_HALF = 260
+SNOW_HALF = 222
 
 SKY_TOP = "#3a83c4"
 SKY_MID = "#79b2d6"
