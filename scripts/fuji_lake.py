@@ -675,23 +675,22 @@ def draw_blossom_detail():
     out = [
         _flower_symbols(),
         f'<defs>'
-        f'<radialGradient id="canopy-light" gradientUnits="userSpaceOnUse" cx="120" cy="150" r="300">'
-        f'<stop offset="0" stop-color="#fff3f6" stop-opacity=".26"/>'
-        f'<stop offset=".62" stop-color="#fff3f6" stop-opacity=".08"/>'
+        f'<radialGradient id="canopy-light" gradientUnits="userSpaceOnUse" cx="300" cy="40" r="640">'
+        f'<stop offset="0" stop-color="#fff3f6" stop-opacity=".22"/>'
+        f'<stop offset=".58" stop-color="#fff3f6" stop-opacity=".07"/>'
         f'<stop offset="1" stop-color="#fff3f6" stop-opacity="0"/>'
         f'</radialGradient>'
-        f'<radialGradient id="canopy-deep" gradientUnits="userSpaceOnUse" cx="360" cy="430" r="300">'
-        f'<stop offset="0" stop-color="#a95274" stop-opacity=".20"/>'
-        f'<stop offset=".6" stop-color="#a95274" stop-opacity=".08"/>'
+        f'<radialGradient id="canopy-deep" gradientUnits="userSpaceOnUse" cx="1370" cy="430" r="290">'
+        f'<stop offset="0" stop-color="#a95274" stop-opacity=".18"/>'
+        f'<stop offset=".58" stop-color="#a95274" stop-opacity=".07"/>'
         f'<stop offset="1" stop-color="#a95274" stop-opacity="0"/>'
         f'</radialGradient>'
         f'</defs>'
-        f'<rect x="-40" y="0" width="560" height="560" fill="url(#canopy-light)"/>'
-        f'<rect x="-40" y="0" width="560" height="560" fill="url(#canopy-deep)"/>',
+        f'<rect x="-40" y="-20" width="1520" height="320" fill="url(#canopy-light)"/>'
+        f'<rect x="1120" y="120" width="400" height="520" fill="url(#canopy-deep)"/>',
     ]
     # A dense veil of small five-petal flowers across the crown.
     variants = ["blossom-a", "blossom-b", "blossom-a", "blossom-c"]
-    count = 0
     for i, (cx, cy, rx, ry) in enumerate(CANOPY_CLUMPS):
         for j in range(26):
             angle = hash01(i, j, 5100) * math.tau
@@ -705,13 +704,12 @@ def draw_blossom_detail():
             out.append(
                 f'<use href="#{variant}" transform="translate({x:.1f} {y:.1f}) scale({scale:.2f}) rotate({rot:.1f})" opacity="{op:.2f}"/>'
             )
-            count += 1
     # A fringe of larger flowers catches the eye along the outer silhouette.
     edge = [
-        (12, 94, 1.35), (92, 54, 1.2), (190, 48, 1.3), (296, 84, 1.15),
-        (386, 144, 1.05), (446, 220, 1.1), (470, 294, 1.0), (446, 366, 1.05),
-        (392, 424, 1.1), (292, 474, 1.15), (180, 500, 1.0), (66, 510, 1.1),
-        (-18, 452, 1.2), (-30, 330, 1.2), (-22, 210, 1.15), (44, 132, 1.1),
+        (20, 30, 1.2), (180, 10, 1.25), (360, 2, 1.2), (540, 0, 1.15),
+        (720, 6, 1.2), (900, 14, 1.2), (1080, 22, 1.22), (1260, 30, 1.25),
+        (1430, 52, 1.3), (28, 150, 1.15), (20, 300, 1.1), (60, 430, 1.0),
+        (1420, 200, 1.2), (1440, 330, 1.15), (1390, 460, 1.1), (1310, 560, 1.0),
     ]
     for i, (x, y, s) in enumerate(edge):
         variant = variants[(i + 1) % 4]
@@ -719,11 +717,13 @@ def draw_blossom_detail():
             f'<use href="#{variant}" transform="translate({x} {y}) scale({s:.2f}) rotate({(i * 47) % 360})" opacity="{0.46 + hash01(i, 151, 5110) * 0.28:.2f}"/>'
         )
     # Dark buds and a few loose petals sit between the open flowers.
-    for i in range(70):
-        angle = hash01(i, 161, 5120) * math.tau
-        radius = math.sqrt(hash01(i, 162, 5121)) * 1.0
-        x = 220 + math.cos(angle) * 240 * radius
-        y = 290 + math.sin(angle) * 230 * radius
+    for i in range(90):
+        if i % 3 == 2:
+            x = 1240 + hash01(i, 161, 5120) * 250
+            y = 140 + hash01(i, 162, 5121) * 430
+        else:
+            x = hash01(i, 161, 5120) * (W + 40) - 20
+            y = 16 + hash01(i, 162, 5121) * 232
         out.append(
             f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{0.9 + hash01(i, 163, 5122) * 1.4:.1f}" fill="#cf7899" opacity="{0.30 + hash01(i, 164, 5123) * 0.34:.2f}"/>'
         )
@@ -733,31 +733,36 @@ def draw_blossom_detail():
         out.append(f'<path d="{body}" fill="#4b343c" opacity=".74"/>')
         out.append(f'<path d="{spine}" fill="none" stroke="#8a6268" stroke-width="1.2" stroke-linecap="round" opacity=".22"/>')
     for i, (x, y, dx, dy) in enumerate([
-        (142, 430, -8, -34), (198, 398, 10, -30), (246, 428, 6, -28),
-        (286, 466, 2, -32), (386, 410, 4, -28), (116, 512, -6, -24),
-        (316, 444, 8, -26), (230, 380, 4, -24),
+        (120, 60, -6, -28), (320, 34, 8, -26), (540, 28, 4, -24),
+        (760, 36, 6, -26), (980, 42, 8, -24), (1200, 50, 4, -22),
+        (1340, 220, 10, -26), (1322, 316, 8, -26), (1372, 404, 6, -24),
+        (860, 170, 6, -22), (76, 236, -8, -20), (44, 318, -6, -18),
     ]):
         out.append(
             f'<path d="M {x} {y} q {dx * 0.4:.1f} {dy * 0.65:.1f} {dx:.1f} {dy:.1f} m {-dx * 0.15:.1f} {-dy * 0.2:.1f} q {dx * 0.55:.1f} {dy * 0.3:.1f} {dx * 0.85:.1f} {dy * 0.55:.1f}" '
             f'fill="none" stroke="#4b343c" stroke-width="{1.0 + hash01(i, 201, 6110) * 1.1:.1f}" stroke-linecap="round" opacity=".62"/>'
         )
     # A few flower sprays sit directly on those boughs.
-    for i, (x, y) in enumerate([(210, 438), (270, 414), (306, 452), (360, 420), (248, 510), (124, 502), (342, 314)]):
+    for i, (x, y) in enumerate([
+        (110, 64), (300, 80), (520, 94), (750, 110), (980, 112),
+        (1180, 132), (1340, 190), (1330, 300), (1360, 430), (1310, 530),
+        (120, 160), (60, 280),
+    ]):
         for j in range(3):
             variant = ["blossom-a", "blossom-b", "blossom-c"][(i + j) % 3]
             out.append(
                 f'<use href="#{variant}" transform="translate({x + (j - 1) * 7} {y + (j % 2) * 5}) scale({0.5 + j * 0.08:.2f}) rotate({(i * 31 + j * 53) % 360})" opacity=".58"/>'
             )
     # Drifting petals cross the sky and settle over the lake.
-    for i in range(26):
-        x = 360 + hash01(i, 171, 5130) * 1000
-        y = 80 + hash01(i, 172, 5131) * 800
+    for i in range(34):
+        x = 40 + hash01(i, 171, 5130) * (W - 80)
+        y = 100 + hash01(i, 172, 5131) * 790
         size = 4 + hash01(i, 173, 5132) * 6
         angle = hash01(i, 174, 5133) * 360
         out.append(petal(x, y, size, size * 0.42, angle, "#f9d7e2", 0.35 + hash01(i, 175, 5134) * 0.35))
     for i in range(8):
-        x = 280 + hash01(i, 181, 5140) * 520
-        y = 700 + hash01(i, 182, 5141) * 210
+        x = 260 + hash01(i, 181, 5140) * 760
+        y = 700 + hash01(i, 182, 5141) * 200
         out.append(
             f'<ellipse cx="{x:.1f}" cy="{y + 3:.1f}" rx="{7 + hash01(i, 183, 5142) * 5:.1f}" ry="1.6" fill="none" stroke="#dfeef5" stroke-width="1" opacity=".28"/>'
         )
