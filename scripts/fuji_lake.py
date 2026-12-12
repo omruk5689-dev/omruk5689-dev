@@ -444,32 +444,55 @@ def draw_reflection():
     out = [
         f'<defs>'
         f'<clipPath id="water-clip"><rect x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}"/></clipPath>'
+        f'<mask id="reflect-break" maskUnits="userSpaceOnUse" x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}">'
+        f'<rect x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}" fill="#fff"/>'
+        + "".join(
+            f'<rect x="0" y="{HORIZON + 4 + i * 13.2 + hash01(i, 120, 3620) * 6:.1f}" width="{W}" '
+            f'height="{2.4 + hash01(i, 121, 3621) * 5.2:.1f}" fill="#000" opacity="{0.30 + hash01(i, 122, 3622) * 0.36:.2f}"/>'
+            for i in range(18)
+        ) +
+        f'</mask>'
+        f'<linearGradient id="fuji-mirror" gradientUnits="userSpaceOnUse" x1="0" y1="{PEAK_Y}" x2="0" y2="{BASE_Y + 14}">'
+        f'<stop offset="0" stop-color="#294a6c"/>'
+        f'<stop offset=".55" stop-color="#3c6488"/>'
+        f'<stop offset="1" stop-color="#5a83a6"/>'
+        f'</linearGradient>'
         f'<linearGradient id="reflect-fade" gradientUnits="userSpaceOnUse" x1="0" y1="{HORIZON}" x2="0" y2="{H}">'
-        f'<stop offset="0" stop-color="#6e9cba" stop-opacity=".05"/>'
-        f'<stop offset=".45" stop-color="#4e80a4" stop-opacity=".16"/>'
-        f'<stop offset="1" stop-color="#22496c" stop-opacity=".34"/>'
+        f'<stop offset="0" stop-color="#6e9cba" stop-opacity=".02"/>'
+        f'<stop offset=".28" stop-color="#4e80a4" stop-opacity=".07"/>'
+        f'<stop offset=".62" stop-color="#2c5a80" stop-opacity=".20"/>'
+        f'<stop offset="1" stop-color="#22496c" stop-opacity=".32"/>'
         f'</linearGradient>'
         f'</defs>'
         f'<g clip-path="url(#water-clip)">'
-        f'<g transform="translate(0,{HORIZON * 2}) scale(1,-1)" opacity=".54">'
+        f'<g mask="url(#reflect-break)">'
+        f'<g transform="translate(0,{HORIZON * 1.56:.1f}) scale(1,-0.56)" opacity=".70">'
         f'<g clip-path="url(#fuji-clip)">'
-        f'<path d="{mountain}" fill="url(#fuji-rock)"/>'
-        f'<g opacity=".58"><path d="{cap}" fill="url(#snow)"/></g>'
+        f'<path d="{mountain}" fill="url(#fuji-mirror)"/>'
         f'</g>'
         f'</g>'
+        f'</g>'
+        # Broken glints where the snow cap would meet the water.
+        + "".join(
+            f'<path d="M {CX - 150 - hash01(i, 131, 3630) * 40:.1f} {HORIZON + 68 + i * 9.4:.1f} '
+            f'q {60 + hash01(i, 132, 3631) * 40:.1f} {-1.6:.1f} {120 + hash01(i, 133, 3632) * 80:.1f} 0" '
+            f'fill="none" stroke="#e8f4fb" stroke-width="{1.1 + hash01(i, 134, 3633) * 1.2:.1f}" '
+            f'stroke-linecap="round" opacity="{0.07 + hash01(i, 135, 3634) * 0.07:.2f}"/>'
+            for i in range(5)
+        ) +
         f'<rect x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}" fill="url(#reflect-fade)"/>'
     ]
     # The pink bank and its trees smear into soft horizontal colour.
-    for i in range(22):
-        y = HORIZON + 8 + i * 7.2
+    for i in range(16):
+        y = HORIZON + 5 + i * 5.2
         out.append(
             f'<path d="M 0 {y:.1f} Q 240 {y - 2.5:.1f} 480 {y + 1.5:.1f} T 960 {y - 1.0:.1f} T 1440 {y + 1.5:.1f}" '
             f'fill="none" stroke="{["#f5cdd7", "#eab3c4", "#f9dde5"][i % 3]}" stroke-width="{3 + hash01(i, 101, 3600) * 7:.1f}" '
             f'stroke-linecap="round" opacity="{0.14 + hash01(i, 102, 3601) * 0.11:.2f}"/>'
         )
     # Ripple cuts break the mirrored cone into moving water.
-    for i in range(74):
-        y = HORIZON + 4 + hash01(i, 111, 3610) * (H - HORIZON - 12)
+    for i in range(64):
+        y = HORIZON + 4 + (hash01(i, 111, 3610) ** 1.3) * 300
         x = hash01(i, 112, 3611) * (W + 120) - 60
         length = 20 + hash01(i, 113, 3612) * 170
         color = "#d9ebf3" if i % 4 else "#2a5478"
@@ -480,7 +503,7 @@ def draw_reflection():
         )
     # A pale column of summit light settles below the peak.
     out.append(
-        f'<ellipse cx="{CX}" cy="{HORIZON + 190}" rx="175" ry="170" fill="#d8ebf3" opacity=".055"/>'
+        f'<ellipse cx="{CX}" cy="{HORIZON + 86}" rx="140" ry="58" fill="#d8ebf3" opacity=".035"/>'
     )
     out.append('</g>')
     return "".join(out)
