@@ -15,9 +15,10 @@ original vector work; no film frames or characters are used.
    pile of geometry.
 2. `fuji_lake.py` composes the whole picture on a 1440x960 canvas, one layer
    at a time: sky and painted clouds, the Fuji cone with its snow cap, the far
-   shore with its blossom line and lakeside town, the lake and the mirror
-   folded into it, then the near bank, the old cherry tree, the blossom veil,
-   the water detail, and a final atmospheric grade.
+   shore with its blossom line, seawall, and lakeside town, the shallow lake
+   with its broken mirror, the jetty and moored boats, the overhanging cherry
+   boughs and their blossom veil, the water detail, the pebbled near shore,
+   and a final atmospheric grade.
 3. `render_svg.py` renders any SVG to a PNG so you can look at it.
 
 Rebuild the committed card:
@@ -35,9 +36,12 @@ python3 scripts/render_svg.py assets/fuji-lake.svg /tmp/fuji.png 1440 960
 Render at 1440x960. A smaller viewport crops the scene and adds scrollbars, so
 downscale the PNG afterwards if you want a smaller look.
 
-The canvas is 1440x960 with the horizon at y=516, the summit at y=132, and
-Fuji centred on x=720. The lake mirrors the cone across the horizon, so moving
-the horizon moves the reflection with it.
+The canvas is 1440x960 with the horizon at y=648. Fuji sits slightly left of
+center on x=620, with its summit at y=352, a half-width of 445, and a snowline
+at y=476. The lake compresses the cone to 0.56 of its height, so the mirror is
+a shallow band below the horizon rather than a second mountain. The summit,
+snowline, and horizon are shared constants; moving one carries the reflection
+and the shore band with it.
 
 `fuji_lake.py` needs nothing beyond Python. `render_svg.py` is only for
 previews and wants PyGObject and WebKit2GTK 4.1. Rebuild after touching
