@@ -541,6 +541,61 @@ CANOPY_CLUMPS = [
 ]
 
 
+def draw_boats():
+    """A small timber jetty and three moored boats below the town."""
+    water = HORIZON
+    out = [
+        # The jetty runs from the seawall down into the near water.
+        f'<path d="M 940 {water - 1} L 957 {water - 1} L 966 {water + 28} L 932 {water + 28} Z" fill="#6b4b3a" opacity=".9"/>',
+    ]
+    for i in range(5):
+        y = water + 2 + i * 5.6
+        out.append(
+            f'<path d="M 938 {y + i * 0.5:.1f} L 961 {y:.1f}" stroke="#8a6650" stroke-width="1.3" stroke-linecap="round" opacity=".6"/>'
+        )
+    out.append(f'<circle cx="935" cy="{water + 27}" r="2.4" fill="#3d2c25"/>')
+    out.append(f'<circle cx="964" cy="{water + 27}" r="2.4" fill="#3d2c25"/>')
+    # A little stone lantern watches the landing.
+    out.append(f'<path d="M 948 {water - 1} v -7" stroke="#4c3b31" stroke-width="1.6"/>')
+    out.append(f'<rect x="944" y="{water - 12}" width="8" height="5" rx="1" fill="#e8d9b4" opacity=".85"/>')
+    out.append(f'<path d="M 942 {water - 12} L 954 {water - 12} L 951 {water - 15} L 945 {water - 15} Z" fill="#5a4638"/>')
+    boats = [
+        (884, water + 9, 34, 8.5, -3.0),
+        (988, water + 15, 26, 6.5, 2.5),
+        (1036, water + 7, 30, 7.0, -1.5),
+    ]
+    for i, (x, y, length, depth, tilt) in enumerate(boats):
+        out.append(f'<g transform="rotate({tilt:.1f} {x + length / 2:.1f} {y:.1f})">')
+        # A dark wooden hull with a warm inner rim.
+        out.append(
+            f'<path d="M {x} {y} Q {x + length * 0.24:.1f} {y + depth:.1f} {x + length * 0.5:.1f} {y + depth:.1f} '
+            f'Q {x + length * 0.76:.1f} {y + depth:.1f} {x + length} {y} '
+            f'Q {x + length * 0.5:.1f} {y + depth * 0.34:.1f} {x} {y} Z" fill="#4a362c" opacity=".95"/>'
+        )
+        out.append(
+            f'<path d="M {x + 2} {y + 0.4} Q {x + length * 0.5:.1f} {y + depth * 0.28:.1f} {x + length - 2} {y + 0.4}" '
+            f'fill="none" stroke="#9a7352" stroke-width="1.1" stroke-linecap="round" opacity=".62"/>'
+        )
+        if i == 1:
+            out.append(
+                f'<path d="M {x + length * 0.55:.1f} {y} v -20" stroke="#453229" stroke-width="1.2" stroke-linecap="round" opacity=".85"/>'
+            )
+            out.append(
+                f'<path d="M {x + length * 0.55:.1f} {y - 18} q 8 2 10 8 l -10 -2 Z" fill="#d7c8b1" opacity=".55"/>'
+            )
+        out.append('</g>')
+        # A soft dark seat in the water and a pale ripple along the hull.
+        out.append(f'<ellipse cx="{x + length / 2:.1f}" cy="{y + depth + 2.5:.1f}" rx="{length * 0.54:.1f}" ry="1.8" fill="#1d3c58" opacity=".3"/>')
+        out.append(
+            f'<path d="M {x + 2} {y + depth + 1.5:.1f} Q {x + length * 0.5:.1f} {y + depth + 3.2:.1f} {x + length - 2} {y + depth + 1.2:.1f}" '
+            f'fill="none" stroke="#d9eaf1" stroke-width="0.9" stroke-linecap="round" opacity=".34"/>'
+        )
+    # Loose mooring lines from the jetty to the boats.
+    out.append(f'<path d="M 958 {water + 18} Q 970 {water + 15} 986 {water + 17}" fill="none" stroke="#3b2d26" stroke-width="0.9" opacity=".7"/>')
+    out.append(f'<path d="M 936 {water + 22} Q 915 {water + 20} 900 {water + 16}" fill="none" stroke="#3b2d26" stroke-width="0.9" opacity=".7"/>')
+    return "".join(out)
+
+
 def draw_cherry_branches():
     out = [
         f'<defs>'
@@ -910,7 +965,7 @@ def draw_atmosphere():
 def build_scene():
     return (
         draw_sky() + draw_clouds() + draw_fuji_body() + draw_snow() + draw_far_shore()
-        + draw_lake() + draw_reflection()
+        + draw_lake() + draw_reflection() + draw_boats()
         + draw_cherry_branches() + draw_canopy_base() + draw_blossom_masses()
         + draw_blossom_detail() + draw_low_blossoms() + draw_water_detail() + draw_atmosphere()
     )
