@@ -12,7 +12,7 @@ DEFAULT_OUT = ROOT / "assets" / "fuji-lake.svg"
 
 W, H = 1440, 960
 HORIZON = 648
-CX = 720
+CX = 620
 PEAK_Y = 352
 BASE_Y = HORIZON
 HALF = 445
