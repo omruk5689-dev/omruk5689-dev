@@ -125,30 +125,35 @@ def draw_clouds():
     return "".join(out)
 
 
-MOUNTAIN = [
-    (CX - HALF, BASE_Y + 14),
-    (CX - HALF * 0.94, 474),
-    (CX - HALF * 0.82, 428),
-    (CX - HALF * 0.64, 368),
-    (CX - HALF * 0.44, 298),
-    (CX - HALF * 0.24, 230),
-    (CX - HALF * 0.10, 166),
-    (CX, PEAK_Y),
-    (CX + HALF * 0.10, 166),
-    (CX + HALF * 0.24, 230),
-    (CX + HALF * 0.44, 298),
-    (CX + HALF * 0.64, 368),
-    (CX + HALF * 0.82, 428),
-    (CX + HALF * 0.94, 474),
-    (CX + HALF, BASE_Y + 14),
+# Fuji's silhouette measured from the summit (0) to the waterline (1). The x
+# value is the fraction of the base half-width; the y value is the fraction of
+# the drop from summit to base. Keeping it fractional lets the whole cone
+# rescale when the horizon moves.
+MOUNTAIN_PROFILE = [
+    (0.00, 0.000),
+    (0.10, 0.085),
+    (0.24, 0.246),
+    (0.44, 0.417),
+    (0.64, 0.593),
+    (0.82, 0.744),
+    (0.94, 0.859),
+    (1.00, 1.000),
 ]
+
+
+def mountain_points():
+    base_y = BASE_Y + 14
+    drop = base_y - PEAK_Y
+    left = [(CX - HALF * xf, PEAK_Y + drop * yf) for xf, yf in reversed(MOUNTAIN_PROFILE)]
+    right = [(CX + HALF * xf, PEAK_Y + drop * yf) for xf, yf in MOUNTAIN_PROFILE[1:]]
+    return left + right
 
 
 def mountain_path():
     # Close the silhouette with a flat base so the Catmull-Rom curve cannot
     # balloon the foot of the cone into a skirt.
     return (
-        smooth_path(MOUNTAIN)
+        smooth_path(mountain_points())
         + f" L {CX + HALF:.2f} {BASE_Y + 14:.2f} L {CX - HALF:.2f} {BASE_Y + 14:.2f} Z"
     )
 
