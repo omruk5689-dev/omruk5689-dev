@@ -199,18 +199,18 @@ def draw_fuji_body():
 def snow_edge():
     edge = []
     notches = [
-        (0.06, 0.055, 12), (0.21, 0.06, 20), (0.38, 0.07, 14),
-        (0.54, 0.055, 24), (0.70, 0.06, 17), (0.86, 0.05, 22),
-        (0.96, 0.04, 9),
+        (0.06, 0.055, 10), (0.21, 0.06, 16), (0.38, 0.07, 11),
+        (0.54, 0.055, 19), (0.70, 0.06, 14), (0.86, 0.05, 17),
+        (0.96, 0.04, 7),
     ]
     for i in range(64):
         t = i / 63
         dip = 0.0
         for c, w, depth in notches:
             dip += depth * math.exp(-((t - c) / w) ** 2)
-        dip += 4.5 * math.sin(t * 17.0 + 0.7) + 2.0 * math.sin(t * 37.0 + 0.2)
+        dip += 3.6 * math.sin(t * 17.0 + 0.7) + 1.6 * math.sin(t * 37.0 + 0.2)
         x = CX - SNOW_HALF + 2 * SNOW_HALF * t
-        y = SNOWLINE + 12 - 24 * t + dip + (hash01(i, 4, 3200) - 0.5) * 3
+        y = SNOWLINE + 10 - 20 * t + dip + (hash01(i, 4, 3200) - 0.5) * 2.4
         edge.append((x, y))
     return edge
 
@@ -218,16 +218,17 @@ def snow_edge():
 def snow_cap_path():
     return (
         smooth_path(snow_edge())
-        + f" L {CX + SNOW_HALF:.1f} {PEAK_Y - 50:.1f} L {CX - SNOW_HALF:.1f} {PEAK_Y - 50:.1f} Z"
+        + f" L {CX + SNOW_HALF:.1f} {PEAK_Y - 40:.1f} L {CX - SNOW_HALF:.1f} {PEAK_Y - 40:.1f} Z"
     )
 
 
 def draw_snow():
     edge = snow_edge()
     cap = snow_cap_path()
+    cap_h = SNOWLINE - PEAK_Y
     return "".join([
         f'<defs>'
-        f'<linearGradient id="snow" gradientUnits="userSpaceOnUse" x1="0" y1="{PEAK_Y}" x2="0" y2="{SNOWLINE + 50}">'
+        f'<linearGradient id="snow" gradientUnits="userSpaceOnUse" x1="0" y1="{PEAK_Y}" x2="0" y2="{SNOWLINE + 40}">'
         f'<stop offset="0" stop-color="#ffffff"/>'
         f'<stop offset=".42" stop-color="#f9fcff"/>'
         f'<stop offset=".78" stop-color="#e3eef8"/>'
@@ -243,30 +244,30 @@ def draw_snow():
         f'<g clip-path="url(#fuji-clip)">'
         f'<path d="{cap}" fill="url(#snow)"/>'
         f'<g clip-path="url(#snow-clip)">'
-        f'<rect x="{CX - 40}" y="{PEAK_Y - 30}" width="{HALF + 80}" height="{SNOWLINE - PEAK_Y + 80}" fill="url(#snow-east)"/>'
+        f'<rect x="{CX - 40}" y="{PEAK_Y - 30}" width="{HALF + 80}" height="{cap_h + 80}" fill="url(#snow-east)"/>'
     ] + [
-        f'<path d="M {CX + (i / 8 - 0.5) * 306:.1f} {PEAK_Y + 16 + hash01(i, 31, 3300) * 14:.1f} '
-        f'Q {CX + (i / 8 - 0.5) * 246:.1f} {(PEAK_Y + SNOWLINE) * 0.55:.1f} '
-        f'{CX + (i / 8 - 0.5) * 390:.1f} {SNOWLINE - 12 - hash01(i, 32, 3301) * 18:.1f}" '
-        f'fill="none" stroke="#a5bfd5" stroke-width="{2.2 + hash01(i, 33, 3302) * 2.4:.1f}" stroke-linecap="round" opacity="{0.10 + hash01(i, 34, 3303) * 0.08:.2f}"/>'
+        f'<path d="M {CX + (i / 8 - 0.5) * 261:.1f} {PEAK_Y + 13 + hash01(i, 31, 3300) * 11:.1f} '
+        f'Q {CX + (i / 8 - 0.5) * 210:.1f} {PEAK_Y + cap_h * 0.635:.1f} '
+        f'{CX + (i / 8 - 0.5) * 333:.1f} {SNOWLINE - 10 - hash01(i, 32, 3301) * 14:.1f}" '
+        f'fill="none" stroke="#a5bfd5" stroke-width="{1.8 + hash01(i, 33, 3302) * 2.0:.1f}" stroke-linecap="round" opacity="{0.10 + hash01(i, 34, 3303) * 0.08:.2f}"/>'
         for i in range(9)
     ] + [
-        f'<path d="M {CX - 169:.1f} {SNOWLINE - 40:.1f} Q {CX - 78:.1f} {SNOWLINE - 16:.1f} {CX + 13:.1f} {SNOWLINE - 34:.1f} Q {CX + 130:.1f} {SNOWLINE - 52:.1f} {CX + 208:.1f} {SNOWLINE - 22:.1f}" fill="none" stroke="#9eb8cf" stroke-width="7" stroke-linecap="round" opacity=".10"/>'
-        f'<path d="M {CX + 44:.1f} {SNOWLINE - 60:.1f} Q {CX + 114:.1f} {SNOWLINE - 40:.1f} {CX + 169:.1f} {SNOWLINE - 18:.1f}" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".26"/>'
+        f'<path d="M {CX - 144:.1f} {SNOWLINE - 32:.1f} Q {CX - 67:.1f} {SNOWLINE - 13:.1f} {CX + 11:.1f} {SNOWLINE - 27:.1f} Q {CX + 111:.1f} {SNOWLINE - 41:.1f} {CX + 178:.1f} {SNOWLINE - 18:.1f}" fill="none" stroke="#9eb8cf" stroke-width="6" stroke-linecap="round" opacity=".10"/>'
+        f'<path d="M {CX + 38:.1f} {SNOWLINE - 48:.1f} Q {CX + 97:.1f} {SNOWLINE - 32:.1f} {CX + 144:.1f} {SNOWLINE - 14:.1f}" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" opacity=".26"/>'
         f'</g>'
-        f'<path d="{smooth_path(edge)}" fill="none" stroke="#aac3d8" stroke-width="2.2" stroke-linecap="round" opacity=".28"/>'
-        f'<ellipse cx="{CX + 6:.1f}" cy="{PEAK_Y + 9:.1f}" rx="34" ry="6" fill="#b9cddd" opacity=".22"/>'
-        f'<ellipse cx="{CX + 2:.1f}" cy="{PEAK_Y + 5:.1f}" rx="19" ry="3" fill="#ffffff" opacity=".55"/>'
+        f'<path d="{smooth_path(edge)}" fill="none" stroke="#aac3d8" stroke-width="2.0" stroke-linecap="round" opacity=".28"/>'
+        f'<ellipse cx="{CX + 5:.1f}" cy="{PEAK_Y + 7:.1f}" rx="26" ry="5" fill="#b9cddd" opacity=".22"/>'
+        f'<ellipse cx="{CX + 2:.1f}" cy="{PEAK_Y + 4:.1f}" rx="15" ry="2.6" fill="#ffffff" opacity=".55"/>'
         f'</g>'
-        f'<path d="M {CX - 218:.1f} {SNOWLINE + 8:.1f} Q {CX - 156:.1f} {SNOWLINE - 8:.1f} {CX - 73:.1f} {SNOWLINE - 4:.1f}" fill="none" stroke="#ffe7dc" stroke-width="3" stroke-linecap="round" opacity=".30"/>'
+        f'<path d="M {CX - 186:.1f} {SNOWLINE + 6:.1f} Q {CX - 133:.1f} {SNOWLINE - 6:.1f} {CX - 62:.1f} {SNOWLINE - 3:.1f}" fill="none" stroke="#ffe7dc" stroke-width="2.6" stroke-linecap="round" opacity=".30"/>'
     ] + [
         f'<path d="M {fx:.1f} {edge[min(63, max(0, round((fx - (CX - SNOW_HALF)) / (2 * SNOW_HALF) * 63)))][1] + 1:.1f} '
         f'q {-fw * 0.4:.1f} {fl * 0.45:.1f} 0 {fl:.1f} q {fw * 0.4:.1f} {-fl * 0.45:.1f} 0 {-fl:.1f} Z" '
         f'fill="#eaf4fb" opacity="{fo:.2f}"/>'
         for fx, fw, fl, fo in [
-            (CX - 179, 5.5, 34, 0.26), (CX - 96, 4.2, 22, 0.20),
-            (CX - 23, 6.0, 42, 0.24), (CX + 73, 4.6, 28, 0.20),
-            (CX + 153, 5.0, 36, 0.18), (CX + 205, 3.4, 18, 0.14),
+            (CX - 153, 4.8, 27, 0.26), (CX - 82, 3.7, 18, 0.20),
+            (CX - 20, 5.2, 33, 0.24), (CX + 62, 4.0, 22, 0.20),
+            (CX + 131, 4.3, 29, 0.18), (CX + 175, 3.0, 14, 0.14),
         ]
     ])
 
