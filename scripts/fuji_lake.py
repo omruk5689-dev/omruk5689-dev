@@ -55,8 +55,8 @@ def _season_foliage_hex(hex_color, season):
         if season == "summer":
             return _hsl_to_hex(102 + (h - 330) * 0.12, min(64, 30 + s * 0.45), 14 + l * 0.62)
         if season == "autumn":
-            hue = 42 if l > 84 else 16 + (h - 330) * 0.35
-            return _hsl_to_hex(hue, min(88, 52 + s * 0.40), 18 + l * 0.62)
+            hue = 36 if l > 86 else 10 + (h - 330) * 0.50
+            return _hsl_to_hex(hue, min(92, 60 + s * 0.38), 10 + l * 0.56)
         return _hsl_to_hex(208, 18 + s * 0.12, 78 + (l - 50) * 0.30)
     if is_green:
         if season == "summer":
@@ -1411,8 +1411,40 @@ def build_scene_tail():
     return draw_water_detail() + draw_near_shore() + draw_atmosphere()
 
 
+def season_overlay(season):
+    """Season-specific light and weather laid over the finished scene."""
+    if season == "spring":
+        return ""
+    if season == "autumn":
+        return "".join([
+            f'<defs>'
+            f'<linearGradient id="autumn-sky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="{HORIZON}">'
+            f'<stop offset="0" stop-color="#ffb066" stop-opacity=".02"/>'
+            f'<stop offset=".62" stop-color="#ffbe72" stop-opacity=".07"/>'
+            f'<stop offset="1" stop-color="#ffd08a" stop-opacity=".13"/>'
+            f'</linearGradient>'
+            f'</defs>'
+            f'<rect x="0" y="0" width="{W}" height="{H}" fill="#ffb266" opacity=".05"/>'
+            f'<rect x="0" y="220" width="{W}" height="{HORIZON - 220}" fill="url(#autumn-sky)"/>',
+        ] + [
+            petal(hash01(i, 401, 7000) * W,
+                  80 + hash01(i, 402, 7001) * (H - 160),
+                  4 + hash01(i, 403, 7002) * 4,
+                  2 + hash01(i, 404, 7003) * 2,
+                  hash01(i, 405, 7004) * 360,
+                  ["#e8873f", "#c9563c", "#e6b356", "#a9442f"][i % 4],
+                  0.5 + hash01(i, 406, 7005) * 0.3)
+            for i in range(34)
+        ])
+    if season == "winter":
+        return ""
+    if season == "summer":
+        return f'<rect x="0" y="0" width="{W}" height="{H}" fill="#63b6d9" opacity=".025"/>'
+    return ""
+
+
 def build_scene(season="spring"):
-    return build_scene_head(season) + build_foliage(season) + build_scene_tail()
+    return build_scene_head(season) + build_foliage(season) + build_scene_tail() + season_overlay(season)
 
 
 def build_svg(season="spring"):
