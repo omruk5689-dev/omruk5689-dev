@@ -1,6 +1,6 @@
 <div align="center">
   <a href="https://omruk5689-dev.github.io/omruk5689-dev/">
-    <img src="./assets/fuji-lake.svg?v=12" width="1440" alt="A painted spring morning at Lake Kawaguchi: snow-capped Mount Fuji left of center above a lakeside town, framed by cherry boughs across the top and right, its reflection broken into soft ripples on a shallow blue lake.">
+    <img src="./assets/fuji-lake.svg?v=12" width="1440" alt="A painted Lake Kawaguchi through the seasons: snow-capped Mount Fuji left of center above a lakeside town, framed by cherry boughs and moving from spring blossom through summer green, autumn gold, and winter snow, reflected in a shallow lake.">
   </a>
 </div>
 
@@ -20,7 +20,7 @@ I'm 18, and most of my spare time goes into hardware. A lot of what I know came 
 
 EasyEDA Pro and C/C++ take up most of my time. I've built flight controllers, macropads, development boards, and a flight computer for model rockets. MACROPeX is still a favorite because it was the first PCB I took all the way from schematic to a case that actually closed.
 
-The card up top is one SVG, drawn entirely in code. Snow-capped Mount Fuji stands over Lake Kawaguchi with a lakeside town at its foot, framed by cherry boughs overhead and reflected in the rippled shallows below. It is a single static frame — no script, no loop, nothing to load — so GitHub renders it exactly as drawn.
+The card up top is one SVG, drawn entirely in code. Snow-capped Mount Fuji stands over Lake Kawaguchi with a lakeside town at its foot, framed by cherry boughs overhead and reflected in the rippled shallows below. A slow CSS crossfade carries the scene from spring blossom through summer green and autumn gold into winter snow, then back again; with reduced motion it rests on spring. There are no scripts and no network calls — just one painted frame at a time.
 
 <details>
 <summary>the old avatar</summary>
