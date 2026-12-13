@@ -1,6 +1,6 @@
 <div align="center">
   <a href="https://omruk5689-dev.github.io/omruk5689-dev/">
-    <img src="./assets/fuji-lake.svg?v=12" width="1440" alt="A painted Lake Kawaguchi through the seasons: snow-capped Mount Fuji left of center above a lakeside town, framed by cherry boughs and moving from spring blossom through summer green, autumn gold, and winter snow, reflected in a shallow lake.">
+    <img src="./assets/fuji-lake.svg?v=13" width="1440" alt="A painted Lake Kawaguchi through the seasons: snow-capped Mount Fuji left of center above a lakeside town, framed by cherry boughs and moving from spring blossom through summer green, autumn gold, and winter snow, reflected in a shallow lake.">
   </a>
 </div>
 
