@@ -713,6 +713,25 @@ def draw_boats():
     # Loose mooring lines from the jetty to the boats.
     out.append(f'<path d="M 958 {water + 18} Q 970 {water + 15} 986 {water + 17}" fill="none" stroke="#3b2d26" stroke-width="0.9" opacity=".7"/>')
     out.append(f'<path d="M 936 {water + 22} Q 915 {water + 20} 900 {water + 16}" fill="none" stroke="#3b2d26" stroke-width="0.9" opacity=".7"/>')
+    # A lamp on the jetty end and rope coils on the planks.
+    out.append(f'<defs><radialGradient id="lamp-glow" gradientUnits="userSpaceOnUse" cx="954" cy="{water + 12}" r="26"><stop offset="0" stop-color="#ffe3a3" stop-opacity=".55"/><stop offset="1" stop-color="#ffe3a3" stop-opacity="0"/></radialGradient></defs>')
+    out.append(f'<circle cx="954" cy="{water + 12}" r="24" fill="url(#lamp-glow)"/>')
+    out.append(f'<path d="M 953 {water + 27} V {water + 14}" stroke="#3d2c25" stroke-width="1.6" stroke-linecap="round"/>')
+    out.append(f'<path d="M 947 {water + 15} H 959" stroke="#3d2c25" stroke-width="1.2" stroke-linecap="round"/>')
+    out.append(f'<rect x="951" y="{water + 10}" width="6" height="7" rx="1.4" fill="#f5cd86" opacity=".92"/>')
+    out.append(f'<path d="M 950 {water + 10} L 954 {water + 8} L 958 {water + 10} Z" fill="#5a4638"/>')
+    for i, (cx, cy, rx) in enumerate([(944, water + 5, 3.4), (950, water + 24, 2.8)]):
+        out.append(f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="1.3" fill="none" stroke="#c9a67a" stroke-width="0.9" opacity=".75"/>')
+    # Oars, nets, and a bow lantern on the moored boats.
+    out.append(f'<path d="M 890 {water + 10} l -16 8" stroke="#c9a67a" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>')
+    out.append(f'<path d="M 1038 {water + 8} l 13 5" stroke="#c9a67a" stroke-width="1.2" stroke-linecap="round" opacity=".75"/>')
+    out.append(f'<path d="M 998 {water + 15} q -6 -3 -9 0 q 3 4 9 1 q 5 -2 8 1" fill="none" stroke="#2f3e46" stroke-width="1.1" stroke-linecap="round" opacity=".7"/>')
+    out.append(f'<circle cx="878" cy="{water + 6}" r="2" fill="#f5cd86" opacity=".8"/>')
+    # Mooring posts with tarred rope.
+    for i, (px, py) in enumerate([(852, water + 23), (1084, water + 20)]):
+        out.append(f'<path d="M {px} {py} v -9" stroke="#3d2c25" stroke-width="2.0" stroke-linecap="round"/>')
+        out.append(f'<path d="M {px - 2.4} {py - 8} h 4.8" stroke="#6b4b3a" stroke-width="1.3" stroke-linecap="round"/>')
+        out.append(f'<path d="M {px} {py - 5} q 10 -2 18 -4" fill="none" stroke="#8a6650" stroke-width="0.8" opacity=".7"/>')
     return "".join(out)
 
 
