@@ -1452,9 +1452,15 @@ def season_overlay(season):
             f'<stop offset="0" stop-color="#eaf4fb" stop-opacity="0"/>'
             f'<stop offset=".55" stop-color="#eaf4fb" stop-opacity=".16"/>'
             f'<stop offset="1" stop-color="#eaf4fb" stop-opacity="0"/>'
+            f'</linearGradient>'
+            f'<linearGradient id="winter-blend" gradientUnits="userSpaceOnUse" x1="0" y1="{SNOWLINE - 14}" x2="0" y2="{SNOWLINE + 118}">'
+            f'<stop offset="0" stop-color="#f7fbff" stop-opacity="0"/>'
+            f'<stop offset=".42" stop-color="#f7fbff" stop-opacity=".26"/>'
+            f'<stop offset="1" stop-color="#f7fbff" stop-opacity="0"/>'
             f'</linearGradient>',
             f'<rect x="0" y="{water - 90}" width="{W}" height="120" fill="url(#winter-mist)"/>',
             f'<g clip-path="url(#fuji-clip)">',
+            f'<rect x="{CX - HALF}" y="{SNOWLINE - 14}" width="{HALF * 2}" height="132" fill="url(#winter-blend)"/>',
         ]
         # Deeper snow wraps the flanks and fades out before the foot.
         extra = snow_edge()
