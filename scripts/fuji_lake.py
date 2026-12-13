@@ -405,6 +405,48 @@ def draw_far_shore():
             out.append(f'<rect x="{x + bw * 0.3:.1f}" y="{base - bh - 3.6:.1f}" width="{bw * 0.42:.1f}" height="1.4" fill="#b8c4cc" opacity=".72"/>')
         if i % 13 == 7:
             out.append(f'<path d="M {x - 2:.1f} {base - bh - 2.2:.1f} Q {x + bw / 2:.1f} {base - bh - 5.4:.1f} {x + bw + 2:.1f} {base - bh - 2.2:.1f} Z" fill="#6f7c87" opacity=".92"/>')
+    # A broad temple roof and a few two-storey houses break the roofline.
+    for i, (x, bw, bh, roof_h) in enumerate([
+        (742, 46, 12, 9), (406, 20, 8, 6), (520, 17, 7, 5),
+        (906, 18, 8, 6), (980, 22, 9, 6),
+    ]):
+        base = water - 6
+        out.append(f'<rect x="{x:.1f}" y="{base - bh:.1f}" width="{bw:.1f}" height="{bh:.1f}" fill="#efe6d8" opacity=".95"/>')
+        out.append(f'<path d="M {x - 5:.1f} {base - bh:.1f} Q {x + bw / 2:.1f} {base - bh - roof_h:.1f} {x + bw + 5:.1f} {base - bh:.1f} Z" fill="#6d6a68" opacity=".95"/>')
+        out.append(f'<path d="M {x - 5:.1f} {base - bh:.1f} L {x + bw + 5:.1f} {base - bh:.1f}" stroke="#8b97a0" stroke-width="1.1" opacity=".8"/>')
+        for j in range(3):
+            out.append(f'<rect x="{x + 5 + j * (bw - 10) / 3:.1f}" y="{base - bh + 3:.1f}" width="2.2" height="2.6" fill="#f5cd86" opacity=".85"/>')
+    # Chimneys and thin smoke above the back row.
+    for i, x in enumerate([236, 320, 448, 566, 690, 812, 952, 1006]):
+        y = water - 15 - hash01(i, 87, 3470) * 5
+        out.append(f'<rect x="{x}" y="{y - 4:.1f}" width="2.4" height="4" fill="#7b8791" opacity=".9"/>')
+        if i % 2 == 0:
+            out.append(
+                f'<path d="M {x + 1.2} {y - 4:.1f} q -2 -4 1 -7 q 3 -3 0 -6" fill="none" stroke="#d8e1e6" '
+                f'stroke-width="1.3" stroke-linecap="round" opacity=".34"/>'
+            )
+    # Garden trees peek between the roofs.
+    for i in range(16):
+        x = 214 + i * 51 + (hash01(i, 91, 3475) - 0.5) * 16
+        y = water - 9 + hash01(i, 92, 3476) * 4
+        r = 4 + hash01(i, 93, 3477) * 4
+        if i % 3 == 0:
+            tone = "#eab3c4"
+        else:
+            tone = mix_hex("#5f7d59", "#93a77d", hash01(i, 94, 3478))
+        out.append(f'<path d="{organic_blob(x, y - r * 0.6, r, r * 0.8, 3480 + i, 9, 0.2, 4)}" fill="{tone}" opacity=".85"/>')
+    # Stone lanterns and porch lights along the seawall.
+    for i, x in enumerate([334, 486, 704, 868, 1012]):
+        y = water - 4
+        out.append(f'<rect x="{x - 1}" y="{y - 5.4:.1f}" width="2" height="5.4" fill="#7b8791" opacity=".9"/>')
+        out.append(f'<path d="M {x - 4} {y - 5.4:.1f} L {x} {y - 8.2:.1f} L {x + 4} {y - 5.4:.1f} Z" fill="#8b97a0" opacity=".92"/>')
+        out.append(f'<rect x="{x - 2.2}" y="{y - 4.6:.1f}" width="4.4" height="2.6" fill="#f5cd86" opacity=".9"/>')
+    # Warm window light spills onto the water.
+    for i, x in enumerate([248, 322, 402, 470, 548, 636, 756, 812, 928, 984, 1048]):
+        out.append(
+            f'<path d="M {x} {water + 1:.1f} h {2.4 + hash01(i, 96, 3488) * 3.4:.1f}" stroke="#f7d68a" '
+            f'stroke-width="{0.8 + hash01(i, 97, 3489) * 0.7:.1f}" stroke-linecap="round" opacity="{0.22 + hash01(i, 98, 3490) * 0.18:.2f}"/>'
+        )
     # A thin bright rim where the town meets the lake.
     out.append(f'<path d="M 200 {water - 2} Q 430 {water - 5} 620 {water - 3} T 1040 {water - 2}" fill="none" stroke="#dfe9ec" stroke-width="1.1" opacity=".55"/>')
     return "".join(out)
