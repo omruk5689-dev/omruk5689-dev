@@ -1390,13 +1390,16 @@ def draw_atmosphere():
     out.append(f'<rect x="0" y="0" width="{W}" height="{H}" fill="url(#vignette)"/>')
     return "".join(out)
 
-def build_scene_head(season="spring"):
-    return (
-        draw_sky() + draw_clouds() + draw_fuji_body() + draw_snow()
-        + season_foliage(draw_far_shore(), season)
-        + draw_lake() + season_foliage(draw_reflection(), season)
-        + draw_boats() + draw_cherry_branches()
-    )
+def build_scene_head():
+    return draw_sky() + draw_clouds() + draw_fuji_body() + draw_snow()
+
+
+def build_shore(season="spring"):
+    return season_foliage(draw_far_shore(), season)
+
+
+def build_reflection(season="spring"):
+    return season_foliage(draw_reflection(), season)
 
 
 def build_foliage(season="spring"):
@@ -1513,7 +1516,47 @@ def season_overlay(season):
 
 
 def build_scene(season="spring"):
-    return build_scene_head(season) + build_foliage(season) + build_scene_tail() + season_overlay(season)
+    return (
+        build_scene_head() + build_shore(season) + draw_lake()
+        + build_reflection(season) + draw_boats() + draw_cherry_branches()
+        + build_foliage(season) + build_scene_tail() + season_overlay(season)
+    )
+
+
+SEASON_FALLBACK_OPACITY = {"spring": 1, "summer": 0, "autumn": 0, "winter": 0}
+
+
+def season_group(body, season, kind):
+    prefix = f"{season}-{kind}"
+    fragment = namespace_fragment(body, prefix)
+    return (
+        f'<g class="season-{kind} s-{season}" opacity="{SEASON_FALLBACK_OPACITY[season]}">'
+        f'{fragment}</g>'
+    )
+
+
+def build_card():
+    """Stack all four seasons; only spring is visible until the CSS fade runs."""
+    shores = "".join(season_group(build_shore(season), season, "shore") for season in SEASONS)
+    reflections = "".join(season_group(build_reflection(season), season, "reflect") for season in SEASONS)
+    foliage = "".join(season_group(build_foliage(season), season, "foliage") for season in SEASONS)
+    overlays = "".join(season_group(season_overlay(season), season, "overlay") for season in SEASONS)
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
+        f'role="img" aria-label="A painted lake below Mount Fuji, changing through spring, summer, autumn, and winter.">'
+        '<title>Fuji through the four seasons</title>'
+        '<desc>A Ghibli-inspired painted landscape: Mount Fuji above a lakeside town, framed by '
+        'cherry boughs, showing spring blossom, summer green, autumn gold, and winter snow.</desc>'
+        f'{build_scene_head()}'
+        f'{shores}'
+        f'{draw_lake()}'
+        f'{reflections}'
+        f'{draw_boats()}{draw_cherry_branches()}'
+        f'{foliage}'
+        f'{build_scene_tail()}'
+        f'{overlays}'
+        '</svg>'
+    )
 
 
 def build_svg(season="spring"):
@@ -1532,10 +1575,10 @@ def build_svg(season="spring"):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
-    parser.add_argument("--season", choices=SEASONS, default="spring", help="palette to render")
+    parser.add_argument("--season", choices=SEASONS, help="render one palette instead of the full card")
     args = parser.parse_args()
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    svg = build_svg(args.season)
+    svg = build_card() if args.season is None else build_svg(args.season)
     args.out.write_text(svg)
     print(f"{args.out} {len(svg.encode())} bytes")
 
