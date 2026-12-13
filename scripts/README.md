@@ -13,12 +13,11 @@ original vector work; no film frames or characters are used.
    Catmull-Rom smoothing, organic blobs, tapered limbs, and petals. Keeping
    them apart means the scene file reads as a list of layers rather than a
    pile of geometry.
-2. `fuji_lake.py` composes the whole picture on a 1440x960 canvas, one layer
-   at a time: sky and painted clouds, the Fuji cone with its snow cap, the far
-   shore with its blossom line, seawall, and lakeside town, the shallow lake
-   with its broken mirror, the jetty and moored boats, the overhanging cherry
-   boughs and their blossom veil, the water detail, the pebbled near shore,
-   and a final atmospheric grade.
+2. `fuji_lake.py` composes the whole picture on a 1440x960 canvas. The shared
+   head is sky, painted clouds, the Fuji cone with its snow cap, the lake, the
+   jetty and boats, and the overhanging boughs. The shared tail is the water
+   detail, the pebbled near shore, and the atmospheric grade. Between them sit
+   four seasonal sets of shoreline, reflection, foliage, and weather overlays.
 3. `render_svg.py` renders any SVG to a PNG so you can look at it.
 
 Rebuild the committed card:
@@ -36,12 +35,37 @@ python3 scripts/render_svg.py assets/fuji-lake.svg /tmp/fuji.png 1440 960
 Render at 1440x960. A smaller viewport crops the scene and adds scrollbars, so
 downscale the PNG afterwards if you want a smaller look.
 
+To inspect one palette on its own, render a single-season file:
+
+```sh
+python3 scripts/fuji_lake.py --season autumn --out /tmp/autumn.svg
+python3 scripts/render_svg.py /tmp/autumn.svg /tmp/autumn.png 1440 960
+```
+
+`--season` accepts `spring`, `summer`, `autumn`, or `winter`. With no flag the
+script writes the full card with all four palettes stacked.
+
 The canvas is 1440x960 with the horizon at y=648. Fuji sits slightly left of
 center on x=620, with its summit at y=352, a half-width of 445, and a snowline
 at y=476. The lake compresses the cone to 0.56 of its height, so the mirror is
 a shallow band below the horizon rather than a second mountain. The summit,
 snowline, and horizon are shared constants; moving one carries the reflection
 and the shore band with it.
+
+Seasonal colour is a post-pass, not a second set of geometry. `season_foliage`
+maps blossom pinks and leaf greens through HSL rules into summer greens, autumn
+golds, or winter frost, then the same spring drawing is reused. Each stacked
+fragment gets its gradient and symbol ids namespaced so the four copies cannot
+collide. Winter adds a deeper snow apron, roof dust, frost on the near bank,
+and snowflakes; autumn adds a warm wash and drifting leaves; summer only
+deepens the light.
+
+The card crossfades on a 48-second CSS loop: twelve seconds per season with a
+two-second dissolve. Spring is the inline fallback, and
+`prefers-reduced-motion: reduce` stops the animation on that spring frame. The
+loop is pure CSS inside the SVG, so there is no script and no extra network
+request. The four palettes make the file about 2.7 MB; browsers hold the hidden
+groups at zero opacity while the visible one paints.
 
 `fuji_lake.py` needs nothing beyond Python. `render_svg.py` is only for
 previews and wants PyGObject and WebKit2GTK 4.1. Rebuild after touching
