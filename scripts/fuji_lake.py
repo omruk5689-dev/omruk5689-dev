@@ -1437,7 +1437,76 @@ def season_overlay(season):
             for i in range(34)
         ])
     if season == "winter":
-        return ""
+        water = HORIZON
+        edge = [
+            (-40, 936), (130, 922), (300, 940), (470, 930), (640, 946),
+            (810, 928), (980, 934), (1150, 914), (1310, 904), (1480, 916),
+        ]
+        bank_edge = smooth_path(edge)
+        out = [
+            f'<rect x="0" y="0" width="{W}" height="{H}" fill="#cfe6f7" opacity=".08"/>',
+            f'<linearGradient id="winter-mist" gradientUnits="userSpaceOnUse" x1="0" y1="{water - 90}" x2="0" y2="{water + 30}">'
+            f'<stop offset="0" stop-color="#eaf4fb" stop-opacity="0"/>'
+            f'<stop offset=".55" stop-color="#eaf4fb" stop-opacity=".16"/>'
+            f'<stop offset="1" stop-color="#eaf4fb" stop-opacity="0"/>'
+            f'</linearGradient>',
+            f'<rect x="0" y="{water - 90}" width="{W}" height="120" fill="url(#winter-mist)"/>',
+            f'<g clip-path="url(#fuji-clip)">',
+        ]
+        # Deeper snow wraps the flanks and fades out before the foot.
+        extra = snow_edge()
+        top = [(CX + (x - CX) * 1.62, y + 3) for x, y in extra]
+        belt = (smooth_path(top)
+                + f" L {CX + SNOW_HALF * 1.7:.1f} {SNOWLINE + 196} "
+                + f"L {CX - SNOW_HALF * 1.7:.1f} {SNOWLINE + 196} Z")
+        out.insert(-1, f'<linearGradient id="winter-belt" gradientUnits="userSpaceOnUse" x1="0" y1="{SNOWLINE}" x2="0" y2="{SNOWLINE + 190}">'
+                       f'<stop offset="0" stop-color="#f7fbff" stop-opacity=".88"/>'
+                       f'<stop offset=".45" stop-color="#f2f8fd" stop-opacity=".52"/>'
+                       f'<stop offset="1" stop-color="#eef6fc" stop-opacity="0"/>'
+                       f'</linearGradient>')
+        out.append(f'<path d="{belt}" fill="url(#winter-belt)"/>')
+        out.append(f'<path d="{smooth_path(top)}" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>')
+        for i in range(9):
+            x = CX + (hash01(i, 411, 7100) - 0.5) * 420
+            y = SNOWLINE + 18 + hash01(i, 412, 7101) * 26
+            drop = 52 + hash01(i, 413, 7102) * 52
+            out.append(
+                f'<path d="M {x:.1f} {y:.1f} q {(hash01(i, 414, 7103) - 0.5) * 22:.1f} {drop * 0.6:.1f} '
+                f'{(hash01(i, 415, 7104) - 0.5) * 46:.1f} {drop:.1f}" fill="none" stroke="#ffffff" '
+                f'stroke-width="{3.4 + hash01(i, 416, 7105) * 3.2:.1f}" stroke-linecap="round" opacity=".14"/>'
+            )
+        out.append('</g>')
+        # Snow settles on the town roofs along the shore.
+        for i in range(52):
+            x = 202 + i * 16.4 + hash01(i, 421, 7110) * 6
+            y = water - 11 - hash01(i, 422, 7111) * 7
+            out.append(
+                f'<path d="M {x:.1f} {y:.1f} h {4.2 + hash01(i, 423, 7112) * 5.4:.1f}" stroke="#f8fcff" '
+                f'stroke-width="{1.4 + hash01(i, 424, 7113) * 1.4:.1f}" stroke-linecap="round" opacity="{0.34 + hash01(i, 425, 7114) * 0.22:.2f}"/>'
+            )
+        # Frost rims the near bank and dusts the moss.
+        out.append(f'<path d="{bank_edge}" fill="none" stroke="#f2f8fc" stroke-width="5" stroke-linecap="round" opacity=".55"/>')
+        out.append(f'<path d="{bank_edge}" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".7" transform="translate(0 -2)"/>')
+        for i in range(30):
+            x = hash01(i, 431, 7120) * W
+            y = 920 + hash01(i, 432, 7121) * 34
+            out.append(
+                f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{4 + hash01(i, 433, 7122) * 12:.1f}" ry="{1.4 + hash01(i, 434, 7123) * 2.6:.1f}" '
+                f'fill="#eef7fd" opacity="{0.20 + hash01(i, 435, 7124) * 0.22:.2f}"/>'
+            )
+        # Soft snowflakes drift through the whole frame.
+        for i in range(74):
+            x = hash01(i, 441, 7130) * W
+            y = hash01(i, 442, 7131) * (H - 30)
+            r = 0.6 + hash01(i, 443, 7132) * 1.5
+            out.append(
+                f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="#ffffff" opacity="{0.22 + hash01(i, 444, 7133) * 0.42:.2f}"/>'
+            )
+        for i in range(12):
+            x = hash01(i, 451, 7140) * W
+            y = hash01(i, 452, 7141) * (H - 40)
+            out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{2.2 + hash01(i, 453, 7142) * 1.4:.1f}" fill="#ffffff" opacity=".16"/>')
+        return "".join(out)
     if season == "summer":
         return f'<rect x="0" y="0" width="{W}" height="{H}" fill="#63b6d9" opacity=".025"/>'
     return ""
