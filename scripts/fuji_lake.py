@@ -972,6 +972,36 @@ def draw_blossom_detail():
             f'<path d="M {x} {y} q {dx * 0.4:.1f} {dy * 0.65:.1f} {dx:.1f} {dy:.1f} m {-dx * 0.15:.1f} {-dy * 0.2:.1f} q {dx * 0.55:.1f} {dy * 0.3:.1f} {dx * 0.85:.1f} {dy * 0.55:.1f}" '
             f'fill="none" stroke="#4b343c" stroke-width="{1.0 + hash01(i, 201, 6110) * 1.1:.1f}" stroke-linecap="round" opacity=".62"/>'
         )
+    # Tight buds and new leaves break up the open blossom faces.
+    for i in range(38):
+        x = hash01(i, 191, 5150) * W
+        y = 44 + hash01(i, 192, 5151) * 210
+        if x < 60 or x > W - 60:
+            continue
+        ang = hash01(i, 193, 5152) * 360
+        out.append(
+            f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{1.5 + hash01(i, 194, 5153) * 1.1:.1f}" ry="{2.6 + hash01(i, 195, 5154) * 1.3:.1f}" '
+            f'transform="rotate({ang:.0f} {x:.1f} {y:.1f})" fill="{mix_hex("#e88aa8", "#f5b7cb", hash01(i, 196, 5155))}" opacity=".8"/>'
+        )
+        out.append(f'<circle cx="{x:.1f}" cy="{y - 2.6:.1f}" r="0.8" fill="#b25f80" opacity=".5"/>')
+    for i in range(22):
+        x = hash01(i, 201, 5160) * W
+        y = 70 + hash01(i, 202, 5161) * 160
+        dx = (hash01(i, 203, 5162) - 0.5) * 10
+        out.append(
+            f'<path d="M {x:.1f} {y:.1f} q {dx * 0.4:.1f} 5 {dx:.1f} 9 q {-3 - dx * 0.2:.1f} -2 {-dx:.1f} -9 Z" '
+            f'fill="{mix_hex("#7f9a63", "#a9bf86", hash01(i, 204, 5163))}" opacity="{0.35 + hash01(i, 205, 5164) * 0.3:.2f}"/>'
+        )
+    # Short strings of blossom hang from the top bough into the open sky.
+    for i, (sx, sy, drop) in enumerate([(432, 128, 34), (738, 118, 28), (1156, 150, 32)]):
+        out.append(f'<path d="M {sx} {sy} q 2 {drop * 0.5:.1f} -1 {drop:.1f}" fill="none" stroke="#8a6268" stroke-width="1.0" opacity=".48"/>')
+        for j in range(3):
+            y = sy + drop * (0.35 + j * 0.3)
+            x = sx + (j % 2) * 4 - 1
+            variant = ["blossom-a", "blossom-b", "blossom-c"][(i + j) % 3]
+            out.append(
+                f'<use href="#{variant}" transform="translate({x:.1f} {y:.1f}) scale({0.5 - j * 0.06:.2f}) rotate({(i * 47 + j * 71) % 360})" opacity=".82"/>'
+            )
     # A few flower sprays sit directly on those boughs.
     for i, (x, y) in enumerate([
         (110, 64), (300, 80), (520, 94), (750, 110), (980, 112),
