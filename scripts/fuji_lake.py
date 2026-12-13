@@ -1523,6 +1523,38 @@ def build_scene(season="spring"):
     )
 
 
+SEASON_CSS = """<style>
+.season-part { animation-duration: 48s; animation-timing-function: linear; animation-iteration-count: infinite; }
+.s-spring { animation-name: season-spring; }
+.s-summer { animation-name: season-summer; }
+.s-autumn { animation-name: season-autumn; }
+.s-winter { animation-name: season-winter; }
+@keyframes season-spring {
+  0%, 20.833% { opacity: 1; }
+  25%, 95.833% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes season-summer {
+  0%, 20.833% { opacity: 0; }
+  25%, 45.833% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+@keyframes season-autumn {
+  0%, 45.833% { opacity: 0; }
+  50%, 70.833% { opacity: 1; }
+  75%, 100% { opacity: 0; }
+}
+@keyframes season-winter {
+  0%, 70.833% { opacity: 0; }
+  75%, 95.833% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .season-part { animation: none !important; }
+}
+</style>"""
+
+
 SEASON_FALLBACK_OPACITY = {"spring": 1, "summer": 0, "autumn": 0, "winter": 0}
 
 
@@ -1530,7 +1562,7 @@ def season_group(body, season, kind):
     prefix = f"{season}-{kind}"
     fragment = namespace_fragment(body, prefix)
     return (
-        f'<g class="season-{kind} s-{season}" opacity="{SEASON_FALLBACK_OPACITY[season]}">'
+        f'<g class="season-part season-{kind} s-{season}" opacity="{SEASON_FALLBACK_OPACITY[season]}">'
         f'{fragment}</g>'
     )
 
@@ -1547,6 +1579,7 @@ def build_card():
         '<title>Fuji through the four seasons</title>'
         '<desc>A Ghibli-inspired painted landscape: Mount Fuji above a lakeside town, framed by '
         'cherry boughs, showing spring blossom, summer green, autumn gold, and winter snow.</desc>'
+        f'{SEASON_CSS}'
         f'{build_scene_head()}'
         f'{shores}'
         f'{draw_lake()}'
