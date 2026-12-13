@@ -1088,6 +1088,48 @@ def draw_water_detail():
             f'<path d="M {x:.1f} {y:.1f} h {length:.1f}" stroke="#fffaf0" stroke-width="1.1" '
             f'stroke-linecap="round" opacity="{0.20 + hash01(i, 264, 6343) * 0.26:.2f}"/>'
         )
+    # Petals drift in loose lines and collect against the near bank.
+    for i in range(26):
+        x = 60 + hash01(i, 271, 6350) * (W - 120)
+        y = HORIZON + 120 + hash01(i, 272, 6351) * (H - HORIZON - 175)
+        out.append(petal(x, y, 3.2 + hash01(i, 273, 6352) * 3.2, 1.6, hash01(i, 274, 6353) * 360,
+                         mix_hex("#f7cede", "#fff0f5", hash01(i, 275, 6354)), 0.42 + hash01(i, 276, 6355) * 0.26))
+    for i in range(14):
+        x = 90 + hash01(i, 281, 6360) * 420
+        y = H - 74 + hash01(i, 282, 6361) * 52
+        out.append(petal(x, y, 3.6 + hash01(i, 283, 6362) * 2.6, 1.7, 20 + hash01(i, 284, 6363) * 60,
+                         "#f9d7e2", 0.55 + hash01(i, 285, 6364) * 0.2))
+    # Tall reeds screen the lower corners and cast thin shadows on the water.
+    for ci, (bx, base, side) in enumerate([(16, H - 6, 1), (1424, H - 10, -1)]):
+        for j in range(8):
+            lean = side * (6 + j * 2.6) + (hash01(ci, j, 6370) - 0.5) * 5
+            h = 64 + hash01(ci, j, 6371) * 74
+            tipx = bx + lean
+            tipy = base - h
+            tone = mix_hex("#3f5a48", "#7c9268", hash01(ci, j, 6372))
+            out.append(
+                f'<path d="M {bx + j * 1.6:.1f} {base} Q {bx + lean * 0.3:.1f} {base - h * 0.6:.1f} {tipx:.1f} {tipy:.1f}" '
+                f'fill="none" stroke="{tone}" stroke-width="{1.0 + hash01(ci, j, 6373) * 0.8:.1f}" stroke-linecap="round" opacity=".78"/>'
+            )
+            out.append(
+                f'<path d="M {bx + j * 1.6:.1f} {base} q {-side * (4 + j):.1f} {-h * 0.34:.1f} {-side * (9 + j * 2):.1f} {-h * 0.46:.1f}" '
+                f'fill="none" stroke="{tone}" stroke-width="0.9" stroke-linecap="round" opacity=".5"/>'
+            )
+        out.append(
+            f'<path d="M {bx + side * 6:.1f} {base - 62:.1f} Q {bx + side * 30:.1f} {base - 4:.1f} {bx + side * 66:.1f} {base + 2:.1f}" '
+            f'fill="none" stroke="#2b4d52" stroke-width="3.2" stroke-linecap="round" opacity=".12"/>'
+        )
+    # A few gold glints carry the town lights deeper into the lake.
+    for i in range(9):
+        x = 300 + hash01(i, 291, 6380) * 760
+        y = HORIZON + 34 + hash01(i, 292, 6381) * 62
+        out.append(
+            f'<path d="M {x:.1f} {y:.1f} h {3.2 + hash01(i, 293, 6382) * 5.6:.1f}" stroke="#f5cd86" '
+            f'stroke-width="{0.8 + hash01(i, 294, 6383) * 0.6:.1f}" stroke-linecap="round" opacity="{0.10 + hash01(i, 295, 6384) * 0.08:.2f}"/>'
+        )
+    # Small whorls where the current turns.
+    for i, (x, y, rx) in enumerate([(392, 806, 22), (704, 884, 26), (1112, 780, 20), (256, 742, 16)]):
+        out.append(f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{rx * 0.16:.1f}" fill="none" stroke="#dceef6" stroke-width="0.8" opacity=".2"/>')
     return "".join(out)
 
 def draw_near_shore():
