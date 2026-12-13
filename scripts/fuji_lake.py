@@ -1186,6 +1186,9 @@ def draw_near_shore():
     ]
     # Pebbles and moss, clipped to the bank.
     out.append('<g clip-path="url(#near-clip)">')
+    # A worn footpath follows the crown of the bank.
+    out.append(f'<path d="M -20 922 Q 210 908 430 924 T 880 916 Q 1120 906 1460 916" fill="none" stroke="#8d9983" stroke-width="9" stroke-linecap="round" opacity=".16"/>')
+    out.append(f'<path d="M -20 922 Q 210 908 430 924 T 880 916 Q 1120 906 1460 916" fill="none" stroke="#b7c6b0" stroke-width="3.4" stroke-linecap="round" opacity=".18"/>')
     for i in range(86):
         x = hash01(i, 301, 6400) * (W + 40) - 20
         y = 906 + hash01(i, 302, 6401) * 58
@@ -1214,6 +1217,23 @@ def draw_near_shore():
         x = 80 + hash01(i, 321, 6430) * (W - 160)
         y = 924 + hash01(i, 322, 6431) * 30
         out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{1.2 + hash01(i, 323, 6432) * 1.2:.1f}" fill="#f7cede" opacity=".72"/>')
+    # Small wildflowers in white and gold.
+    for i in range(26):
+        x = 40 + hash01(i, 361, 6480) * (W - 80)
+        y = 918 + hash01(i, 362, 6481) * 36
+        if i % 2:
+            out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{0.9 + hash01(i, 363, 6482) * 0.8:.1f}" fill="#fff6e0" opacity=".85"/>')
+            out.append(f'<circle cx="{x - 0.8:.1f}" cy="{y + 0.6:.1f}" r="0.7" fill="#f5cd86" opacity=".9"/>')
+        else:
+            out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{0.8 + hash01(i, 364, 6483) * 0.7:.1f}" fill="#fdfbf4" opacity=".8"/>')
+    # Seed heads nod over the grass.
+    for i, (x, y) in enumerate([(160, 930), (560, 938), (1244, 916)]):
+        for j in range(3):
+            out.append(
+                f'<path d="M {x + j * 2:.1f} {y:.1f} q {j - 1:.1f} -10 {2 - j:.1f} -18" fill="none" stroke="#7e8b76" '
+                f'stroke-width="0.9" stroke-linecap="round" opacity=".6"/>'
+            )
+            out.append(f'<ellipse cx="{x + j * 2 + 2 - j:.1f}" cy="{y - 19:.1f}" rx="1.4" ry="2.2" fill="#a9b58f" opacity=".6"/>')
     out.append('</g>')
     # A few larger wet stones break the top edge.
     for i, (x, y, rx, ry) in enumerate([
@@ -1251,6 +1271,16 @@ def draw_near_shore():
         x = 60 + hash01(i, 351, 6470) * (W - 120)
         y = 936 + hash01(i, 352, 6471) * 18
         out.append(petal(x, y, 4 + hash01(i, 353, 6472) * 3, 1.7, hash01(i, 354, 6473) * 360, "#f7cede", 0.62))
+    # Two small butterflies work the shoreline.
+    for i, (bx, by, ang) in enumerate([(346, 902, -18), (1180, 888, 14)]):
+        out.append(f'<g transform="translate({bx} {by}) rotate({ang})">')
+        for side in (-1, 1):
+            out.append(
+                f'<path d="M 0 0 q {side * 6:.1f} {-7:.1f} {side * 9:.1f} {-1:.1f} q {-side * 2:.1f} {5:.1f} {-side * 9:.1f} {1:.1f} Z" '
+                f'fill="{mix_hex("#f0b45f", "#f7d68a", 0.4 + i * 0.3)}" opacity=".8"/>'
+            )
+        out.append('<path d="M 0 -2 v 4" stroke="#5a4638" stroke-width="0.8" stroke-linecap="round"/>')
+        out.append('</g>')
     return "".join(out)
 
 
