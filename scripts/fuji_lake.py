@@ -121,7 +121,27 @@ def draw_clouds():
         cloud_ribbon(150, 292, 280, 9, 3.4, "#f6ecf3", 0.10),
         cloud_bank(1268, 470, 0.26, 4400, "#fffdfb", "#f9e9e9", "#e8d2d8", 0.42),
         cloud_bank(1370, 190, 0.30, 4500, "#fffdfc", "#f7e7ea", "#e4ccd6", 0.36),
+        # High cirrus feathers catch the first warm light.
+        cloud_ribbon(240, 150, 420, 3.4, 4.2, "#fff4f5", 0.13),
+        cloud_ribbon(660, 110, 360, 2.8, 1.8, "#fdeef1", 0.11),
+        cloud_ribbon(1020, 166, 300, 3.0, 2.9, "#fff0f0", 0.10),
     ]
+    # Two small flocks cross the open sky above the saddle.
+    flocks = [
+        (228, 318, [(0, 0), (18, -7), (30, 2), (45, -11), (55, 1), (70, -5)]),
+        (844, 302, [(0, 0), (16, -5), (27, 3), (41, -6)]),
+    ]
+    for fi, (fx, fy, shape) in enumerate(flocks):
+        for i, (dx, dy) in enumerate(shape):
+            s_ = 1.0 - i * 0.04
+            x = fx + dx
+            y = fy + dy
+            out.append(
+                f'<path d="M {x - 5 * s_:.1f} {y:.1f} Q {x - 2.2 * s_:.1f} {y - 2.6 * s_:.1f} {x:.1f} {y - 0.4:.1f} '
+                f'Q {x + 2.2 * s_:.1f} {y - 2.6 * s_:.1f} {x + 5 * s_:.1f} {y:.1f}" '
+                f'fill="none" stroke="#38536b" stroke-width="{0.9 + (fi == 0) * 0.3:.1f}" '
+                f'stroke-linecap="round" opacity="{0.44 - i * 0.035:.2f}"/>'
+            )
     return "".join(out)
 
 
