@@ -2,7 +2,9 @@
 """Build the painted Fuji lake card: still water, cherry blossom, spring sky."""
 
 import argparse
+import colorsys
 import math
+import re
 from pathlib import Path
 
 from art_common import hash01, mix_hex, organic_blob, petal, smooth_path, tapered_limb
@@ -20,6 +22,66 @@ SNOWLINE = 476
 # The snowline runs wider than the cone at that height so the jagged edge is
 # always cut by the silhouette instead of stopping short of it.
 SNOW_HALF = 222
+
+SEASONS = ("spring", "summer", "autumn", "winter")
+SEASON_LABELS = {
+    "spring": "spring blossom",
+    "summer": "summer green",
+    "autumn": "autumn colour",
+    "winter": "winter snow",
+}
+
+
+def _hex_to_hsl(hex_color):
+    r, g, b = (int(hex_color[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    h, l, s = colorsys.rgb_to_hls(r, g, b)
+    return h * 360, s * 100, l * 100
+
+
+def _hsl_to_hex(h, s, l):
+    r, g, b = colorsys.hls_to_rgb((h % 360) / 360, max(0, min(100, l)) / 100,
+                                 max(0, min(100, s)) / 100)
+    return "#{:02x}{:02x}{:02x}".format(round(r * 255), round(g * 255), round(b * 255))
+
+
+def _season_foliage_hex(hex_color, season):
+    """Shift a spring blossom colour into the target season's foliage."""
+    if season == "spring":
+        return hex_color
+    h, s, l = _hex_to_hsl(hex_color)
+    is_pink = (h >= 285 or h <= 12) and s >= 24 and l >= 40
+    is_green = 65 <= h <= 165 and s >= 6
+    if is_pink:
+        if season == "summer":
+            return _hsl_to_hex(100 + (h - 330) * 0.12, min(62, 26 + s * 0.42), 20 + l * 0.66)
+        if season == "autumn":
+            hue = 42 if l > 84 else 16 + (h - 330) * 0.35
+            return _hsl_to_hex(hue, min(88, 48 + s * 0.45), 30 + l * 0.60)
+        return _hsl_to_hex(208, 18 + s * 0.12, 78 + (l - 50) * 0.30)
+    if is_green:
+        if season == "summer":
+            return _hsl_to_hex(h, min(55, s + 12), l * 0.88)
+        if season == "autumn":
+            return _hsl_to_hex(38 + (h - 90) * 0.08, min(70, s + 34), min(72, l * 1.02))
+        return _hsl_to_hex(204, 12, min(90, l + 10))
+    return hex_color
+
+
+def season_foliage(fragment, season):
+    if season == "spring":
+        return fragment
+    return re.sub(r"#[0-9a-fA-F]{6}", lambda m: _season_foliage_hex(m.group(0).lower(), season), fragment)
+
+
+def namespace_fragment(fragment, prefix):
+    ids = set(re.findall(r'id="([^"]+)"', fragment))
+    if not ids:
+        return fragment
+    for ident in sorted(ids, key=len, reverse=True):
+        fragment = fragment.replace(f'id="{ident}"', f'id="{prefix}-{ident}"')
+        fragment = re.sub(rf"#{re.escape(ident)}(?=[)\"'\s])", f"#{prefix}-{ident}", fragment)
+    return fragment
+
 
 SKY_TOP = "#3a83c4"
 SKY_MID = "#79b2d6"
@@ -1328,16 +1390,30 @@ def draw_atmosphere():
     out.append(f'<rect x="0" y="0" width="{W}" height="{H}" fill="url(#vignette)"/>')
     return "".join(out)
 
-def build_scene():
+def build_scene_head():
     return (
         draw_sky() + draw_clouds() + draw_fuji_body() + draw_snow() + draw_far_shore()
-        + draw_lake() + draw_reflection() + draw_boats()
-        + draw_cherry_branches() + draw_canopy_base() + draw_blossom_masses()
-        + draw_blossom_detail() + draw_low_blossoms() + draw_water_detail() + draw_near_shore() + draw_atmosphere()
+        + draw_lake() + draw_reflection() + draw_boats() + draw_cherry_branches()
     )
 
 
-def build_svg():
+def build_foliage(season="spring"):
+    foliage = (
+        draw_canopy_base() + draw_blossom_masses()
+        + draw_blossom_detail() + draw_low_blossoms()
+    )
+    return season_foliage(foliage, season)
+
+
+def build_scene_tail():
+    return draw_water_detail() + draw_near_shore() + draw_atmosphere()
+
+
+def build_scene(season="spring"):
+    return build_scene_head() + build_foliage(season) + build_scene_tail()
+
+
+def build_svg(season="spring"):
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
         f'role="img" aria-label="A painted spring lake below Mount Fuji, framed by overhanging cherry boughs.">'
@@ -1345,7 +1421,7 @@ def build_svg():
         '<desc>A Ghibli-inspired painted landscape: Mount Fuji slightly left of center above a '
         'lakeside town, framed by overhanging cherry boughs, with a shallow rippled reflection '
         'and petals drifting over the water.</desc>'
-        f'{build_scene()}'
+        f'{build_scene(season)}'
         '</svg>'
     )
 
@@ -1353,9 +1429,10 @@ def build_svg():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--season", choices=SEASONS, default="spring", help="palette to render")
     args = parser.parse_args()
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    svg = build_svg()
+    svg = build_svg(args.season)
     args.out.write_text(svg)
     print(f"{args.out} {len(svg.encode())} bytes")
 
