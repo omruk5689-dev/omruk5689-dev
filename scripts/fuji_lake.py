@@ -374,6 +374,16 @@ def draw_far_shore():
             out.append(
                 f'<path d="{organic_blob(x + ox, water + oy, 10 * s, 5.5 * s, 3450 + i * 7 + j, 10, 0.18, 4)}" fill="{tones[(i + j) % 3]}" opacity=".82"/>'
             )
+    # A paler back rank lifts the blossom line above the town roofs.
+    for i in range(54):
+        x = -6 + i * 27 + (hash01(i, 66, 3426) - 0.5) * 18
+        y = water - 25 - hash01(i, 67, 3427) * 9
+        rx = 8 + hash01(i, 68, 3428) * 9
+        ry = 3.6 + hash01(i, 69, 3429) * 3.4
+        out.append(
+            f'<path d="{organic_blob(x, y, rx, ry, 3540 + i, 10, 0.2, 4)}" '
+            f'fill="{tones[(i + 2) % 5]}" opacity="{0.34 + hash01(i, 70, 3439) * 0.24:.2f}"/>'
+        )
     # Haze softens the grove before the town sits down in front of it.
     out.append(f'<rect x="0" y="{water - 40}" width="{W}" height="60" fill="url(#shore-haze)"/>')
     # A compact lakeside town runs along the foot of the mountain.
@@ -446,6 +456,25 @@ def draw_far_shore():
         out.append(
             f'<path d="M {x} {water + 1:.1f} h {2.4 + hash01(i, 96, 3488) * 3.4:.1f}" stroke="#f7d68a" '
             f'stroke-width="{0.8 + hash01(i, 97, 3489) * 0.7:.1f}" stroke-linecap="round" opacity="{0.22 + hash01(i, 98, 3490) * 0.18:.2f}"/>'
+        )
+    # Fallen petals and warm light collect along the waterline.
+    for i in range(34):
+        x = 170 + hash01(i, 101, 3492) * 890
+        out.append(
+            f'<path d="M {x:.1f} {water - 0.5 + hash01(i, 102, 3493) * 2.4:.1f} h {1.2 + hash01(i, 103, 3494) * 2.6:.1f}" '
+            f'stroke="{mix_hex("#f7cede", "#fff0f5", hash01(i, 104, 3495))}" stroke-width="{0.8 + hash01(i, 105, 3496) * 0.7:.1f}" '
+            f'stroke-linecap="round" opacity="{0.38 + hash01(i, 106, 3497) * 0.30:.2f}"/>'
+        )
+    for i in range(18):
+        x = 220 + hash01(i, 111, 3498) * 800
+        out.append(
+            f'<path d="M {x:.1f} {water + 2 + hash01(i, 112, 3499) * 7:.1f} h {1.6 + hash01(i, 113, 3500) * 3.4:.1f}" '
+            f'stroke="#efb9cb" stroke-width="{0.7 + hash01(i, 114, 3501) * 0.6:.1f}" stroke-linecap="round" '
+            f'opacity="{0.12 + hash01(i, 115, 3502) * 0.10:.2f}"/>'
+        )
+    for i, x in enumerate([286, 372, 458, 644, 726, 894, 962]):
+        out.append(
+            f'<path d="M {x} {water - 5.6:.1f} h 3.4" stroke="#8b97a0" stroke-width="0.9" stroke-linecap="round" opacity=".42"/>'
         )
     # A thin bright rim where the town meets the lake.
     out.append(f'<path d="M 200 {water - 2} Q 430 {water - 5} 620 {water - 3} T 1040 {water - 2}" fill="none" stroke="#dfe9ec" stroke-width="1.1" opacity=".55"/>')
