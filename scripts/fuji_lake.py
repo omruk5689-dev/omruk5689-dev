@@ -49,14 +49,14 @@ def _season_foliage_hex(hex_color, season):
     if season == "spring":
         return hex_color
     h, s, l = _hex_to_hsl(hex_color)
-    is_pink = (h >= 285 or h <= 12) and s >= 24 and l >= 40
+    is_pink = h >= 285 and s >= 24 and l >= 40
     is_green = 65 <= h <= 165 and s >= 6
     if is_pink:
         if season == "summer":
-            return _hsl_to_hex(100 + (h - 330) * 0.12, min(62, 26 + s * 0.42), 20 + l * 0.66)
+            return _hsl_to_hex(102 + (h - 330) * 0.12, min(64, 30 + s * 0.45), 14 + l * 0.62)
         if season == "autumn":
             hue = 42 if l > 84 else 16 + (h - 330) * 0.35
-            return _hsl_to_hex(hue, min(88, 48 + s * 0.45), 30 + l * 0.60)
+            return _hsl_to_hex(hue, min(88, 52 + s * 0.40), 18 + l * 0.62)
         return _hsl_to_hex(208, 18 + s * 0.12, 78 + (l - 50) * 0.30)
     if is_green:
         if season == "summer":
@@ -1390,10 +1390,12 @@ def draw_atmosphere():
     out.append(f'<rect x="0" y="0" width="{W}" height="{H}" fill="url(#vignette)"/>')
     return "".join(out)
 
-def build_scene_head():
+def build_scene_head(season="spring"):
     return (
-        draw_sky() + draw_clouds() + draw_fuji_body() + draw_snow() + draw_far_shore()
-        + draw_lake() + draw_reflection() + draw_boats() + draw_cherry_branches()
+        draw_sky() + draw_clouds() + draw_fuji_body() + draw_snow()
+        + season_foliage(draw_far_shore(), season)
+        + draw_lake() + season_foliage(draw_reflection(), season)
+        + draw_boats() + draw_cherry_branches()
     )
 
 
@@ -1410,7 +1412,7 @@ def build_scene_tail():
 
 
 def build_scene(season="spring"):
-    return build_scene_head() + build_foliage(season) + build_scene_tail()
+    return build_scene_head(season) + build_foliage(season) + build_scene_tail()
 
 
 def build_svg(season="spring"):
