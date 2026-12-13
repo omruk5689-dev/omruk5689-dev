@@ -190,6 +190,21 @@ def draw_fuji_body():
         f'stroke-linecap="round" opacity="{0.06 + hash01(i, 26, 3105) * 0.07:.2f}"/>'
         for i in range(12)
     ] + [
+        # Long erosion ribs fan from the summit toward the foot.
+        f'<path d="M {CX + (i / 7 - 0.5) * 96:.1f} {PEAK_Y + 66 + hash01(i, 41, 3110) * 46:.1f} '
+        f'Q {CX + (i / 7 - 0.5) * 300:.1f} {PEAK_Y + 210:.1f} '
+        f'{CX + (i / 7 - 0.5) * 640:.1f} {BASE_Y - 6:.1f}" '
+        f'fill="none" stroke="#2b4a68" stroke-width="{2.2 + hash01(i, 42, 3111) * 3.2:.1f}" '
+        f'stroke-linecap="round" opacity="{0.035 + hash01(i, 43, 3112) * 0.045:.3f}"/>'
+        for i in range(10)
+    ] + [
+        # Short rock striations rough up the lower slopes.
+        f'<path d="M {CX + (hash01(i, 45, 3120) - 0.5) * HALF * 1.7:.1f} {PEAK_Y + 190 + hash01(i, 46, 3121) * 96:.1f} '
+        f'q {(hash01(i, 47, 3122) - 0.5) * 26:.1f} {3 + hash01(i, 48, 3123) * 6:.1f} {(hash01(i, 49, 3124) - 0.5) * 40 + 10:.1f} {1.5:.1f}" '
+        f'fill="none" stroke="#4c7296" stroke-width="{0.8 + hash01(i, 50, 3125) * 1.4:.1f}" '
+        f'stroke-linecap="round" opacity="{0.10 + hash01(i, 51, 3126) * 0.10:.2f}"/>'
+        for i in range(22)
+    ] + [
         f'<rect x="{CX - HALF}" y="{BASE_Y - 132}" width="{HALF * 2}" height="152" fill="url(#fuji-foot)"/>'
         f'</g>'
         f'<path d="{body}" fill="none" stroke="#7d9bb9" stroke-width="1.4" opacity=".18"/>'
@@ -253,6 +268,14 @@ def draw_snow():
         for i in range(9)
     ] + [
         f'<path d="M {CX - 144:.1f} {SNOWLINE - 32:.1f} Q {CX - 67:.1f} {SNOWLINE - 13:.1f} {CX + 11:.1f} {SNOWLINE - 27:.1f} Q {CX + 111:.1f} {SNOWLINE - 41:.1f} {CX + 178:.1f} {SNOWLINE - 18:.1f}" fill="none" stroke="#9eb8cf" stroke-width="6" stroke-linecap="round" opacity=".10"/>'
+        + "".join(
+            f'<path d="M {CX + (i / 6 - 0.5) * 260:.1f} {SNOWLINE + 4:.1f} '
+            f'q {(hash01(i, 36, 3305) - 0.5) * 16:.1f} {16 + hash01(i, 37, 3306) * 22:.1f} '
+            f'{(hash01(i, 38, 3307) - 0.5) * 26:.1f} {40 + hash01(i, 39, 3308) * 30:.1f}" '
+            f'fill="none" stroke="#eef7fd" stroke-width="{1.2 + hash01(i, 40, 3309) * 1.6:.1f}" '
+            f'stroke-linecap="round" opacity="{0.12 + hash01(i, 41, 3310) * 0.10:.2f}"/>'
+            for i in range(7)
+        ) +
         f'<path d="M {CX + 38:.1f} {SNOWLINE - 48:.1f} Q {CX + 97:.1f} {SNOWLINE - 32:.1f} {CX + 144:.1f} {SNOWLINE - 14:.1f}" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" opacity=".26"/>'
         f'</g>'
         f'<path d="{smooth_path(edge)}" fill="none" stroke="#aac3d8" stroke-width="2.0" stroke-linecap="round" opacity=".28"/>'
