@@ -110,10 +110,19 @@ def draw_sky():
         f'<stop offset=".62" stop-color="#2b6fa5" stop-opacity=".08"/>'
         f'<stop offset="1" stop-color="#2b6fa5" stop-opacity="0"/>'
         f'</radialGradient>'
+        f'<radialGradient id="sun-halo" gradientUnits="userSpaceOnUse" cx="1150" cy="250" r="250">'
+        f'<stop offset="0" stop-color="#fff2d2" stop-opacity=".36"/>'
+        f'<stop offset=".38" stop-color="#ffe9c6" stop-opacity=".16"/>'
+        f'<stop offset="1" stop-color="#ffe9c6" stop-opacity="0"/>'
+        f'</radialGradient>'
         f'</defs>'
         f'<rect x="0" y="0" width="{W}" height="{HORIZON}" fill="url(#sky)"/>'
         f'<rect x="0" y="0" width="{W}" height="{HORIZON}" fill="url(#zenith-cool)"/>'
         f'<rect x="0" y="0" width="{W}" height="{HORIZON}" fill="url(#horizon-glow)"/>'
+        f'<rect x="880" y="0" width="540" height="520" fill="url(#sun-halo)"/>'
+        f'<circle cx="1150" cy="250" r="42" fill="#fff2d8" opacity=".16"/>'
+        f'<circle cx="1150" cy="250" r="28" fill="#fff6e3" opacity=".48"/>'
+        f'<circle cx="1150" cy="250" r="18" fill="#fffbf1" opacity=".72"/>'
     ])
 
 
@@ -193,6 +202,12 @@ def draw_clouds():
         (228, 318, [(0, 0), (18, -7), (30, 2), (45, -11), (55, 1), (70, -5)]),
         (844, 302, [(0, 0), (16, -5), (27, 3), (41, -6)]),
     ]
+    # A low sun behind the eastern bank gilds the crown of its lobes.
+    out.extend([
+        f'<path d="M 992 276 Q 1056 232 1128 218 Q 1198 212 1258 244" fill="none" stroke="#fff5df" stroke-width="3.0" stroke-linecap="round" opacity=".36"/>',
+        f'<path d="M 1072 238 Q 1120 218 1176 222 Q 1218 226 1252 250" fill="none" stroke="#fffbe9" stroke-width="2.2" stroke-linecap="round" opacity=".32"/>',
+        f'<path d="M 1138 214 Q 1180 210 1212 226" fill="none" stroke="#ffeccb" stroke-width="4.2" stroke-linecap="round" opacity=".18"/>',
+    ])
     for fi, (fx, fy, shape) in enumerate(flocks):
         for i, (dx, dy) in enumerate(shape):
             s_ = 1.0 - i * 0.04
