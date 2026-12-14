@@ -1483,6 +1483,45 @@ def build_scene_tail():
     return draw_water_detail() + draw_near_shore() + draw_atmosphere()
 
 
+def autumn_leaves():
+    """Loose leaves catch the gold in the boughs and spiral down."""
+    out = ['<g opacity=".82">']
+    for i in range(84):
+        zone = i % 3
+        if zone == 0:
+            x = 12 + hash01(i, 471, 7300) * (W - 24)
+            y = 24 + hash01(i, 472, 7301) * 176
+        elif zone == 1:
+            x = hash01(i, 471, 7300) * 254
+            y = 166 + hash01(i, 472, 7301) * 286
+        else:
+            x = 1160 + hash01(i, 471, 7300) * 278
+            y = 160 + hash01(i, 472, 7301) * 404
+        scale = 0.45 + hash01(i, 473, 7302) * 0.72
+        angle = hash01(i, 474, 7303) * 360
+        tone = ["#e9a03f", "#c65f34", "#f3c466", "#a9472e", "#d97d3b"][i % 5]
+        out.append(
+            f'<g transform="translate({x:.1f} {y:.1f}) rotate({angle:.0f}) scale({scale:.2f})" opacity="{0.34 + hash01(i, 475, 7304) * 0.34:.2f}">'
+            f'<path d="M 0 0 Q 4 -6 10 -4 Q 13 3 5 6 Q 0 7 -2 3 Z" fill="{tone}"/>'
+            f'<path d="M 1 2 Q 5 1 9 -2" fill="none" stroke="#7a3b26" stroke-width="0.55" stroke-linecap="round" opacity=".55"/>'
+            f'</g>'
+        )
+    for i in range(30):
+        x = 30 + hash01(i, 481, 7310) * (W - 60)
+        y = 300 + hash01(i, 482, 7311) * 570
+        scale = 0.55 + hash01(i, 483, 7312) * 0.72
+        angle = hash01(i, 484, 7313) * 360
+        tone = ["#e9a03f", "#c65f34", "#f3c466", "#a9472e"][i % 4]
+        out.append(
+            f'<g transform="translate({x:.1f} {y:.1f}) rotate({angle:.0f}) scale({scale:.2f})" opacity="{0.44 + hash01(i, 485, 7314) * 0.32:.2f}">'
+            f'<path d="M 0 0 Q 4 -6 10 -4 Q 13 3 5 6 Q 0 7 -2 3 Z" fill="{tone}"/>'
+            f'<path d="M 1 2 Q 5 1 9 -2 M 1 4 Q 4 4 7 2" fill="none" stroke="#7a3b26" stroke-width="0.5" stroke-linecap="round" opacity=".5"/>'
+            f'</g>'
+        )
+    out.append('</g>')
+    return "".join(out)
+
+
 def summer_seeds():
     """Dandelion down drifts across the warm green air."""
     out = ['<g opacity=".58">']
@@ -1542,7 +1581,7 @@ def season_overlay(season):
                   ["#e8873f", "#c9563c", "#e6b356", "#a9442f"][i % 4],
                   0.5 + hash01(i, 406, 7005) * 0.3)
             for i in range(34)
-        ])
+        ] + [autumn_leaves()])
     if season == "winter":
         water = HORIZON
         edge = [
