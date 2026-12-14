@@ -352,6 +352,35 @@ def snow_rock_spurs(edge):
     return "".join(out)
 
 
+def snow_gullies(edge):
+    """Broad wind channels and their bright rims run down from the summit."""
+    out = []
+    for i, (t, width, depth, op) in enumerate([
+        (0.12, 9, 0.16, 0.13), (0.22, 13, 0.24, 0.15), (0.33, 10, 0.18, 0.11),
+        (0.44, 15, 0.27, 0.16), (0.56, 11, 0.20, 0.13), (0.66, 16, 0.29, 0.15),
+        (0.77, 10, 0.18, 0.11), (0.88, 13, 0.23, 0.12),
+    ]):
+        idx = min(len(edge) - 1, round(t * (len(edge) - 1)))
+        bx, by = edge[idx]
+        top_y = PEAK_Y + 8 + hash01(i, 71, 3312) * 10
+        top_x = CX + (t - 0.5) * 88 + (hash01(i, 72, 3313) - 0.5) * 8
+        mid_x = top_x + (bx - top_x) * 0.48
+        mid_y = top_y + (by - top_y) * (0.52 + depth * 0.30)
+        out.append(
+            f'<path d="M {top_x - width * 0.30:.1f} {top_y:.1f} '
+            f'Q {mid_x - width * 0.70:.1f} {mid_y:.1f} {bx - width:.1f} {by - 1:.1f} '
+            f'L {bx + width * 0.30:.1f} {by - 1:.1f} '
+            f'Q {mid_x + width * 0.54:.1f} {mid_y + 12:.1f} {top_x + width * 0.34:.1f} {top_y:.1f} Z" '
+            f'fill="#91b0ca" opacity="{op:.2f}"/>'
+        )
+        out.append(
+            f'<path d="M {top_x + width * 0.34:.1f} {top_y:.1f} '
+            f'Q {mid_x + width * 0.54:.1f} {mid_y + 12:.1f} {bx + width * 0.30:.1f} {by - 1:.1f}" '
+            f'fill="none" stroke="#ffffff" stroke-width="{1.1 + width * 0.05:.1f}" stroke-linecap="round" opacity=".28"/>'
+        )
+    return "".join(out)
+
+
 def draw_snow():
     edge = snow_edge()
     cap = snow_cap_path()
@@ -382,6 +411,7 @@ def draw_snow():
         f'fill="none" stroke="#a5bfd5" stroke-width="{1.8 + hash01(i, 33, 3302) * 2.0:.1f}" stroke-linecap="round" opacity="{0.10 + hash01(i, 34, 3303) * 0.08:.2f}"/>'
         for i in range(9)
     ] + [
+        snow_gullies(edge),
         f'<path d="M {CX - 144:.1f} {SNOWLINE - 32:.1f} Q {CX - 67:.1f} {SNOWLINE - 13:.1f} {CX + 11:.1f} {SNOWLINE - 27:.1f} Q {CX + 111:.1f} {SNOWLINE - 41:.1f} {CX + 178:.1f} {SNOWLINE - 18:.1f}" fill="none" stroke="#9eb8cf" stroke-width="6" stroke-linecap="round" opacity=".10"/>'
         + "".join(
             f'<path d="M {CX + (i / 6 - 0.5) * 260:.1f} {SNOWLINE + 4:.1f} '
