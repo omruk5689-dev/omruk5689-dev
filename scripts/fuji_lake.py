@@ -1834,29 +1834,29 @@ def build_scene(season="spring"):
 
 
 SEASON_CSS = """<style>
-.season-part { animation-duration: 48s; animation-timing-function: linear; animation-iteration-count: infinite; }
+.season-part { animation-duration: 40s; animation-timing-function: linear; animation-iteration-count: infinite; }
 .s-spring { animation-name: season-spring; }
 .s-summer { animation-name: season-summer; }
 .s-autumn { animation-name: season-autumn; }
 .s-winter { animation-name: season-winter; }
 @keyframes season-spring {
-  0%, 20.833% { opacity: 1; }
-  25%, 95.833% { opacity: 0; }
+  0%, 18.75% { opacity: 1; }
+  25%, 93.75% { opacity: 0; }
   100% { opacity: 1; }
 }
 @keyframes season-summer {
-  0%, 20.833% { opacity: 0; }
-  25%, 45.833% { opacity: 1; }
+  0%, 18.75% { opacity: 0; }
+  25%, 43.75% { opacity: 1; }
   50%, 100% { opacity: 0; }
 }
 @keyframes season-autumn {
-  0%, 45.833% { opacity: 0; }
-  50%, 70.833% { opacity: 1; }
+  0%, 43.75% { opacity: 0; }
+  50%, 68.75% { opacity: 1; }
   75%, 100% { opacity: 0; }
 }
 @keyframes season-winter {
-  0%, 70.833% { opacity: 0; }
-  75%, 95.833% { opacity: 1; }
+  0%, 68.75% { opacity: 0; }
+  75%, 93.75% { opacity: 1; }
   100% { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
