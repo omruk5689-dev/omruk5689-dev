@@ -149,6 +149,58 @@
   .under a { color: var(--muted); }
   .under a:hover { color: var(--green-bright); }
 
+  .season-key {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 14px;
+    margin: 18px auto 0;
+    color: var(--dim);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .season-key span {
+    position: relative;
+    color: var(--dim);
+    animation-duration: 40s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+
+  .season-key .k-spring { animation-name: key-spring; }
+  .season-key .k-summer { animation-name: key-summer; }
+  .season-key .k-autumn { animation-name: key-autumn; }
+  .season-key .k-winter { animation-name: key-winter; }
+  .season-key .loop { color: #33443a; animation: none; }
+
+  @keyframes key-spring {
+    0%, 18.75% { color: var(--green-bright); }
+    25%, 93.75% { color: var(--dim); }
+    100% { color: var(--green-bright); }
+  }
+  @keyframes key-summer {
+    0%, 18.75% { color: var(--dim); }
+    25%, 43.75% { color: #8fd97a; }
+    50%, 100% { color: var(--dim); }
+  }
+  @keyframes key-autumn {
+    0%, 43.75% { color: var(--dim); }
+    50%, 68.75% { color: #e6a45c; }
+    75%, 100% { color: var(--dim); }
+  }
+  @keyframes key-winter {
+    0%, 68.75% { color: var(--dim); }
+    75%, 93.75% { color: #b9d9ea; }
+    100% { color: var(--dim); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .season-key span { animation: none; color: var(--dim); }
+  }
+
   .foot {
     position: relative;
     z-index: 1;
@@ -194,6 +246,14 @@
       </object>
     </div>
   </section>
+
+  <div class="season-key" aria-label="The card loops through spring, summer, autumn, and winter every forty seconds">
+    <span class="k-spring">spring</span>
+    <span class="k-summer">summer</span>
+    <span class="k-autumn">autumn</span>
+    <span class="k-winter">winter</span>
+    <span class="loop">40s loop</span>
+  </div>
 
   <div class="under">
     <a href="https://github.com/omruk5689-dev/omruk5689-dev">source</a>
