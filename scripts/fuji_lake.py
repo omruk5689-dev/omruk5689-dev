@@ -1586,7 +1586,29 @@ def season_overlay(season):
             out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{2.2 + hash01(i, 453, 7142) * 1.4:.1f}" fill="#ffffff" opacity=".16"/>')
         return "".join(out)
     if season == "summer":
-        return f'<rect x="0" y="0" width="{W}" height="{H}" fill="#63b6d9" opacity=".025"/>'
+        return "".join([
+            f'<defs>'
+            f'<linearGradient id="summer-air" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="{HORIZON}">'
+            f'<stop offset="0" stop-color="#1b78ad" stop-opacity=".18"/>'
+            f'<stop offset=".44" stop-color="#4ea6c9" stop-opacity=".10"/>'
+            f'<stop offset=".82" stop-color="#f7d9b0" stop-opacity=".09"/>'
+            f'<stop offset="1" stop-color="#ffe7c5" stop-opacity=".14"/>'
+            f'</linearGradient>'
+            f'<radialGradient id="summer-sun" gradientUnits="userSpaceOnUse" cx="1070" cy="264" r="500">'
+            f'<stop offset="0" stop-color="#fff6d8" stop-opacity=".22"/>'
+            f'<stop offset=".52" stop-color="#ffedc2" stop-opacity=".08"/>'
+            f'<stop offset="1" stop-color="#ffedc2" stop-opacity="0"/>'
+            f'</radialGradient>'
+            f'<linearGradient id="summer-water" gradientUnits="userSpaceOnUse" x1="0" y1="{HORIZON}" x2="0" y2="{H}">'
+            f'<stop offset="0" stop-color="#2b8ba8" stop-opacity=".09"/>'
+            f'<stop offset=".55" stop-color="#1e7295" stop-opacity=".035"/>'
+            f'<stop offset="1" stop-color="#1e7295" stop-opacity="0"/>'
+            f'</linearGradient>'
+            f'</defs>'
+            f'<rect x="0" y="0" width="{W}" height="{HORIZON}" fill="url(#summer-air)"/>'
+            f'<rect x="0" y="0" width="{W}" height="{HORIZON}" fill="url(#summer-sun)"/>'
+            f'<rect x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}" fill="url(#summer-water)"/>',
+        ])
     return ""
 
 
