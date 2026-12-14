@@ -1645,14 +1645,16 @@ def season_overlay(season):
         out.append(f'<path d="{belt}" fill="url(#winter-belt)"/>')
         out.append(f'<rect x="{CX - 30}" y="{SNOWLINE - 20}" width="{HALF + 40}" height="270" fill="url(#winter-shadow)"/>')
         out.append(f'<path d="{smooth_path(top)}" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>')
-        # A few dark crags still break through at the foot of the apron.
-        for i in range(7):
-            fx = CX + (hash01(i, 417, 7106) - 0.5) * 520
-            fy = SNOWLINE + 64 + hash01(i, 418, 7107) * 64
-            fl = 6 + hash01(i, 419, 7108) * 13
+        # Wind-cut shadows give the snow apron a little slope and grain.
+        for i in range(10):
+            fx = CX + 30 + hash01(i, 417, 7106) * 360
+            fy = SNOWLINE + 18 + hash01(i, 418, 7107) * 100
+            fl = 38 + hash01(i, 419, 7108) * 78
             out.append(
-                f'<path d="M {fx - fl:.1f} {fy:.1f} q {fl * 0.4:.1f} {-fl * 0.7:.1f} {fl * 0.8:.1f} {-fl * 0.3:.1f} '
-                f'q {fl * 0.4:.1f} {fl * 0.5:.1f} {fl * 0.2:.1f} {fl * 0.9:.1f} Z" fill="#4a6f90" opacity="{0.10 + hash01(i, 420, 7109) * 0.12:.2f}"/>'
+                f'<path d="M {fx:.1f} {fy:.1f} q {8 + hash01(i, 420, 7109) * 18:.1f} {fl * 0.42:.1f} '
+                f'{18 + hash01(i, 421, 7110) * 26:.1f} {fl:.1f}" fill="none" stroke="#7c9cb8" '
+                f'stroke-width="{1.4 + hash01(i, 422, 7111) * 2.4:.1f}" stroke-linecap="round" '
+                f'opacity="{0.045 + hash01(i, 423, 7112) * 0.055:.3f}"/>'
             )
         for i in range(9):
             x = CX + (hash01(i, 411, 7100) - 0.5) * 420
