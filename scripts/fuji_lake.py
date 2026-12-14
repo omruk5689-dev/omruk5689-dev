@@ -1522,6 +1522,35 @@ def autumn_leaves():
     return "".join(out)
 
 
+def winter_icicles():
+    """Small glassy icicles hang from the snow-laden boughs."""
+    out = []
+    anchors = [
+        (118, 69, 16), (246, 78, 10), (356, 86, 20), (512, 95, 12),
+        (646, 108, 15), (786, 111, 22), (934, 112, 12), (1042, 126, 18),
+        (1196, 138, 11), (74, 198, 17), (58, 286, 12), (876, 168, 18),
+        (880, 208, 11), (1104, 196, 15), (1338, 232, 20), (1322, 312, 13),
+        (1370, 398, 18), (1344, 478, 12), (1288, 544, 16),
+    ]
+    for i, (x, y, length) in enumerate(anchors):
+        w = 1.5 + hash01(i, 491, 7400) * 1.6
+        lean = (hash01(i, 492, 7401) - 0.5) * 3.0
+        out.append(
+            f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{w * 2.1:.1f}" ry="2.2" fill="#f8fcff" opacity=".88"/>'
+        )
+        out.append(
+            f'<path d="M {x - w:.1f} {y + 1:.1f} Q {x + lean * 0.3:.1f} {y + length * 0.56:.1f} {x + lean:.1f} {y + length:.1f} '
+            f'Q {x + lean * 0.1 + w * 0.2:.1f} {y + length * 0.48:.1f} {x + w:.1f} {y + 1:.1f} Z" '
+            f'fill="#d4eaf7" opacity="{0.72 + hash01(i, 493, 7402) * 0.18:.2f}"/>'
+        )
+        out.append(
+            f'<path d="M {x - w * 0.25:.1f} {y + 3:.1f} Q {x + lean * 0.25:.1f} {y + length * 0.5:.1f} '
+            f'{x + lean:.1f} {y + length - 3:.1f}" fill="none" stroke="#ffffff" stroke-width="0.8" '
+            f'stroke-linecap="round" opacity=".78"/>'
+        )
+    return "".join(out)
+
+
 def summer_seeds():
     """Dandelion down drifts across the warm green air."""
     out = ['<g opacity=".58">']
@@ -1684,6 +1713,7 @@ def season_overlay(season):
                 f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{4 + hash01(i, 433, 7122) * 12:.1f}" ry="{1.4 + hash01(i, 434, 7123) * 2.6:.1f}" '
                 f'fill="#eef7fd" opacity="{0.20 + hash01(i, 435, 7124) * 0.22:.2f}"/>'
             )
+        out.append(winter_icicles())
         # Soft snowflakes drift through the whole frame.
         for i in range(74):
             x = hash01(i, 441, 7130) * W
