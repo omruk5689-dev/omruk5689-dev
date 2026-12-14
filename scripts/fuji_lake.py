@@ -294,20 +294,23 @@ def draw_fuji_body():
 
 
 def snow_edge():
+    """A torn snowline: long fingers slide down the gullies, rock spurs hold."""
     edge = []
     notches = [
-        (0.06, 0.055, 10), (0.21, 0.06, 16), (0.38, 0.07, 11),
-        (0.54, 0.055, 19), (0.70, 0.06, 14), (0.86, 0.05, 17),
-        (0.96, 0.04, 7),
+        (0.055, 0.040, 13), (0.145, 0.048, 9), (0.255, 0.055, 27),
+        (0.365, 0.042, 12), (0.470, 0.060, 23), (0.585, 0.050, 34),
+        (0.675, 0.038, 14), (0.780, 0.062, 26), (0.885, 0.048, 18),
+        (0.962, 0.034, 9),
     ]
-    for i in range(64):
-        t = i / 63
+    for i in range(76):
+        t = i / 75
         dip = 0.0
         for c, w, depth in notches:
             dip += depth * math.exp(-((t - c) / w) ** 2)
-        dip += 3.6 * math.sin(t * 17.0 + 0.7) + 1.6 * math.sin(t * 37.0 + 0.2)
+        # Fine chatter keeps the snow from reading as a scalloped hem.
+        dip += 2.4 * math.sin(t * 23.0 + 0.4) + 1.2 * math.sin(t * 47.0 + 1.7)
         x = CX - SNOW_HALF + 2 * SNOW_HALF * t
-        y = SNOWLINE + 10 - 20 * t + dip + (hash01(i, 4, 3200) - 0.5) * 2.4
+        y = SNOWLINE + 8 - 16 * t + dip + (hash01(i, 4, 3200) - 0.5) * 2.0
         edge.append((x, y))
     return edge
 
@@ -317,6 +320,34 @@ def snow_cap_path():
         smooth_path(snow_edge())
         + f" L {CX + SNOW_HALF:.1f} {PEAK_Y - 40:.1f} L {CX - SNOW_HALF:.1f} {PEAK_Y - 40:.1f} Z"
     )
+
+
+def snow_rock_spurs(edge):
+    """Slim ribs of exposed rock hold the torn hem of the cap."""
+    out = []
+    for x, w, h, op, rock, rim in [
+        (CX - 168, 20, 34, 0.44, "#557a9c", "#eaf5fc"),
+        (CX - 87, 13, 21, 0.30, "#4b6f93", "#dcecf7"),
+        (CX + 21, 25, 45, 0.38, "#4a6e92", "#e7f3fb"),
+        (CX + 104, 16, 27, 0.34, "#527698", "#e2eff9"),
+        (CX + 181, 11, 17, 0.26, "#5d81a1", "#e8f4fb"),
+    ]:
+        t = (x - (CX - SNOW_HALF)) / (2 * SNOW_HALF)
+        idx = min(len(edge) - 1, max(0, round(t * (len(edge) - 1))))
+        base = edge[idx][1] + 2.0
+        out.append(
+            f'<path d="M {x - w * 0.52:.1f} {base:.1f} '
+            f'Q {x - w * 0.24:.1f} {base - h * 0.46:.1f} {x - w * 0.10:.1f} {base - h:.1f} '
+            f'L {x + w * 0.08:.1f} {base - h * 0.80:.1f} '
+            f'Q {x + w * 0.34:.1f} {base - h * 0.38:.1f} {x + w * 0.56:.1f} {base:.1f} Z" '
+            f'fill="{rock}" opacity="{op:.2f}"/>'
+        )
+        out.append(
+            f'<path d="M {x - w * 0.10:.1f} {base - h:.1f} '
+            f'Q {x + w * 0.12:.1f} {base - h * 0.52:.1f} {x + w * 0.30:.1f} {base:.1f}" '
+            f'fill="none" stroke="{rim}" stroke-width="1.2" stroke-linecap="round" opacity=".34"/>'
+        )
+    return "".join(out)
 
 
 def draw_snow():
@@ -360,6 +391,7 @@ def draw_snow():
         ) +
         f'<path d="M {CX + 38:.1f} {SNOWLINE - 48:.1f} Q {CX + 97:.1f} {SNOWLINE - 32:.1f} {CX + 144:.1f} {SNOWLINE - 14:.1f}" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" opacity=".26"/>'
         f'</g>'
+        f'{snow_rock_spurs(edge)}'
         f'<path d="{smooth_path(edge)}" fill="none" stroke="#aac3d8" stroke-width="2.0" stroke-linecap="round" opacity=".28"/>'
         f'<ellipse cx="{CX + 5:.1f}" cy="{PEAK_Y + 7:.1f}" rx="26" ry="5" fill="#b9cddd" opacity=".22"/>'
         f'<ellipse cx="{CX + 2:.1f}" cy="{PEAK_Y + 4:.1f}" rx="15" ry="2.6" fill="#ffffff" opacity=".55"/>'
