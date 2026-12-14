@@ -322,36 +322,6 @@ def snow_cap_path():
     )
 
 
-def snow_rock_spurs(edge):
-    """Wind-scoured ribs of rock break the snow near the hem."""
-    out = []
-    for x, w, h, op in [
-        (CX - 159, 30, 24, 0.30),
-        (CX - 47, 20, 15, 0.22),
-        (CX + 49, 34, 29, 0.26),
-        (CX + 152, 22, 17, 0.20),
-    ]:
-        t = (x - (CX - SNOW_HALF)) / (2 * SNOW_HALF)
-        idx = min(len(edge) - 1, max(0, round(t * (len(edge) - 1))))
-        base = edge[idx][1] + 1.5
-        out.append(
-            f'<path d="M {x - w * 0.55:.1f} {base:.1f} '
-            f'C {x - w * 0.48:.1f} {base - h * 0.18:.1f} {x - w * 0.38:.1f} {base - h * 0.36:.1f} {x - w * 0.30:.1f} {base - h * 0.30:.1f} '
-            f'L {x - w * 0.19:.1f} {base - h * 0.68:.1f} '
-            f'L {x - w * 0.09:.1f} {base - h * 0.40:.1f} '
-            f'L {x + w * 0.02:.1f} {base - h:.1f} '
-            f'L {x + w * 0.10:.1f} {base - h * 0.46:.1f} '
-            f'C {x + w * 0.22:.1f} {base - h * 0.33:.1f} {x + w * 0.38:.1f} {base - h * 0.14:.1f} {x + w * 0.54:.1f} {base:.1f} Z" '
-            f'fill="#4e7295" opacity="{op:.2f}"/>'
-        )
-        out.append(
-            f'<path d="M {x - w * 0.19:.1f} {base - h * 0.68:.1f} '
-            f'L {x - w * 0.09:.1f} {base - h * 0.40:.1f} L {x + w * 0.02:.1f} {base - h:.1f}" '
-            f'fill="none" stroke="#e8f3fb" stroke-width="1.1" stroke-linecap="round" opacity=".30"/>'
-        )
-    return "".join(out)
-
-
 def snow_gullies(edge):
     """Broad wind channels and their bright rims run down from the summit."""
     out = []
@@ -423,7 +393,7 @@ def draw_snow():
         ) +
         f'<path d="M {CX + 38:.1f} {SNOWLINE - 48:.1f} Q {CX + 97:.1f} {SNOWLINE - 32:.1f} {CX + 144:.1f} {SNOWLINE - 14:.1f}" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" opacity=".26"/>'
         f'</g>'
-        f'{snow_rock_spurs(edge)}'
+        f'<path d="{smooth_path(edge)}" fill="none" stroke="#426586" stroke-width="7" stroke-linecap="round" opacity=".10" transform="translate(0 4)"/>'
         f'<path d="{smooth_path(edge)}" fill="none" stroke="#aac3d8" stroke-width="2.0" stroke-linecap="round" opacity=".28"/>'
         f'<ellipse cx="{CX + 5:.1f}" cy="{PEAK_Y + 7:.1f}" rx="26" ry="5" fill="#b9cddd" opacity=".22"/>'
         f'<ellipse cx="{CX + 2:.1f}" cy="{PEAK_Y + 4:.1f}" rx="15" ry="2.6" fill="#ffffff" opacity=".55"/>'
