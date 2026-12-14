@@ -326,9 +326,8 @@ def snow_gullies(edge):
     """Broad wind channels and their bright rims run down from the summit."""
     out = []
     for i, (t, width, depth, op) in enumerate([
-        (0.12, 9, 0.16, 0.13), (0.22, 13, 0.24, 0.15), (0.33, 10, 0.18, 0.11),
-        (0.44, 15, 0.27, 0.16), (0.56, 11, 0.20, 0.13), (0.66, 16, 0.29, 0.15),
-        (0.77, 10, 0.18, 0.11), (0.88, 13, 0.23, 0.12),
+        (0.16, 13, 0.18, 0.07), (0.31, 11, 0.16, 0.06), (0.47, 16, 0.24, 0.08),
+        (0.61, 13, 0.20, 0.07), (0.75, 17, 0.26, 0.08), (0.88, 12, 0.19, 0.06),
     ]):
         idx = min(len(edge) - 1, round(t * (len(edge) - 1)))
         bx, by = edge[idx]
@@ -341,12 +340,12 @@ def snow_gullies(edge):
             f'Q {mid_x - width * 0.70:.1f} {mid_y:.1f} {bx - width:.1f} {by - 1:.1f} '
             f'L {bx + width * 0.30:.1f} {by - 1:.1f} '
             f'Q {mid_x + width * 0.54:.1f} {mid_y + 12:.1f} {top_x + width * 0.34:.1f} {top_y:.1f} Z" '
-            f'fill="#91b0ca" opacity="{op:.2f}"/>'
+            f'fill="#a8c2d8" opacity="{op:.2f}"/>'
         )
         out.append(
             f'<path d="M {top_x + width * 0.34:.1f} {top_y:.1f} '
             f'Q {mid_x + width * 0.54:.1f} {mid_y + 12:.1f} {bx + width * 0.30:.1f} {by - 1:.1f}" '
-            f'fill="none" stroke="#ffffff" stroke-width="{1.1 + width * 0.05:.1f}" stroke-linecap="round" opacity=".28"/>'
+            f'fill="none" stroke="#ffffff" stroke-width="{1.1 + width * 0.05:.1f}" stroke-linecap="round" opacity=".20"/>'
         )
     return "".join(out)
 
