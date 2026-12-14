@@ -1617,6 +1617,11 @@ def season_overlay(season):
             f'<stop offset=".55" stop-color="#eaf4fb" stop-opacity=".16"/>'
             f'<stop offset="1" stop-color="#eaf4fb" stop-opacity="0"/>'
             f'</linearGradient>'
+            f'<linearGradient id="winter-shadow" gradientUnits="userSpaceOnUse" x1="{CX - 30}" y1="0" x2="{CX + HALF}" y2="0">'
+            f'<stop offset="0" stop-color="#3f6b8e" stop-opacity="0"/>'
+            f'<stop offset=".62" stop-color="#3f6b8e" stop-opacity=".045"/>'
+            f'<stop offset="1" stop-color="#2f5578" stop-opacity=".20"/>'
+            f'</linearGradient>'
             f'<linearGradient id="winter-blend" gradientUnits="userSpaceOnUse" x1="0" y1="{SNOWLINE - 14}" x2="0" y2="{SNOWLINE + 118}">'
             f'<stop offset="0" stop-color="#f7fbff" stop-opacity="0"/>'
             f'<stop offset=".42" stop-color="#f7fbff" stop-opacity=".26"/>'
@@ -1638,7 +1643,17 @@ def season_overlay(season):
                        f'<stop offset="1" stop-color="#eef6fc" stop-opacity="0"/>'
                        f'</linearGradient>')
         out.append(f'<path d="{belt}" fill="url(#winter-belt)"/>')
+        out.append(f'<rect x="{CX - 30}" y="{SNOWLINE - 20}" width="{HALF + 40}" height="270" fill="url(#winter-shadow)"/>')
         out.append(f'<path d="{smooth_path(top)}" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>')
+        # A few dark crags still break through at the foot of the apron.
+        for i in range(7):
+            fx = CX + (hash01(i, 417, 7106) - 0.5) * 520
+            fy = SNOWLINE + 64 + hash01(i, 418, 7107) * 64
+            fl = 6 + hash01(i, 419, 7108) * 13
+            out.append(
+                f'<path d="M {fx - fl:.1f} {fy:.1f} q {fl * 0.4:.1f} {-fl * 0.7:.1f} {fl * 0.8:.1f} {-fl * 0.3:.1f} '
+                f'q {fl * 0.4:.1f} {fl * 0.5:.1f} {fl * 0.2:.1f} {fl * 0.9:.1f} Z" fill="#4a6f90" opacity="{0.10 + hash01(i, 420, 7109) * 0.12:.2f}"/>'
+            )
         for i in range(9):
             x = CX + (hash01(i, 411, 7100) - 0.5) * 420
             y = SNOWLINE + 18 + hash01(i, 412, 7101) * 26
