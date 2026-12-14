@@ -654,18 +654,18 @@ def draw_reflection():
     out = [
         f'<defs>'
         f'<clipPath id="water-clip"><rect x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}"/></clipPath>'
-        f'<linearGradient id="reflect-vanish" gradientUnits="userSpaceOnUse" x1="0" y1="{HORIZON}" x2="0" y2="{HORIZON + 190}">'
+        f'<linearGradient id="reflect-vanish" gradientUnits="userSpaceOnUse" x1="0" y1="{HORIZON}" x2="0" y2="{HORIZON + 225}">'
         f'<stop offset="0" stop-color="#ffffff"/>'
-        f'<stop offset=".38" stop-color="#f2f2f2"/>'
-        f'<stop offset=".72" stop-color="#8c8c8c"/>'
-        f'<stop offset="1" stop-color="#000000"/>'
+        f'<stop offset=".46" stop-color="#f2f2f2"/>'
+        f'<stop offset=".80" stop-color="#adadad"/>'
+        f'<stop offset="1" stop-color="#1a1a1a"/>'
         f'</linearGradient>'
         f'<mask id="reflect-break" maskUnits="userSpaceOnUse" x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}">'
         f'<rect x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}" fill="url(#reflect-vanish)"/>'
         + "".join(
             f'<rect x="0" y="{HORIZON + 3 + i * 10.6 + hash01(i, 120, 3620) * 7:.1f}" width="{W}" '
-            f'height="{2.6 + hash01(i, 121, 3621) * 6.4:.1f}" fill="#000" opacity="{0.28 + hash01(i, 122, 3622) * 0.38:.2f}"/>'
-            for i in range(24)
+            f'height="{2.4 + hash01(i, 121, 3621) * 5.8:.1f}" fill="#000" opacity="{0.16 + hash01(i, 122, 3622) * 0.26:.2f}"/>'
+            for i in range(22)
         ) +
         f'</mask>'
         f'<linearGradient id="fuji-mirror" gradientUnits="userSpaceOnUse" x1="0" y1="{PEAK_Y}" x2="0" y2="{BASE_Y + 14}">'
@@ -675,14 +675,14 @@ def draw_reflection():
         f'</linearGradient>'
         f'<linearGradient id="reflect-fade" gradientUnits="userSpaceOnUse" x1="0" y1="{HORIZON}" x2="0" y2="{H}">'
         f'<stop offset="0" stop-color="#6e9cba" stop-opacity=".02"/>'
-        f'<stop offset=".28" stop-color="#4e80a4" stop-opacity=".10"/>'
-        f'<stop offset=".62" stop-color="#2c5a80" stop-opacity=".26"/>'
-        f'<stop offset="1" stop-color="#22496c" stop-opacity=".42"/>'
+        f'<stop offset=".28" stop-color="#4e80a4" stop-opacity=".08"/>'
+        f'<stop offset=".62" stop-color="#2c5a80" stop-opacity=".22"/>'
+        f'<stop offset="1" stop-color="#22496c" stop-opacity=".36"/>'
         f'</linearGradient>'
         f'</defs>'
         f'<g clip-path="url(#water-clip)">'
         f'<g mask="url(#reflect-break)">'
-        f'<g transform="translate(0,{HORIZON * 1.46:.1f}) scale(1,-0.46)" opacity=".56">'
+        f'<g transform="translate(0,{HORIZON * 1.44:.1f}) scale(1,-0.44)" opacity=".86">'
         f'<g clip-path="url(#fuji-clip)">'
         f'<path d="{mountain}" fill="url(#fuji-mirror)"/>'
         f'</g>'
@@ -698,6 +698,29 @@ def draw_reflection():
         ) +
         f'<rect x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}" fill="url(#reflect-fade)"/>'
     ]
+    # Horizontal strokes follow the inverted cone so the mirror frays.
+    for i in range(22):
+        depth = 6 + i * 5.6 + hash01(i, 143, 3642) * 4
+        half = HALF * max(0.08, 1 - depth / 146)
+        length = (half * 2) * (0.28 + hash01(i, 144, 3643) * 0.56)
+        x0 = CX - half + hash01(i, 145, 3644) * (half * 2 - length)
+        y = HORIZON + depth
+        rise = (hash01(i, 146, 3645) - 0.5) * 2.4
+        color = ["#2f5b7e", "#d9ecf5", "#477697", "#eaf5fa"][i % 4]
+        out.append(
+            f'<path d="M {x0:.1f} {y:.1f} q {length * 0.30:.1f} {rise:.1f} {length * 0.5:.1f} 0 '
+            f't {length * 0.5:.1f} 0" fill="none" stroke="{color}" '
+            f'stroke-width="{1.0 + hash01(i, 141, 3640) * 2.8:.1f}" stroke-linecap="round" '
+            f'opacity="{0.10 + hash01(i, 142, 3641) * 0.16:.2f}"/>'
+        )
+    # The snow keeps a soft pale column beneath the summit.
+    for i in range(9):
+        out.append(
+            f'<ellipse cx="{CX + (hash01(i, 151, 3650) - 0.5) * 70:.1f}" '
+            f'cy="{HORIZON + 20 + hash01(i, 152, 3651) * 82:.1f}" '
+            f'rx="{42 + hash01(i, 153, 3652) * 60:.1f}" ry="{2.2 + hash01(i, 154, 3653) * 4.4:.1f}" '
+            f'fill="#e8f4fb" opacity="{0.05 + hash01(i, 155, 3654) * 0.09:.2f}"/>'
+        )
     # The pink bank and its trees smear into soft horizontal colour.
     for i in range(16):
         y = HORIZON + 5 + i * 5.2
