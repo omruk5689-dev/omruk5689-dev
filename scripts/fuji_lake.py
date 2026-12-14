@@ -323,29 +323,31 @@ def snow_cap_path():
 
 
 def snow_rock_spurs(edge):
-    """Slim ribs of exposed rock hold the torn hem of the cap."""
+    """Wind-scoured ribs of rock break the snow near the hem."""
     out = []
-    for x, w, h, op, rock, rim in [
-        (CX - 168, 20, 34, 0.44, "#557a9c", "#eaf5fc"),
-        (CX - 87, 13, 21, 0.30, "#4b6f93", "#dcecf7"),
-        (CX + 21, 25, 45, 0.38, "#4a6e92", "#e7f3fb"),
-        (CX + 104, 16, 27, 0.34, "#527698", "#e2eff9"),
-        (CX + 181, 11, 17, 0.26, "#5d81a1", "#e8f4fb"),
+    for x, w, h, op in [
+        (CX - 159, 30, 24, 0.30),
+        (CX - 47, 20, 15, 0.22),
+        (CX + 49, 34, 29, 0.26),
+        (CX + 152, 22, 17, 0.20),
     ]:
         t = (x - (CX - SNOW_HALF)) / (2 * SNOW_HALF)
         idx = min(len(edge) - 1, max(0, round(t * (len(edge) - 1))))
-        base = edge[idx][1] + 2.0
+        base = edge[idx][1] + 1.5
         out.append(
-            f'<path d="M {x - w * 0.52:.1f} {base:.1f} '
-            f'Q {x - w * 0.24:.1f} {base - h * 0.46:.1f} {x - w * 0.10:.1f} {base - h:.1f} '
-            f'L {x + w * 0.08:.1f} {base - h * 0.80:.1f} '
-            f'Q {x + w * 0.34:.1f} {base - h * 0.38:.1f} {x + w * 0.56:.1f} {base:.1f} Z" '
-            f'fill="{rock}" opacity="{op:.2f}"/>'
+            f'<path d="M {x - w * 0.55:.1f} {base:.1f} '
+            f'C {x - w * 0.48:.1f} {base - h * 0.18:.1f} {x - w * 0.38:.1f} {base - h * 0.36:.1f} {x - w * 0.30:.1f} {base - h * 0.30:.1f} '
+            f'L {x - w * 0.19:.1f} {base - h * 0.68:.1f} '
+            f'L {x - w * 0.09:.1f} {base - h * 0.40:.1f} '
+            f'L {x + w * 0.02:.1f} {base - h:.1f} '
+            f'L {x + w * 0.10:.1f} {base - h * 0.46:.1f} '
+            f'C {x + w * 0.22:.1f} {base - h * 0.33:.1f} {x + w * 0.38:.1f} {base - h * 0.14:.1f} {x + w * 0.54:.1f} {base:.1f} Z" '
+            f'fill="#4e7295" opacity="{op:.2f}"/>'
         )
         out.append(
-            f'<path d="M {x - w * 0.10:.1f} {base - h:.1f} '
-            f'Q {x + w * 0.12:.1f} {base - h * 0.52:.1f} {x + w * 0.30:.1f} {base:.1f}" '
-            f'fill="none" stroke="{rim}" stroke-width="1.2" stroke-linecap="round" opacity=".34"/>'
+            f'<path d="M {x - w * 0.19:.1f} {base - h * 0.68:.1f} '
+            f'L {x - w * 0.09:.1f} {base - h * 0.40:.1f} L {x + w * 0.02:.1f} {base - h:.1f}" '
+            f'fill="none" stroke="#e8f3fb" stroke-width="1.1" stroke-linecap="round" opacity=".30"/>'
         )
     return "".join(out)
 
