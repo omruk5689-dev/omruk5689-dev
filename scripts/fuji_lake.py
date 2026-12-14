@@ -1590,7 +1590,28 @@ def season_overlay(season):
         ]
         bank_edge = smooth_path(edge)
         out = [
-            f'<rect x="0" y="0" width="{W}" height="{H}" fill="#cfe6f7" opacity=".08"/>',
+            f'<defs>'
+            f'<linearGradient id="winter-air" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="{HORIZON}">'
+            f'<stop offset="0" stop-color="#7fa8c7" stop-opacity=".17"/>'
+            f'<stop offset=".46" stop-color="#aec9dc" stop-opacity=".11"/>'
+            f'<stop offset=".82" stop-color="#dceaf3" stop-opacity=".15"/>'
+            f'<stop offset="1" stop-color="#e9f3f8" stop-opacity=".24"/>'
+            f'</linearGradient>'
+            f'<radialGradient id="winter-light" gradientUnits="userSpaceOnUse" cx="1080" cy="330" r="470">'
+            f'<stop offset="0" stop-color="#fff3e2" stop-opacity=".14"/>'
+            f'<stop offset=".55" stop-color="#ffe8d8" stop-opacity=".05"/>'
+            f'<stop offset="1" stop-color="#ffe8d8" stop-opacity="0"/>'
+            f'</radialGradient>'
+            f'<linearGradient id="winter-water" gradientUnits="userSpaceOnUse" x1="0" y1="{HORIZON}" x2="0" y2="{H}">'
+            f'<stop offset="0" stop-color="#bfd8e8" stop-opacity=".12"/>'
+            f'<stop offset=".55" stop-color="#8fb4cb" stop-opacity=".05"/>'
+            f'<stop offset="1" stop-color="#6e97b2" stop-opacity="0"/>'
+            f'</linearGradient>'
+            f'</defs>'
+            f'<rect x="0" y="0" width="{W}" height="{H}" fill="#cfe6f7" opacity=".05"/>'
+            f'<rect x="0" y="0" width="{W}" height="{HORIZON}" fill="url(#winter-air)"/>'
+            f'<rect x="0" y="0" width="{W}" height="{HORIZON}" fill="url(#winter-light)"/>'
+            f'<rect x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}" fill="url(#winter-water)"/>',
             f'<linearGradient id="winter-mist" gradientUnits="userSpaceOnUse" x1="0" y1="{water - 90}" x2="0" y2="{water + 30}">'
             f'<stop offset="0" stop-color="#eaf4fb" stop-opacity="0"/>'
             f'<stop offset=".55" stop-color="#eaf4fb" stop-opacity=".16"/>'
