@@ -1512,14 +1512,27 @@ def season_overlay(season):
     if season == "autumn":
         return "".join([
             f'<defs>'
-            f'<linearGradient id="autumn-sky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="{HORIZON}">'
-            f'<stop offset="0" stop-color="#ffb066" stop-opacity=".02"/>'
-            f'<stop offset=".62" stop-color="#ffbe72" stop-opacity=".07"/>'
-            f'<stop offset="1" stop-color="#ffd08a" stop-opacity=".13"/>'
+            f'<linearGradient id="autumn-air" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="{HORIZON}">'
+            f'<stop offset="0" stop-color="#d4884c" stop-opacity=".14"/>'
+            f'<stop offset=".44" stop-color="#e8a75f" stop-opacity=".10"/>'
+            f'<stop offset=".80" stop-color="#ffd99c" stop-opacity=".12"/>'
+            f'<stop offset="1" stop-color="#ffcf8a" stop-opacity=".19"/>'
+            f'</linearGradient>'
+            f'<radialGradient id="autumn-glow" gradientUnits="userSpaceOnUse" cx="1080" cy="320" r="520">'
+            f'<stop offset="0" stop-color="#fff0c4" stop-opacity=".20"/>'
+            f'<stop offset=".52" stop-color="#ffdf9f" stop-opacity=".07"/>'
+            f'<stop offset="1" stop-color="#ffdf9f" stop-opacity="0"/>'
+            f'</radialGradient>'
+            f'<linearGradient id="autumn-water" gradientUnits="userSpaceOnUse" x1="0" y1="{HORIZON}" x2="0" y2="{H}">'
+            f'<stop offset="0" stop-color="#d68a48" stop-opacity=".11"/>'
+            f'<stop offset=".52" stop-color="#b86a3b" stop-opacity=".05"/>'
+            f'<stop offset="1" stop-color="#8d4f34" stop-opacity="0"/>'
             f'</linearGradient>'
             f'</defs>'
-            f'<rect x="0" y="0" width="{W}" height="{H}" fill="#ffb266" opacity=".05"/>'
-            f'<rect x="0" y="220" width="{W}" height="{HORIZON - 220}" fill="url(#autumn-sky)"/>',
+            f'<rect x="0" y="0" width="{W}" height="{H}" fill="#ffb266" opacity=".045"/>'
+            f'<rect x="0" y="0" width="{W}" height="{HORIZON}" fill="url(#autumn-air)"/>'
+            f'<rect x="0" y="0" width="{W}" height="{HORIZON}" fill="url(#autumn-glow)"/>'
+            f'<rect x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}" fill="url(#autumn-water)"/>',
         ] + [
             petal(hash01(i, 401, 7000) * W,
                   80 + hash01(i, 402, 7001) * (H - 160),
