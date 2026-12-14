@@ -14,10 +14,11 @@ original vector work; no film frames or characters are used.
    them apart means the scene file reads as a list of layers rather than a
    pile of geometry.
 2. `fuji_lake.py` composes the whole picture on a 1440x960 canvas. The shared
-   head is sky, painted clouds, the Fuji cone with its snow cap, the lake, the
-   jetty and boats, and the overhanging boughs. The shared tail is the water
-   detail, the pebbled near shore, and the atmospheric grade. Between them sit
-   four seasonal sets of shoreline, reflection, foliage, and weather overlays.
+   head is sky, clouds, the sun halo, the Fuji cone with its torn snow cap,
+   the lake, the jetty and boats, the pagoda, and the overhanging boughs. The
+   shared tail is the water detail, the pebbled near shore, and the
+   atmospheric grade. Between them sit four seasonal sets of shoreline,
+   reflection, foliage, and weather overlays.
 3. `render_svg.py` renders any SVG to a PNG so you can look at it.
 
 Rebuild the committed card:
@@ -47,25 +48,29 @@ script writes the full card with all four palettes stacked.
 
 The canvas is 1440x960 with the horizon at y=648. Fuji sits slightly left of
 center on x=620, with its summit at y=352, a half-width of 445, and a snowline
-at y=476. The lake compresses the cone to 0.56 of its height, so the mirror is
-a shallow band below the horizon rather than a second mountain. The summit,
-snowline, and horizon are shared constants; moving one carries the reflection
-and the shore band with it.
+at y=476. The lake compresses the cone to 0.44 of its height behind a torn
+ripple mask, so the mirror is a shallow band below the horizon rather than a
+second mountain. The summit, snowline, and horizon are shared constants;
+moving one carries the reflection and the shore band with it. The five-story
+pagoda stands on the eastern shore at x=1116, raised on a small stone podium
+among the far-shore cherries.
 
 Seasonal colour is a post-pass, not a second set of geometry. `season_foliage`
 maps blossom pinks and leaf greens through HSL rules into summer greens, autumn
 golds, or winter frost, then the same spring drawing is reused. Each stacked
 fragment gets its gradient and symbol ids namespaced so the four copies cannot
-collide. Winter adds a deeper snow apron, roof dust, frost on the near bank,
-and snowflakes; autumn adds a warm wash and drifting leaves; summer only
-deepens the light.
+collide. The overlays also shift the air and water: summer deepens the cyan
+sky and drifts dandelion seeds, autumn floods the horizon with amber and
+scatters veined leaves, and winter cools the light, deepens the snow apron,
+hangs icicles from the boughs, and drops snow through the frame.
 
-The card crossfades on a 48-second CSS loop: twelve seconds per season with a
-two-second dissolve. Spring is the inline fallback, and
+The card crossfades on a 40-second CSS loop: ten seconds per season with a
+two-and-a-half-second dissolve. Spring is the inline fallback, and
 `prefers-reduced-motion: reduce` stops the animation on that spring frame. The
 loop is pure CSS inside the SVG, so there is no script and no extra network
-request. The four palettes make the file about 2.7 MB; browsers hold the hidden
-groups at zero opacity while the visible one paints.
+request. The four palettes make the file about 3 MB; browsers hold the hidden
+groups at zero opacity while the visible one paints. `index.html` mirrors the
+same timings in a small four-word season key below the card.
 
 `fuji_lake.py` needs nothing beyond Python. `render_svg.py` is only for
 previews and wants PyGObject and WebKit2GTK 4.1. Rebuild after touching
