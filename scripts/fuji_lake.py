@@ -425,6 +425,59 @@ def draw_snow():
     ])
 
 
+def draw_pagoda(x, base_y, scale=0.9):
+    """A small five-story pagoda lifts the eastern end of the town."""
+    roof = "#4b4d57"
+    wall = "#f0e7d8"
+    wood = "#76503c"
+    out = [
+        f'<ellipse cx="{x + 3:.1f}" cy="{base_y + 1:.1f}" rx="{34 * scale:.1f}" ry="{2.2 * scale:.1f}" fill="#243343" opacity=".28"/>',
+        f'<rect x="{x - 34 * scale:.1f}" y="{base_y - 5 * scale:.1f}" width="{68 * scale:.1f}" height="{5 * scale:.1f}" fill="#8d8b80"/>',
+        f'<rect x="{x - 29 * scale:.1f}" y="{base_y - 9 * scale:.1f}" width="{58 * scale:.1f}" height="{4 * scale:.1f}" fill="#a7a296"/>',
+    ]
+    w = 78 * scale
+    y = base_y - 9 * scale
+    for i in range(5):
+        body_h = (21 - i * 2.4) * scale
+        bw = w * (0.56 - i * 0.072)
+        out.append(f'<rect x="{x - bw / 2:.1f}" y="{y - body_h:.1f}" width="{bw:.1f}" height="{body_h:.1f}" fill="{wall}"/>')
+        out.append(f'<rect x="{x + bw * 0.24:.1f}" y="{y - body_h:.1f}" width="{bw * 0.26:.1f}" height="{body_h:.1f}" fill="{mix_hex(wall, roof, 0.18)}" opacity=".7"/>')
+        for px in (-bw * 0.30, 0, bw * 0.30):
+            out.append(f'<path d="M {x + px:.1f} {y - body_h:.1f} L {x + px:.1f} {y:.1f}" stroke="{wood}" stroke-width="{1.2 * scale:.1f}" opacity=".8"/>')
+        out.append(f'<rect x="{x - bw * 0.11:.1f}" y="{y - body_h + body_h * 0.30:.1f}" width="{bw * 0.22:.1f}" height="{body_h * 0.36:.1f}" fill="#3b2c27" opacity=".8"/>')
+        if i in (1, 3):
+            out.append(f'<rect x="{x - bw * 0.06:.1f}" y="{y - body_h + body_h * 0.40:.1f}" width="{bw * 0.12:.1f}" height="{body_h * 0.14:.1f}" fill="#f5cd86" opacity=".9"/>')
+        out.append(f'<rect x="{x - bw * 0.62:.1f}" y="{y - 2.2 * scale:.1f}" width="{bw * 1.24:.1f}" height="{1.5 * scale:.1f}" fill="{wood}"/>')
+        rw = w * (0.98 - i * 0.13)
+        top = y - body_h - 9 * scale
+        bot = y - body_h + 1.5 * scale
+        left = x - rw / 2 - 4 * scale
+        right = x + rw / 2 + 4 * scale
+        out.append(
+            f'<path d="M {left:.1f} {bot:.1f} '
+            f'Q {x - rw * 0.30:.1f} {top + 3 * scale:.1f} {x - rw * 0.13:.1f} {top:.1f} '
+            f'L {x + rw * 0.13:.1f} {top:.1f} '
+            f'Q {x + rw * 0.30:.1f} {top + 3 * scale:.1f} {right:.1f} {bot:.1f} '
+            f'Q {x + rw * 0.30:.1f} {bot + 2 * scale:.1f} {x + rw * 0.16:.1f} {bot + 1.4 * scale:.1f} '
+            f'L {x - rw * 0.16:.1f} {bot + 1.4 * scale:.1f} '
+            f'Q {x - rw * 0.30:.1f} {bot + 2 * scale:.1f} {left:.1f} {bot:.1f} Z" '
+            f'fill="{roof}"/>'
+        )
+        out.append(
+            f'<path d="M {left:.1f} {bot:.1f} Q {x - rw * 0.30:.1f} {bot + 2 * scale:.1f} {x - rw * 0.16:.1f} {bot + 1.4 * scale:.1f} '
+            f'L {x + rw * 0.16:.1f} {bot + 1.4 * scale:.1f} Q {x + rw * 0.30:.1f} {bot + 2 * scale:.1f} {right:.1f} {bot:.1f}" '
+            f'fill="none" stroke="#26282f" stroke-width="{1.3 * scale:.1f}" stroke-linecap="round" opacity=".7"/>'
+        )
+        y = top - 1.5 * scale
+    mast_top = y - 24 * scale
+    out.append(f'<path d="M {x:.1f} {y:.1f} L {x:.1f} {mast_top:.1f}" stroke="#4a382b" stroke-width="{1.8 * scale:.1f}" stroke-linecap="round"/>')
+    for i in range(5):
+        ry = y - 4 * scale - i * 3.6 * scale
+        out.append(f'<ellipse cx="{x:.1f}" cy="{ry:.1f}" rx="{4.2 * scale - i * 0.35 * scale:.1f}" ry="{1.2 * scale:.1f}" fill="none" stroke="#b78a4a" stroke-width="{1.0 * scale:.1f}" opacity=".9"/>')
+    out.append(f'<circle cx="{x:.1f}" cy="{mast_top - 2 * scale:.1f}" r="{2.0 * scale:.1f}" fill="#c9a05a"/>')
+    return "".join(out)
+
+
 def draw_far_shore():
     # Everything on the bank hangs off the waterline so the horizon can move.
     water = HORIZON
@@ -606,6 +659,8 @@ def draw_far_shore():
         out.append(
             f'<path d="M {x} {water - 5.6:.1f} h 3.4" stroke="#8b97a0" stroke-width="0.9" stroke-linecap="round" opacity=".42"/>'
         )
+    # The pagoda rises from the eastern grove, just clear of the town.
+    out.append(draw_pagoda(1116, water - 2, 0.92))
     # A thin bright rim where the town meets the lake.
     out.append(f'<path d="M 200 {water - 2} Q 430 {water - 5} 620 {water - 3} T 1040 {water - 2}" fill="none" stroke="#dfe9ec" stroke-width="1.1" opacity=".55"/>')
     return "".join(out)
