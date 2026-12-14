@@ -1483,6 +1483,28 @@ def build_scene_tail():
     return draw_water_detail() + draw_near_shore() + draw_atmosphere()
 
 
+def summer_seeds():
+    """Dandelion down drifts across the warm green air."""
+    out = ['<g opacity=".58">']
+    for i in range(28):
+        x = 40 + hash01(i, 461, 7200) * (W - 80)
+        y = 230 + hash01(i, 462, 7201) * 650
+        scale = 0.6 + hash01(i, 463, 7202) * 1.0
+        angle = hash01(i, 464, 7203) * 360
+        out.append(f'<g transform="translate({x:.1f} {y:.1f}) rotate({angle:.0f}) scale({scale:.2f})">')
+        out.append(f'<circle r="1.15" fill="#fffbec"/>')
+        for k in range(6):
+            a = k * 60
+            out.append(
+                f'<path d="M 1.2 0 L 5.4 0" transform="rotate({a})" stroke="#fff9e5" '
+                f'stroke-width="0.55" stroke-linecap="round" opacity=".75"/>'
+            )
+            out.append(f'<circle cx="5.6" cy="0" r="0.45" fill="#fffdf4" transform="rotate({a})" opacity=".8"/>')
+        out.append('</g>')
+    out.append('</g>')
+    return "".join(out)
+
+
 def season_overlay(season):
     """Season-specific light and weather laid over the finished scene."""
     if season == "spring":
@@ -1608,6 +1630,7 @@ def season_overlay(season):
             f'<rect x="0" y="0" width="{W}" height="{HORIZON}" fill="url(#summer-air)"/>'
             f'<rect x="0" y="0" width="{W}" height="{HORIZON}" fill="url(#summer-sun)"/>'
             f'<rect x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}" fill="url(#summer-water)"/>',
+            summer_seeds(),
         ])
     return ""
 
