@@ -1586,8 +1586,24 @@ def transition_sweep():
     )
 
 
+def sun_breath():
+    """A wide halo around the pale sun swells gently with the weather."""
+    return (
+        '<defs>'
+        '<radialGradient id="sun-breath" gradientUnits="userSpaceOnUse" cx="1150" cy="250" r="210">'
+        '<stop offset="0" stop-color="#fff4d8" stop-opacity=".24"/>'
+        '<stop offset=".45" stop-color="#ffeccb" stop-opacity=".10"/>'
+        '<stop offset="1" stop-color="#ffe8c6" stop-opacity="0"/>'
+        '</radialGradient>'
+        '</defs>'
+        '<g class="sun-breath" aria-hidden="true">'
+        '<circle cx="1150" cy="250" r="210" fill="url(#sun-breath)"/>'
+        '</g>'
+    )
+
+
 def build_scene_head():
-    return draw_sky() + f'<g class="cloud-drift">{draw_clouds()}</g>' + draw_fuji_body() + draw_snow()
+    return draw_sky() + sun_breath() + f'<g class="cloud-drift">{draw_clouds()}</g>' + draw_fuji_body() + draw_snow()
 
 
 def build_shore(season="spring"):
@@ -1950,6 +1966,18 @@ SEASON_CSS = """<style>
   75%, 93.75% { opacity: 1; }
   100% { opacity: 0; }
 }
+.sun-breath { animation: sun-breath 40s ease-in-out infinite; }
+@keyframes sun-breath {
+  0%, 18.75% { opacity: .62; }
+  21.875% { opacity: .96; }
+  25%, 43.75% { opacity: .58; }
+  46.875% { opacity: .90; }
+  50%, 68.75% { opacity: .52; }
+  71.875% { opacity: .86; }
+  75%, 93.75% { opacity: .66; }
+  96.875% { opacity: 1; }
+  100% { opacity: .62; }
+}
 .cloud-drift { animation: cloud-drift 53s ease-in-out infinite alternate; }
 @keyframes cloud-drift {
   from { transform: translate(-9px, 2px); }
@@ -2041,7 +2069,7 @@ SEASON_CSS = """<style>
   .season-part { animation: none !important; }
   .season-sweep { display: none !important; }
   .season-breath, .turn-mist { display: none !important; }
-  .cloud-drift { animation: none !important; }
+  .cloud-drift, .sun-breath { animation: none !important; }
   .petal-drift, .seed-drift, .leaf-drift, .snow-drift { animation: none !important; }
 }
 </style>"""
