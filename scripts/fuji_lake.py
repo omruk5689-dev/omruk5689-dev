@@ -1587,7 +1587,7 @@ def transition_sweep():
 
 
 def build_scene_head():
-    return draw_sky() + draw_clouds() + draw_fuji_body() + draw_snow()
+    return draw_sky() + f'<g class="cloud-drift">{draw_clouds()}</g>' + draw_fuji_body() + draw_snow()
 
 
 def build_shore(season="spring"):
@@ -1950,6 +1950,11 @@ SEASON_CSS = """<style>
   75%, 93.75% { opacity: 1; }
   100% { opacity: 0; }
 }
+.cloud-drift { animation: cloud-drift 53s ease-in-out infinite alternate; }
+@keyframes cloud-drift {
+  from { transform: translate(-9px, 2px); }
+  to { transform: translate(13px, -3px); }
+}
 .turn-mist { opacity: 0; animation: turn-mist 40s linear infinite, mist-roll 26s ease-in-out infinite alternate; }
 @keyframes turn-mist {
   0%, 18.75% { opacity: 0; }
@@ -2036,6 +2041,7 @@ SEASON_CSS = """<style>
   .season-part { animation: none !important; }
   .season-sweep { display: none !important; }
   .season-breath, .turn-mist { display: none !important; }
+  .cloud-drift { animation: none !important; }
   .petal-drift, .seed-drift, .leaf-drift, .snow-drift { animation: none !important; }
 }
 </style>"""
