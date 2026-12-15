@@ -164,9 +164,26 @@
 
   .season-key span {
     position: relative;
+    padding-bottom: 4px;
     color: var(--dim);
     animation-duration: 40s;
-    animation-timing-function: linear;
+    animation-timing-function: cubic-bezier(.45, 0, .25, 1);
+    animation-iteration-count: infinite;
+  }
+
+  .season-key span::after {
+    content: "";
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    bottom: 0;
+    height: 1px;
+    background: currentColor;
+    opacity: 0;
+    transform: scaleX(.3);
+    transform-origin: center;
+    animation-duration: 40s;
+    animation-timing-function: cubic-bezier(.45, 0, .25, 1);
     animation-iteration-count: infinite;
   }
 
@@ -174,7 +191,12 @@
   .season-key .k-summer { animation-name: key-summer; }
   .season-key .k-autumn { animation-name: key-autumn; }
   .season-key .k-winter { animation-name: key-winter; }
+  .season-key .k-spring::after { animation-name: underline-spring; }
+  .season-key .k-summer::after { animation-name: underline-summer; }
+  .season-key .k-autumn::after { animation-name: underline-autumn; }
+  .season-key .k-winter::after { animation-name: underline-winter; }
   .season-key .loop { color: #33443a; animation: none; }
+  .season-key .loop::after { display: none; }
 
   @keyframes key-spring {
     0%, 18.75% { color: var(--green-bright); }
@@ -197,8 +219,30 @@
     100% { color: var(--dim); }
   }
 
+  @keyframes underline-spring {
+    0%, 18.75% { opacity: .9; transform: scaleX(1); }
+    25%, 93.75% { opacity: 0; transform: scaleX(.3); }
+    100% { opacity: .9; transform: scaleX(1); }
+  }
+  @keyframes underline-summer {
+    0%, 18.75% { opacity: 0; transform: scaleX(.3); }
+    25%, 43.75% { opacity: .9; transform: scaleX(1); }
+    50%, 100% { opacity: 0; transform: scaleX(.3); }
+  }
+  @keyframes underline-autumn {
+    0%, 43.75% { opacity: 0; transform: scaleX(.3); }
+    50%, 68.75% { opacity: .9; transform: scaleX(1); }
+    75%, 100% { opacity: 0; transform: scaleX(.3); }
+  }
+  @keyframes underline-winter {
+    0%, 68.75% { opacity: 0; transform: scaleX(.3); }
+    75%, 93.75% { opacity: .9; transform: scaleX(1); }
+    100% { opacity: 0; transform: scaleX(.3); }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .season-key span { animation: none; color: var(--dim); }
+    .season-key span::after { animation: none; opacity: 0; }
   }
 
   .foot {
