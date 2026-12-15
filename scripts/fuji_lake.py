@@ -1869,11 +1869,15 @@ def build_scene(season="spring"):
 
 
 SEASON_CSS = """<style>
-.season-part { animation-duration: 40s; animation-timing-function: linear; animation-iteration-count: infinite; }
+.season-part { animation-duration: 40s; animation-timing-function: cubic-bezier(.45, 0, .25, 1); animation-iteration-count: infinite; }
 .s-spring { animation-name: season-spring; }
 .s-summer { animation-name: season-summer; }
 .s-autumn { animation-name: season-autumn; }
 .s-winter { animation-name: season-winter; }
+.season-shore { animation-timing-function: cubic-bezier(.50, 0, .38, 1); }
+.season-reflect { animation-timing-function: cubic-bezier(.55, 0, .32, 1); }
+.season-foliage { animation-timing-function: cubic-bezier(.62, 0, .28, 1); }
+.season-overlay { animation-timing-function: cubic-bezier(.32, 0, .20, 1); }
 @keyframes season-spring {
   0%, 18.75% { opacity: 1; }
   25%, 93.75% { opacity: 0; }
