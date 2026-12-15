@@ -1678,10 +1678,28 @@ def summer_seeds():
     return "".join(out)
 
 
+def spring_petals():
+    """Loose blossoms drift on two soft currents through the spring air."""
+    out = ['<g class="spring-petals" aria-hidden="true">']
+    for layer, (count, seed) in enumerate(((34, 7600), (26, 7700))):
+        out.append(f'<g class="petal-drift d{layer}">')
+        for i in range(count):
+            x = 20 + hash01(i, seed, 1) * (W - 40)
+            y = 40 + hash01(i, seed, 2) * (H - 90)
+            rx = 2.6 + hash01(i, seed, 3) * 4.2
+            ry = 1.3 + hash01(i, seed, 4) * 1.8
+            angle = hash01(i, seed, 5) * 360
+            tone = ["#f7c6d8", "#ffe1ea", "#f2b3c9", "#fff0f5"][i % 4]
+            out.append(petal(x, y, rx, ry, angle, tone, 0.34 + hash01(i, seed, 6) * 0.30))
+        out.append('</g>')
+    out.append('</g>')
+    return "".join(out)
+
+
 def season_overlay(season):
     """Season-specific light and weather laid over the finished scene."""
     if season == "spring":
-        return ""
+        return spring_petals()
     if season == "autumn":
         return "".join([
             f'<defs>'
@@ -1922,6 +1940,13 @@ SEASON_CSS = """<style>
   96.875% { fill: #ffe6ee; }
   100% { fill: #ffe0ec; }
 }
+.spring-petals { pointer-events: none; }
+.petal-drift { animation: petal-drift 27s ease-in-out infinite alternate; }
+.petal-drift.d1 { animation-duration: 33s; animation-direction: alternate-reverse; }
+@keyframes petal-drift {
+  from { transform: translate(-16px, -8px); }
+  to { transform: translate(22px, 14px); }
+}
 .season-sweep { opacity: 0; animation: season-sweep 40s linear infinite; }
 @keyframes season-sweep {
   0%, 18.75% { transform: translateX(-1100px); opacity: 0; }
@@ -1941,6 +1966,7 @@ SEASON_CSS = """<style>
   .season-part { animation: none !important; }
   .season-sweep { display: none !important; }
   .season-breath { display: none !important; }
+  .petal-drift { animation: none !important; }
 }
 </style>"""
 
