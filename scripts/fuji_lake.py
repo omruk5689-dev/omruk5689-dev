@@ -1529,6 +1529,23 @@ def draw_atmosphere():
     out.append(f'<rect x="0" y="0" width="{W}" height="{H}" fill="url(#vignette)"/>')
     return "".join(out)
 
+def season_breath():
+    """A tinted breath of air blooms at each hand-off between seasons."""
+    return (
+        '<defs>'
+        '<radialGradient id="breath-glow" gradientUnits="userSpaceOnUse" cx="720" cy="420" r="760">'
+        '<stop offset="0" stop-color="#ffffff" stop-opacity=".30"/>'
+        '<stop offset=".55" stop-color="#ffffff" stop-opacity=".12"/>'
+        '<stop offset="1" stop-color="#ffffff" stop-opacity="0"/>'
+        '</radialGradient>'
+        '</defs>'
+        '<g class="season-breath" aria-hidden="true">'
+        '<rect class="breath-tint" x="0" y="0" width="1440" height="960" opacity=".22"/>'
+        '<rect x="0" y="0" width="1440" height="960" fill="url(#breath-glow)" opacity=".42"/>'
+        '</g>'
+    )
+
+
 def transition_sweep():
     """A soft diagonal band of light that crosses the card as seasons turn."""
     return (
@@ -1877,6 +1894,30 @@ SEASON_CSS = """<style>
   75%, 93.75% { opacity: 1; }
   100% { opacity: 0; }
 }
+.season-breath { opacity: 0; animation: season-breath 40s linear infinite; }
+.breath-tint { animation: breath-tint 40s linear infinite; }
+@keyframes season-breath {
+  0%, 18.75% { opacity: 0; }
+  21.875% { opacity: .58; }
+  25%, 43.75% { opacity: 0; }
+  46.875% { opacity: .54; }
+  50%, 68.75% { opacity: 0; }
+  71.875% { opacity: .56; }
+  75%, 93.75% { opacity: 0; }
+  96.875% { opacity: .52; }
+  100% { opacity: 0; }
+}
+@keyframes breath-tint {
+  0%, 18.75% { fill: #ffe0ec; }
+  21.875% { fill: #f4e9ee; }
+  25%, 43.75% { fill: #d8f0f8; }
+  46.875% { fill: #f6efdc; }
+  50%, 68.75% { fill: #ffd7a4; }
+  71.875% { fill: #e9eef5; }
+  75%, 93.75% { fill: #dceeff; }
+  96.875% { fill: #ffe6ee; }
+  100% { fill: #ffe0ec; }
+}
 .season-sweep { opacity: 0; animation: season-sweep 40s linear infinite; }
 @keyframes season-sweep {
   0%, 18.75% { transform: translateX(-1100px); opacity: 0; }
@@ -1895,6 +1936,7 @@ SEASON_CSS = """<style>
 @media (prefers-reduced-motion: reduce) {
   .season-part { animation: none !important; }
   .season-sweep { display: none !important; }
+  .season-breath { display: none !important; }
 }
 </style>"""
 
@@ -1932,6 +1974,7 @@ def build_card():
         f'{foliage}'
         f'{build_scene_tail()}'
         f'{overlays}'
+        f'{season_breath()}'
         f'{transition_sweep()}'
         '</svg>'
     )
