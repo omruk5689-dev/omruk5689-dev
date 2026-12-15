@@ -1658,21 +1658,24 @@ def winter_icicles():
 
 def summer_seeds():
     """Dandelion down drifts across the warm green air."""
-    out = ['<g opacity=".58">']
-    for i in range(28):
-        x = 40 + hash01(i, 461, 7200) * (W - 80)
-        y = 230 + hash01(i, 462, 7201) * 650
-        scale = 0.6 + hash01(i, 463, 7202) * 1.0
-        angle = hash01(i, 464, 7203) * 360
-        out.append(f'<g transform="translate({x:.1f} {y:.1f}) rotate({angle:.0f}) scale({scale:.2f})">')
-        out.append(f'<circle r="1.15" fill="#fffbec"/>')
-        for k in range(6):
-            a = k * 60
-            out.append(
-                f'<path d="M 1.2 0 L 5.4 0" transform="rotate({a})" stroke="#fff9e5" '
-                f'stroke-width="0.55" stroke-linecap="round" opacity=".75"/>'
-            )
-            out.append(f'<circle cx="5.6" cy="0" r="0.45" fill="#fffdf4" transform="rotate({a})" opacity=".8"/>')
+    out = ['<g class="summer-seeds" opacity=".58">']
+    for layer in range(3):
+        out.append(f'<g class="seed-drift d{layer}">')
+        for i in range(layer, 28, 3):
+            x = 40 + hash01(i, 461, 7200) * (W - 80)
+            y = 230 + hash01(i, 462, 7201) * 650
+            scale = 0.6 + hash01(i, 463, 7202) * 1.0
+            angle = hash01(i, 464, 7203) * 360
+            out.append(f'<g transform="translate({x:.1f} {y:.1f}) rotate({angle:.0f}) scale({scale:.2f})">')
+            out.append(f'<circle r="1.15" fill="#fffbec"/>')
+            for k in range(6):
+                a = k * 60
+                out.append(
+                    f'<path d="M 1.2 0 L 5.4 0" transform="rotate({a})" stroke="#fff9e5" '
+                    f'stroke-width="0.55" stroke-linecap="round" opacity=".75"/>'
+                )
+                out.append(f'<circle cx="5.6" cy="0" r="0.45" fill="#fffdf4" transform="rotate({a})" opacity=".8"/>')
+            out.append('</g>')
         out.append('</g>')
     out.append('</g>')
     return "".join(out)
@@ -1940,7 +1943,14 @@ SEASON_CSS = """<style>
   96.875% { fill: #ffe6ee; }
   100% { fill: #ffe0ec; }
 }
-.spring-petals { pointer-events: none; }
+.summer-seeds, .spring-petals { pointer-events: none; }
+.seed-drift { animation: seed-drift 23s ease-in-out infinite alternate; }
+.seed-drift.d1 { animation-duration: 29s; animation-direction: alternate-reverse; }
+.seed-drift.d2 { animation-duration: 35s; }
+@keyframes seed-drift {
+  from { transform: translate(-10px, 6px); }
+  to { transform: translate(18px, -12px); }
+}
 .petal-drift { animation: petal-drift 27s ease-in-out infinite alternate; }
 .petal-drift.d1 { animation-duration: 33s; animation-direction: alternate-reverse; }
 @keyframes petal-drift {
@@ -1966,7 +1976,7 @@ SEASON_CSS = """<style>
   .season-part { animation: none !important; }
   .season-sweep { display: none !important; }
   .season-breath { display: none !important; }
-  .petal-drift { animation: none !important; }
+  .petal-drift, .seed-drift { animation: none !important; }
 }
 </style>"""
 
