@@ -62,15 +62,25 @@ fragment gets its gradient and symbol ids namespaced so the four copies cannot
 collide. The overlays also shift the air and water: summer deepens the cyan
 sky and drifts dandelion seeds, autumn floods the horizon with amber and
 scatters veined leaves, and winter cools the light, deepens the snow apron,
-hangs icicles from the boughs, and drops snow through the frame.
+hangs icicles from the boughs, lifts a thin plume off the summit, and drops
+snow through the frame. Small ambient loops keep each palette alive: spring
+petals and summer down drift on separate currents, autumn leaves ride three
+layers of wind, winter snow wanders, a flock crosses the summer sky, the reed
+clumps nod, the clouds drift, and the lake catches travelling glints.
 
 The card crossfades on a 40-second CSS loop: ten seconds per season with a
-two-and-a-half-second dissolve. Spring is the inline fallback, and
-`prefers-reduced-motion: reduce` stops the animation on that spring frame. The
-loop is pure CSS inside the SVG, so there is no script and no extra network
-request. The four palettes make the file about 3 MB; browsers hold the hidden
-groups at zero opacity while the visible one paints. `index.html` mirrors the
-same timings in a small four-word season key below the card.
+two-and-a-half-second dissolve. The four seasonal layers ease on separate
+curves, so the shore, reflection, foliage, and weather settle at slightly
+different rates. A diagonal light sweep, a tinted breath of air, and a low
+lake mist peak at the midpoint of each dissolve, then clear. The hand-offs sit
+at 18.75%, 43.75%, 68.75%, and 93.75% of the loop. Spring is the inline
+fallback, and `prefers-reduced-motion: reduce` stops the animation on that
+spring frame. The loop is pure CSS inside the SVG, so there is no script and
+no extra network request. The four palettes make the file about 3 MB; browsers
+hold the hidden groups at zero opacity while the visible one paints.
+`index.html` mirrors the same percentages in a small four-word season key
+below the card, and the active word carries an animated underline that fades
+across with the card.
 
 `fuji_lake.py` needs nothing beyond Python. `render_svg.py` is only for
 previews and wants PyGObject and WebKit2GTK 4.1. Rebuild after touching

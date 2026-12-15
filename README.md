@@ -1,6 +1,6 @@
 <div align="center">
   <a href="https://omruk5689-dev.github.io/omruk5689-dev/">
-    <img src="./assets/fuji-lake.svg?v=14" width="1440" alt="A painted Lake Kawaguchi through the seasons: snow-capped Mount Fuji left of center above a lakeside town and a five-story pagoda, framed by cherry boughs and moving from spring blossom through summer green, autumn gold, and winter snow, reflected in a shallow lake.">
+    <img src="./assets/fuji-lake.svg?v=15" width="1440" alt="A painted Lake Kawaguchi through the seasons: snow-capped Mount Fuji left of center above a lakeside town and a five-story pagoda, framed by cherry boughs and moving from spring blossom through summer green, autumn gold, and winter snow, reflected in a shallow lake.">
   </a>
 </div>
 
@@ -20,7 +20,7 @@ I'm 18, and most of my spare time goes into hardware. A lot of what I know came 
 
 EasyEDA Pro and C/C++ take up most of my time. I've built flight controllers, macropads, development boards, and a flight computer for model rockets. MACROPeX is still a favorite because it was the first PCB I took all the way from schematic to a case that actually closed.
 
-The card up top is one SVG, drawn entirely in code. Snow-capped Mount Fuji stands over Lake Kawaguchi with a lakeside town and a five-story pagoda at its foot, framed by cherry boughs overhead and reflected in the rippled shallows below. A forty-second CSS crossfade carries the scene from spring blossom through summer green and autumn gold into winter snow, then back again: the air, the lake, and the weather shift with it, from drifting petals and dandelion down to falling leaves and hanging icicles. With reduced motion it rests on spring. There are no scripts and no network calls — just one painted frame at a time.
+The card up top is one SVG, drawn entirely in code. Snow-capped Mount Fuji stands over Lake Kawaguchi with a lakeside town and a five-story pagoda at its foot, framed by cherry boughs overhead and reflected in the rippled shallows below. A forty-second CSS loop carries the scene from spring blossom through summer green and autumn gold into winter snow, then back again. Each change is a layered dissolve, not a cut: the shoreline, reflection, foliage, and weather ease across on their own curves while a band of light, a tinted breath of air, and a low lake mist cross the frame. Between turns the painting keeps moving — petals and dandelion down drift, leaves ride the wind, snow wanders, birds cross the summer sky, the reeds nod, and the water catches travelling glints. The season key below the card follows the same timing. With reduced motion it rests on spring. There are no scripts and no network calls — just one painted frame at a time.
 
 <details>
 <summary>the old avatar</summary>
