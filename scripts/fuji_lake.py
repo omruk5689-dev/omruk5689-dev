@@ -1780,6 +1780,29 @@ def summer_flock():
     return "".join(out)
 
 
+def summit_plume():
+    """Wind lifts a thin plume of snow from the winter summit."""
+    out = ['<g class="summit-plume" aria-hidden="true">']
+    for i in range(10):
+        x = CX + 8 + hash01(i, 861, 8500) * 52
+        y = PEAK_Y + 2 + hash01(i, 862, 8501) * 46
+        length = 58 + hash01(i, 863, 8502) * 126
+        droop = 8 + hash01(i, 864, 8503) * 26
+        out.append(
+            f'<path d="M {x:.1f} {y:.1f} q {length * 0.56:.1f} {-3 - hash01(i, 865, 8504) * 5:.1f} {length:.1f} {droop:.1f}" '
+            f'fill="none" stroke="#f4fbff" stroke-width="{0.9 + hash01(i, 866, 8505) * 1.3:.1f}" '
+            f'stroke-linecap="round" opacity="{0.12 + hash01(i, 867, 8506) * 0.16:.2f}"/>'
+        )
+    for i in range(3):
+        y = PEAK_Y - 2 + i * 9
+        out.append(
+            f'<path d="M {CX + 4:.1f} {y:.1f} q 40 {-10 - i * 2:.1f} 86 {-3 + i * 4:.1f}" fill="none" '
+            f'stroke="#ffffff" stroke-width="{1.4 - i * 0.2:.1f}" stroke-linecap="round" opacity="{0.20 - i * 0.04:.2f}"/>'
+        )
+    out.append('</g>')
+    return "".join(out)
+
+
 def season_overlay(season):
     """Season-specific light and weather laid over the finished scene."""
     if season == "spring":
@@ -1921,6 +1944,7 @@ def season_overlay(season):
                 f'fill="#eef7fd" opacity="{0.20 + hash01(i, 435, 7124) * 0.22:.2f}"/>'
             )
         out.append(winter_icicles())
+        out.append(summit_plume())
         # Soft snowflakes drift through the whole frame.
         out.append('<g class="winter-snow">')
         out.append('<g class="snow-drift d0">')
@@ -2006,6 +2030,11 @@ SEASON_CSS = """<style>
   0%, 68.75% { opacity: 0; }
   75%, 93.75% { opacity: 1; }
   100% { opacity: 0; }
+}
+.summit-plume { animation: summit-plume 7s ease-in-out infinite alternate; }
+@keyframes summit-plume {
+  from { transform: translate(-4px, 0); opacity: .58; }
+  to { transform: translate(12px, 3px); opacity: 1; }
 }
 .reed-clump { transform-box: fill-box; transform-origin: 50% 100%; animation: reed-sway 8s ease-in-out infinite alternate; }
 .reed-clump.c1 { animation-duration: 11s; animation-direction: alternate-reverse; }
@@ -2135,7 +2164,7 @@ SEASON_CSS = """<style>
   .season-part { animation: none !important; }
   .season-sweep { display: none !important; }
   .season-breath, .turn-mist { display: none !important; }
-  .cloud-drift, .sun-breath, .shimmer-drift, .summer-flock, .reed-clump { animation: none !important; }
+  .cloud-drift, .sun-breath, .shimmer-drift, .summer-flock, .reed-clump, .summit-plume { animation: none !important; }
   .petal-drift, .seed-drift, .leaf-drift, .snow-drift { animation: none !important; }
 }
 </style>"""
