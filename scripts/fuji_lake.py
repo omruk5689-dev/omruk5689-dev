@@ -1622,6 +1622,26 @@ def build_foliage(season="spring"):
     return season_foliage(foliage, season)
 
 
+def water_shimmer():
+    """Broken glints of sky travel across the shallow lake."""
+    out = ['<g class="water-shimmer" aria-hidden="true">']
+    for layer, (count, seed) in enumerate(((13, 8100), (11, 8200), (9, 8300))):
+        out.append(f'<g class="shimmer-drift d{layer}">')
+        for i in range(count):
+            y = HORIZON + 18 + hash01(i, seed, 1) * (H - HORIZON - 64)
+            x = 30 + hash01(i, seed, 2) * (W - 110)
+            length = 18 + hash01(i, seed, 3) * 108
+            width = 0.7 + hash01(i, seed, 4) * 1.5
+            tone = ["#ffffff", "#fdf3d8", "#eaf6fd"][i % 3]
+            out.append(
+                f'<path d="M {x:.1f} {y:.1f} h {length:.1f}" stroke="{tone}" stroke-width="{width:.2f}" '
+                f'stroke-linecap="round" opacity="{0.10 + hash01(i, seed, 5) * 0.20:.2f}"/>'
+            )
+        out.append('</g>')
+    out.append('</g>')
+    return "".join(out)
+
+
 def build_scene_tail():
     return draw_water_detail() + draw_near_shore() + draw_atmosphere()
 
@@ -1931,7 +1951,7 @@ def season_overlay(season):
 def build_scene(season="spring"):
     return (
         build_scene_head() + build_shore(season) + draw_lake()
-        + build_reflection(season) + draw_boats() + draw_cherry_branches()
+        + build_reflection(season) + water_shimmer() + draw_boats() + draw_cherry_branches()
         + build_foliage(season) + build_scene_tail() + season_overlay(season)
     )
 
@@ -1965,6 +1985,18 @@ SEASON_CSS = """<style>
   0%, 68.75% { opacity: 0; }
   75%, 93.75% { opacity: 1; }
   100% { opacity: 0; }
+}
+.water-shimmer { pointer-events: none; }
+.shimmer-drift { animation: shimmer-breathe 7.5s ease-in-out infinite, shimmer-drift 19s ease-in-out infinite alternate; }
+.shimmer-drift.d1 { animation-duration: 9.5s, 23s; animation-delay: -2.5s, -7s; }
+.shimmer-drift.d2 { animation-duration: 11.5s, 27s; animation-delay: -5s, -11s; }
+@keyframes shimmer-breathe {
+  0%, 100% { opacity: .55; }
+  45% { opacity: 1; }
+}
+@keyframes shimmer-drift {
+  from { transform: translateX(-8px); }
+  to { transform: translateX(10px); }
 }
 .sun-breath { animation: sun-breath 40s ease-in-out infinite; }
 @keyframes sun-breath {
@@ -2069,7 +2101,7 @@ SEASON_CSS = """<style>
   .season-part { animation: none !important; }
   .season-sweep { display: none !important; }
   .season-breath, .turn-mist { display: none !important; }
-  .cloud-drift, .sun-breath { animation: none !important; }
+  .cloud-drift, .sun-breath, .shimmer-drift { animation: none !important; }
   .petal-drift, .seed-drift, .leaf-drift, .snow-drift { animation: none !important; }
 }
 </style>"""
@@ -2104,6 +2136,7 @@ def build_card():
         f'{shores}'
         f'{draw_lake()}'
         f'{reflections}'
+        f'{water_shimmer()}'
         f'{draw_boats()}{draw_cherry_branches()}'
         f'{foliage}'
         f'{build_scene_tail()}'
