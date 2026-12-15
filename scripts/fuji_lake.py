@@ -1529,6 +1529,28 @@ def draw_atmosphere():
     out.append(f'<rect x="0" y="0" width="{W}" height="{H}" fill="url(#vignette)"/>')
     return "".join(out)
 
+def turn_mist():
+    """A low band of mist rolls over the lake while the seasons change."""
+    return (
+        '<defs>'
+        '<radialGradient id="turn-mist" gradientUnits="userSpaceOnUse" cx="720" cy="632" r="760">'
+        '<stop offset="0" stop-color="#f2f8fb" stop-opacity=".34"/>'
+        '<stop offset=".58" stop-color="#eef6fa" stop-opacity=".16"/>'
+        '<stop offset="1" stop-color="#eaf4f9" stop-opacity="0"/>'
+        '</radialGradient>'
+        '<radialGradient id="turn-mist-low" gradientUnits="userSpaceOnUse" cx="690" cy="676" r="620">'
+        '<stop offset="0" stop-color="#e8f2f7" stop-opacity=".26"/>'
+        '<stop offset=".62" stop-color="#e8f2f7" stop-opacity=".10"/>'
+        '<stop offset="1" stop-color="#e8f2f7" stop-opacity="0"/>'
+        '</radialGradient>'
+        '</defs>'
+        '<g class="turn-mist" aria-hidden="true">'
+        '<ellipse cx="720" cy="632" rx="880" ry="48" fill="url(#turn-mist)"/>'
+        '<ellipse cx="690" cy="676" rx="740" ry="34" fill="url(#turn-mist-low)"/>'
+        '</g>'
+    )
+
+
 def season_breath():
     """A tinted breath of air blooms at each hand-off between seasons."""
     return (
@@ -1928,6 +1950,22 @@ SEASON_CSS = """<style>
   75%, 93.75% { opacity: 1; }
   100% { opacity: 0; }
 }
+.turn-mist { opacity: 0; animation: turn-mist 40s linear infinite, mist-roll 26s ease-in-out infinite alternate; }
+@keyframes turn-mist {
+  0%, 18.75% { opacity: 0; }
+  21.875% { opacity: .52; }
+  25%, 43.75% { opacity: 0; }
+  46.875% { opacity: .46; }
+  50%, 68.75% { opacity: 0; }
+  71.875% { opacity: .50; }
+  75%, 93.75% { opacity: 0; }
+  96.875% { opacity: .44; }
+  100% { opacity: 0; }
+}
+@keyframes mist-roll {
+  from { transform: translateX(-30px); }
+  to { transform: translateX(44px); }
+}
 .season-breath { opacity: 0; animation: season-breath 40s linear infinite; }
 .breath-tint { animation: breath-tint 40s linear infinite; }
 @keyframes season-breath {
@@ -1997,7 +2035,7 @@ SEASON_CSS = """<style>
 @media (prefers-reduced-motion: reduce) {
   .season-part { animation: none !important; }
   .season-sweep { display: none !important; }
-  .season-breath { display: none !important; }
+  .season-breath, .turn-mist { display: none !important; }
   .petal-drift, .seed-drift, .leaf-drift, .snow-drift { animation: none !important; }
 }
 </style>"""
@@ -2036,6 +2074,7 @@ def build_card():
         f'{foliage}'
         f'{build_scene_tail()}'
         f'{overlays}'
+        f'{turn_mist()}'
         f'{season_breath()}'
         f'{transition_sweep()}'
         '</svg>'
