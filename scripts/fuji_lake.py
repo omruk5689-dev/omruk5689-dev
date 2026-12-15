@@ -1564,8 +1564,8 @@ def season_breath():
         '</radialGradient>'
         '</defs>'
         '<g class="season-breath" aria-hidden="true">'
-        '<rect class="breath-tint" x="0" y="0" width="1440" height="960" opacity=".22"/>'
-        '<rect x="0" y="0" width="1440" height="960" fill="url(#breath-glow)" opacity=".42"/>'
+        '<rect class="breath-tint" x="0" y="0" width="1440" height="960" opacity=".16"/>'
+        '<rect x="0" y="0" width="1440" height="960" fill="url(#breath-glow)" opacity=".32"/>'
         '</g>'
     )
 
@@ -1576,9 +1576,9 @@ def transition_sweep():
         '<defs>'
         '<linearGradient id="sweep-light" x1="0" y1="0" x2="1" y2="0">'
         '<stop offset="0" stop-color="#fff8e8" stop-opacity="0"/>'
-        '<stop offset=".42" stop-color="#fff4dc" stop-opacity=".55"/>'
-        '<stop offset=".52" stop-color="#ffffff" stop-opacity=".38"/>'
-        '<stop offset=".62" stop-color="#fff2da" stop-opacity=".50"/>'
+        '<stop offset=".42" stop-color="#fff4dc" stop-opacity=".42"/>'
+        '<stop offset=".52" stop-color="#ffffff" stop-opacity=".28"/>'
+        '<stop offset=".62" stop-color="#fff2da" stop-opacity=".38"/>'
         '<stop offset="1" stop-color="#fff8e8" stop-opacity="0"/>'
         '</linearGradient>'
         '</defs>'
@@ -2081,13 +2081,13 @@ SEASON_CSS = """<style>
 .turn-mist { opacity: 0; animation: turn-mist 40s linear infinite, mist-roll 26s ease-in-out infinite alternate; }
 @keyframes turn-mist {
   0%, 18.75% { opacity: 0; }
-  21.875% { opacity: .52; }
+  21.875% { opacity: .38; }
   25%, 43.75% { opacity: 0; }
-  46.875% { opacity: .46; }
+  46.875% { opacity: .32; }
   50%, 68.75% { opacity: 0; }
-  71.875% { opacity: .50; }
+  71.875% { opacity: .36; }
   75%, 93.75% { opacity: 0; }
-  96.875% { opacity: .44; }
+  96.875% { opacity: .30; }
   100% { opacity: 0; }
 }
 @keyframes mist-roll {
@@ -2098,13 +2098,13 @@ SEASON_CSS = """<style>
 .breath-tint { animation: breath-tint 40s linear infinite; }
 @keyframes season-breath {
   0%, 18.75% { opacity: 0; }
-  21.875% { opacity: .58; }
+  21.875% { opacity: .42; }
   25%, 43.75% { opacity: 0; }
-  46.875% { opacity: .54; }
+  46.875% { opacity: .38; }
   50%, 68.75% { opacity: 0; }
-  71.875% { opacity: .56; }
+  71.875% { opacity: .40; }
   75%, 93.75% { opacity: 0; }
-  96.875% { opacity: .52; }
+  96.875% { opacity: .36; }
   100% { opacity: 0; }
 }
 @keyframes breath-tint {
@@ -2148,16 +2148,16 @@ SEASON_CSS = """<style>
 .season-sweep { opacity: 0; animation: season-sweep 40s linear infinite; }
 @keyframes season-sweep {
   0%, 18.75% { transform: translateX(-1100px); opacity: 0; }
-  21.875% { transform: translateX(0px); opacity: .60; }
+  21.875% { transform: translateX(0px); opacity: .50; }
   25% { transform: translateX(1100px); opacity: 0; }
   43.75% { transform: translateX(1100px); opacity: 0; }
-  46.875% { transform: translateX(0px); opacity: .60; }
+  46.875% { transform: translateX(0px); opacity: .50; }
   50% { transform: translateX(-1100px); opacity: 0; }
   68.75% { transform: translateX(-1100px); opacity: 0; }
-  71.875% { transform: translateX(0px); opacity: .60; }
+  71.875% { transform: translateX(0px); opacity: .50; }
   75% { transform: translateX(1100px); opacity: 0; }
   93.75% { transform: translateX(1100px); opacity: 0; }
-  96.875% { transform: translateX(0px); opacity: .60; }
+  96.875% { transform: translateX(0px); opacity: .50; }
   100% { transform: translateX(-1100px); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
