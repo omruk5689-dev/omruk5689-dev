@@ -1535,14 +1535,14 @@ def transition_sweep():
         '<defs>'
         '<linearGradient id="sweep-light" x1="0" y1="0" x2="1" y2="0">'
         '<stop offset="0" stop-color="#fff8e8" stop-opacity="0"/>'
-        '<stop offset=".42" stop-color="#fff4dc" stop-opacity=".26"/>'
-        '<stop offset=".52" stop-color="#ffffff" stop-opacity=".18"/>'
-        '<stop offset=".62" stop-color="#fff2da" stop-opacity=".24"/>'
+        '<stop offset=".42" stop-color="#fff4dc" stop-opacity=".55"/>'
+        '<stop offset=".52" stop-color="#ffffff" stop-opacity=".38"/>'
+        '<stop offset=".62" stop-color="#fff2da" stop-opacity=".50"/>'
         '<stop offset="1" stop-color="#fff8e8" stop-opacity="0"/>'
         '</linearGradient>'
         '</defs>'
         '<g class="season-sweep" aria-hidden="true">'
-        '<rect x="-300" y="-300" width="600" height="1560" fill="url(#sweep-light)" transform="rotate(-18 0 480)"/>'
+        '<rect x="370" y="-300" width="700" height="1560" fill="url(#sweep-light)" transform="rotate(-18 720 480)"/>'
         '</g>'
     )
 
@@ -1879,18 +1879,18 @@ SEASON_CSS = """<style>
 }
 .season-sweep { opacity: 0; animation: season-sweep 40s linear infinite; }
 @keyframes season-sweep {
-  0%, 18.75% { transform: translateX(-1400px); opacity: 0; }
-  21.5% { opacity: .52; }
-  25% { transform: translateX(1400px); opacity: 0; }
-  43.75% { transform: translateX(1400px); opacity: 0; }
-  46.5% { opacity: .48; }
-  50% { transform: translateX(-1400px); opacity: 0; }
-  68.75% { transform: translateX(-1400px); opacity: 0; }
-  71.5% { opacity: .48; }
-  75% { transform: translateX(1400px); opacity: 0; }
-  93.75% { transform: translateX(1400px); opacity: 0; }
-  96.5% { opacity: .48; }
-  100% { transform: translateX(-1400px); opacity: 0; }
+  0%, 18.75% { transform: translateX(-1100px); opacity: 0; }
+  21.875% { transform: translateX(0px); opacity: .60; }
+  25% { transform: translateX(1100px); opacity: 0; }
+  43.75% { transform: translateX(1100px); opacity: 0; }
+  46.875% { transform: translateX(0px); opacity: .60; }
+  50% { transform: translateX(-1100px); opacity: 0; }
+  68.75% { transform: translateX(-1100px); opacity: 0; }
+  71.875% { transform: translateX(0px); opacity: .60; }
+  75% { transform: translateX(1100px); opacity: 0; }
+  93.75% { transform: translateX(1100px); opacity: 0; }
+  96.875% { transform: translateX(0px); opacity: .60; }
+  100% { transform: translateX(-1100px); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .season-part { animation: none !important; }
