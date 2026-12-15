@@ -1844,6 +1844,8 @@ def season_overlay(season):
             )
         out.append(winter_icicles())
         # Soft snowflakes drift through the whole frame.
+        out.append('<g class="winter-snow">')
+        out.append('<g class="snow-drift d0">')
         for i in range(74):
             x = hash01(i, 441, 7130) * W
             y = hash01(i, 442, 7131) * (H - 30)
@@ -1851,10 +1853,14 @@ def season_overlay(season):
             out.append(
                 f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="#ffffff" opacity="{0.22 + hash01(i, 444, 7133) * 0.42:.2f}"/>'
             )
+        out.append('</g>')
+        out.append('<g class="snow-drift d1">')
         for i in range(12):
             x = hash01(i, 451, 7140) * W
             y = hash01(i, 452, 7141) * (H - 40)
             out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{2.2 + hash01(i, 453, 7142) * 1.4:.1f}" fill="#ffffff" opacity=".16"/>')
+        out.append('</g>')
+        out.append('</g>')
         return "".join(out)
     if season == "summer":
         return "".join([
@@ -1946,7 +1952,13 @@ SEASON_CSS = """<style>
   96.875% { fill: #ffe6ee; }
   100% { fill: #ffe0ec; }
 }
-.summer-seeds, .spring-petals, .autumn-leaves { pointer-events: none; }
+.summer-seeds, .spring-petals, .autumn-leaves, .winter-snow { pointer-events: none; }
+.snow-drift { animation: snow-drift 17s ease-in-out infinite alternate; }
+.snow-drift.d1 { animation-duration: 11s; animation-direction: alternate-reverse; }
+@keyframes snow-drift {
+  from { transform: translate(-10px, -8px); }
+  to { transform: translate(12px, 16px); }
+}
 .leaf-drift { animation: leaf-drift 19s ease-in-out infinite alternate; }
 .leaf-drift.d1 { animation-duration: 25s; animation-direction: alternate-reverse; }
 .leaf-drift.d2 { animation-duration: 31s; }
@@ -1986,7 +1998,7 @@ SEASON_CSS = """<style>
   .season-part { animation: none !important; }
   .season-sweep { display: none !important; }
   .season-breath { display: none !important; }
-  .petal-drift, .seed-drift, .leaf-drift { animation: none !important; }
+  .petal-drift, .seed-drift, .leaf-drift, .snow-drift { animation: none !important; }
 }
 </style>"""
 
