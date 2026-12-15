@@ -1459,6 +1459,7 @@ def draw_near_shore():
         )
     # A couple of reed clumps lean over the water.
     for i, (bx, by, s) in enumerate([(208, 934, 1.0), (1116, 918, 0.8)]):
+        out.append(f'<g class="reed-clump c{i}">')
         for j in range(7):
             lean = (j - 3) * 3.2 + (hash01(i, j, 6460) - 0.5) * 3
             h = (18 + hash01(i, j, 6461) * 16) * s
@@ -1467,6 +1468,7 @@ def draw_near_shore():
                 f'fill="none" stroke="{mix_hex("#455c42", "#7e9466", hash01(i, j, 6462))}" stroke-width="{0.9 + hash01(i, j, 6463) * 0.7:.1f}" '
                 f'stroke-linecap="round" opacity=".78"/>'
             )
+        out.append('</g>')
     # Petals that have blown onto the stones.
     for i in range(9):
         x = 60 + hash01(i, 351, 6470) * (W - 120)
@@ -2005,6 +2007,12 @@ SEASON_CSS = """<style>
   75%, 93.75% { opacity: 1; }
   100% { opacity: 0; }
 }
+.reed-clump { transform-box: fill-box; transform-origin: 50% 100%; animation: reed-sway 8s ease-in-out infinite alternate; }
+.reed-clump.c1 { animation-duration: 11s; animation-direction: alternate-reverse; }
+@keyframes reed-sway {
+  from { transform: rotate(-1.6deg); }
+  to { transform: rotate(2deg); }
+}
 .summer-flock { animation: summer-flock 40s linear infinite; }
 @keyframes summer-flock {
   0%, 26% { transform: translateX(-180px); opacity: 0; }
@@ -2127,7 +2135,7 @@ SEASON_CSS = """<style>
   .season-part { animation: none !important; }
   .season-sweep { display: none !important; }
   .season-breath, .turn-mist { display: none !important; }
-  .cloud-drift, .sun-breath, .shimmer-drift, .summer-flock { animation: none !important; }
+  .cloud-drift, .sun-breath, .shimmer-drift, .summer-flock, .reed-clump { animation: none !important; }
   .petal-drift, .seed-drift, .leaf-drift, .snow-drift { animation: none !important; }
 }
 </style>"""
