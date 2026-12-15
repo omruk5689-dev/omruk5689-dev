@@ -1760,6 +1760,24 @@ def spring_petals():
     return "".join(out)
 
 
+def summer_flock():
+    """A small flock crosses the open sky while summer is on screen."""
+    out = ['<g class="summer-flock" aria-hidden="true">']
+    shape = [(0, 0), (24, -9), (41, 3), (62, -13), (80, 1), (101, -7), (118, 2)]
+    for i, (dx, dy) in enumerate(shape):
+        x = 120 + dx
+        y = 214 + dy - i * 0.6
+        s_ = 1.0 - i * 0.05
+        out.append(
+            f'<path d="M {x - 6 * s_:.1f} {y:.1f} Q {x - 2.6 * s_:.1f} {y - 3.2 * s_:.1f} {x:.1f} {y - 0.5:.1f} '
+            f'Q {x + 2.6 * s_:.1f} {y - 3.2 * s_:.1f} {x + 6 * s_:.1f} {y:.1f}" '
+            f'fill="none" stroke="#3b566e" stroke-width="{1.0 + (i % 2) * 0.2:.1f}" '
+            f'stroke-linecap="round" opacity="{0.52 - i * 0.03:.2f}"/>'
+        )
+    out.append('</g>')
+    return "".join(out)
+
+
 def season_overlay(season):
     """Season-specific light and weather laid over the finished scene."""
     if season == "spring":
@@ -1944,6 +1962,7 @@ def season_overlay(season):
             f'<rect x="0" y="0" width="{W}" height="{HORIZON}" fill="url(#summer-sun)"/>'
             f'<rect x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}" fill="url(#summer-water)"/>',
             summer_seeds(),
+            summer_flock(),
         ])
     return ""
 
@@ -1985,6 +2004,13 @@ SEASON_CSS = """<style>
   0%, 68.75% { opacity: 0; }
   75%, 93.75% { opacity: 1; }
   100% { opacity: 0; }
+}
+.summer-flock { animation: summer-flock 40s linear infinite; }
+@keyframes summer-flock {
+  0%, 26% { transform: translateX(-180px); opacity: 0; }
+  28% { opacity: .72; }
+  41.5% { transform: translateX(1320px); opacity: .72; }
+  43.75%, 100% { transform: translateX(1520px); opacity: 0; }
 }
 .water-shimmer { pointer-events: none; }
 .shimmer-drift { animation: shimmer-breathe 7.5s ease-in-out infinite, shimmer-drift 19s ease-in-out infinite alternate; }
@@ -2101,7 +2127,7 @@ SEASON_CSS = """<style>
   .season-part { animation: none !important; }
   .season-sweep { display: none !important; }
   .season-breath, .turn-mist { display: none !important; }
-  .cloud-drift, .sun-breath, .shimmer-drift { animation: none !important; }
+  .cloud-drift, .sun-breath, .shimmer-drift, .summer-flock { animation: none !important; }
   .petal-drift, .seed-drift, .leaf-drift, .snow-drift { animation: none !important; }
 }
 </style>"""
