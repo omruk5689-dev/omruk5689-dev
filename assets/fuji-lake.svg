@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960" role="img" aria-label="A painted lake below Mount Fuji, changing through spring, summer, autumn, and winter."><title>Fuji through the four seasons</title><desc>A Ghibli-inspired painted landscape: Mount Fuji above a lakeside town, framed by cherry boughs, showing spring blossom, summer green, autumn gold, and winter snow.</desc><style>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960" role="img" aria-label="A painted lake below Mount Fuji, changing through spring, summer, autumn, and winter."><title>Fuji through the four seasons</title><desc>A Ghibli-inspired painted landscape: Mount Fuji above an open lake and far-bank grove, framed by full cherry boughs, showing spring blossom, summer green, autumn gold, and winter snow.</desc><style>
 .season-part { animation-duration: 40s; animation-timing-function: cubic-bezier(.45, 0, .25, 1); animation-iteration-count: infinite; }
 .s-spring { animation-name: season-spring; }
 .s-summer { animation-name: season-summer; }

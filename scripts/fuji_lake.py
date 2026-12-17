@@ -653,7 +653,7 @@ def draw_mountain_mist():
 
 
 def draw_pagoda(x, base_y, scale=0.9):
-    """A small five-story pagoda lifts the eastern end of the town."""
+    """A small five-story pagoda lifts the eastern grove above the lake."""
     roof = "#4b4d57"
     wall = "#f0e7d8"
     wood = "#76503c"
@@ -2534,8 +2534,8 @@ def build_card():
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
         f'role="img" aria-label="A painted lake below Mount Fuji, changing through spring, summer, autumn, and winter.">'
         '<title>Fuji through the four seasons</title>'
-        '<desc>A Ghibli-inspired painted landscape: Mount Fuji above a lakeside town, framed by '
-        'cherry boughs, showing spring blossom, summer green, autumn gold, and winter snow.</desc>'
+        '<desc>A Ghibli-inspired painted landscape: Mount Fuji above an open lake and far-bank grove, '
+        'framed by full cherry boughs, showing spring blossom, summer green, autumn gold, and winter snow.</desc>'
         f'{SEASON_CSS}'
         f'{build_scene_head()}'
         f'{shores}'
@@ -2558,9 +2558,9 @@ def build_svg(season="spring"):
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
         f'role="img" aria-label="A painted spring lake below Mount Fuji, framed by overhanging cherry boughs.">'
         '<title>Fuji over a spring lake</title>'
-        '<desc>A Ghibli-inspired painted landscape: Mount Fuji slightly left of center above a '
-        'lakeside town, framed by overhanging cherry boughs, with a shallow rippled reflection '
-        'and petals drifting over the water.</desc>'
+        '<desc>A Ghibli-inspired painted landscape: Mount Fuji slightly left of center above an '
+        'open lake and far-bank grove, framed by overhanging cherry boughs, with a shallow rippled '
+        'reflection and petals drifting over the water.</desc>'
         f'{build_scene(season)}'
         '</svg>'
     )
