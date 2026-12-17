@@ -352,7 +352,16 @@ def draw_fuji_body():
         f'</defs>'
         f'<path d="{body}" fill="url(#fuji-rock)"/>'
         f'<g clip-path="url(#fuji-clip)">'
-        f'<rect x="{CX - 80}" y="{PEAK_Y - 20}" width="{HALF + 120}" height="{BASE_Y - PEAK_Y + 50}" fill="url(#fuji-east)"/>'
+        f'<rect x="{CX - 80}" y="{PEAK_Y - 20}" width="{HALF + 120}" height="{BASE_Y - PEAK_Y + 50}" fill="url(#fuji-east)"/>',
+        # Broad painted planes: warm light on the western face, cool shadow east.
+        f'<path d="M {CX - 14} {PEAK_Y + 26} L {CX - 152} {PEAK_Y + 180} L {CX - 328} {BASE_Y - 4} L {CX - 436} {BASE_Y - 4} L {CX - 238} {PEAK_Y + 202} Z" fill="#9cbdd4" opacity=".20"/>',
+        f'<path d="M {CX - 18} {PEAK_Y + 42} L {CX - 108} {PEAK_Y + 152} L {CX - 254} {BASE_Y - 22} L {CX - 312} {BASE_Y - 22} L {CX - 166} {PEAK_Y + 166} Z" fill="#d7e6f0" opacity=".10"/>',
+        f'<path d="M {CX + 24} {PEAK_Y + 30} L {CX + 170} {PEAK_Y + 190} L {CX + 364} {BASE_Y - 2} L {CX + 440} {BASE_Y - 2} L {CX + 252} {PEAK_Y + 178} Z" fill="#1c3652" opacity=".17"/>',
+        f'<path d="M {CX + 40} {PEAK_Y + 152} L {CX + 192} {PEAK_Y + 246} L {CX + 286} {BASE_Y - 28} L {CX + 124} {BASE_Y - 54} Z" fill="#244463" opacity=".13"/>',
+        f'<path d="M {CX - 260} {PEAK_Y + 226} L {CX - 360} {PEAK_Y + 264} L {CX - 438} {BASE_Y - 4} L {CX - 282} {BASE_Y - 4} Z" fill="#2c4d6c" opacity=".10"/>',
+        f'<path d="M {CX - 18} {PEAK_Y + 30} Q {CX - 138} {PEAK_Y + 150} {CX - 326} {BASE_Y - 14}" fill="none" stroke="#e4eef6" stroke-width="9" stroke-linecap="round" opacity=".10"/>',
+        f'<path d="M {CX - 18} {PEAK_Y + 30} Q {CX - 138} {PEAK_Y + 150} {CX - 326} {BASE_Y - 14}" fill="none" stroke="#fff0e8" stroke-width="1.8" stroke-linecap="round" opacity=".24"/>',
+        f'<path d="M {CX + 22} {PEAK_Y + 34} Q {CX + 140} {PEAK_Y + 150} {CX + 322} {BASE_Y - 12}" fill="none" stroke="#17314d" stroke-width="12" stroke-linecap="round" opacity=".08"/>',
     ] + [
         f'<path d="M {CX + (hash01(i, 21, 3100) - 0.5) * HALF * 1.25:.1f} {PEAK_Y + 96 + hash01(i, 22, 3101) * 120:.1f} '
         f'q {(hash01(i, 23, 3102) - 0.5) * 30:.1f} 120 {(hash01(i, 24, 3103) - 0.5) * 44:.1f} 240" '
