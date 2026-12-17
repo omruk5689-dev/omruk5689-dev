@@ -1140,6 +1140,40 @@ def draw_cherry_branches():
     return "".join(out)
 
 
+def draw_canopy_depth():
+    """A deeper layer of blossom sits behind the main canopy for volume."""
+    out = [
+        f'<defs>'
+        f'<linearGradient id="canopy-depth" gradientUnits="userSpaceOnUse" x1="0" y1="-20" x2="0" y2="620">'
+        f'<stop offset="0" stop-color="#dc94af"/>'
+        f'<stop offset=".48" stop-color="#d184a3"/>'
+        f'<stop offset="1" stop-color="#c97796"/>'
+        f'</linearGradient>'
+        f'</defs>'
+    ]
+    for i, (cx, cy, rx, ry) in enumerate(CANOPY_CLUMPS):
+        out.append(
+            f'<path d="{organic_blob(cx + rx * 0.08, cy + ry * 0.22, rx * 1.06, ry * 0.98, 3800 + i, 18, 0.12, 6)}" '
+            f'fill="url(#canopy-depth)" opacity=".88"/>'
+        )
+    # Dark pockets between the clumps give the crown depth without hard edges.
+    pockets = [
+        (24, 98, 96, 46), (206, 92, 88, 40), (386, 82, 74, 34),
+        (596, 84, 76, 34), (806, 86, 80, 36), (1004, 94, 82, 38),
+        (1192, 106, 88, 42), (1384, 118, 92, 46),
+        (76, 250, 68, 52), (1384, 308, 66, 58), (1328, 456, 60, 48),
+        (1186, 584, 46, 34), (42, 394, 46, 38),
+    ]
+    for i, (cx, cy, rx, ry) in enumerate(pockets):
+        out.append(
+            f'<path d="{organic_blob(cx, cy, rx, ry, 3860 + i, 14, 0.16, 5)}" fill="#c47495" opacity=".48"/>'
+        )
+        out.append(
+            f'<path d="{organic_blob(cx + rx * 0.16, cy + ry * 0.20, rx * 0.66, ry * 0.52, 3880 + i, 12, 0.16, 4)}" fill="#ba6a8b" opacity=".30"/>'
+        )
+    return "".join(out)
+
+
 def draw_canopy_base():
     out = [
         f'<defs>'
@@ -1772,7 +1806,7 @@ def build_reflection(season="spring"):
 
 def build_foliage(season="spring"):
     foliage = (
-        draw_canopy_base() + draw_blossom_masses()
+        draw_canopy_depth() + draw_canopy_base() + draw_blossom_masses()
         + draw_blossom_detail() + draw_low_blossoms()
     )
     return season_foliage(foliage, season)
