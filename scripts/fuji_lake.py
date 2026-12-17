@@ -833,23 +833,9 @@ CANOPY_CLUMPS = [
 
 
 def draw_boats():
-    """A small timber jetty and three moored boats below the town."""
+    """Three small boats drift freely on the open water below the mountain."""
     water = HORIZON
-    out = [
-        # The jetty runs from the seawall down into the near water.
-        f'<path d="M 940 {water - 1} L 957 {water - 1} L 966 {water + 28} L 932 {water + 28} Z" fill="#6b4b3a" opacity=".9"/>',
-    ]
-    for i in range(5):
-        y = water + 2 + i * 5.6
-        out.append(
-            f'<path d="M 938 {y + i * 0.5:.1f} L 961 {y:.1f}" stroke="#8a6650" stroke-width="1.3" stroke-linecap="round" opacity=".6"/>'
-        )
-    out.append(f'<circle cx="935" cy="{water + 27}" r="2.4" fill="#3d2c25"/>')
-    out.append(f'<circle cx="964" cy="{water + 27}" r="2.4" fill="#3d2c25"/>')
-    # A little stone lantern watches the landing.
-    out.append(f'<path d="M 948 {water - 1} v -7" stroke="#4c3b31" stroke-width="1.6"/>')
-    out.append(f'<rect x="944" y="{water - 12}" width="8" height="5" rx="1" fill="#e8d9b4" opacity=".85"/>')
-    out.append(f'<path d="M 942 {water - 12} L 954 {water - 12} L 951 {water - 15} L 945 {water - 15} Z" fill="#5a4638"/>')
+    out = []
     boats = [
         (884, water + 9, 34, 8.5, -3.0),
         (988, water + 15, 26, 6.5, 2.5),
@@ -881,28 +867,11 @@ def draw_boats():
             f'<path d="M {x + 2} {y + depth + 1.5:.1f} Q {x + length * 0.5:.1f} {y + depth + 3.2:.1f} {x + length - 2} {y + depth + 1.2:.1f}" '
             f'fill="none" stroke="#d9eaf1" stroke-width="0.9" stroke-linecap="round" opacity=".34"/>'
         )
-    # Loose mooring lines from the jetty to the boats.
-    out.append(f'<path d="M 958 {water + 18} Q 970 {water + 15} 986 {water + 17}" fill="none" stroke="#3b2d26" stroke-width="0.9" opacity=".7"/>')
-    out.append(f'<path d="M 936 {water + 22} Q 915 {water + 20} 900 {water + 16}" fill="none" stroke="#3b2d26" stroke-width="0.9" opacity=".7"/>')
-    # A lamp on the jetty end and rope coils on the planks.
-    out.append(f'<defs><radialGradient id="lamp-glow" gradientUnits="userSpaceOnUse" cx="954" cy="{water + 12}" r="26"><stop offset="0" stop-color="#ffe3a3" stop-opacity=".55"/><stop offset="1" stop-color="#ffe3a3" stop-opacity="0"/></radialGradient></defs>')
-    out.append(f'<circle cx="954" cy="{water + 12}" r="24" fill="url(#lamp-glow)"/>')
-    out.append(f'<path d="M 953 {water + 27} V {water + 14}" stroke="#3d2c25" stroke-width="1.6" stroke-linecap="round"/>')
-    out.append(f'<path d="M 947 {water + 15} H 959" stroke="#3d2c25" stroke-width="1.2" stroke-linecap="round"/>')
-    out.append(f'<rect x="951" y="{water + 10}" width="6" height="7" rx="1.4" fill="#f5cd86" opacity=".92"/>')
-    out.append(f'<path d="M 950 {water + 10} L 954 {water + 8} L 958 {water + 10} Z" fill="#5a4638"/>')
-    for i, (cx, cy, rx) in enumerate([(944, water + 5, 3.4), (950, water + 24, 2.8)]):
-        out.append(f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="1.3" fill="none" stroke="#c9a67a" stroke-width="0.9" opacity=".75"/>')
-    # Oars, nets, and a bow lantern on the moored boats.
+    # Oars, a loose net, and a bow lantern ride with the boats.
     out.append(f'<path d="M 890 {water + 10} l -16 8" stroke="#c9a67a" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>')
     out.append(f'<path d="M 1038 {water + 8} l 13 5" stroke="#c9a67a" stroke-width="1.2" stroke-linecap="round" opacity=".75"/>')
     out.append(f'<path d="M 998 {water + 15} q -6 -3 -9 0 q 3 4 9 1 q 5 -2 8 1" fill="none" stroke="#2f3e46" stroke-width="1.1" stroke-linecap="round" opacity=".7"/>')
     out.append(f'<circle cx="878" cy="{water + 6}" r="2" fill="#f5cd86" opacity=".8"/>')
-    # Mooring posts with tarred rope.
-    for i, (px, py) in enumerate([(852, water + 23), (1084, water + 20)]):
-        out.append(f'<path d="M {px} {py} v -9" stroke="#3d2c25" stroke-width="2.0" stroke-linecap="round"/>')
-        out.append(f'<path d="M {px - 2.4} {py - 8} h 4.8" stroke="#6b4b3a" stroke-width="1.3" stroke-linecap="round"/>')
-        out.append(f'<path d="M {px} {py - 5} q 10 -2 18 -4" fill="none" stroke="#8a6650" stroke-width="0.8" opacity=".7"/>')
     return "".join(out)
 
 
@@ -1237,7 +1206,7 @@ def draw_water_detail():
             f'<path d="M {x:.1f} {y:.1f} h {length:.1f}" stroke="#2b567a" stroke-width="{0.7 + hash01(i, 240, 6319) * 0.6:.1f}" '
             f'stroke-linecap="round" opacity="{0.10 + hash01(i, 245, 6324) * 0.10:.2f}"/>'
         )
-    # Small rings lap around the moored boats.
+    # Small rings lap around the drifting boats.
     for i, (bx, by) in enumerate([(901, 672), (1001, 680), (1051, 670)]):
         out.append(
             f'<ellipse cx="{bx}" cy="{by}" rx="{14 + i * 3}" ry="1.6" fill="none" stroke="#dceef6" stroke-width="0.9" opacity=".24"/>'
