@@ -509,7 +509,12 @@ def draw_snow():
         f'<g clip-path="url(#fuji-clip)">'
         f'<path d="{cap}" fill="url(#snow)"/>'
         f'<g clip-path="url(#snow-clip)">'
-        f'<rect x="{CX - 40}" y="{PEAK_Y - 30}" width="{HALF + 80}" height="{cap_h + 80}" fill="url(#snow-east)"/>'
+        f'<rect x="{CX - 40}" y="{PEAK_Y - 30}" width="{HALF + 80}" height="{cap_h + 80}" fill="url(#snow-east)"/>',
+        # Broad sculpted snow planes: lit western shoulder and cool eastern fall.
+        f'<path d="M {CX - 16} {PEAK_Y + 22} Q {CX - 88} {PEAK_Y + 74} {CX - 168} {SNOWLINE - 16} L {CX - 120} {SNOWLINE - 4} L {CX - 52} {SNOWLINE - 10} Q {CX - 34} {PEAK_Y + 88} {CX - 16} {PEAK_Y + 22} Z" fill="#ffffff" opacity=".24"/>',
+        f'<path d="M {CX + 14} {PEAK_Y + 20} Q {CX + 78} {PEAK_Y + 74} {CX + 164} {SNOWLINE - 18} L {CX + 112} {SNOWLINE - 2} L {CX + 46} {SNOWLINE - 8} Q {CX + 30} {PEAK_Y + 84} {CX + 14} {PEAK_Y + 20} Z" fill="#8eabc4" opacity=".14"/>',
+        f'<path d="M {CX - 8} {PEAK_Y + 34} Q {CX - 56} {PEAK_Y + 96} {CX - 104} {SNOWLINE - 14} L {CX - 84} {SNOWLINE - 8} Q {CX - 42} {PEAK_Y + 96} {CX - 8} {PEAK_Y + 34} Z" fill="#a7c1d6" opacity=".12"/>',
+        f'<path d="M {CX + 10} {PEAK_Y + 40} Q {CX + 56} {PEAK_Y + 98} {CX + 98} {SNOWLINE - 12} L {CX + 78} {SNOWLINE - 8} Q {CX + 38} {PEAK_Y + 100} {CX + 10} {PEAK_Y + 40} Z" fill="#ffffff" opacity=".20"/>',
     ] + [
         f'<path d="M {CX + (i / 8 - 0.5) * 261:.1f} {PEAK_Y + 13 + hash01(i, 31, 3300) * 11:.1f} '
         f'Q {CX + (i / 8 - 0.5) * 210:.1f} {PEAK_Y + cap_h * 0.635:.1f} '
@@ -532,8 +537,13 @@ def draw_snow():
         f'</g>'
         f'<path d="{smooth_path(edge)}" fill="none" stroke="#426586" stroke-width="7" stroke-linecap="round" opacity=".10" transform="translate(0 4)"/>'
         f'<path d="{smooth_path(edge)}" fill="none" stroke="#aac3d8" stroke-width="2.0" stroke-linecap="round" opacity=".28"/>'
-        f'<ellipse cx="{CX + 5:.1f}" cy="{PEAK_Y + 7:.1f}" rx="26" ry="5" fill="#b9cddd" opacity=".22"/>'
-        f'<ellipse cx="{CX + 2:.1f}" cy="{PEAK_Y + 4:.1f}" rx="15" ry="2.6" fill="#ffffff" opacity=".55"/>'
+        # The summit crater: a shallow bowl, torn rim, and a bright wind cornice.
+        f'<ellipse cx="{CX + 4:.1f}" cy="{PEAK_Y + 9:.1f}" rx="30" ry="6.4" fill="#a9c2d6" opacity=".28"/>'
+        f'<ellipse cx="{CX + 1:.1f}" cy="{PEAK_Y + 6:.1f}" rx="19" ry="3.6" fill="#7f9db7" opacity=".30"/>'
+        f'<path d="M {CX - 34:.1f} {PEAK_Y + 9:.1f} Q {CX - 14:.1f} {PEAK_Y + 2:.1f} {CX + 4:.1f} {PEAK_Y + 6:.1f} Q {CX + 22:.1f} {PEAK_Y + 2:.1f} {CX + 38:.1f} {PEAK_Y + 11:.1f}" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity=".70"/>'
+        f'<path d="M {CX - 30:.1f} {PEAK_Y + 12:.1f} Q {CX - 8:.1f} {PEAK_Y + 8:.1f} {CX + 10:.1f} {PEAK_Y + 12:.1f} Q {CX + 24:.1f} {PEAK_Y + 9:.1f} {CX + 36:.1f} {PEAK_Y + 15:.1f}" fill="none" stroke="#7695b0" stroke-width="1.8" stroke-linecap="round" opacity=".34"/>'
+        f'<path d="M {CX - 18:.1f} {PEAK_Y + 1:.1f} Q {CX - 2:.1f} {PEAK_Y - 3:.1f} {CX + 12:.1f} {PEAK_Y + 2:.1f} Q {CX + 26:.1f} {PEAK_Y + 1:.1f} {CX + 34:.1f} {PEAK_Y + 8:.1f}" fill="none" stroke="#fff8f4" stroke-width="3.4" stroke-linecap="round" opacity=".64"/>'
+        f'<path d="M {CX + 22:.1f} {PEAK_Y + 4:.1f} Q {CX + 42:.1f} {PEAK_Y + 1:.1f} {CX + 58:.1f} {PEAK_Y + 10:.1f} Q {CX + 44:.1f} {PEAK_Y + 7:.1f} {CX + 30:.1f} {PEAK_Y + 8:.1f} Z" fill="#ffffff" opacity=".42"/>'
         f'</g>'
         f'<path d="M {CX - 186:.1f} {SNOWLINE + 6:.1f} Q {CX - 133:.1f} {SNOWLINE - 6:.1f} {CX - 62:.1f} {SNOWLINE - 3:.1f}" fill="none" stroke="#ffe7dc" stroke-width="2.6" stroke-linecap="round" opacity=".30"/>'
     ] + [
