@@ -222,27 +222,50 @@ def draw_clouds():
     return "".join(out)
 
 
-# Fuji's silhouette measured from the summit (0) to the waterline (1). The x
+# Fuji's flanks measured from the summit (0) to the waterline (1). The x
 # value is the fraction of the base half-width; the y value is the fraction of
-# the drop from summit to base. Keeping it fractional lets the whole cone
-# rescale when the horizon moves.
-MOUNTAIN_PROFILE = [
-    (0.00, 0.000),
-    (0.10, 0.085),
-    (0.24, 0.246),
-    (0.44, 0.417),
-    (0.64, 0.593),
-    (0.82, 0.744),
-    (0.94, 0.859),
-    (1.00, 1.000),
+# the drop from summit to base. Left and right are kept slightly different so
+# the cone reads as a mountain rather than a mirrored triangle.
+MOUNTAIN_LEFT = [
+    (0.000, 0.000),
+    (0.045, 0.018),
+    (0.108, 0.086),
+    (0.190, 0.174),
+    (0.272, 0.254),
+    (0.354, 0.330),
+    (0.438, 0.398),
+    (0.520, 0.478),
+    (0.608, 0.558),
+    (0.700, 0.638),
+    (0.788, 0.708),
+    (0.866, 0.782),
+    (0.938, 0.860),
+    (1.000, 1.000),
+]
+
+MOUNTAIN_RIGHT = [
+    (0.000, 0.000),
+    (0.040, 0.015),
+    (0.098, 0.074),
+    (0.176, 0.154),
+    (0.258, 0.242),
+    (0.340, 0.326),
+    (0.420, 0.406),
+    (0.502, 0.492),
+    (0.590, 0.574),
+    (0.682, 0.650),
+    (0.772, 0.726),
+    (0.858, 0.792),
+    (0.934, 0.858),
+    (1.000, 1.000),
 ]
 
 
 def mountain_points():
     base_y = BASE_Y + 14
     drop = base_y - PEAK_Y
-    left = [(CX - HALF * xf, PEAK_Y + drop * yf) for xf, yf in reversed(MOUNTAIN_PROFILE)]
-    right = [(CX + HALF * xf, PEAK_Y + drop * yf) for xf, yf in MOUNTAIN_PROFILE[1:]]
+    left = [(CX - HALF * xf, PEAK_Y + drop * yf) for xf, yf in reversed(MOUNTAIN_LEFT)]
+    right = [(CX + HALF * xf, PEAK_Y + drop * yf) for xf, yf in MOUNTAIN_RIGHT[1:]]
     return left + right
 
 
