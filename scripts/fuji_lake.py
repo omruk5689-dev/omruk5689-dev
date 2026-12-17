@@ -599,6 +599,59 @@ def draw_snow():
     ])
 
 
+def draw_mountain_mist():
+    """Low bands of lake mist soften the foot of Fuji and join it to the shore."""
+    out = [
+        f'<defs>'
+        f'<linearGradient id="mist-veil" gradientUnits="userSpaceOnUse" x1="0" y1="{HORIZON - 96}" x2="0" y2="{HORIZON + 2}">'
+        f'<stop offset="0" stop-color="#fbe9e4" stop-opacity="0"/>'
+        f'<stop offset=".46" stop-color="#f9e6e2" stop-opacity=".26"/>'
+        f'<stop offset=".78" stop-color="#f6e3e1" stop-opacity=".20"/>'
+        f'<stop offset="1" stop-color="#f6e3e1" stop-opacity="0"/>'
+        f'</linearGradient>'
+        f'<radialGradient id="mist-pool-a" gradientUnits="userSpaceOnUse" cx="340" cy="610" r="280">'
+        f'<stop offset="0" stop-color="#fff3ef" stop-opacity=".30"/>'
+        f'<stop offset=".58" stop-color="#f8e6e3" stop-opacity=".12"/>'
+        f'<stop offset="1" stop-color="#f8e6e3" stop-opacity="0"/>'
+        f'</radialGradient>'
+        f'<radialGradient id="mist-pool-b" gradientUnits="userSpaceOnUse" cx="900" cy="602" r="300">'
+        f'<stop offset="0" stop-color="#fff4f0" stop-opacity=".26"/>'
+        f'<stop offset=".58" stop-color="#f8e7e4" stop-opacity=".10"/>'
+        f'<stop offset="1" stop-color="#f8e7e4" stop-opacity="0"/>'
+        f'</radialGradient>'
+        f'</defs>'
+        f'<g class="mountain-mist" aria-hidden="true">'
+        f'<rect x="0" y="{HORIZON - 96}" width="{W}" height="98" fill="url(#mist-veil)"/>'
+        f'<ellipse cx="340" cy="610" rx="300" ry="42" fill="url(#mist-pool-a)"/>'
+        f'<ellipse cx="900" cy="602" rx="320" ry="46" fill="url(#mist-pool-b)"/>'
+    ]
+    # Long pale ribbons drift across the lower flanks.
+    ribbons = [
+        (90, 618, 430, 20, 0.24), (460, 630, 520, 18, 0.20),
+        (760, 600, 430, 16, 0.22), (1060, 622, 360, 18, 0.18),
+        (180, 588, 260, 12, 0.16), (880, 574, 260, 11, 0.15),
+    ]
+    for i, (x, y, width, thick, op) in enumerate(ribbons):
+        top = []
+        bottom = []
+        for j in range(7):
+            t = j / 6
+            xx = x + width * t
+            yy = y + math.sin(t * math.pi * 2 + i * 1.3) * thick * 0.24
+            top.append((xx, yy - thick * (0.18 + 0.82 * math.sin(t * math.pi))))
+            bottom.append((xx, yy + thick * (0.14 + 0.50 * math.sin(t * math.pi))))
+        path = smooth_path(top + list(reversed(bottom)), closed=True)
+        out.append(f'<path d="{path}" fill="#fff4ef" opacity="{op:.2f}"/>')
+    for i, (x, y, width) in enumerate([(210, 632, 380), (620, 612, 460), (980, 634, 330)]):
+        out.append(
+            f'<path d="M {x} {y} Q {x + width * 0.25:.1f} {y - 7:.1f} {x + width * 0.5:.1f} {y:.1f} '
+            f'T {x + width:.1f} {y - 3:.1f}" fill="none" stroke="#fff8f3" stroke-width="{2.0 - i * 0.3:.1f}" '
+            f'stroke-linecap="round" opacity="{0.22 - i * 0.03:.2f}"/>'
+        )
+    out.append('</g>')
+    return "".join(out)
+
+
 def draw_pagoda(x, base_y, scale=0.9):
     """A small five-story pagoda lifts the eastern end of the town."""
     roof = "#4b4d57"
@@ -1677,7 +1730,7 @@ def sun_breath():
 def build_scene_head():
     return (
         draw_sky() + sun_breath() + f'<g class="cloud-drift">{draw_clouds()}</g>'
-        + draw_far_ridges() + draw_fuji_body() + draw_snow()
+        + draw_far_ridges() + draw_fuji_body() + draw_snow() + draw_mountain_mist()
     )
 
 
