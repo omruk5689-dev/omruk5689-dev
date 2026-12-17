@@ -455,6 +455,38 @@ def snow_gullies(edge):
     return "".join(out)
 
 
+def snow_outcrops(edge):
+    """Dark rock ribs and ledges break through the torn snowline."""
+    out = []
+    for i, (t, w, h, op) in enumerate([
+        (0.095, 9, 10, 0.46), (0.185, 12, 14, 0.52), (0.292, 8, 9, 0.42),
+        (0.398, 14, 16, 0.56), (0.505, 10, 11, 0.48), (0.612, 15, 17, 0.58),
+        (0.708, 9, 10, 0.44), (0.812, 13, 15, 0.54), (0.902, 10, 11, 0.48),
+        (0.955, 7, 8, 0.38),
+    ]):
+        idx = min(len(edge) - 1, round(t * (len(edge) - 1)))
+        bx, by = edge[idx]
+        lean = (hash01(i, 61, 3320) - 0.5) * w * 0.5
+        tip = (bx + lean, by - h)
+        out.append(
+            f'<path d="M {bx - w:.1f} {by + 4:.1f} L {bx - w * 0.46:.1f} {by - h * 0.34:.1f} '
+            f'L {tip[0] - w * 0.16:.1f} {tip[1] + 2:.1f} L {tip[0]:.1f} {tip[1]:.1f} '
+            f'L {tip[0] + w * 0.30:.1f} {tip[1] + h * 0.32:.1f} L {bx + w * 0.72:.1f} {by - h * 0.22:.1f} '
+            f'L {bx + w:.1f} {by + 4:.1f} L {bx + w * 0.22:.1f} {by + 7:.1f} Z" '
+            f'fill="{mix_hex("#2f506e", "#456986", hash01(i, 62, 3321))}" opacity="{op:.2f}"/>'
+        )
+        out.append(
+            f'<path d="M {bx - w * 0.46:.1f} {by - h * 0.34:.1f} L {tip[0]:.1f} {tip[1]:.1f} '
+            f'L {tip[0] + w * 0.12:.1f} {tip[1] + h * 0.42:.1f} L {bx - w * 0.06:.1f} {by - h * 0.12:.1f} Z" '
+            f'fill="#9fbdd4" opacity="{op * 0.50:.2f}"/>'
+        )
+        out.append(
+            f'<path d="M {bx - w * 0.34:.1f} {by - h * 0.28:.1f} L {tip[0] - w * 0.08:.1f} {tip[1] + 3:.1f}" '
+            f'fill="none" stroke="#eef7fd" stroke-width="1.0" stroke-linecap="round" opacity="{op * 0.72:.2f}"/>'
+        )
+    return "".join(out)
+
+
 def draw_snow():
     edge = snow_edge()
     cap = snow_cap_path()
@@ -486,6 +518,7 @@ def draw_snow():
         for i in range(9)
     ] + [
         snow_gullies(edge),
+        snow_outcrops(edge),
         f'<path d="M {CX - 144:.1f} {SNOWLINE - 32:.1f} Q {CX - 67:.1f} {SNOWLINE - 13:.1f} {CX + 11:.1f} {SNOWLINE - 27:.1f} Q {CX + 111:.1f} {SNOWLINE - 41:.1f} {CX + 178:.1f} {SNOWLINE - 18:.1f}" fill="none" stroke="#9eb8cf" stroke-width="6" stroke-linecap="round" opacity=".10"/>'
         + "".join(
             f'<path d="M {CX + (i / 6 - 0.5) * 260:.1f} {SNOWLINE + 4:.1f} '
@@ -508,9 +541,11 @@ def draw_snow():
         f'q {-fw * 0.4:.1f} {fl * 0.45:.1f} 0 {fl:.1f} q {fw * 0.4:.1f} {-fl * 0.45:.1f} 0 {-fl:.1f} Z" '
         f'fill="#eaf4fb" opacity="{fo:.2f}"/>'
         for fx, fw, fl, fo in [
-            (CX - 153, 4.8, 27, 0.26), (CX - 82, 3.7, 18, 0.20),
-            (CX - 20, 5.2, 33, 0.24), (CX + 62, 4.0, 22, 0.20),
-            (CX + 131, 4.3, 29, 0.18), (CX + 175, 3.0, 14, 0.14),
+            (CX - 153, 5.2, 34, 0.28), (CX - 112, 3.4, 22, 0.18),
+            (CX - 82, 4.0, 24, 0.22), (CX - 20, 5.8, 42, 0.26),
+            (CX + 24, 3.6, 20, 0.18), (CX + 62, 4.4, 29, 0.22),
+            (CX + 96, 3.5, 19, 0.16), (CX + 131, 4.8, 36, 0.20),
+            (CX + 175, 3.3, 19, 0.16),
         ]
     ])
 
