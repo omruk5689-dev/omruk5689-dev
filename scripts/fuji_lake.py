@@ -392,6 +392,37 @@ def draw_fuji_body():
         f'stroke-linecap="round" opacity="{0.10 + hash01(i, 51, 3126) * 0.10:.2f}"/>'
         for i in range(22)
     ] + [
+        # Narrow glacier tongues spill below the snowline and fade into the rock.
+        f'<path d="M {CX - 176:.1f} {SNOWLINE + 2:.1f} Q {CX - 186:.1f} {SNOWLINE + 34:.1f} {CX - 198:.1f} {SNOWLINE + 66:.1f} '
+        f'Q {CX - 184:.1f} {SNOWLINE + 46:.1f} {CX - 166:.1f} {SNOWLINE + 4:.1f} Z" fill="#e8f3fa" opacity=".34"/>',
+        f'<path d="M {CX - 96:.1f} {SNOWLINE + 4:.1f} Q {CX - 104:.1f} {SNOWLINE + 44:.1f} {CX - 116:.1f} {SNOWLINE + 88:.1f} '
+        f'Q {CX - 98:.1f} {SNOWLINE + 56:.1f} {CX - 82:.1f} {SNOWLINE + 6:.1f} Z" fill="#edf6fc" opacity=".38"/>',
+        f'<path d="M {CX - 24:.1f} {SNOWLINE + 6:.1f} Q {CX - 18:.1f} {SNOWLINE + 54:.1f} {CX - 6:.1f} {SNOWLINE + 106:.1f} '
+        f'Q {CX + 6:.1f} {SNOWLINE + 62:.1f} {CX + 2:.1f} {SNOWLINE + 6:.1f} Z" fill="#e6f1f9" opacity=".36"/>',
+        f'<path d="M {CX + 64:.1f} {SNOWLINE + 4:.1f} Q {CX + 78:.1f} {SNOWLINE + 42:.1f} {CX + 92:.1f} {SNOWLINE + 82:.1f} '
+        f'Q {CX + 88:.1f} {SNOWLINE + 42:.1f} {CX + 82:.1f} {SNOWLINE + 3:.1f} Z" fill="#e8f3fa" opacity=".34"/>',
+        f'<path d="M {CX + 140:.1f} {SNOWLINE + 2:.1f} Q {CX + 154:.1f} {SNOWLINE + 30:.1f} {CX + 166:.1f} {SNOWLINE + 58:.1f} '
+        f'Q {CX + 156:.1f} {SNOWLINE + 28:.1f} {CX + 150:.1f} {SNOWLINE + 1:.1f} Z" fill="#edf6fc" opacity=".32"/>',
+        # Lingering snowfields soften the lower gullies.
+    ] + [
+        f'<g transform="rotate({ang} {x} {y})">'
+        f'<path d="{organic_blob(x + 3, y + 2, rx, ry, 3130 + i, 12, 0.22, 4)}" fill="#9bb8cf" opacity=".16"/>'
+        f'<path d="{organic_blob(x, y, rx, ry, 3130 + i, 12, 0.22, 4)}" fill="#eaf4fb" opacity="{op:.2f}"/>'
+        f'<path d="{organic_blob(x - rx * 0.12, y - ry * 0.22, rx * 0.54, ry * 0.42, 3150 + i, 10, 0.2, 4)}" fill="#ffffff" opacity="{op * 0.60:.2f}"/>'
+        f'</g>'
+        for i, (x, y, rx, ry, ang, op) in enumerate([
+            (CX - 178, SNOWLINE + 72, 40, 7.5, -24, 0.32),
+            (CX - 94, SNOWLINE + 112, 31, 6.2, -28, 0.28),
+            (CX + 142, SNOWLINE + 76, 35, 7.0, 24, 0.30),
+            (CX + 82, SNOWLINE + 118, 25, 5.4, 28, 0.26),
+            (CX - 242, SNOWLINE + 126, 26, 5.2, -18, 0.24),
+            (CX + 220, SNOWLINE + 122, 28, 5.4, 18, 0.24),
+            (CX - 26, SNOWLINE + 152, 22, 4.6, -16, 0.22),
+            (CX + 42, SNOWLINE + 184, 18, 4.0, 16, 0.20),
+            (CX - 152, SNOWLINE + 184, 17, 3.8, -20, 0.18),
+            (CX + 162, SNOWLINE + 190, 15, 3.6, 20, 0.18),
+        ])
+    ] + [
         f'<rect x="{CX - HALF}" y="{BASE_Y - 132}" width="{HALF * 2}" height="152" fill="url(#fuji-foot)"/>'
         f'</g>'
         f'<path d="{body}" fill="none" stroke="#7d9bb9" stroke-width="1.4" opacity=".18"/>'
@@ -456,33 +487,41 @@ def snow_gullies(edge):
 
 
 def snow_outcrops(edge):
-    """Dark rock ribs and ledges break through the torn snowline."""
+    """Dark broken rock ledges poke through the torn snowline."""
     out = []
     for i, (t, w, h, op) in enumerate([
-        (0.095, 9, 10, 0.46), (0.185, 12, 14, 0.52), (0.292, 8, 9, 0.42),
-        (0.398, 14, 16, 0.56), (0.505, 10, 11, 0.48), (0.612, 15, 17, 0.58),
-        (0.708, 9, 10, 0.44), (0.812, 13, 15, 0.54), (0.902, 10, 11, 0.48),
-        (0.955, 7, 8, 0.38),
+        (0.095, 13, 7, 0.44), (0.195, 16, 10, 0.50), (0.300, 12, 6, 0.40),
+        (0.405, 19, 12, 0.56), (0.512, 13, 8, 0.46), (0.618, 20, 13, 0.58),
+        (0.716, 12, 7, 0.42), (0.820, 17, 11, 0.54), (0.905, 14, 8, 0.48),
+        (0.958, 9, 5, 0.36),
     ]):
         idx = min(len(edge) - 1, round(t * (len(edge) - 1)))
         bx, by = edge[idx]
-        lean = (hash01(i, 61, 3320) - 0.5) * w * 0.5
-        tip = (bx + lean, by - h)
+        j = hash01(i, 63, 3322) * 0.24
         out.append(
-            f'<path d="M {bx - w:.1f} {by + 4:.1f} L {bx - w * 0.46:.1f} {by - h * 0.34:.1f} '
-            f'L {tip[0] - w * 0.16:.1f} {tip[1] + 2:.1f} L {tip[0]:.1f} {tip[1]:.1f} '
-            f'L {tip[0] + w * 0.30:.1f} {tip[1] + h * 0.32:.1f} L {bx + w * 0.72:.1f} {by - h * 0.22:.1f} '
-            f'L {bx + w:.1f} {by + 4:.1f} L {bx + w * 0.22:.1f} {by + 7:.1f} Z" '
+            f'<path d="M {bx - w:.1f} {by + 5:.1f} '
+            f'L {bx - w * 0.66:.1f} {by - h * 0.28:.1f} '
+            f'L {bx - w * 0.38:.1f} {by - h * 0.70:.1f} '
+            f'L {bx - w * 0.12:.1f} {by - h * (0.48 + j):.1f} '
+            f'L {bx + w * 0.08:.1f} {by - h:.1f} '
+            f'L {bx + w * 0.34:.1f} {by - h * (0.52 - j * 0.4):.1f} '
+            f'L {bx + w * 0.58:.1f} {by - h * 0.68:.1f} '
+            f'L {bx + w * 0.80:.1f} {by - h * 0.22:.1f} '
+            f'L {bx + w:.1f} {by + 5:.1f} '
+            f'L {bx + w * 0.24:.1f} {by + 8:.1f} Z" '
             f'fill="{mix_hex("#2f506e", "#456986", hash01(i, 62, 3321))}" opacity="{op:.2f}"/>'
         )
         out.append(
-            f'<path d="M {bx - w * 0.46:.1f} {by - h * 0.34:.1f} L {tip[0]:.1f} {tip[1]:.1f} '
-            f'L {tip[0] + w * 0.12:.1f} {tip[1] + h * 0.42:.1f} L {bx - w * 0.06:.1f} {by - h * 0.12:.1f} Z" '
-            f'fill="#9fbdd4" opacity="{op * 0.50:.2f}"/>'
+            f'<path d="M {bx - w * 0.38:.1f} {by - h * 0.70:.1f} '
+            f'L {bx + w * 0.08:.1f} {by - h:.1f} '
+            f'L {bx + w * 0.20:.1f} {by - h * 0.36:.1f} '
+            f'L {bx - w * 0.08:.1f} {by - h * 0.22:.1f} Z" '
+            f'fill="#9fbdd4" opacity="{op * 0.48:.2f}"/>'
         )
         out.append(
-            f'<path d="M {bx - w * 0.34:.1f} {by - h * 0.28:.1f} L {tip[0] - w * 0.08:.1f} {tip[1] + 3:.1f}" '
-            f'fill="none" stroke="#eef7fd" stroke-width="1.0" stroke-linecap="round" opacity="{op * 0.72:.2f}"/>'
+            f'<path d="M {bx - w * 0.58:.1f} {by - h * 0.42:.1f} L {bx - w * 0.38:.1f} {by - h * 0.68:.1f} '
+            f'L {bx + w * 0.06:.1f} {by - h + 1:.1f}" fill="none" stroke="#eef7fd" '
+            f'stroke-width="1.0" stroke-linecap="round" opacity="{op * 0.72:.2f}"/>'
         )
     return "".join(out)
 
