@@ -369,13 +369,21 @@ def draw_fuji_body():
         f'stroke-linecap="round" opacity="{0.06 + hash01(i, 26, 3105) * 0.07:.2f}"/>'
         for i in range(12)
     ] + [
-        # Long erosion ribs fan from the summit toward the foot.
-        f'<path d="M {CX + (i / 7 - 0.5) * 96:.1f} {PEAK_Y + 66 + hash01(i, 41, 3110) * 46:.1f} '
-        f'Q {CX + (i / 7 - 0.5) * 300:.1f} {PEAK_Y + 210:.1f} '
-        f'{CX + (i / 7 - 0.5) * 640:.1f} {BASE_Y - 6:.1f}" '
-        f'fill="none" stroke="#2b4a68" stroke-width="{2.2 + hash01(i, 42, 3111) * 3.2:.1f}" '
-        f'stroke-linecap="round" opacity="{0.035 + hash01(i, 43, 3112) * 0.045:.3f}"/>'
-        for i in range(10)
+        # Deep erosion ravines fan from below the snowline toward the foot.
+        f'<path d="M {CX + (i / 9 - 0.5) * 86:.1f} {PEAK_Y + 92 + hash01(i, 41, 3110) * 34:.1f} '
+        f'Q {CX + (i / 9 - 0.5) * 250 + (hash01(i, 44, 3113) - 0.5) * 24:.1f} {PEAK_Y + 204:.1f} '
+        f'{CX + (i / 9 - 0.5) * 610:.1f} {BASE_Y - 8 - hash01(i, 45, 3114) * 18:.1f}" '
+        f'fill="none" stroke="#22415f" stroke-width="{3.2 + hash01(i, 42, 3111) * 5.6:.1f}" '
+        f'stroke-linecap="round" opacity="{0.045 + hash01(i, 43, 3112) * 0.055:.3f}"/>'
+        for i in range(9)
+    ] + [
+        # Sun catches one wall of each ravine.
+        f'<path d="M {CX + (i / 9 - 0.5) * 86 + 7:.1f} {PEAK_Y + 98 + hash01(i, 41, 3110) * 34:.1f} '
+        f'Q {CX + (i / 9 - 0.5) * 250 + 7 + (hash01(i, 44, 3113) - 0.5) * 24:.1f} {PEAK_Y + 208:.1f} '
+        f'{CX + (i / 9 - 0.5) * 610 + 8:.1f} {BASE_Y - 12 - hash01(i, 45, 3114) * 18:.1f}" '
+        f'fill="none" stroke="#b7d1e3" stroke-width="{1.1 + hash01(i, 46, 3115) * 1.8:.1f}" '
+        f'stroke-linecap="round" opacity="{0.07 + hash01(i, 47, 3116) * 0.07:.3f}"/>'
+        for i in range(9)
     ] + [
         # Short rock striations rough up the lower slopes.
         f'<path d="M {CX + (hash01(i, 45, 3120) - 0.5) * HALF * 1.7:.1f} {PEAK_Y + 190 + hash01(i, 46, 3121) * 96:.1f} '
