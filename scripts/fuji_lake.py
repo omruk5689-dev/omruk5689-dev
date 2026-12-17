@@ -1400,6 +1400,53 @@ def draw_blossom_detail():
             f'<path d="M {x:.1f} {y:.1f} q {dx * 0.4:.1f} 5 {dx:.1f} 9 q {-3 - dx * 0.2:.1f} -2 {-dx:.1f} -9 Z" '
             f'fill="{mix_hex("#7f9a63", "#a9bf86", hash01(i, 204, 5163))}" opacity="{0.35 + hash01(i, 205, 5164) * 0.3:.2f}"/>'
         )
+    # Fans of young leaves sprout along the crown and side rails.
+    leaf_sites = [
+        (36, 60), (96, 118), (170, 74), (244, 102), (320, 60), (398, 88),
+        (470, 58), (544, 82), (620, 52), (692, 78), (770, 54), (846, 82),
+        (920, 60), (996, 86), (1070, 64), (1146, 94), (1220, 74),
+        (1298, 104), (1370, 86), (1430, 128),
+        (32, 190), (72, 252), (26, 318), (86, 372), (44, 436), (112, 486),
+        (58, 548), (1410, 188), (1378, 250), (1428, 314), (1364, 368),
+        (1410, 438), (1348, 498), (1390, 560), (1300, 578),
+        (870, 250), (1030, 222), (1124, 268), (770, 210),
+    ]
+    for i, (bx, by) in enumerate(leaf_sites):
+        base_angle = hash01(i, 6101, 6102) * 360
+        for j in range(3):
+            angle = base_angle + (j - 1) * 34 + (hash01(i, j, 6103) - 0.5) * 18
+            length = 5.2 + hash01(i, j, 6104) * 4.8
+            width = 1.7 + hash01(i, j, 6105) * 1.2
+            tone = mix_hex("#789461", "#a9bf86", hash01(i, j, 6106))
+            ox = (hash01(i, j, 6107) - 0.5) * 10
+            oy = (hash01(i, j, 6108) - 0.5) * 8
+            out.append(
+                f'<g transform="translate({bx + ox:.1f} {by + oy:.1f}) rotate({angle:.0f})" opacity="{0.56 + hash01(i, j, 6109) * 0.22:.2f}">'
+                f'<path d="M 0 0 Q {length * 0.36:.1f} {-width:.1f} {length:.1f} 0 Q {length * 0.36:.1f} {width:.1f} 0 0 Z" fill="{tone}"/>'
+                f'<path d="M 0.8 0 Q {length * 0.5:.1f} {-width * 0.18:.1f} {length * 0.84:.1f} 0" fill="none" stroke="#4f6848" stroke-width="0.55" stroke-linecap="round" opacity=".52"/>'
+                f'</g>'
+            )
+    # Extra tight buds cluster near the outer silhouette and branch ends.
+    bud_sites = [
+        (44, 44), (130, 26), (220, 18), (310, 12), (410, 8), (510, 8),
+        (610, 10), (710, 14), (810, 18), (910, 24), (1010, 32), (1110, 40),
+        (1210, 48), (1310, 60), (1400, 76),
+        (18, 136), (58, 196), (16, 272), (58, 338), (26, 406), (92, 454),
+        (1432, 158), (1408, 218), (1436, 282), (1400, 346), (1428, 406),
+        (1376, 470), (1322, 532), (1264, 574), (1206, 560),
+        (882, 240), (1020, 232), (1122, 258), (770, 204), (856, 300),
+        (900, 356), (1400, 400), (1446, 462), (1318, 552), (1248, 584),
+    ]
+    for i, (x, y) in enumerate(bud_sites):
+        for j in range(2):
+            px = x + (hash01(i, j, 6201) - 0.5) * 12
+            py = y + (hash01(i, j, 6202) - 0.5) * 10
+            ang = hash01(i, j, 6203) * 360
+            out.append(
+                f'<ellipse cx="{px:.1f}" cy="{py:.1f}" rx="{1.4 + hash01(i, j, 6204) * 1.0:.1f}" ry="{2.4 + hash01(i, j, 6205) * 1.2:.1f}" '
+                f'transform="rotate({ang:.0f} {px:.1f} {py:.1f})" fill="{mix_hex("#e588a7", "#f7bfd2", hash01(i, j, 6206))}" opacity=".82"/>'
+            )
+            out.append(f'<circle cx="{px:.1f}" cy="{py - 2.2:.1f}" r="0.7" fill="#b25f80" opacity=".48"/>')
     # Short strings of blossom hang from the top bough into the open sky.
     for i, (sx, sy, drop) in enumerate([(432, 128, 34), (738, 118, 28), (1156, 150, 32)]):
         out.append(f'<path d="M {sx} {sy} q 2 {drop * 0.5:.1f} -1 {drop:.1f}" fill="none" stroke="#8a6268" stroke-width="1.0" opacity=".48"/>')
