@@ -567,58 +567,9 @@ def draw_far_shore():
             f'<path d="{organic_blob(x, y, rx, ry, 3540 + i, 10, 0.2, 4)}" '
             f'fill="{tones[(i + 2) % 5]}" opacity="{0.34 + hash01(i, 70, 3439) * 0.24:.2f}"/>'
         )
-    # Haze softens the grove before the town sits down in front of it.
+    # Haze softens the grove along the far bank.
     out.append(f'<rect x="0" y="{water - 40}" width="{W}" height="60" fill="url(#shore-haze)"/>')
-    # A compact lakeside town runs along the foot of the mountain.
-    town_tones = ["#eef1f2", "#e3e9ec", "#f4efe8", "#d8e1e6", "#e9e2dc"]
-    roof_tones = ["#8b97a0", "#7b8791", "#9aa4ab", "#6f7c87"]
-    # A dark sea wall and a back row give the town depth.
-    out.append(f'<path d="M 196 {water - 4} Q 420 {water - 8} 620 {water - 5} T 1040 {water - 4} L 1040 {water + 2} L 196 {water + 2} Z" fill="#526a7b" opacity=".52"/>')
-    for i in range(46):
-        x = 212 + i * 18 + (hash01(i, 82, 3461) - 0.5) * 8
-        bw = 5 + hash01(i, 83, 3462) * 8
-        bh = 5 + hash01(i, 84, 3463) * 9
-        base = water - 8 - hash01(i, 85, 3464) * 3
-        tone = town_tones[i % 5]
-        out.append(f'<rect x="{x:.1f}" y="{base - bh:.1f}" width="{bw:.1f}" height="{bh:.1f}" fill="{tone}" opacity=".84"/>')
-        out.append(f'<path d="M {x - 1:.1f} {base - bh:.1f} L {x + bw / 2:.1f} {base - bh - 2 - hash01(i, 86, 3465) * 1.6:.1f} L {x + bw + 1:.1f} {base - bh:.1f} Z" fill="{roof_tones[i % 4]}" opacity=".88"/>')
-    # Front row, with pitched roofs and a scatter of lit windows.
-    for i in range(86):
-        x = 206 + i * 9.7 + (hash01(i, 81, 3460) - 0.5) * 4
-        bw = 4.2 + hash01(i, 82, 3461) * 5.4
-        bh = 3.6 + hash01(i, 83, 3462) * 5.2
-        base = water - 3 - hash01(i, 84, 3463) * 2
-        tone = town_tones[(i + 1) % 5]
-        roof = roof_tones[(i + 2) % 4]
-        out.append(f'<rect x="{x:.1f}" y="{base - bh:.1f}" width="{bw:.1f}" height="{bh:.1f}" fill="{tone}" opacity=".9"/>')
-        out.append(f'<path d="M {x - 0.9:.1f} {base - bh:.1f} L {x + bw / 2:.1f} {base - bh - 1.8:.1f} L {x + bw + 0.9:.1f} {base - bh:.1f} Z" fill="{roof}" opacity=".9"/>')
-        if i % 5 == 1:
-            out.append(f'<rect x="{x + bw * 0.3:.1f}" y="{base - bh + 1.2:.1f}" width="{max(0.7, bw * 0.18):.1f}" height="1.2" fill="#f5cd86" opacity=".72"/>')
-        if i % 11 == 4:
-            out.append(f'<rect x="{x + bw * 0.3:.1f}" y="{base - bh - 3.6:.1f}" width="{bw * 0.42:.1f}" height="1.4" fill="#b8c4cc" opacity=".72"/>')
-        if i % 13 == 7:
-            out.append(f'<path d="M {x - 2:.1f} {base - bh - 2.2:.1f} Q {x + bw / 2:.1f} {base - bh - 5.4:.1f} {x + bw + 2:.1f} {base - bh - 2.2:.1f} Z" fill="#6f7c87" opacity=".92"/>')
-    # A broad temple roof and a few two-storey houses break the roofline.
-    for i, (x, bw, bh, roof_h) in enumerate([
-        (742, 46, 12, 9), (406, 20, 8, 6), (520, 17, 7, 5),
-        (906, 18, 8, 6), (980, 22, 9, 6),
-    ]):
-        base = water - 6
-        out.append(f'<rect x="{x:.1f}" y="{base - bh:.1f}" width="{bw:.1f}" height="{bh:.1f}" fill="#efe6d8" opacity=".95"/>')
-        out.append(f'<path d="M {x - 5:.1f} {base - bh:.1f} Q {x + bw / 2:.1f} {base - bh - roof_h:.1f} {x + bw + 5:.1f} {base - bh:.1f} Z" fill="#6d6a68" opacity=".95"/>')
-        out.append(f'<path d="M {x - 5:.1f} {base - bh:.1f} L {x + bw + 5:.1f} {base - bh:.1f}" stroke="#8b97a0" stroke-width="1.1" opacity=".8"/>')
-        for j in range(3):
-            out.append(f'<rect x="{x + 5 + j * (bw - 10) / 3:.1f}" y="{base - bh + 3:.1f}" width="2.2" height="2.6" fill="#f5cd86" opacity=".85"/>')
-    # Chimneys and thin smoke above the back row.
-    for i, x in enumerate([236, 320, 448, 566, 690, 812, 952, 1006]):
-        y = water - 15 - hash01(i, 87, 3470) * 5
-        out.append(f'<rect x="{x}" y="{y - 4:.1f}" width="2.4" height="4" fill="#7b8791" opacity=".9"/>')
-        if i % 2 == 0:
-            out.append(
-                f'<path d="M {x + 1.2} {y - 4:.1f} q -2 -4 1 -7 q 3 -3 0 -6" fill="none" stroke="#d8e1e6" '
-                f'stroke-width="1.3" stroke-linecap="round" opacity=".34"/>'
-            )
-    # Garden trees peek between the roofs.
+    # Low shrubs and small trees soften the waterline.
     for i in range(16):
         x = 214 + i * 51 + (hash01(i, 91, 3475) - 0.5) * 16
         y = water - 9 + hash01(i, 92, 3476) * 4
