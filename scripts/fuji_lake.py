@@ -913,9 +913,20 @@ def draw_reflection():
         f'</defs>'
         f'<g clip-path="url(#water-clip)">'
         f'<g mask="url(#reflect-break)">'
-        f'<g transform="translate(0,{HORIZON * 1.44:.1f}) scale(1,-0.44)" opacity=".86">'
+        f'<g transform="translate(0,{HORIZON * 1.44:.1f}) scale(1,-0.44)" opacity=".88">'
         f'<g clip-path="url(#fuji-clip)">'
         f'<path d="{mountain}" fill="url(#fuji-mirror)"/>'
+        f'<path d="M {CX - 14} {PEAK_Y + 26} L {CX - 152} {PEAK_Y + 180} L {CX - 328} {BASE_Y - 4} L {CX - 436} {BASE_Y - 4} L {CX - 238} {PEAK_Y + 202} Z" fill="#8fb2cc" opacity=".14"/>'
+        f'<path d="M {CX + 24} {PEAK_Y + 30} L {CX + 170} {PEAK_Y + 190} L {CX + 364} {BASE_Y - 2} L {CX + 440} {BASE_Y - 2} L {CX + 252} {PEAK_Y + 178} Z" fill="#152f4a" opacity=".18"/>'
+        f'<path d="{cap}" fill="#e3f0f9" opacity=".34"/>'
+        + "".join(
+            f'<path d="M {CX + (i / 7 - 0.5) * 86:.1f} {PEAK_Y + 96 + hash01(i, 41, 3110) * 30:.1f} '
+            f'Q {CX + (i / 7 - 0.5) * 250:.1f} {PEAK_Y + 208:.1f} '
+            f'{CX + (i / 7 - 0.5) * 600:.1f} {BASE_Y - 12:.1f}" fill="none" '
+            f'stroke="{["#1d3a56", "#d6e9f3"][i % 2]}" stroke-width="{1.5 + (i % 3) * 0.8:.1f}" '
+            f'stroke-linecap="round" opacity="{0.10 + (i % 3) * 0.03:.2f}"/>'
+            for i in range(7)
+        ) +
         f'</g>'
         f'</g>'
         f'</g>'
@@ -945,12 +956,12 @@ def draw_reflection():
             f'opacity="{0.10 + hash01(i, 142, 3641) * 0.16:.2f}"/>'
         )
     # The snow keeps a soft pale column beneath the summit.
-    for i in range(9):
+    for i in range(14):
         out.append(
-            f'<ellipse cx="{CX + (hash01(i, 151, 3650) - 0.5) * 70:.1f}" '
-            f'cy="{HORIZON + 20 + hash01(i, 152, 3651) * 82:.1f}" '
-            f'rx="{42 + hash01(i, 153, 3652) * 60:.1f}" ry="{2.2 + hash01(i, 154, 3653) * 4.4:.1f}" '
-            f'fill="#e8f4fb" opacity="{0.05 + hash01(i, 155, 3654) * 0.09:.2f}"/>'
+            f'<ellipse cx="{CX + (hash01(i, 151, 3650) - 0.5) * 86:.1f}" '
+            f'cy="{HORIZON + 18 + hash01(i, 152, 3651) * 98:.1f}" '
+            f'rx="{42 + hash01(i, 153, 3652) * 64:.1f}" ry="{2.2 + hash01(i, 154, 3653) * 4.8:.1f}" '
+            f'fill="{mix_hex("#dcecf7", "#ffffff", hash01(i, 156, 3655))}" opacity="{0.07 + hash01(i, 155, 3654) * 0.11:.2f}"/>'
         )
     # The pink bank and its trees smear into soft horizontal colour.
     for i in range(16):
