@@ -1441,25 +1441,65 @@ def draw_blossom_detail():
 def draw_low_blossoms():
     """Loose flower sprays dangling from the tips of the framing boughs."""
     out = []
+    stems = [
+        (76, 236, 44, 286, 44, 330), (44, 330, 62, 364, 74, 392),
+        (74, 392, 52, 424, 30, 452), (96, 390, 108, 430, 96, 468),
+        (96, 468, 122, 500, 142, 520), (44, 430, 52, 482, 54, 526),
+        (30, 452, 20, 514, 28, 570),
+        (884, 206, 876, 248, 858, 286), (858, 286, 878, 316, 892, 338),
+        (892, 338, 862, 362, 820, 382), (1010, 196, 1018, 222, 1024, 246),
+        (1100, 220, 1118, 256, 1130, 288), (760, 188, 766, 210, 762, 230),
+        (1340, 486, 1310, 530, 1282, 560), (1340, 486, 1350, 546, 1370, 572),
+        (1282, 548, 1268, 580, 1250, 604), (1340, 486, 1320, 550, 1316, 608),
+        (1282, 548, 1242, 570, 1214, 592), (1372, 404, 1420, 460, 1450, 520),
+        (1340, 486, 1400, 524, 1434, 582), (1372, 404, 1390, 396, 1400, 386),
+        (1372, 404, 1418, 424, 1462, 420), (1322, 316, 1360, 350, 1400, 386),
+    ]
+    for i, (x0, y0, cx, cy, x1, y1) in enumerate(stems):
+        out.append(
+            f'<path d="M {x0} {y0} Q {cx} {cy} {x1} {y1}" fill="none" '
+            f'stroke="{mix_hex("#4a333b", "#6a4a55", hash01(i, 5301, 5302))}" '
+            f'stroke-width="{1.1 + hash01(i, 5303, 5304) * 0.9:.1f}" stroke-linecap="round" opacity=".66"/>'
+        )
+        if i % 3 == 0:
+            mx, my = (x0 + 2 * cx + x1) / 4, (y0 + 2 * cy + y1) / 4
+            out.append(
+                f'<path d="M {mx:.1f} {my:.1f} q 7 -3 11 -9" fill="none" stroke="#5a3d47" '
+                f'stroke-width="1.0" stroke-linecap="round" opacity=".54"/>'
+            )
     clumps = [
         (44, 330, 32, 20), (74, 392, 26, 17), (30, 452, 20, 13),
-        (858, 302, 28, 18), (892, 348, 22, 14),
+        (96, 468, 28, 18), (142, 520, 22, 15), (54, 526, 22, 14),
+        (28, 570, 17, 11),
+        (858, 286, 26, 17), (892, 338, 22, 14), (820, 382, 20, 13),
+        (1024, 246, 22, 14), (1130, 288, 20, 13), (762, 230, 18, 12),
         (1282, 560, 32, 20), (1344, 510, 36, 22), (1402, 452, 32, 20),
         (1450, 520, 30, 19), (1370, 572, 24, 16), (1250, 604, 22, 14),
+        (1316, 608, 24, 15), (1214, 592, 20, 13), (1434, 582, 26, 16),
+        (1400, 386, 24, 16), (1462, 420, 22, 15),
     ]
     for i, (cx, cy, rx, ry) in enumerate(clumps):
         out.append(
-            f'<path d="{organic_blob(cx, cy, rx, ry, 5300 + i, 12, 0.16, 4)}" fill="#f2b3c8" opacity=".86"/>'
+            f'<path d="{organic_blob(cx, cy, rx, ry, 5300 + i, 12, 0.16, 4)}" fill="#f2b3c8" opacity=".88"/>'
         )
         out.append(
-            f'<path d="{organic_blob(cx + rx * 0.18, cy + ry * 0.28, rx * 0.72, ry * 0.44, 5400 + i, 10, 0.16, 4)}" fill="#d987a5" opacity=".17"/>'
+            f'<path d="{organic_blob(cx + rx * 0.18, cy + ry * 0.28, rx * 0.72, ry * 0.44, 5400 + i, 10, 0.16, 4)}" fill="#d987a5" opacity=".19"/>'
         )
-        for j in range(6):
-            x = cx + (hash01(i, j, 5410) - 0.5) * rx * 1.5
-            y = cy + (hash01(i, j, 5411) - 0.5) * ry * 1.5
+        out.append(
+            f'<path d="{organic_blob(cx - rx * 0.16, cy - ry * 0.24, rx * 0.52, ry * 0.36, 5350 + i, 10, 0.16, 4)}" fill="#fbe4ed" opacity=".46"/>'
+        )
+        for j in range(8):
+            x = cx + (hash01(i, j, 5410) - 0.5) * rx * 1.55
+            y = cy + (hash01(i, j, 5411) - 0.5) * ry * 1.55
             variant = ["blossom-a", "blossom-b", "blossom-c"][(i + j) % 3]
             out.append(
-                f'<use href="#{variant}" transform="translate({x:.1f} {y:.1f}) scale({0.45 + hash01(i, j, 5412) * 0.35:.2f}) rotate({hash01(i, j, 5413) * 360:.0f})" opacity="{0.45 + hash01(i, j, 5414) * 0.3:.2f}"/>'
+                f'<use href="#{variant}" transform="translate({x:.1f} {y:.1f}) scale({0.42 + hash01(i, j, 5412) * 0.38:.2f}) rotate({hash01(i, j, 5413) * 360:.0f})" opacity="{0.48 + hash01(i, j, 5414) * 0.32:.2f}"/>'
+            )
+        for j in range(2):
+            x = cx + (hash01(i, j, 5420) - 0.5) * rx * 1.2
+            y = cy + ry * 0.7 + hash01(i, j, 5421) * 6
+            out.append(
+                f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{1.0 + hash01(i, j, 5422) * 0.8:.1f}" fill="#d67f9f" opacity=".66"/>'
             )
     return "".join(out)
 
