@@ -557,7 +557,7 @@ def draw_far_shore():
             out.append(
                 f'<path d="{organic_blob(x + ox, water + oy, 10 * s, 5.5 * s, 3450 + i * 7 + j, 10, 0.18, 4)}" fill="{tones[(i + j) % 3]}" opacity=".82"/>'
             )
-    # A paler back rank lifts the blossom line above the town roofs.
+    # A paler back rank lifts the blossom line above the far-bank grove.
     for i in range(54):
         x = -6 + i * 27 + (hash01(i, 66, 3426) - 0.5) * 18
         y = water - 25 - hash01(i, 67, 3427) * 9
@@ -579,19 +579,7 @@ def draw_far_shore():
         else:
             tone = mix_hex("#5f7d59", "#93a77d", hash01(i, 94, 3478))
         out.append(f'<path d="{organic_blob(x, y - r * 0.6, r, r * 0.8, 3480 + i, 9, 0.2, 4)}" fill="{tone}" opacity=".85"/>')
-    # Stone lanterns and porch lights along the seawall.
-    for i, x in enumerate([334, 486, 704, 868, 1012]):
-        y = water - 4
-        out.append(f'<rect x="{x - 1}" y="{y - 5.4:.1f}" width="2" height="5.4" fill="#7b8791" opacity=".9"/>')
-        out.append(f'<path d="M {x - 4} {y - 5.4:.1f} L {x} {y - 8.2:.1f} L {x + 4} {y - 5.4:.1f} Z" fill="#8b97a0" opacity=".92"/>')
-        out.append(f'<rect x="{x - 2.2}" y="{y - 4.6:.1f}" width="4.4" height="2.6" fill="#f5cd86" opacity=".9"/>')
-    # Warm window light spills onto the water.
-    for i, x in enumerate([248, 322, 402, 470, 548, 636, 756, 812, 928, 984, 1048]):
-        out.append(
-            f'<path d="M {x} {water + 1:.1f} h {2.4 + hash01(i, 96, 3488) * 3.4:.1f}" stroke="#f7d68a" '
-            f'stroke-width="{0.8 + hash01(i, 97, 3489) * 0.7:.1f}" stroke-linecap="round" opacity="{0.22 + hash01(i, 98, 3490) * 0.18:.2f}"/>'
-        )
-    # Fallen petals and warm light collect along the waterline.
+    # Fallen petals collect along the waterline.
     for i in range(34):
         x = 170 + hash01(i, 101, 3492) * 890
         out.append(
@@ -606,13 +594,9 @@ def draw_far_shore():
             f'stroke="#efb9cb" stroke-width="{0.7 + hash01(i, 114, 3501) * 0.6:.1f}" stroke-linecap="round" '
             f'opacity="{0.12 + hash01(i, 115, 3502) * 0.10:.2f}"/>'
         )
-    for i, x in enumerate([286, 372, 458, 644, 726, 894, 962]):
-        out.append(
-            f'<path d="M {x} {water - 5.6:.1f} h 3.4" stroke="#8b97a0" stroke-width="0.9" stroke-linecap="round" opacity=".42"/>'
-        )
-    # The pagoda rises from the eastern grove, just clear of the town.
+    # The pagoda rises from the eastern grove above the waterline.
     out.append(draw_pagoda(1116, water - 2, 0.92))
-    # A thin bright rim where the town meets the lake.
+    # A thin bright rim where the grove meets the lake.
     out.append(f'<path d="M 200 {water - 2} Q 430 {water - 5} 620 {water - 3} T 1040 {water - 2}" fill="none" stroke="#dfe9ec" stroke-width="1.1" opacity=".55"/>')
     return "".join(out)
 
@@ -1269,14 +1253,6 @@ def draw_water_detail():
         out.append(
             f'<path d="M {bx + side * 6:.1f} {base - 62:.1f} Q {bx + side * 30:.1f} {base - 4:.1f} {bx + side * 66:.1f} {base + 2:.1f}" '
             f'fill="none" stroke="#2b4d52" stroke-width="3.2" stroke-linecap="round" opacity=".12"/>'
-        )
-    # A few gold glints carry the town lights deeper into the lake.
-    for i in range(9):
-        x = 300 + hash01(i, 291, 6380) * 760
-        y = HORIZON + 34 + hash01(i, 292, 6381) * 62
-        out.append(
-            f'<path d="M {x:.1f} {y:.1f} h {3.2 + hash01(i, 293, 6382) * 5.6:.1f}" stroke="#f5cd86" '
-            f'stroke-width="{0.8 + hash01(i, 294, 6383) * 0.6:.1f}" stroke-linecap="round" opacity="{0.10 + hash01(i, 295, 6384) * 0.08:.2f}"/>'
         )
     # Small whorls where the current turns.
     for i, (x, y, rx) in enumerate([(392, 806, 22), (704, 884, 26), (1112, 780, 20), (256, 742, 16)]):
