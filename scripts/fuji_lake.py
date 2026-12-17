@@ -255,6 +255,56 @@ def mountain_path():
     )
 
 
+def draw_far_ridges():
+    """Soft blue foothills behind Fuji give the horizon a second layer."""
+    back = [
+        (-60, 604), (70, 574), (150, 582), (238, 552), (322, 574),
+        (408, 548), (492, 584), (580, 598), (690, 602), (790, 580),
+        (890, 558), (982, 574), (1072, 546), (1162, 568), (1250, 552),
+        (1346, 580), (1430, 566), (1500, 588),
+    ]
+    near = [
+        (-60, 624), (90, 606), (210, 616), (340, 594), (456, 618),
+        (560, 628), (690, 622), (810, 610), (930, 594), (1050, 614),
+        (1170, 602), (1288, 614), (1390, 600), (1500, 610),
+    ]
+    back_path = smooth_path(back) + f' L 1500 {HORIZON + 6} L -60 {HORIZON + 6} Z'
+    near_path = smooth_path(near) + f' L 1500 {HORIZON + 8} L -60 {HORIZON + 8} Z'
+    out = [
+        f'<defs>'
+        f'<linearGradient id="ridge-back" gradientUnits="userSpaceOnUse" x1="0" y1="540" x2="0" y2="{HORIZON}">'
+        f'<stop offset="0" stop-color="#7f9fba" stop-opacity=".62"/>'
+        f'<stop offset=".68" stop-color="#a9c3d4" stop-opacity=".42"/>'
+        f'<stop offset="1" stop-color="#c6dbe6" stop-opacity=".30"/>'
+        f'</linearGradient>'
+        f'<linearGradient id="ridge-near" gradientUnits="userSpaceOnUse" x1="0" y1="590" x2="0" y2="{HORIZON}">'
+        f'<stop offset="0" stop-color="#577c9b" stop-opacity=".68"/>'
+        f'<stop offset=".72" stop-color="#789bb5" stop-opacity=".48"/>'
+        f'<stop offset="1" stop-color="#9ab7ca" stop-opacity=".34"/>'
+        f'</linearGradient>'
+        f'<linearGradient id="ridge-haze" gradientUnits="userSpaceOnUse" x1="0" y1="{HORIZON - 62}" x2="0" y2="{HORIZON + 4}">'
+        f'<stop offset="0" stop-color="#fbe6e2" stop-opacity="0"/>'
+        f'<stop offset=".62" stop-color="#f8e2df" stop-opacity=".24"/>'
+        f'<stop offset="1" stop-color="#f8e2df" stop-opacity=".52"/>'
+        f'</linearGradient>'
+        f'</defs>'
+        f'<path d="{back_path}" fill="url(#ridge-back)"/>'
+        f'<path d="{near_path}" fill="url(#ridge-near)"/>'
+    ]
+    # A handful of pale ridge spines catch the low light.
+    for i, (x, y, length) in enumerate([
+        (88, 590, 88), (252, 568, 76), (1034, 572, 92), (1236, 572, 70),
+        (134, 610, 70), (328, 604, 86), (1106, 614, 74), (1270, 612, 72),
+    ]):
+        out.append(
+            f'<path d="M {x - length * 0.5:.1f} {y + 7:.1f} Q {x:.1f} {y:.1f} {x + length * 0.5:.1f} {y + 9:.1f}" '
+            f'fill="none" stroke="#d9e8f0" stroke-width="{1.0 + i % 3 * 0.35:.2f}" '
+            f'stroke-linecap="round" opacity="{0.20 + (i % 4) * 0.04:.2f}"/>'
+        )
+    out.append(f'<rect x="0" y="{HORIZON - 62}" width="{W}" height="66" fill="url(#ridge-haze)"/>')
+    return "".join(out)
+
+
 def draw_fuji_body():
     body = mountain_path()
     return "".join([
@@ -1501,7 +1551,10 @@ def sun_breath():
 
 
 def build_scene_head():
-    return draw_sky() + sun_breath() + f'<g class="cloud-drift">{draw_clouds()}</g>' + draw_fuji_body() + draw_snow()
+    return (
+        draw_sky() + sun_breath() + f'<g class="cloud-drift">{draw_clouds()}</g>'
+        + draw_far_ridges() + draw_fuji_body() + draw_snow()
+    )
 
 
 def build_shore(season="spring"):
