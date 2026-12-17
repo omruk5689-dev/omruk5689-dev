@@ -1212,44 +1212,59 @@ def draw_blossom_masses():
     out = []
     clusters = []
     for i, (cx, cy, rx, ry) in enumerate(CANOPY_CLUMPS):
-        for j in range(4):
-            ox = (hash01(i, j, 4400) - 0.5) * rx * 1.22
-            oy = (hash01(i, j, 4401) - 0.48) * ry * 1.06
-            rr = 0.26 + hash01(i, j, 4402) * 0.30
+        for j in range(6):
+            ox = (hash01(i, j, 4400) - 0.5) * rx * 1.36
+            oy = (hash01(i, j, 4401) - 0.48) * ry * 1.18
+            rr = 0.22 + hash01(i, j, 4402) * 0.30
             clusters.append((cx + ox, cy + oy, rx * rr, ry * rr, i, j))
     # Edge clumps soften the silhouette along the top and side rails.
     for i, (cx, cy, rx, ry) in enumerate([
-        (-50, 18, 72, 52), (110, 2, 80, 50), (290, -8, 84, 48),
-        (470, -12, 82, 46), (650, -14, 80, 44), (830, -8, 82, 46),
-        (1010, 2, 84, 48), (1190, 12, 86, 52), (1370, 28, 84, 56),
-        (1500, 64, 72, 62),
-        (-52, 130, 62, 62), (-52, 250, 64, 66), (20, 348, 58, 58),
-        (96, 432, 50, 48),
-        (1500, 180, 66, 66), (1476, 300, 62, 62), (1432, 412, 58, 56),
-        (1368, 508, 52, 48), (1282, 582, 46, 38),
+        # Crown edge.
+        (-58, 20, 78, 54), (42, -4, 80, 48), (142, -16, 84, 48),
+        (242, -22, 86, 46), (342, -26, 88, 46), (442, -26, 86, 44),
+        (542, -22, 86, 44), (642, -18, 84, 44), (742, -16, 86, 44),
+        (842, -12, 86, 46), (942, -6, 88, 46), (1042, 2, 88, 48),
+        (1142, 10, 90, 50), (1242, 18, 92, 52), (1342, 28, 90, 54),
+        (1440, 40, 88, 58), (1512, 62, 76, 62),
+        # Left rail.
+        (-40, 96, 68, 60), (-58, 176, 66, 66), (-56, 262, 68, 68),
+        (-30, 346, 62, 62), (18, 418, 58, 54), (78, 478, 52, 46),
+        (128, 540, 44, 38),
+        # Right rail.
+        (1500, 124, 70, 68), (1490, 220, 68, 70), (1502, 314, 68, 70),
+        (1470, 404, 64, 64), (1420, 490, 60, 56), (1352, 556, 54, 48),
+        (1282, 602, 46, 38), (1226, 630, 38, 30),
+        # Inner bridges and small crowns between the main clumps.
+        (58, 56, 58, 40), (188, 42, 56, 38), (318, 34, 56, 38),
+        (450, 32, 54, 36), (580, 30, 54, 36), (704, 32, 54, 36),
+        (824, 36, 56, 38), (952, 44, 58, 40), (1082, 52, 58, 40),
+        (1212, 60, 60, 42), (1352, 72, 62, 44),
+        (18, 198, 54, 46), (48, 292, 52, 48), (98, 370, 48, 44),
+        (1402, 250, 52, 48), (1372, 350, 50, 46), (1322, 430, 46, 42),
+        (1252, 500, 42, 36),
     ]):
         clusters.append((cx, cy, rx, ry, -1, i))
     # Lower masses first so the light crowns sit on top.
     clusters.sort(key=lambda item: item[1])
     for index, (cx, cy, rx, ry, ci, cj) in enumerate(clusters):
-        if cy < 230:
-            fill = "#f8cddb"
-            op = 0.72
-        elif cy < 370:
-            fill = "#f4b9cd"
-            op = 0.68
-        else:
-            fill = "#efadc4"
-            op = 0.60
+        shade = min(1.0, max(0.0, (cy + 26) / 640))
+        fill = mix_hex("#f9d3e0", "#eb9bb8", shade)
+        if index % 5 == 0:
+            fill = mix_hex(fill, "#f8c8d4", 0.34)
+        elif index % 7 == 0:
+            fill = mix_hex(fill, "#f3c2dc", 0.30)
+        op = 0.62 + hash01(index, 4410, 4411) * 0.16
         blob = organic_blob(cx, cy, rx, ry, 4500 + index, 14, 0.13, 5)
         out.append(f'<path d="{blob}" fill="{fill}" opacity="{op:.2f}"/>')
-        if cy < 260:
+        if cy < 300 or index % 3 == 0:
             out.append(
-                f'<path d="{organic_blob(cx - rx * 0.12, cy - ry * 0.20, rx * 0.52, ry * 0.40, 4700 + index, 12, 0.15, 4)}" fill="#fbe6ed" opacity=".42"/>'
+                f'<path d="{organic_blob(cx - rx * 0.12, cy - ry * 0.22, rx * 0.54, ry * 0.40, 4700 + index, 12, 0.15, 4)}" '
+                f'fill="{mix_hex("#fff1f6", "#fbe3ec", hash01(index, 4412, 4413))}" opacity="{0.34 + hash01(index, 4414, 4415) * 0.16:.2f}"/>'
             )
-        if cy > 340 and index % 2 == 0:
+        if cy > 250 or index % 4 == 0:
             out.append(
-                f'<path d="{organic_blob(cx + rx * 0.18, cy + ry * 0.28, rx * 0.46, ry * 0.32, 4900 + index, 12, 0.15, 4)}" fill="#cb7898" opacity=".16"/>'
+                f'<path d="{organic_blob(cx + rx * 0.18, cy + ry * 0.28, rx * 0.48, ry * 0.34, 4900 + index, 12, 0.15, 4)}" '
+                f'fill="#c97796" opacity="{0.12 + hash01(index, 4416, 4417) * 0.09:.2f}"/>'
             )
     # A few shadow pockets read as space between flowering branches.
     for i, (cx, cy, rx, ry) in enumerate([
