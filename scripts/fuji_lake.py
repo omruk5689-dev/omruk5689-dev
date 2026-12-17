@@ -1821,13 +1821,25 @@ def season_overlay(season):
                 f'stroke-width="{3.4 + hash01(i, 416, 7105) * 3.2:.1f}" stroke-linecap="round" opacity=".14"/>'
             )
         out.append('</g>')
-        # Snow settles on the town roofs along the shore.
-        for i in range(52):
-            x = 202 + i * 16.4 + hash01(i, 421, 7110) * 6
-            y = water - 11 - hash01(i, 422, 7111) * 7
+        # Snow settles on the crowns of the far-bank grove and the pagoda roofs.
+        for i in range(46):
+            x = 142 + i * 25.6 + (hash01(i, 421, 7110) - 0.5) * 12
+            if 1088 < x < 1144:
+                continue
+            y = water - 14 - hash01(i, 422, 7111) * 13
+            rx = 7 + hash01(i, 423, 7112) * 9
+            ry = 2.2 + hash01(i, 424, 7113) * 2.2
             out.append(
-                f'<path d="M {x:.1f} {y:.1f} h {4.2 + hash01(i, 423, 7112) * 5.4:.1f}" stroke="#f8fcff" '
-                f'stroke-width="{1.4 + hash01(i, 424, 7113) * 1.4:.1f}" stroke-linecap="round" opacity="{0.34 + hash01(i, 425, 7114) * 0.22:.2f}"/>'
+                f'<path d="{organic_blob(x, y, rx, ry, 7125 + i, 10, 0.16, 4)}" fill="#f8fcff" opacity="{0.34 + hash01(i, 425, 7114) * 0.24:.2f}"/>'
+            )
+            out.append(
+                f'<path d="{organic_blob(x - rx * 0.12, y - ry * 0.35, rx * 0.56, ry * 0.42, 7185 + i, 8, 0.16, 4)}" fill="#ffffff" opacity="{0.30 + hash01(i, 426, 7115) * 0.22:.2f}"/>'
+            )
+        # A thin cap of snow rests on each pagoda roof.
+        for i, (y, half) in enumerate([(water - 31, 34), (water - 49, 29), (water - 66, 24), (water - 82, 19), (water - 97, 14)]):
+            out.append(
+                f'<path d="M {1116 - half} {y} Q 1116 {y - 5} {1116 + half} {y}" fill="none" stroke="#f8fcff" '
+                f'stroke-width="{2.0 - i * 0.18:.1f}" stroke-linecap="round" opacity="{0.72 - i * 0.06:.2f}"/>'
             )
         # Frost rims the near bank and dusts the moss.
         out.append(f'<path d="{bank_edge}" fill="none" stroke="#f2f8fc" stroke-width="5" stroke-linecap="round" opacity=".55"/>')
