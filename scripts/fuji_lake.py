@@ -549,6 +549,64 @@ def draw_far_ridges():
     return "".join(out)
 
 
+def draw_snow_fingers():
+    """Snow drains below the torn snowline in long fingers along the gullies."""
+    edge = snow_edge()
+    out = []
+    fingers = [
+        # edge_t, length, root_half_width, drift, opacity
+        (0.155, 76, 6.2, -8, 0.70),
+        (0.265, 118, 7.6, -11, 0.76),
+        (0.382, 54, 4.4, -5, 0.62),
+        (0.506, 104, 8.0, 2, 0.76),
+        (0.598, 68, 5.0, 6, 0.66),
+        (0.704, 112, 7.0, 10, 0.74),
+        (0.812, 72, 4.6, 14, 0.64),
+        (0.884, 44, 3.4, 7, 0.58),
+    ]
+    for i, (t, length, w, drift, op) in enumerate(fingers):
+        bx, by = _edge_at(edge, t)
+        ry = by + 1
+        tip_x, tip_y = bx + drift, ry + length
+        left = [
+            (bx - w, ry - 2),
+            (bx - w * 0.86 + drift * 0.18, ry + length * 0.28),
+            (bx - w * 0.48 + drift * 0.62, ry + length * 0.64),
+            (tip_x - 0.6, tip_y),
+        ]
+        right = [
+            (bx + w, ry - 2),
+            (bx + w * 0.92 + drift * 0.24, ry + length * 0.26),
+            (bx + w * 0.42 + drift * 0.68, ry + length * 0.60),
+            (tip_x + 1.2, tip_y - 3),
+        ]
+        out.append(
+            f'<path d="{smooth_path(left + list(reversed(right)), closed=True)}" '
+            f'fill="#eef7fd" opacity="{op:.2f}"/>'
+        )
+        # The eastern wall stays in cool shadow; a bright crest catches the light.
+        out.append(
+            f'<path d="{smooth_path(right)}" fill="none" stroke="#9bbbd3" '
+            f'stroke-width="{0.9 + w * 0.12:.2f}" stroke-linecap="round" opacity="{op * 0.46:.2f}"/>'
+        )
+        out.append(
+            f'<path d="{smooth_path(left)}" fill="none" stroke="#ffffff" '
+            f'stroke-width="{0.9 + w * 0.10:.2f}" stroke-linecap="round" opacity="{op * 0.72:.2f}"/>'
+        )
+        out.append(
+            f'<path d="M {bx - w * 0.30:.1f} {ry + 5:.1f} Q {bx - w * 0.24 + drift * 0.45:.1f} {ry + length * 0.48:.1f} '
+            f'{tip_x - 0.4:.1f} {tip_y - 5:.1f}" fill="none" stroke="#ffffff" '
+            f'stroke-width="{1.0 + (i % 3) * 0.3:.2f}" stroke-linecap="round" opacity="{op * 0.48:.2f}"/>'
+        )
+        # A detached bead of snow lingers just past the longest fingers.
+        if length > 70:
+            out.append(
+                f'<ellipse cx="{tip_x + drift * 0.14 + 1:.1f}" cy="{tip_y + 7:.1f}" '
+                f'rx="{2.0 + w * 0.22:.1f}" ry="{1.2 + (i % 2) * 0.5:.1f}" fill="#eef7fd" opacity="{op * 0.52:.2f}"/>'
+            )
+    return "".join(out)
+
+
 def draw_fuji_body():
     body = mountain_path()
     return "".join([
@@ -617,17 +675,8 @@ def draw_fuji_body():
         f'stroke-linecap="round" opacity="{0.10 + hash01(i, 51, 3126) * 0.10:.2f}"/>'
         for i in range(22)
     ] + [
-        # Narrow glacier tongues spill below the snowline and fade into the rock.
-        f'<path d="M {CX - 176:.1f} {SNOWLINE + 2:.1f} Q {CX - 186:.1f} {SNOWLINE + 34:.1f} {CX - 198:.1f} {SNOWLINE + 66:.1f} '
-        f'Q {CX - 184:.1f} {SNOWLINE + 46:.1f} {CX - 166:.1f} {SNOWLINE + 4:.1f} Z" fill="#e8f3fa" opacity=".34"/>',
-        f'<path d="M {CX - 96:.1f} {SNOWLINE + 4:.1f} Q {CX - 104:.1f} {SNOWLINE + 44:.1f} {CX - 116:.1f} {SNOWLINE + 88:.1f} '
-        f'Q {CX - 98:.1f} {SNOWLINE + 56:.1f} {CX - 82:.1f} {SNOWLINE + 6:.1f} Z" fill="#edf6fc" opacity=".38"/>',
-        f'<path d="M {CX - 24:.1f} {SNOWLINE + 6:.1f} Q {CX - 18:.1f} {SNOWLINE + 54:.1f} {CX - 6:.1f} {SNOWLINE + 106:.1f} '
-        f'Q {CX + 6:.1f} {SNOWLINE + 62:.1f} {CX + 2:.1f} {SNOWLINE + 6:.1f} Z" fill="#e6f1f9" opacity=".36"/>',
-        f'<path d="M {CX + 64:.1f} {SNOWLINE + 4:.1f} Q {CX + 78:.1f} {SNOWLINE + 42:.1f} {CX + 92:.1f} {SNOWLINE + 82:.1f} '
-        f'Q {CX + 88:.1f} {SNOWLINE + 42:.1f} {CX + 82:.1f} {SNOWLINE + 3:.1f} Z" fill="#e8f3fa" opacity=".34"/>',
-        f'<path d="M {CX + 140:.1f} {SNOWLINE + 2:.1f} Q {CX + 154:.1f} {SNOWLINE + 30:.1f} {CX + 166:.1f} {SNOWLINE + 58:.1f} '
-        f'Q {CX + 156:.1f} {SNOWLINE + 28:.1f} {CX + 150:.1f} {SNOWLINE + 1:.1f} Z" fill="#edf6fc" opacity=".32"/>',
+        # Snow fingers drain below the snowline and fade into the rock.
+        draw_snow_fingers(),
         # Lingering snowfields soften the lower gullies.
     ] + [
         f'<g transform="rotate({ang} {x} {y})">'
