@@ -711,6 +711,92 @@ def snow_gullies(edge):
     return "".join(out)
 
 
+def snow_rock_ribs(edge):
+    """Exposed volcanic ribs and wind cracks break the snowcap's white mass."""
+    out = []
+    ribs = [
+        # top_x, top_y, mid_x, mid_y, bot_x, bot_y, half_width, op
+        (CX - 40, 386, CX - 64, 424, CX - 92, 462, 2.3, 0.58),
+        (CX - 64, 416, CX - 98, 448, CX - 132, 474, 1.8, 0.52),
+        (CX - 18, 390, CX - 27, 430, CX - 45, 478, 1.6, 0.50),
+        (CX + 26, 386, CX + 39, 418, CX + 65, 458, 2.4, 0.60),
+        (CX + 44, 408, CX + 76, 438, CX + 114, 473, 2.9, 0.64),
+        (CX + 64, 430, CX + 100, 452, CX + 144, 475, 2.0, 0.54),
+        (CX + 8, 392, CX + 14, 406, CX + 20, 424, 1.3, 0.46),
+        (CX - 8, 404, CX - 16, 424, CX - 30, 444, 1.2, 0.44),
+        (CX + 20, 430, CX + 32, 452, CX + 48, 477, 1.7, 0.50),
+        (CX - 48, 434, CX - 72, 454, CX - 100, 474, 1.4, 0.44),
+        (CX + 4, 420, CX - 4, 446, CX - 12, 474, 1.5, 0.46),
+    ]
+    for i, (tx, ty, mx, my, bx, by, w, op) in enumerate(ribs):
+        ctrl_x = 2 * mx - (tx + bx) * 0.5
+        ctrl_y = 2 * my - (ty + by) * 0.5
+        us = [0.0, 0.2, 0.4, 0.58, 0.78, 1.0]
+        prof = [0.10, 0.62, 1.0, 0.86, 0.50, 0.08]
+
+        def curve_pt(u):
+            a, b, c = (1 - u) * (1 - u), 2 * (1 - u) * u, u * u
+            return a * tx + b * ctrl_x + c * bx, a * ty + b * ctrl_y + c * by
+
+        left, right = [], []
+        for k, (u, pw) in enumerate(zip(us, prof)):
+            px, py = curve_pt(u)
+            lw = w * pw * (0.82 + hash01(i, k, 3355) * 0.36)
+            rw = w * pw * (0.82 + hash01(i, k, 3356) * 0.36)
+            left.append((px - lw + (hash01(i, k, 3357) - 0.5) * w * 0.28, py))
+            right.append((px + rw + (hash01(i, k, 3358) - 0.5) * w * 0.28, py))
+        base_tone = mix_hex("#486b8b", "#315273", hash01(i, 71, 3350))
+        out.append(
+            f'<path d="{smooth_path(left + list(reversed(right)), closed=True)}" '
+            f'fill="{base_tone}" opacity="{op:.2f}"/>'
+        )
+        # A short fork splinters off the larger ribs.
+        if w >= 2.0:
+            sign = -1 if bx < CX else 1
+            ux, uy = curve_pt(0.46 + hash01(i, 75, 3354) * 0.10)
+            ex = ux + sign * (8 + hash01(i, 76, 3359) * 11)
+            ey = uy + 13 + hash01(i, 77, 3360) * 10
+            fw = w * 0.52
+            out.append(
+                f'<path d="M {ux:.1f} {uy:.1f} Q {(ux + ex) * 0.5:.1f} {uy + 2:.1f} {ex:.1f} {ey:.1f} '
+                f'Q {(ux + ex) * 0.5 + fw:.1f} {uy + 7:.1f} {ux + fw * 0.4:.1f} {uy + 5:.1f} Z" '
+                f'fill="{mix_hex(base_tone, "#5d7f9d", 0.35)}" opacity="{op * 0.86:.2f}"/>'
+            )
+        # Sunlit western edge peels away from the snow; the east flank stays deep.
+        out.append(
+            f'<path d="{smooth_path(left)}" fill="none" stroke="#c8deee" '
+            f'stroke-width="{0.75 + w * 0.10:.2f}" stroke-linecap="round" opacity="{op * 0.56:.2f}"/>'
+        )
+        out.append(
+            f'<path d="{smooth_path(right)}" fill="none" stroke="#17314d" '
+            f'stroke-width="{0.7 + w * 0.08:.2f}" stroke-linecap="round" opacity="{op * 0.42:.2f}"/>'
+        )
+        # A small snow cap catches on the rib's upper shoulder.
+        if w > 2.0:
+            sx, sy = curve_pt(0.22)
+            out.append(
+                f'<path d="M {sx - w * 0.5:.1f} {sy + 1:.1f} Q {sx:.1f} {sy - 4:.1f} {sx + w * 0.72:.1f} {sy + 4:.1f}" '
+                f'fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="{op * 0.62:.2f}"/>'
+            )
+    # Wind cracks and narrow blue crevasses thread the clean snow.
+    for i, (x0, y0, dx, dy, bend, op) in enumerate([
+        (CX - 50, 396, 16, 34, 10, 0.24), (CX - 4, 386, 8, 28, -5, 0.26),
+        (CX + 18, 400, 16, 28, 8, 0.26), (CX + 54, 412, 20, 32, 12, 0.24),
+        (CX + 82, 438, 22, 24, 8, 0.22), (CX - 22, 430, 12, 30, 6, 0.20),
+        (CX - 76, 438, 16, 22, 6, 0.20), (CX + 2, 438, 12, 26, -4, 0.22),
+        (CX + 108, 452, 14, 16, 5, 0.18), (CX - 112, 456, 12, 14, 4, 0.18),
+    ]):
+        out.append(
+            f'<path d="M {x0:.1f} {y0:.1f} Q {x0 + dx * 0.42 + bend:.1f} {y0 + dy * 0.48:.1f} {x0 + dx:.1f} {y0 + dy:.1f}" '
+            f'fill="none" stroke="#769bb9" stroke-width="{1.3 + (i % 3) * 0.45:.2f}" stroke-linecap="round" opacity="{op:.2f}"/>'
+        )
+        out.append(
+            f'<path d="M {x0 - 1.8:.1f} {y0 + 2:.1f} Q {x0 + dx * 0.42 + bend - 2:.1f} {y0 + dy * 0.48:.1f} {x0 + dx - 2:.1f} {y0 + dy:.1f}" '
+            f'fill="none" stroke="#ffffff" stroke-width="1.0" stroke-linecap="round" opacity="{op * 0.9:.2f}"/>'
+        )
+    return "".join(out)
+
+
 def snow_outcrops(edge):
     """Dark broken rock ledges poke through the torn snowline."""
     out = []
@@ -847,6 +933,7 @@ def draw_snow():
         draw_snow_facets(edge, cap_h),
     ] + [
         snow_gullies(edge),
+        snow_rock_ribs(edge),
         snow_outcrops(edge),
         f'<path d="M {CX - 144:.1f} {SNOWLINE - 32:.1f} Q {CX - 67:.1f} {SNOWLINE - 13:.1f} {CX + 11:.1f} {SNOWLINE - 27:.1f} Q {CX + 111:.1f} {SNOWLINE - 41:.1f} {CX + 178:.1f} {SNOWLINE - 18:.1f}" fill="none" stroke="#9eb8cf" stroke-width="6" stroke-linecap="round" opacity=".10"/>'
         + "".join(
