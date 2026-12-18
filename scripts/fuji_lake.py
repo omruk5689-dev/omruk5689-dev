@@ -751,6 +751,71 @@ def snow_outcrops(edge):
     return "".join(out)
 
 
+def _edge_at(edge, t):
+    idx = max(0, min(len(edge) - 1, round(t * (len(edge) - 1))))
+    return edge[idx]
+
+
+def draw_snow_facets(edge, cap_h):
+    """Sculpt the cap into radiating arêtes with lit west faces and blue shade."""
+    tops = [
+        (CX - 34, PEAK_Y + 30), (CX - 26, PEAK_Y + 23), (CX - 16, PEAK_Y + 19),
+        (CX - 4, PEAK_Y + 17), (CX + 9, PEAK_Y + 18), (CX + 22, PEAK_Y + 22),
+        (CX + 35, PEAK_Y + 27), (CX + 45, PEAK_Y + 34),
+    ]
+    ts = [0.09, 0.19, 0.30, 0.42, 0.55, 0.68, 0.80, 0.92]
+    rays = []
+    for i, (t, top) in enumerate(zip(ts, tops)):
+        bx, by = _edge_at(edge, t)
+        mid_x = (top[0] + bx) * 0.5 + (bx - CX) * 0.09
+        mid_y = (top[1] + by) * 0.5 + 4
+        rays.append((top, (mid_x, mid_y), (bx, by - 3)))
+    out = []
+    # Seven slope sectors wrap from the summit rim to the snowline.
+    sector_fills = [
+        ("#ffffff", 0.26, "#ffffff", 0.18, "#ffffff", 0.26),
+        ("#ffffff", 0.22, "#ffffff", 0.16, "#e8f3fb", 0.20),
+        ("#f7fbff", 0.16, "#ffffff", 0.14, "#d8e9f4", 0.18),
+        ("#eef6fc", 0.12, "#ffffff", 0.10, "#b6d1e5", 0.15),
+        ("#a3c0d7", 0.11, "#7e9fbb", 0.12, "#ffffff", 0.18),
+        ("#8fafc9", 0.16, "#7b9cb8", 0.13, "#ffffff", 0.16),
+        ("#86a7c2", 0.20, "#7697b4", 0.14, "#f5faff", 0.12),
+    ]
+    for j in range(7):
+        (t0, c0, b0), (t1, c1, b1) = rays[j], rays[j + 1]
+        fill, op, streak_fill, streak_op, crest, crest_op = sector_fills[j]
+        out.append(
+            f'<path d="M {t0[0]:.1f} {t0[1]:.1f} Q {c0[0]:.1f} {c0[1]:.1f} {b0[0]:.1f} {b0[1]:.1f} '
+            f'L {b1[0]:.1f} {b1[1]:.1f} Q {c1[0]:.1f} {c1[1]:.1f} {t1[0]:.1f} {t1[1]:.1f} Z" '
+            f'fill="{fill}" opacity="{op:.2f}"/>'
+        )
+        # A leaf-shaped drift plane runs down the middle of each slope sector.
+        mx_b = b0[0] * 0.56 + b1[0] * 0.44
+        my_b = b0[1] * 0.56 + b1[1] * 0.44 - 10
+        mx_c = c0[0] * 0.68 + c1[0] * 0.32
+        my_c = c0[1] * 0.68 + c1[1] * 0.32
+        out.append(
+            f'<path d="M {t0[0]:.1f} {t0[1]:.1f} Q {c0[0]:.1f} {c0[1]:.1f} {mx_b:.1f} {my_b:.1f} '
+            f'Q {mx_c:.1f} {my_c:.1f} {t0[0] + 2:.1f} {t0[1] + 2:.1f} Z" '
+            f'fill="{streak_fill}" opacity="{streak_op:.2f}"/>'
+        )
+        # The crest rises from the snowline back toward the summit.
+        out.append(
+            f'<path d="M {b0[0]:.1f} {b0[1]:.1f} Q {c0[0]:.1f} {c0[1]:.1f} {t0[0]:.1f} {t0[1]:.1f}" '
+            f'fill="none" stroke="{crest}" stroke-width="{1.6 + (j % 3) * 0.45:.2f}" '
+            f'stroke-linecap="round" opacity="{crest_op:.2f}"/>'
+        )
+    # Thin blue hollows hug the eastern side of the inner arêtes.
+    for i in range(1, 7):
+        top, ctrl, bot = rays[i]
+        out.append(
+            f'<path d="M {top[0] + 1.8:.1f} {top[1] + 2:.1f} Q {ctrl[0] + 6.5:.1f} {ctrl[1] + 2:.1f} '
+            f'{bot[0] + 4.0:.1f} {bot[1]:.1f} Q {ctrl[0] + 13:.1f} {ctrl[1] + 4:.1f} {top[0] + 4.8:.1f} {top[1] + 4:.1f} Z" '
+            f'fill="#6f91af" opacity="{0.08 + (i % 3) * 0.025:.3f}"/>'
+        )
+    return "".join(out)
+
+
 def draw_snow():
     edge = snow_edge()
     cap = snow_cap_path()
@@ -779,12 +844,7 @@ def draw_snow():
         f'<path d="M {CX + 14} {PEAK_Y + 20} Q {CX + 78} {PEAK_Y + 74} {CX + 164} {SNOWLINE - 18} L {CX + 112} {SNOWLINE - 2} L {CX + 46} {SNOWLINE - 8} Q {CX + 30} {PEAK_Y + 84} {CX + 14} {PEAK_Y + 20} Z" fill="#8eabc4" opacity=".14"/>',
         f'<path d="M {CX - 8} {PEAK_Y + 34} Q {CX - 56} {PEAK_Y + 96} {CX - 104} {SNOWLINE - 14} L {CX - 84} {SNOWLINE - 8} Q {CX - 42} {PEAK_Y + 96} {CX - 8} {PEAK_Y + 34} Z" fill="#a7c1d6" opacity=".12"/>',
         f'<path d="M {CX + 10} {PEAK_Y + 40} Q {CX + 56} {PEAK_Y + 98} {CX + 98} {SNOWLINE - 12} L {CX + 78} {SNOWLINE - 8} Q {CX + 38} {PEAK_Y + 100} {CX + 10} {PEAK_Y + 40} Z" fill="#ffffff" opacity=".20"/>',
-    ] + [
-        f'<path d="M {CX + (i / 8 - 0.5) * 261:.1f} {PEAK_Y + 13 + hash01(i, 31, 3300) * 11:.1f} '
-        f'Q {CX + (i / 8 - 0.5) * 210:.1f} {PEAK_Y + cap_h * 0.635:.1f} '
-        f'{CX + (i / 8 - 0.5) * 333:.1f} {SNOWLINE - 10 - hash01(i, 32, 3301) * 14:.1f}" '
-        f'fill="none" stroke="#a5bfd5" stroke-width="{1.8 + hash01(i, 33, 3302) * 2.0:.1f}" stroke-linecap="round" opacity="{0.10 + hash01(i, 34, 3303) * 0.08:.2f}"/>'
-        for i in range(9)
+        draw_snow_facets(edge, cap_h),
     ] + [
         snow_gullies(edge),
         snow_outcrops(edge),
