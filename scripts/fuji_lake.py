@@ -364,6 +364,69 @@ def draw_rock_buttresses():
     return "".join(out)
 
 
+def draw_volcanic_strata():
+    """Sagging ash and lava seams wrap the cone and break into eroded segments."""
+    out = []
+
+    def sub_quad(p0, pc, p1, u0, u1):
+        def pt(u):
+            a = (1 - u) * (1 - u)
+            b = 2 * (1 - u) * u
+            c = u * u
+            return (a * p0[0] + b * pc[0] + c * p1[0], a * p0[1] + b * pc[1] + c * p1[1])
+        q0, q1 = pt(u0), pt(u1)
+        qc = (
+            (1 - u0) * (1 - u1) * p0[0] + ((1 - u0) * u1 + u0 * (1 - u1)) * pc[0] + u0 * u1 * p1[0],
+            (1 - u0) * (1 - u1) * p0[1] + ((1 - u0) * u1 + u0 * (1 - u1)) * pc[1] + u0 * u1 * p1[1],
+        )
+        return q0, qc, q1
+
+    for i in range(22):
+        t = i / 21
+        y_left = 490 + t * 142 + (hash01(i, 51, 3700) - 0.5) * 12
+        y_right = y_left + (hash01(i, 52, 3701) - 0.5) * 18 - 8
+        sag = 14 + hash01(i, 53, 3702) * 18
+        x0, x1 = CX - 450, CX + 450
+        p0, p1 = (x0, y_left), (x1, y_right)
+        pc = (CX + (hash01(i, 54, 3703) - 0.5) * 50, (y_left + y_right) * 0.5 + sag * 2.0)
+        is_ash = i % 5 == 2
+        color = "#c6dcec" if is_ash else "#17324f"
+        opacity = (0.10 + hash01(i, 55, 3704) * 0.08) if is_ash else (0.10 + hash01(i, 55, 3704) * 0.11)
+        width = (2.6 + hash01(i, 56, 3705) * 3.8) if is_ash else (1.2 + hash01(i, 56, 3705) * 2.2)
+        # Each seam survives in two or three broken stretches; erosion gaps and
+        # a twin hairline keep the banding from looking like ruled paper.
+        cut = hash01(i, 57, 3706) * 0.22
+        spans = [(cut, cut + 0.30 + hash01(i, 58, 3707) * 0.16)]
+        second_start = spans[0][1] + 0.07 + hash01(i, 59, 3708) * 0.10
+        spans.append((second_start, 0.90 - hash01(i, 60, 3709) * 0.10))
+        if i % 4 == 0:
+            spans.append((0.93, 1.0))
+        for u0, u1 in spans:
+            q0, qc, q1 = sub_quad(p0, pc, p1, u0, u1)
+            out.append(
+                f'<path d="M {q0[0]:.1f} {q0[1]:.1f} Q {qc[0]:.1f} {qc[1]:.1f} {q1[0]:.1f} {q1[1]:.1f}" '
+                f'fill="none" stroke="{color}" stroke-width="{width:.2f}" stroke-linecap="round" opacity="{opacity:.3f}"/>'
+            )
+    # Short ash lenses and scoria patches sit obliquely on the flanks.
+    for i, (x, y, rx, ry, tilt, tone, op) in enumerate([
+        (CX - 296, 548, 34, 4.2, -15, "#c5dcec", 0.17),
+        (CX - 208, 594, 28, 3.8, -12, "#17324f", 0.20),
+        (CX - 128, 526, 24, 3.4, -10, "#c5dcec", 0.15),
+        (CX + 144, 572, 30, 3.8, 12, "#c5dcec", 0.16),
+        (CX + 236, 604, 34, 4.4, 15, "#17324f", 0.18),
+        (CX + 318, 560, 26, 3.8, 16, "#c5dcec", 0.15),
+        (CX + 42, 608, 30, 3.6, 5, "#17324f", 0.17),
+        (CX - 62, 566, 22, 3.2, -7, "#17324f", 0.16),
+        (CX - 332, 600, 26, 3.8, -14, "#c5dcec", 0.13),
+        (CX + 372, 608, 22, 3.2, 16, "#17324f", 0.16),
+    ]):
+        out.append(
+            f'<g transform="rotate({tilt} {x} {y})">'
+            f'<path d="{organic_blob(x, y, rx, ry, 3720 + i, 12, 0.2, 4)}" fill="{tone}" opacity="{op:.2f}"/></g>'
+        )
+    return "".join(out)
+
+
 def draw_far_ridges():
     """Soft blue foothills behind Fuji give the horizon a second layer."""
     back = [
@@ -449,6 +512,7 @@ def draw_fuji_body():
         f'<path d="M {CX - 18} {PEAK_Y + 30} Q {CX - 138} {PEAK_Y + 150} {CX - 326} {BASE_Y - 14}" fill="none" stroke="#fff0e8" stroke-width="1.8" stroke-linecap="round" opacity=".24"/>',
         f'<path d="M {CX + 22} {PEAK_Y + 34} Q {CX + 140} {PEAK_Y + 150} {CX + 322} {BASE_Y - 12}" fill="none" stroke="#17314d" stroke-width="12" stroke-linecap="round" opacity=".08"/>',
         draw_rock_buttresses(),
+        draw_volcanic_strata(),
     ] + [
         f'<path d="M {CX + (hash01(i, 21, 3100) - 0.5) * HALF * 1.25:.1f} {PEAK_Y + 96 + hash01(i, 22, 3101) * 120:.1f} '
         f'q {(hash01(i, 23, 3102) - 0.5) * 30:.1f} 120 {(hash01(i, 24, 3103) - 0.5) * 44:.1f} 240" '
