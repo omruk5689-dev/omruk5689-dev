@@ -707,10 +707,10 @@ def snow_edge():
     """A torn snowline: long fingers slide down the gullies, rock spurs hold."""
     edge = []
     notches = [
-        (0.055, 0.040, 13), (0.145, 0.048, 9), (0.255, 0.055, 27),
-        (0.365, 0.042, 12), (0.470, 0.060, 23), (0.585, 0.050, 34),
-        (0.675, 0.038, 14), (0.780, 0.062, 26), (0.885, 0.048, 18),
-        (0.962, 0.034, 9),
+        (0.045, 0.034, 10), (0.155, 0.046, 17), (0.265, 0.056, 22),
+        (0.382, 0.040, 12), (0.506, 0.060, 26), (0.598, 0.044, 15),
+        (0.704, 0.062, 28), (0.812, 0.046, 17), (0.884, 0.036, 11),
+        (0.958, 0.030, 8),
     ]
     for i in range(76):
         t = i / 75
@@ -718,7 +718,8 @@ def snow_edge():
         for c, w, depth in notches:
             dip += depth * math.exp(-((t - c) / w) ** 2)
         # Fine chatter keeps the snow from reading as a scalloped hem.
-        dip += 2.4 * math.sin(t * 23.0 + 0.4) + 1.2 * math.sin(t * 47.0 + 1.7)
+        dip += 2.0 * math.sin(t * 23.0 + 0.4) + 1.0 * math.sin(t * 47.0 + 1.7)
+        dip += 0.75 * math.sin(t * 83.0 + 2.3) + (hash01(i, 5, 3201) - 0.5) * 1.8
         x = CX - SNOW_HALF + 2 * SNOW_HALF * t
         y = SNOWLINE + 8 - 16 * t + dip + (hash01(i, 4, 3200) - 0.5) * 2.0
         edge.append((x, y))
@@ -847,41 +848,65 @@ def snow_rock_ribs(edge):
 
 
 def snow_outcrops(edge):
-    """Dark broken rock ledges poke through the torn snowline."""
+    """Dark broken rock ledges poke through the torn snowline on the spurs."""
     out = []
-    for i, (t, w, h, op) in enumerate([
-        (0.095, 13, 7, 0.44), (0.195, 16, 10, 0.50), (0.300, 12, 6, 0.40),
-        (0.405, 19, 12, 0.56), (0.512, 13, 8, 0.46), (0.618, 20, 13, 0.58),
-        (0.716, 12, 7, 0.42), (0.820, 17, 11, 0.54), (0.905, 14, 8, 0.48),
-        (0.958, 9, 5, 0.36),
-    ]):
-        idx = min(len(edge) - 1, round(t * (len(edge) - 1)))
-        bx, by = edge[idx]
-        j = hash01(i, 63, 3322) * 0.24
+    outcrops = [
+        # edge_t, half_width, height, opacity, lean
+        (0.105, 12, 6.5, 0.48, -3), (0.212, 18, 11.0, 0.58, 2),
+        (0.326, 11, 5.5, 0.44, -2), (0.448, 22, 12.5, 0.60, 3),
+        (0.556, 14, 7.0, 0.48, -1), (0.654, 24, 13.5, 0.62, 4),
+        (0.760, 13, 6.5, 0.46, -2), (0.860, 19, 10.5, 0.56, 3),
+        (0.930, 10, 5.0, 0.40, -1), (0.968, 7, 3.6, 0.34, -1),
+    ]
+    for i, (t, w, h, op, lean) in enumerate(outcrops):
+        bx, by = _edge_at(edge, t)
+        bx += lean * 0.6
+        top = [
+            (bx - w * 1.04, by + 7.5),
+            (bx - w * 0.92, by + 1.5),
+            (bx - w * 0.74, by - h * 0.18),
+            (bx - w * 0.58, by - h * 0.48),
+            (bx - w * 0.42, by - h * 0.38),
+            (bx - w * 0.22, by - h * 0.86),
+            (bx - w * 0.04, by - h * 0.76),
+            (bx + w * 0.13, by - h),
+            (bx + w * 0.28, by - h * 0.58),
+            (bx + w * 0.43, by - h * 0.72),
+            (bx + w * 0.62, by - h * 0.32),
+            (bx + w * 0.80, by - h * 0.24),
+            (bx + w * 0.96, by + 2.0),
+            (bx + w * 1.04, by + 8.5),
+            (bx + w * 0.52, by + 10.5),
+            (bx + w * 0.06, by + 8.5),
+            (bx - w * 0.46, by + 11.0),
+        ]
+        tone = mix_hex("#31516f", "#486b89", hash01(i, 62, 3321))
         out.append(
-            f'<path d="M {bx - w:.1f} {by + 5:.1f} '
-            f'L {bx - w * 0.66:.1f} {by - h * 0.28:.1f} '
-            f'L {bx - w * 0.38:.1f} {by - h * 0.70:.1f} '
-            f'L {bx - w * 0.12:.1f} {by - h * (0.48 + j):.1f} '
-            f'L {bx + w * 0.08:.1f} {by - h:.1f} '
-            f'L {bx + w * 0.34:.1f} {by - h * (0.52 - j * 0.4):.1f} '
-            f'L {bx + w * 0.58:.1f} {by - h * 0.68:.1f} '
-            f'L {bx + w * 0.80:.1f} {by - h * 0.22:.1f} '
-            f'L {bx + w:.1f} {by + 5:.1f} '
-            f'L {bx + w * 0.24:.1f} {by + 8:.1f} Z" '
-            f'fill="{mix_hex("#2f506e", "#456986", hash01(i, 62, 3321))}" opacity="{op:.2f}"/>'
+            f'<path d="M {top[0][0]:.1f} {top[0][1]:.1f} '
+            + " ".join(f"L {px:.1f} {py:.1f}" for px, py in top[1:])
+            + f' Z" fill="{tone}" opacity="{op:.2f}"/>'
+        )
+        # Lit western cliff face and a cooler east wall.
+        out.append(
+            f'<path d="M {bx - w * 0.58:.1f} {by - h * 0.48:.1f} L {bx - w * 0.22:.1f} {by - h * 0.86:.1f} '
+            f'L {bx + w * 0.13:.1f} {by - h:.1f} L {bx + w * 0.05:.1f} {by - h * 0.38:.1f} '
+            f'L {bx - w * 0.32:.1f} {by - h * 0.28:.1f} Z" fill="#a6c4db" opacity="{op * 0.56:.2f}"/>'
         )
         out.append(
-            f'<path d="M {bx - w * 0.38:.1f} {by - h * 0.70:.1f} '
-            f'L {bx + w * 0.08:.1f} {by - h:.1f} '
-            f'L {bx + w * 0.20:.1f} {by - h * 0.36:.1f} '
-            f'L {bx - w * 0.08:.1f} {by - h * 0.22:.1f} Z" '
-            f'fill="#9fbdd4" opacity="{op * 0.48:.2f}"/>'
+            f'<path d="M {bx + w * 0.13:.1f} {by - h:.1f} L {bx + w * 0.43:.1f} {by - h * 0.72:.1f} '
+            f'L {bx + w * 0.62:.1f} {by - h * 0.32:.1f} L {bx + w * 0.42:.1f} {by - h * 0.14:.1f} '
+            f'L {bx + w * 0.08:.1f} {by - h * 0.34:.1f} Z" fill="#17324e" opacity="{op * 0.46:.2f}"/>'
+        )
+        # Snow clings to the top of the ledge before the rock drops away.
+        out.append(
+            f'<path d="M {bx - w * 0.92:.1f} {by + 1.0:.1f} L {bx - w * 0.74:.1f} {by - h * 0.18:.1f} '
+            f'L {bx - w * 0.58:.1f} {by - h * 0.48:.1f} L {bx - w * 0.42:.1f} {by - h * 0.38:.1f} '
+            f'L {bx - w * 0.22:.1f} {by - h * 0.86:.1f}" fill="none" stroke="#f4faff" '
+            f'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="{op * 0.86:.2f}"/>'
         )
         out.append(
-            f'<path d="M {bx - w * 0.58:.1f} {by - h * 0.42:.1f} L {bx - w * 0.38:.1f} {by - h * 0.68:.1f} '
-            f'L {bx + w * 0.06:.1f} {by - h + 1:.1f}" fill="none" stroke="#eef7fd" '
-            f'stroke-width="1.0" stroke-linecap="round" opacity="{op * 0.72:.2f}"/>'
+            f'<path d="M {bx - w * 0.74:.1f} {by + 9.5:.1f} Q {bx:.1f} {by + 13.0:.1f} {bx + w * 0.78:.1f} {by + 8.8:.1f}" '
+            f'fill="none" stroke="#183450" stroke-width="2.4" stroke-linecap="round" opacity="{op * 0.32:.2f}"/>'
         )
     return "".join(out)
 
