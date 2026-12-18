@@ -1597,9 +1597,22 @@ def draw_reflection():
         ) +
         f'</mask>'
         f'<linearGradient id="fuji-mirror" gradientUnits="userSpaceOnUse" x1="0" y1="{PEAK_Y}" x2="0" y2="{BASE_Y + 14}">'
-        f'<stop offset="0" stop-color="#294a6c"/>'
-        f'<stop offset=".55" stop-color="#3c6488"/>'
-        f'<stop offset="1" stop-color="#5a83a6"/>'
+        f'<stop offset="0" stop-color="#2c4b6d"/>'
+        f'<stop offset=".34" stop-color="#376184"/>'
+        f'<stop offset=".64" stop-color="#3f6f86"/>'
+        f'<stop offset=".82" stop-color="#35657a"/>'
+        f'<stop offset="1" stop-color="#2b5368"/>'
+        f'</linearGradient>'
+        f'<linearGradient id="mirror-snow" gradientUnits="userSpaceOnUse" x1="0" y1="{PEAK_Y}" x2="0" y2="{SNOWLINE + 24}">'
+        f'<stop offset="0" stop-color="#ffffff" stop-opacity=".92"/>'
+        f'<stop offset=".45" stop-color="#f1f8fd" stop-opacity=".78"/>'
+        f'<stop offset=".82" stop-color="#cfe3f2" stop-opacity=".56"/>'
+        f'<stop offset="1" stop-color="#a9c7de" stop-opacity=".34"/>'
+        f'</linearGradient>'
+        f'<linearGradient id="mirror-forest" gradientUnits="userSpaceOnUse" x1="0" y1="574" x2="0" y2="{BASE_Y + 16}">'
+        f'<stop offset="0" stop-color="#4f7d7f" stop-opacity="0"/>'
+        f'<stop offset=".30" stop-color="#3a6875" stop-opacity=".48"/>'
+        f'<stop offset="1" stop-color="#294c61" stop-opacity=".76"/>'
         f'</linearGradient>'
         f'<linearGradient id="reflect-fade" gradientUnits="userSpaceOnUse" x1="0" y1="{HORIZON}" x2="0" y2="{H}">'
         f'<stop offset="0" stop-color="#6e9cba" stop-opacity=".02"/>'
@@ -1612,18 +1625,35 @@ def draw_reflection():
         f'<g mask="url(#reflect-break)">'
         f'<g transform="translate(0,{HORIZON * 1.44:.1f}) scale(1,-0.44)" opacity=".88">'
         f'<g clip-path="url(#fuji-clip)">'
-        f'<path d="{mountain}" fill="url(#fuji-mirror)"/>'
-        f'<path d="M {CX - 14} {PEAK_Y + 26} L {CX - 152} {PEAK_Y + 180} L {CX - 328} {BASE_Y - 4} L {CX - 436} {BASE_Y - 4} L {CX - 238} {PEAK_Y + 202} Z" fill="#8fb2cc" opacity=".14"/>'
-        f'<path d="M {CX + 24} {PEAK_Y + 30} L {CX + 170} {PEAK_Y + 190} L {CX + 364} {BASE_Y - 2} L {CX + 440} {BASE_Y - 2} L {CX + 252} {PEAK_Y + 178} Z" fill="#152f4a" opacity=".18"/>'
-        f'<path d="{cap}" fill="#e3f0f9" opacity=".34"/>'
-        + "".join(
-            f'<path d="M {CX + (i / 7 - 0.5) * 86:.1f} {PEAK_Y + 96 + hash01(i, 41, 3110) * 30:.1f} '
-            f'Q {CX + (i / 7 - 0.5) * 250:.1f} {PEAK_Y + 208:.1f} '
-            f'{CX + (i / 7 - 0.5) * 600:.1f} {BASE_Y - 12:.1f}" fill="none" '
-            f'stroke="{["#1d3a56", "#d6e9f3"][i % 2]}" stroke-width="{1.5 + (i % 3) * 0.8:.1f}" '
-            f'stroke-linecap="round" opacity="{0.10 + (i % 3) * 0.03:.2f}"/>'
-            for i in range(7)
-        ) +
+        f'<path d="{mountain}" fill="url(#fuji-mirror)"/>',
+        # Broad lit and shadowed rock shelves follow the new concave flanks.
+        f'<path d="M {CX - 8} {PEAK_Y + 55} L {CX - 84} {PEAK_Y + 152} L {CX - 218} {BASE_Y - 25} L {CX - 392} {BASE_Y - 8} L {CX - 178} {PEAK_Y + 196} Z" fill="#a9c8df" opacity=".17"/>',
+        f'<path d="M {CX + 12} {PEAK_Y + 56} L {CX + 92} {PEAK_Y + 158} L {CX + 226} {BASE_Y - 20} L {CX + 398} {BASE_Y - 8} L {CX + 186} {PEAK_Y + 198} Z" fill="#152f4b" opacity=".23"/>',
+        f'<path d="M {CX + 2} {PEAK_Y + 112} L {CX + 42} {PEAK_Y + 200} L {CX + 150} {BASE_Y - 12} L {CX + 28} {BASE_Y - 12} L {CX - 12} {PEAK_Y + 214} Z" fill="#17334f" opacity=".14"/>',
+        f'<path d="M {CX - 134} {PEAK_Y + 182} L {CX - 62} {PEAK_Y + 214} L {CX + 80} {PEAK_Y + 204} L {CX + 148} {PEAK_Y + 174} L {CX + 56} {PEAK_Y + 158} L {CX - 70} {PEAK_Y + 160} Z" fill="#d7e9f5" opacity=".10"/>',
+        f'<path d="{cap}" fill="url(#mirror-snow)"/>',
+        f'<rect x="{CX - HALF}" y="574" width="{HALF * 2}" height="92" fill="url(#mirror-forest)"/>',
+        # Simplified rock ribs and erosion cuts survive the compression of the water.
+        "".join(
+            f'<path d="M {CX + tx} {ty} Q {(2 * CX + tx + bx) * 0.5 + (12 if tx < 0 else -12)} {(ty + by) * 0.5 - 5:.1f} {CX + bx} {by} '
+            f'L {CX + bx + w} {by + 3} Q {(2 * CX + tx + bx) * 0.5 + w * 1.4 + (12 if tx < 0 else -12)} {(ty + by) * 0.5 + 2:.1f} {CX + tx + 2} {ty + 2} Z" '
+            f'fill="{tone}" opacity="{op:.2f}"/>'
+            for tx, ty, bx, by, w, tone, op in [
+                (-118, 487, -350, 646, 18, "#10293f", 0.17), (-56, 486, -190, 640, 15, "#c2dbec", 0.10),
+                (20, 488, 76, 642, 17, "#10293f", 0.19), (74, 490, 238, 640, 19, "#c2dbec", 0.09),
+                (124, 493, 336, 640, 16, "#10293f", 0.18), (168, 497, 398, 630, 13, "#b9d4e8", 0.08),
+            ]
+        ),
+        "".join(
+            f'<path d="M {CX + tx} {ty + 2} Q {(2 * CX + tx + bx) * 0.5 + bend} {(ty + by) * 0.5 - 6:.1f} {CX + bx} {by}" '
+            f'fill="none" stroke="{["#15304c", "#d2e7f4"][i % 2]}" stroke-width="{1.5 + (i % 3) * 0.7:.1f}" '
+            f'stroke-linecap="round" opacity="{0.12 + (i % 4) * 0.03:.2f}"/>'
+            for i, (tx, ty, bx, by, bend) in enumerate([
+                (-142, 490, -392, 644, 16), (-72, 485, -246, 648, 10),
+                (-4, 483, -94, 650, 2), (70, 486, 72, 648, -8),
+                (140, 492, 242, 648, -14), (204, 500, 390, 630, -18),
+            ])
+        ),
         f'</g>'
         f'</g>'
         f'</g>'
