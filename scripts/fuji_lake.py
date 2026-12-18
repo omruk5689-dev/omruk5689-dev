@@ -287,6 +287,83 @@ def mountain_path():
     )
 
 
+def _profile_x(profile, y_frac):
+    for (x0, y0), (x1, y1) in zip(profile, profile[1:]):
+        if y_frac <= y1:
+            return x0 + (x1 - x0) * (y_frac - y0) / (y1 - y0)
+    return profile[-1][0]
+
+
+def flank_span(y):
+    """Return the western and eastern silhouette x at a given canvas y."""
+    y_frac = max(0.0, min(1.0, (y - PEAK_Y) / (BASE_Y + 14 - PEAK_Y)))
+    return (
+        CX - HALF * _profile_x(MOUNTAIN_LEFT, y_frac),
+        CX + HALF * _profile_x(MOUNTAIN_RIGHT, y_frac),
+    )
+
+
+def draw_rock_buttresses():
+    """Long erosion ribs split Fuji's rock face into lit and shadowed walls."""
+    out = []
+    buttresses = [
+        # top_x, top_y, base_x, base_y, half_width, bend, light, shadow
+        (474, 488, 232, 634, 19, 16, 0.20, 0.24),
+        (505, 485, 300, 646, 24, 14, 0.24, 0.27),
+        (542, 481, 376, 638, 17, 11, 0.18, 0.22),
+        (574, 479, 448, 646, 22, 8, 0.22, 0.25),
+        (602, 478, 520, 634, 15, 4, 0.18, 0.21),
+        (638, 478, 616, 640, 18, -3, 0.16, 0.20),
+        (672, 481, 718, 644, 22, -8, 0.20, 0.25),
+        (710, 486, 826, 640, 25, -12, 0.23, 0.28),
+        (750, 491, 930, 640, 19, -15, 0.20, 0.25),
+        (785, 498, 1012, 626, 15, -12, 0.16, 0.21),
+        # Short secondary ribs tucked between the main walls.
+        (522, 500, 356, 620, 10, 8, 0.14, 0.18),
+        (591, 500, 560, 620, 11, 2, 0.13, 0.17),
+        (690, 502, 778, 622, 12, -7, 0.13, 0.18),
+        (766, 510, 966, 622, 10, -10, 0.12, 0.16),
+    ]
+    for i, (tx, ty, bx, by, w, bend, lop, sop) in enumerate(buttresses):
+        mid_y = (ty + by) * 0.5
+        ridge_mid_x = (tx + bx) * 0.5 + bend
+        # The crest bows with the concave flank instead of falling as a straight ray.
+        crest = f"M {tx:.1f} {ty:.1f} Q {ridge_mid_x:.1f} {mid_y - 7:.1f} {bx:.1f} {by:.1f}"
+        lit = (
+            f'<path d="M {tx:.1f} {ty:.1f} Q {ridge_mid_x:.1f} {mid_y - 7:.1f} {bx:.1f} {by:.1f} '
+            f'L {bx - w:.1f} {by + 5:.1f} Q {ridge_mid_x - w * 1.15:.1f} {mid_y + 6:.1f} {tx - 2.5:.1f} {ty + 2:.1f} Z" '
+            f'fill="#b6d1e4" opacity="{lop:.2f}"/>'
+        )
+        shadow = (
+            f'<path d="M {tx:.1f} {ty:.1f} Q {ridge_mid_x:.1f} {mid_y - 7:.1f} {bx:.1f} {by:.1f} '
+            f'L {bx + w * 1.05:.1f} {by + 5:.1f} Q {ridge_mid_x + w * 1.30:.1f} {mid_y + 8:.1f} {tx + 2.0:.1f} {ty + 2:.1f} Z" '
+            f'fill="#17314d" opacity="{sop:.2f}"/>'
+        )
+        out.append(lit + shadow)
+        out.append(
+            f'<path d="{crest}" fill="none" stroke="#dceaf4" stroke-width="{1.2 + (i % 3) * 0.35:.2f}" '
+            f'stroke-linecap="round" opacity="{0.15 + (i % 4) * 0.025:.3f}"/>'
+        )
+    # Broken cliff bands step across the upper rock face below the snow.
+    for i, (x, y, w, h, lean, op) in enumerate([
+        (482, 505, 30, 9, 6, 0.22), (520, 528, 24, 7, 5, 0.18),
+        (566, 512, 34, 8, 2, 0.20), (612, 542, 28, 8, -3, 0.17),
+        (654, 514, 31, 9, -5, 0.22), (706, 534, 26, 7, -6, 0.18),
+        (752, 515, 28, 8, -5, 0.20), (796, 536, 22, 6, -5, 0.15),
+    ]):
+        top = f"M {x - w:.1f} {y + h * 0.4:.1f} L {x - w * 0.3:.1f} {y - h * 0.2:.1f} L {x + w * 0.5:.1f} {y:.1f} L {x + w:.1f} {y + h * 0.65:.1f}"
+        out.append(
+            f'<path d="{top} L {x + w * 0.52:.1f} {y + h + lean * 0.2:.1f} L {x - w * 0.42:.1f} {y + h * 0.85:.1f} Z" '
+            f'fill="#1b3855" opacity="{op:.2f}"/>'
+        )
+        out.append(
+            f'<path d="M {x - w * 0.85:.1f} {y + h * 0.32:.1f} L {x - w * 0.3:.1f} {y - h * 0.16:.1f} '
+            f'L {x + w * 0.46:.1f} {y + h * 0.05:.1f}" fill="none" stroke="#c7dfee" '
+            f'stroke-width="1.1" stroke-linecap="round" opacity="{op * 0.78:.2f}"/>'
+        )
+    return "".join(out)
+
+
 def draw_far_ridges():
     """Soft blue foothills behind Fuji give the horizon a second layer."""
     back = [
@@ -371,6 +448,7 @@ def draw_fuji_body():
         f'<path d="M {CX - 18} {PEAK_Y + 30} Q {CX - 138} {PEAK_Y + 150} {CX - 326} {BASE_Y - 14}" fill="none" stroke="#e4eef6" stroke-width="9" stroke-linecap="round" opacity=".10"/>',
         f'<path d="M {CX - 18} {PEAK_Y + 30} Q {CX - 138} {PEAK_Y + 150} {CX - 326} {BASE_Y - 14}" fill="none" stroke="#fff0e8" stroke-width="1.8" stroke-linecap="round" opacity=".24"/>',
         f'<path d="M {CX + 22} {PEAK_Y + 34} Q {CX + 140} {PEAK_Y + 150} {CX + 322} {BASE_Y - 12}" fill="none" stroke="#17314d" stroke-width="12" stroke-linecap="round" opacity=".08"/>',
+        draw_rock_buttresses(),
     ] + [
         f'<path d="M {CX + (hash01(i, 21, 3100) - 0.5) * HALF * 1.25:.1f} {PEAK_Y + 96 + hash01(i, 22, 3101) * 120:.1f} '
         f'q {(hash01(i, 23, 3102) - 0.5) * 30:.1f} 120 {(hash01(i, 24, 3103) - 0.5) * 44:.1f} 240" '
