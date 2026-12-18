@@ -607,6 +607,68 @@ def draw_snow_fingers():
     return "".join(out)
 
 
+def _conifer(x, y, h, fill, op):
+    """A tiny tiered fir silhouette for the far treeline and foothill spurs."""
+    w = h * 0.40
+    return (
+        f'<path d="M {x:.1f} {y - h:.1f} L {x + w:.1f} {y - h * 0.56:.1f} L {x + w * 0.46:.1f} {y - h * 0.56:.1f} '
+        f'L {x + w * 1.24:.1f} {y - h * 0.20:.1f} L {x + w * 0.50:.1f} {y - h * 0.20:.1f} '
+        f'L {x + w * 1.45:.1f} {y + 1:.1f} L {x - w * 1.45:.1f} {y + 1:.1f} '
+        f'L {x - w * 0.50:.1f} {y - h * 0.20:.1f} L {x - w * 1.24:.1f} {y - h * 0.20:.1f} '
+        f'L {x - w * 0.46:.1f} {y - h * 0.56:.1f} L {x - w:.1f} {y - h * 0.56:.1f} Z" '
+        f'fill="{fill}" opacity="{op:.2f}"/>'
+    )
+
+
+def _treeline_y(x):
+    t = (x - (CX - 430)) / 860
+    return 580 + 9 * math.sin(t * math.pi * 3.1 + 0.8) + 4.5 * math.sin(t * math.pi * 8.4 + 0.3)
+
+
+def draw_forested_foot():
+    """Lake-facing lower slopes sink into a hazy blue-green forest belt."""
+    pts = []
+    for i in range(41):
+        x = CX - 436 + i * 872 / 40
+        pts.append((x, _treeline_y(x) + (hash01(i, 181, 3860) - 0.5) * 5.5))
+    canopy = smooth_path(pts) + f' L {CX + 448} {BASE_Y + 24} L {CX - 448} {BASE_Y + 24} Z'
+    out = [
+        f'<defs>'
+        f'<linearGradient id="fuji-forest" gradientUnits="userSpaceOnUse" x1="0" y1="570" x2="0" y2="{BASE_Y + 20}">'
+        f'<stop offset="0" stop-color="#5f8e8e" stop-opacity="0"/>'
+        f'<stop offset=".16" stop-color="#4a7b7e" stop-opacity=".42"/>'
+        f'<stop offset=".48" stop-color="#376875" stop-opacity=".68"/>'
+        f'<stop offset="1" stop-color="#2a5065" stop-opacity=".84"/>'
+        f'</linearGradient>'
+        f'</defs>'
+        f'<path d="{canopy}" fill="url(#fuji-forest)"/>',
+    ]
+    # Stippled crowns build up the forested lower slope in broken ranks.
+    tones = ["#3d7076", "#4d8181", "#2e5a6a", "#5d8f8b", "#376874"]
+    for i in range(126):
+        y = 582 + (hash01(i, 191, 3870) ** 0.86) * 64
+        left, right = flank_span(y)
+        lo, hi = left + 14, right - 14
+        if hi <= lo:
+            continue
+        x = lo + hash01(i, 192, 3871) * (hi - lo)
+        rx = 3.4 + hash01(i, 193, 3872) * 5.0
+        ry = 1.9 + hash01(i, 194, 3873) * 2.8
+        tone = tones[i % len(tones)]
+        op = 0.28 + hash01(i, 195, 3874) * 0.24
+        out.append(
+            f'<path d="{organic_blob(x, y, rx, ry, 3875 + i, 8, 0.2, 4)}" fill="{tone}" opacity="{op:.2f}"/>'
+        )
+    # Firs pick out the ragged upper treeline against the rock.
+    for i in range(58):
+        x = CX - 408 + i * 816 / 57 + (hash01(i, 196, 3876) - 0.5) * 11
+        y = _treeline_y(x) + 2 + hash01(i, 197, 3877) * 3.0
+        h = 4.2 + hash01(i, 198, 3878) * 5.6
+        tone = mix_hex("#2e5a67", "#4c7a80", hash01(i, 199, 3879))
+        out.append(_conifer(x, y, h, tone, 0.42 + hash01(i, 200, 3880) * 0.22))
+    return "".join(out)
+
+
 def draw_fuji_body():
     body = mountain_path()
     return "".join([
@@ -697,7 +759,8 @@ def draw_fuji_body():
             (CX + 162, SNOWLINE + 190, 15, 3.6, 20, 0.18),
         ])
     ] + [
-        f'<rect x="{CX - HALF}" y="{BASE_Y - 132}" width="{HALF * 2}" height="152" fill="url(#fuji-foot)"/>'
+        f'<rect x="{CX - HALF}" y="{BASE_Y - 132}" width="{HALF * 2}" height="152" fill="url(#fuji-foot)"/>',
+        draw_forested_foot(),
         f'</g>'
         f'<path d="{body}" fill="none" stroke="#7d9bb9" stroke-width="1.4" opacity=".18"/>'
     ])
@@ -1123,6 +1186,13 @@ def draw_foot_spurs():
         [(-44, 652), (18, 642), (92, 634), (154, 623), (216, 627), (282, 640), (354, 650), (440, 654)],
         [(770, 654), (840, 641), (908, 631), (972, 621), (1032, 616), (1090, 623), (1154, 634), (1226, 629), (1296, 638), (1374, 644), (1482, 650)],
     ]
+    def ridge_y(points, x):
+        for (x0, y0), (x1, y1) in zip(points, points[1:]):
+            if x0 <= x <= x1:
+                return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+        return points[-1][1]
+
+    # Tiny firs soften the skyline of the nearer spurs.
     for i, pts in enumerate(near_specs):
         path = smooth_path(pts) + f' L {pts[-1][0]} {HORIZON + 8} L {pts[0][0]} {HORIZON + 8} Z'
         out.append(f'<path d="{path}" fill="url(#spur-near)"/>')
@@ -1135,6 +1205,22 @@ def draw_foot_spurs():
             f'<path d="{crest}" fill="none" stroke="#f6e9e2" stroke-width="1.0" '
             f'stroke-linecap="round" opacity=".22" transform="translate(0 2)"/>'
         )
+        for k in range(26):
+            x = pts[0][0] + 8 + hash01(k, i, 3920) * (pts[-1][0] - pts[0][0] - 16)
+            y = ridge_y(pts, x) + 1.2 + hash01(k, i, 3921) * 3.6
+            h = 3.6 + hash01(k, i, 3922) * 4.8
+            tone = mix_hex("#2b5067", "#4a7482", hash01(k, i, 3923))
+            out.append(_conifer(x, y, h, tone, 0.52 + hash01(k, i, 3924) * 0.22))
+    # A sparser rank of firs rides the longer back spurs.
+    for k in range(38):
+        if k % 2 == 0:
+            x = 132 + hash01(k, 3, 3930) * 196
+        else:
+            x = 858 + hash01(k, 4, 3931) * 452
+        y = ridge_y(back, x) + 1.4 + hash01(k, 5, 3932) * 3.0
+        h = 3.2 + hash01(k, 6, 3933) * 4.2
+        tone = mix_hex("#3a6279", "#5b8592", hash01(k, 7, 3934))
+        out.append(_conifer(x, y, h, tone, 0.42 + hash01(k, 8, 3935) * 0.20))
     # Soft gullies score the faces of the back spurs.
     for i, (x0, y0, x1, y1) in enumerate([
         (154, 622, 198, 642), (214, 614, 256, 640), (280, 620, 302, 642),
