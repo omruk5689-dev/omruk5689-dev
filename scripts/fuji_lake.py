@@ -1152,6 +1152,66 @@ def draw_snow():
     ])
 
 
+def _cloud_lens(cx, cy, width, thick, seed, lobe=1.0):
+    top, bottom = [], []
+    for j in range(11):
+        t = j / 10
+        xx = cx - width * 0.5 + width * t
+        env = max(0.0, math.sin(t * math.pi)) ** 0.72
+        puff = 0.72 + 0.28 * math.sin(t * math.pi * 2.4 + seed * 1.7) * lobe
+        yy = cy + math.sin(t * math.pi * 1.7 + seed) * thick * 0.14
+        top.append((xx, yy - thick * env * puff * 0.56))
+        bottom.append((xx, yy + thick * env * (0.46 + 0.08 * math.cos(t * math.pi * 3 + seed))))
+    return smooth_path(top + list(reversed(bottom)), closed=True)
+
+
+def draw_fuji_atmosphere():
+    """Orographic cloud veils wrap the flanks while a banner trails off the peak."""
+    out = [f'<g class="fuji-air" aria-hidden="true">']
+    # Wind draws a torn banner cloud eastward from just below the crater rim.
+    out.extend([
+        f'<path d="M {CX + 13:.1f} {PEAK_Y + 8.5:.1f} Q {CX + 44:.1f} {PEAK_Y - 5:.1f} {CX + 84:.1f} {PEAK_Y - 1:.1f} '
+        f'Q {CX + 122:.1f} {PEAK_Y + 1:.1f} {CX + 166:.1f} {PEAK_Y - 10:.1f} '
+        f'Q {CX + 122:.1f} {PEAK_Y + 13:.1f} {CX + 82:.1f} {PEAK_Y + 12:.1f} '
+        f'Q {CX + 42:.1f} {PEAK_Y + 14:.1f} {CX + 13:.1f} {PEAK_Y + 8.5:.1f} Z" fill="#fff7f2" opacity=".52"/>',
+        f'<path d="M {CX + 29:.1f} {PEAK_Y + 13.0:.1f} Q {CX + 66:.1f} {PEAK_Y + 7:.1f} {CX + 104:.1f} {PEAK_Y + 11:.1f} '
+        f'Q {CX + 134:.1f} {PEAK_Y + 10:.1f} {CX + 156:.1f} {PEAK_Y + 5:.1f} '
+        f'Q {CX + 126:.1f} {PEAK_Y + 17:.1f} {CX + 91:.1f} {PEAK_Y + 16:.1f} '
+        f'Q {CX + 57:.1f} {PEAK_Y + 18:.1f} {CX + 29:.1f} {PEAK_Y + 13.0:.1f} Z" fill="#c9d7e4" opacity=".22"/>',
+        f'<path d="M {CX + 22:.1f} {PEAK_Y + 10:.1f} Q {CX + 60:.1f} {PEAK_Y + 1:.1f} {CX + 100:.1f} {PEAK_Y + 3:.1f} '
+        f'Q {CX + 126:.1f} {PEAK_Y + 2:.1f} {CX + 146:.1f} {PEAK_Y - 4:.1f}" fill="none" stroke="#fffdf9" '
+        f'stroke-width="2.2" stroke-linecap="round" opacity=".42"/>',
+        f'<path d="M {CX + 46:.1f} {PEAK_Y + 6.0:.1f} Q {CX + 90:.1f} {PEAK_Y - 1:.1f} {CX + 138:.1f} {PEAK_Y - 5:.1f}" '
+        f'fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity=".34"/>',
+    ])
+    # A low veil curls across the western flank and spills toward the centre.
+    banks = [
+        # cx, cy, width, thickness, seed, opacity, shadow_op
+        (372, 559, 236, 26, 1.3, 0.42, 0.20),
+        (448, 568, 190, 18, 2.7, 0.32, 0.16),
+        (312, 574, 150, 14, 4.1, 0.24, 0.12),
+        (806, 570, 250, 24, 5.4, 0.38, 0.18),
+        (878, 580, 176, 16, 6.8, 0.28, 0.14),
+        (748, 586, 138, 12, 8.2, 0.20, 0.10),
+    ]
+    for i, (cx, cy, width, thick, seed, op, sop) in enumerate(banks):
+        lens = _cloud_lens(cx, cy, width, thick, seed)
+        shadow = _cloud_lens(cx + 5, cy + 6.5, width * 0.96, thick * 0.86, seed + 0.6)
+        out.append(f'<path d="{shadow}" fill="#8fa9c1" opacity="{sop:.2f}"/>')
+        out.append(f'<path d="{lens}" fill="#fff6f1" opacity="{op:.2f}"/>')
+        out.append(
+            f'<path d="M {cx - width * 0.30:.1f} {cy - thick * 0.12:.1f} Q {cx:.1f} {cy - thick * 0.40:.1f} '
+            f'{cx + width * 0.30:.1f} {cy - thick * 0.16:.1f}" fill="none" stroke="#fffdfa" '
+            f'stroke-width="{1.8 - (i % 3) * 0.25:.2f}" stroke-linecap="round" opacity="{op * 0.72:.2f}"/>'
+        )
+    # A faint blue-grey scarf trails off the far right shoulder.
+    out.append(
+        f'<path d="{_cloud_lens(952, 604, 170, 14, 9.4)}" fill="#eef4f8" opacity=".24"/>'
+    )
+    out.append('</g>')
+    return "".join(out)
+
+
 def draw_foot_spurs():
     """Hazy alluvial spurs overlap Fuji's foot and tie it to the far bank."""
     back = [
@@ -2571,7 +2631,7 @@ def sun_breath():
 def build_scene_head():
     return (
         draw_sky() + sun_breath() + f'<g class="cloud-drift">{draw_clouds()}</g>'
-        + draw_far_ridges() + draw_fuji_body() + draw_snow() + draw_foot_spurs() + draw_mountain_mist()
+        + draw_far_ridges() + draw_fuji_body() + draw_snow() + draw_fuji_atmosphere() + draw_foot_spurs() + draw_mountain_mist()
     )
 
 
