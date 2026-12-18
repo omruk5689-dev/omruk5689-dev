@@ -1089,6 +1089,67 @@ def draw_snow():
     ])
 
 
+def draw_foot_spurs():
+    """Hazy alluvial spurs overlap Fuji's foot and tie it to the far bank."""
+    back = [
+        (-40, 648), (34, 638), (102, 630), (172, 614), (240, 607),
+        (306, 621), (368, 636), (446, 645), (534, 646), (622, 641),
+        (704, 646), (772, 639), (842, 620), (902, 607), (962, 596),
+        (1016, 591), (1074, 603), (1130, 619), (1202, 627), (1278, 619),
+        (1352, 631), (1422, 638), (1482, 646),
+    ]
+    back_path = smooth_path(back) + f' L 1482 {HORIZON + 10} L -40 {HORIZON + 10} Z'
+    out = [
+        f'<defs>'
+        f'<linearGradient id="spur-back" gradientUnits="userSpaceOnUse" x1="0" y1="592" x2="0" y2="{HORIZON + 8}">'
+        f'<stop offset="0" stop-color="#6d90a9" stop-opacity=".66"/>'
+        f'<stop offset=".48" stop-color="#4c718c" stop-opacity=".80"/>'
+        f'<stop offset="1" stop-color="#31546e" stop-opacity=".88"/>'
+        f'</linearGradient>'
+        f'<linearGradient id="spur-near" gradientUnits="userSpaceOnUse" x1="0" y1="614" x2="0" y2="{HORIZON + 8}">'
+        f'<stop offset="0" stop-color="#41657f" stop-opacity=".84"/>'
+        f'<stop offset="1" stop-color="#264963" stop-opacity=".94"/>'
+        f'</linearGradient>'
+        f'<linearGradient id="spur-haze" gradientUnits="userSpaceOnUse" x1="0" y1="{HORIZON - 70}" x2="0" y2="{HORIZON + 4}">'
+        f'<stop offset="0" stop-color="#f8e4df" stop-opacity="0"/>'
+        f'<stop offset=".62" stop-color="#f8e4df" stop-opacity=".16"/>'
+        f'<stop offset="1" stop-color="#f8e4df" stop-opacity=".34"/>'
+        f'</linearGradient>'
+        f'</defs>'
+        f'<path d="{back_path}" fill="url(#spur-back)"/>',
+    ]
+    # Two nearer spurs shoulder in from the lake sides, leaving the middle open.
+    near_specs = [
+        [(-44, 652), (18, 642), (92, 634), (154, 623), (216, 627), (282, 640), (354, 650), (440, 654)],
+        [(770, 654), (840, 641), (908, 631), (972, 621), (1032, 616), (1090, 623), (1154, 634), (1226, 629), (1296, 638), (1374, 644), (1482, 650)],
+    ]
+    for i, pts in enumerate(near_specs):
+        path = smooth_path(pts) + f' L {pts[-1][0]} {HORIZON + 8} L {pts[0][0]} {HORIZON + 8} Z'
+        out.append(f'<path d="{path}" fill="url(#spur-near)"/>')
+        crest = smooth_path(pts)
+        out.append(
+            f'<path d="{crest}" fill="none" stroke="#bcd5e4" stroke-width="{1.7 - i * 0.15:.2f}" '
+            f'stroke-linecap="round" opacity=".34"/>'
+        )
+        out.append(
+            f'<path d="{crest}" fill="none" stroke="#f6e9e2" stroke-width="1.0" '
+            f'stroke-linecap="round" opacity=".22" transform="translate(0 2)"/>'
+        )
+    # Soft gullies score the faces of the back spurs.
+    for i, (x0, y0, x1, y1) in enumerate([
+        (154, 622, 198, 642), (214, 614, 256, 640), (280, 620, 302, 642),
+        (866, 626, 896, 646), (944, 606, 962, 630), (1006, 602, 1012, 632),
+        (1068, 610, 1086, 634), (1142, 622, 1168, 644), (1286, 626, 1320, 642),
+    ]):
+        out.append(
+            f'<path d="M {x0} {y0} Q {(x0 + x1) * 0.5 + 5:.1f} {(y0 + y1) * 0.5:.1f} {x1} {y1}" '
+            f'fill="none" stroke="#254760" stroke-width="{1.8 + i % 3 * 0.45:.2f}" '
+            f'stroke-linecap="round" opacity=".24"/>'
+        )
+    out.append(f'<rect x="0" y="{HORIZON - 70}" width="{W}" height="74" fill="url(#spur-haze)"/>')
+    return "".join(out)
+
+
 def draw_mountain_mist():
     """Low bands of lake mist soften the foot of Fuji and join it to the shore."""
     out = [
@@ -2424,7 +2485,7 @@ def sun_breath():
 def build_scene_head():
     return (
         draw_sky() + sun_breath() + f'<g class="cloud-drift">{draw_clouds()}</g>'
-        + draw_far_ridges() + draw_fuji_body() + draw_snow() + draw_mountain_mist()
+        + draw_far_ridges() + draw_fuji_body() + draw_snow() + draw_foot_spurs() + draw_mountain_mist()
     )
 
 
