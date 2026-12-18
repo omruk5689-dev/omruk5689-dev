@@ -4,7 +4,7 @@ The card is drawn by a script, not by hand. Everything in the finished SVG is
 vector, with no raster tiles anywhere.
 
 Visual notes came from public references on [Mount Fuji](https://en.wikipedia.org/wiki/Mount_Fuji)
-(its symmetric cone, long snow season, and summit light) and the hand-painted
+(its volcanic cone, long snow season, and summit light) and the hand-painted
 background tradition associated with Studio Ghibli, especially art director
 [Kazuo Oga](https://en.wikipedia.org/wiki/Kazuo_Oga). The scene itself is
 original vector work; no film frames or characters are used.
@@ -14,12 +14,14 @@ original vector work; no film frames or characters are used.
    them apart means the scene file reads as a list of layers rather than a
    pile of geometry.
 2. `fuji_lake.py` composes the whole picture on a 1440x960 canvas. The shared
-   head is sky, clouds, the sun halo, distant foothill ridges, the Fuji cone
-   with its sculpted snow cap, and the lake mist that softens its foot. Below
-   them sit the lake, the three drifting boats, the pagoda, and the
-   overhanging boughs. The shared tail is the water detail, the pebbled near
-   shore, and the atmospheric grade. Between them sit four seasonal sets of
-   shoreline, reflection, foliage, and weather overlays.
+   head is sky, clouds, the sun halo, distant foothill ridges, and the Fuji
+   cone with its concave flanks, rock buttresses, ash strata, branching
+   gullies, sculpted snow cap, torn snowline, snow fingers, crater rim,
+   forested alluvial spurs, cloud veils, and the lake mist that softens its
+   foot. Below them sit the lake, the three drifting boats, the pagoda, and
+   the overhanging boughs. The shared tail is the water detail, the pebbled
+   near shore, and the atmospheric grade. Between them sit four seasonal sets
+   of shoreline, reflection, foliage, and weather overlays.
 3. `render_svg.py` renders any SVG to a PNG so you can look at it.
 
 Rebuild the committed card:
@@ -49,17 +51,24 @@ script writes the full card with all four palettes stacked.
 
 The canvas is 1440x960 with the horizon at y=648. Fuji sits slightly left of
 center on x=620, with its summit at y=352, a half-width of 445, and a snowline
-at y=476. Its left and right flanks use separate profiles with subtle
-shoulders, layered over distant blue foothills. Sunlit and shadowed rock
-planes, eroded ravines, snow tongues, lingering snowfields, dark outcrops, a
-crater rim and wind cornice, and a low mist belt give the cone its detail.
-The lake compresses the cone to 0.44 of its height behind a torn ripple mask,
-so the mirror is a shallow band below the horizon rather than a second
-mountain, carrying the snow cap, planes, and ravines into the water. The
-summit, snowline, and horizon are shared constants; moving one carries the
-reflection and the shore band with it. The five-story pagoda stands on the
-eastern shore at x=1116, raised on a small stone podium among the far-shore
-cherries.
+at y=476. Its left and right flanks use separate concave profiles, asymmetric
+shoulders, and a Hoei flank bulge, layered over distant blue foothills. Lit
+rock buttresses, cliff bands, sagging ash and lava strata, branching erosion
+gullies, and scree fans give the cone its geology. The snowcap is built from
+faceted arêtes, shaded faces, exposed rock ribs, wind cracks, and broad
+gullies; below the torn snowline, snow fingers drain along the channels past
+snowfields, crag outcrops, and detached beads of snow. A broken crater rim,
+shaded bowl, rock teeth, and wind cornice crown the summit. At the foot,
+hazy alluvial spurs and a stippled blue-green forest belt overlap the slopes
+to tie the cone to the far bank, while orographic cloud veils wrap the flanks
+and a banner cloud trails from the summit. The lake compresses the cone to
+0.44 of its height behind a torn ripple mask, so the mirror is a shallow band
+below the horizon rather than a second mountain: it carries the new
+silhouette, lit planes, strata, and rock ribs, then echoes the snowline,
+snow fingers, crag teeth, crater rim, and cornice in the water. The summit,
+snowline, and horizon are shared constants; moving one carries the reflection
+and the shore band with it. The five-story pagoda stands on the eastern shore
+at x=1116, raised on a small stone podium among the far-shore cherries.
 
 Seasonal colour is a post-pass, not a second set of geometry. `season_foliage`
 maps blossom pinks and leaf greens through HSL rules into summer greens, autumn
@@ -84,7 +93,7 @@ lake mist peak at the midpoint of each dissolve, then clear. The hand-offs sit
 at 18.75%, 43.75%, 68.75%, and 93.75% of the loop. Spring is the inline
 fallback, and `prefers-reduced-motion: reduce` stops the animation on that
 spring frame. The loop is pure CSS inside the SVG, so there is no script and
-no extra network request. The four palettes make the file about 4.8 MB; browsers
+no extra network request. The four palettes make the file about 5 MB; browsers
 hold the hidden groups at zero opacity while the visible one paints.
 `index.html` mirrors the same percentages in a small four-word season key
 below the card, and the active word carries an animated underline that fades
