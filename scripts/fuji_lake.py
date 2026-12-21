@@ -706,12 +706,6 @@ def draw_fuji_body():
         draw_rock_buttresses(),
         draw_volcanic_strata(),
     ] + [
-        f'<path d="M {CX + (hash01(i, 21, 3100) - 0.5) * HALF * 1.25:.1f} {PEAK_Y + 96 + hash01(i, 22, 3101) * 120:.1f} '
-        f'q {(hash01(i, 23, 3102) - 0.5) * 30:.1f} 120 {(hash01(i, 24, 3103) - 0.5) * 44:.1f} 240" '
-        f'fill="none" stroke="#2d4c6b" stroke-width="{1.2 + hash01(i, 25, 3104) * 2.2:.1f}" '
-        f'stroke-linecap="round" opacity="{0.06 + hash01(i, 26, 3105) * 0.07:.2f}"/>'
-        for i in range(12)
-    ] + [
         # Deep erosion ravines fan from below the snowline toward the foot.
         f'<path d="M {CX + (i / 9 - 0.5) * 86:.1f} {PEAK_Y + 92 + hash01(i, 41, 3110) * 34:.1f} '
         f'Q {CX + (i / 9 - 0.5) * 250 + (hash01(i, 44, 3113) - 0.5) * 24:.1f} {PEAK_Y + 204:.1f} '
@@ -729,13 +723,6 @@ def draw_fuji_body():
         for i in range(9)
     ] + [
         draw_erosion_system(),
-    ] + [
-        # Short rock striations rough up the lower slopes.
-        f'<path d="M {CX + (hash01(i, 45, 3120) - 0.5) * HALF * 1.7:.1f} {PEAK_Y + 190 + hash01(i, 46, 3121) * 96:.1f} '
-        f'q {(hash01(i, 47, 3122) - 0.5) * 26:.1f} {3 + hash01(i, 48, 3123) * 6:.1f} {(hash01(i, 49, 3124) - 0.5) * 40 + 10:.1f} {1.5:.1f}" '
-        f'fill="none" stroke="#4c7296" stroke-width="{0.8 + hash01(i, 50, 3125) * 1.4:.1f}" '
-        f'stroke-linecap="round" opacity="{0.10 + hash01(i, 51, 3126) * 0.10:.2f}"/>'
-        for i in range(22)
     ] + [
         # Snow fingers drain below the snowline and fade into the rock.
         draw_snow_fingers(),
