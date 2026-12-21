@@ -591,29 +591,29 @@ def draw_forested_foot():
         f'</defs>'
         f'<path d="{canopy}" fill="url(#fuji-forest)"/>',
     ]
-    # Stippled crowns build up the forested lower slope in broken ranks.
+    # Broad soft crowns build the forested lower slope in a few calm ranks.
     tones = ["#3d7076", "#4d8181", "#2e5a6a", "#5d8f8b", "#376874"]
-    for i in range(126):
-        y = 582 + (hash01(i, 191, 3870) ** 0.86) * 64
+    for i in range(62):
+        y = 584 + (hash01(i, 191, 3870) ** 0.86) * 60
         left, right = flank_span(y)
-        lo, hi = left + 14, right - 14
+        lo, hi = left + 18, right - 18
         if hi <= lo:
             continue
         x = lo + hash01(i, 192, 3871) * (hi - lo)
-        rx = 3.4 + hash01(i, 193, 3872) * 5.0
-        ry = 1.9 + hash01(i, 194, 3873) * 2.8
+        rx = 6.0 + hash01(i, 193, 3872) * 5.5
+        ry = 2.6 + hash01(i, 194, 3873) * 3.0
         tone = tones[i % len(tones)]
-        op = 0.28 + hash01(i, 195, 3874) * 0.24
+        op = 0.22 + hash01(i, 195, 3874) * 0.18
         out.append(
             f'<path d="{organic_blob(x, y, rx, ry, 3875 + i, 8, 0.2, 4)}" fill="{tone}" opacity="{op:.2f}"/>'
         )
-    # Firs pick out the ragged upper treeline against the rock.
-    for i in range(58):
-        x = CX - 408 + i * 816 / 57 + (hash01(i, 196, 3876) - 0.5) * 11
+    # A sparse rank of firs picks out the ragged upper treeline against the rock.
+    for i in range(28):
+        x = CX - 402 + i * 804 / 27 + (hash01(i, 196, 3876) - 0.5) * 13
         y = _treeline_y(x) + 2 + hash01(i, 197, 3877) * 3.0
-        h = 4.2 + hash01(i, 198, 3878) * 5.6
+        h = 4.8 + hash01(i, 198, 3878) * 4.8
         tone = mix_hex("#2e5a67", "#4c7a80", hash01(i, 199, 3879))
-        out.append(_conifer(x, y, h, tone, 0.42 + hash01(i, 200, 3880) * 0.22))
+        out.append(_conifer(x, y, h, tone, 0.38 + hash01(i, 200, 3880) * 0.18))
     return "".join(out)
 
 
@@ -1089,39 +1089,35 @@ def draw_foot_spurs():
         out.append(f'<path d="{path}" fill="url(#spur-near)"/>')
         crest = smooth_path(pts)
         out.append(
-            f'<path d="{crest}" fill="none" stroke="#bcd5e4" stroke-width="{1.7 - i * 0.15:.2f}" '
-            f'stroke-linecap="round" opacity=".34"/>'
+            f'<path d="{crest}" fill="none" stroke="#bcd5e4" stroke-width="{1.5 - i * 0.15:.2f}" '
+            f'stroke-linecap="round" opacity=".28"/>'
         )
-        out.append(
-            f'<path d="{crest}" fill="none" stroke="#f6e9e2" stroke-width="1.0" '
-            f'stroke-linecap="round" opacity=".22" transform="translate(0 2)"/>'
-        )
-        for k in range(26):
-            x = pts[0][0] + 8 + hash01(k, i, 3920) * (pts[-1][0] - pts[0][0] - 16)
-            y = ridge_y(pts, x) + 1.2 + hash01(k, i, 3921) * 3.6
-            h = 3.6 + hash01(k, i, 3922) * 4.8
+        for k in range(14):
+            x = pts[0][0] + 12 + hash01(k, i, 3920) * (pts[-1][0] - pts[0][0] - 24)
+            y = ridge_y(pts, x) + 1.4 + hash01(k, i, 3921) * 3.4
+            h = 4.2 + hash01(k, i, 3922) * 4.4
             tone = mix_hex("#2b5067", "#4a7482", hash01(k, i, 3923))
-            out.append(_conifer(x, y, h, tone, 0.52 + hash01(k, i, 3924) * 0.22))
-    # A sparser rank of firs rides the longer back spurs.
-    for k in range(38):
+            out.append(_conifer(x, y, h, tone, 0.44 + hash01(k, i, 3924) * 0.18))
+    # A sparse rank of firs rides the longer back spurs.
+    for k in range(18):
         if k % 2 == 0:
-            x = 132 + hash01(k, 3, 3930) * 196
+            x = 136 + hash01(k, 3, 3930) * 188
         else:
-            x = 858 + hash01(k, 4, 3931) * 452
+            x = 862 + hash01(k, 4, 3931) * 444
         y = ridge_y(back, x) + 1.4 + hash01(k, 5, 3932) * 3.0
-        h = 3.2 + hash01(k, 6, 3933) * 4.2
+        h = 3.8 + hash01(k, 6, 3933) * 3.8
         tone = mix_hex("#3a6279", "#5b8592", hash01(k, 7, 3934))
-        out.append(_conifer(x, y, h, tone, 0.42 + hash01(k, 8, 3935) * 0.20))
-    # Soft gullies score the faces of the back spurs.
+        out.append(_conifer(x, y, h, tone, 0.34 + hash01(k, 8, 3935) * 0.16))
+    # A few soft gullies score the faces of the back spurs.
     for i, (x0, y0, x1, y1) in enumerate([
-        (154, 622, 198, 642), (214, 614, 256, 640), (280, 620, 302, 642),
-        (866, 626, 896, 646), (944, 606, 962, 630), (1006, 602, 1012, 632),
-        (1068, 610, 1086, 634), (1142, 622, 1168, 644), (1286, 626, 1320, 642),
+        (164, 620, 202, 640), (272, 618, 300, 640),
+        (874, 624, 902, 644), (1002, 604, 1010, 632),
+        (1144, 622, 1168, 642), (1288, 626, 1318, 641),
     ]):
         out.append(
             f'<path d="M {x0} {y0} Q {(x0 + x1) * 0.5 + 5:.1f} {(y0 + y1) * 0.5:.1f} {x1} {y1}" '
-            f'fill="none" stroke="#254760" stroke-width="{1.8 + i % 3 * 0.45:.2f}" '
-            f'stroke-linecap="round" opacity=".24"/>'
+            f'fill="none" stroke="#2c4d66" stroke-width="{1.5 + i % 2 * 0.4:.2f}" '
+            f'stroke-linecap="round" opacity=".16"/>'
         )
     out.append(f'<rect x="0" y="{HORIZON - 70}" width="{W}" height="74" fill="url(#spur-haze)"/>')
     return "".join(out)
