@@ -639,8 +639,8 @@ def draw_fuji_body():
         f'</linearGradient>'
         f'<linearGradient id="fuji-foot" gradientUnits="userSpaceOnUse" x1="0" y1="{BASE_Y - 132}" x2="0" y2="{BASE_Y + 10}">'
         f'<stop offset="0" stop-color="#f8e1dc" stop-opacity="0"/>'
-        f'<stop offset=".64" stop-color="#f8e1dc" stop-opacity=".20"/>'
-        f'<stop offset="1" stop-color="#fbe7e0" stop-opacity=".58"/>'
+        f'<stop offset=".64" stop-color="#f8e1dc" stop-opacity=".14"/>'
+        f'<stop offset="1" stop-color="#fbe7e0" stop-opacity=".40"/>'
         f'</linearGradient>'
         f'<clipPath id="fuji-clip"><path d="{body}"/></clipPath>'
         f'</defs>'
@@ -690,7 +690,7 @@ def draw_fuji_body():
         f'<rect x="{CX - HALF}" y="{BASE_Y - 132}" width="{HALF * 2}" height="152" fill="url(#fuji-foot)"/>',
         draw_forested_foot(),
         f'</g>'
-        f'<path d="{body}" fill="none" stroke="#7d9bb9" stroke-width="1.4" opacity=".18"/>'
+        f'<path d="{body}" fill="none" stroke="#7d9bb9" stroke-width="1.2" opacity=".10"/>'
     ])
 
 
