@@ -1580,33 +1580,29 @@ def draw_reflection():
         f'<g transform="translate(0,{HORIZON * 1.44:.1f}) scale(1,-0.44)" opacity=".88">'
         f'<g clip-path="url(#fuji-clip)">'
         f'<path d="{mountain}" fill="url(#fuji-mirror)"/>',
-        # Broad lit and shadowed rock shelves follow the new concave flanks.
-        f'<path d="M {CX - 8} {PEAK_Y + 55} L {CX - 84} {PEAK_Y + 152} L {CX - 218} {BASE_Y - 25} L {CX - 392} {BASE_Y - 8} L {CX - 178} {PEAK_Y + 196} Z" fill="#a9c8df" opacity=".17"/>',
-        f'<path d="M {CX + 12} {PEAK_Y + 56} L {CX + 92} {PEAK_Y + 158} L {CX + 226} {BASE_Y - 20} L {CX + 398} {BASE_Y - 8} L {CX + 186} {PEAK_Y + 198} Z" fill="#152f4b" opacity=".23"/>',
-        f'<path d="M {CX + 2} {PEAK_Y + 112} L {CX + 42} {PEAK_Y + 200} L {CX + 150} {BASE_Y - 12} L {CX + 28} {BASE_Y - 12} L {CX - 12} {PEAK_Y + 214} Z" fill="#17334f" opacity=".14"/>',
-        f'<path d="M {CX - 134} {PEAK_Y + 182} L {CX - 62} {PEAK_Y + 214} L {CX + 80} {PEAK_Y + 204} L {CX + 148} {PEAK_Y + 174} L {CX + 56} {PEAK_Y + 158} L {CX - 70} {PEAK_Y + 160} Z" fill="#d7e9f5" opacity=".10"/>',
+        # Two broad mirrored light planes give the cone its volume in the water.
+        f'<path d="M {CX - 8} {PEAK_Y + 55} L {CX - 84} {PEAK_Y + 152} L {CX - 218} {BASE_Y - 25} L {CX - 392} {BASE_Y - 8} L {CX - 178} {PEAK_Y + 196} Z" fill="#a9c8df" opacity=".14"/>',
+        f'<path d="M {CX + 12} {PEAK_Y + 56} L {CX + 92} {PEAK_Y + 158} L {CX + 226} {BASE_Y - 20} L {CX + 398} {BASE_Y - 8} L {CX + 186} {PEAK_Y + 198} Z" fill="#152f4b" opacity=".19"/>',
+        f'<path d="M {CX - 134} {PEAK_Y + 182} L {CX - 62} {PEAK_Y + 214} L {CX + 80} {PEAK_Y + 204} L {CX + 148} {PEAK_Y + 174} L {CX + 56} {PEAK_Y + 158} L {CX - 70} {PEAK_Y + 160} Z" fill="#d7e9f5" opacity=".07"/>',
         f'<path d="{cap}" fill="url(#mirror-snow)"/>',
         reflection_snow_detail(),
         f'<rect x="{CX - HALF}" y="574" width="{HALF * 2}" height="92" fill="url(#mirror-forest)"/>',
-        # Simplified rock ribs and erosion cuts survive the compression of the water.
+        # A few quiet rock ribs survive the compression of the water.
         "".join(
             f'<path d="M {CX + tx} {ty} Q {(2 * CX + tx + bx) * 0.5 + (12 if tx < 0 else -12)} {(ty + by) * 0.5 - 5:.1f} {CX + bx} {by} '
             f'L {CX + bx + w} {by + 3} Q {(2 * CX + tx + bx) * 0.5 + w * 1.4 + (12 if tx < 0 else -12)} {(ty + by) * 0.5 + 2:.1f} {CX + tx + 2} {ty + 2} Z" '
             f'fill="{tone}" opacity="{op:.2f}"/>'
             for tx, ty, bx, by, w, tone, op in [
-                (-118, 487, -350, 646, 18, "#10293f", 0.17), (-56, 486, -190, 640, 15, "#c2dbec", 0.10),
-                (20, 488, 76, 642, 17, "#10293f", 0.19), (74, 490, 238, 640, 19, "#c2dbec", 0.09),
-                (124, 493, 336, 640, 16, "#10293f", 0.18), (168, 497, 398, 630, 13, "#b9d4e8", 0.08),
+                (-112, 488, -332, 645, 20, "#10293f", 0.14), (-52, 486, -176, 640, 16, "#c2dbec", 0.075),
+                (22, 488, 84, 642, 19, "#10293f", 0.16), (78, 490, 250, 640, 20, "#c2dbec", 0.07),
             ]
         ),
         "".join(
             f'<path d="M {CX + tx} {ty + 2} Q {(2 * CX + tx + bx) * 0.5 + bend} {(ty + by) * 0.5 - 6:.1f} {CX + bx} {by}" '
-            f'fill="none" stroke="{["#15304c", "#d2e7f4"][i % 2]}" stroke-width="{1.5 + (i % 3) * 0.7:.1f}" '
-            f'stroke-linecap="round" opacity="{0.12 + (i % 4) * 0.03:.2f}"/>'
+            f'fill="none" stroke="{["#15304c", "#d2e7f4"][i % 2]}" stroke-width="{1.4 + (i % 2) * 0.6:.1f}" '
+            f'stroke-linecap="round" opacity="{0.10 + (i % 2) * 0.03:.2f}"/>'
             for i, (tx, ty, bx, by, bend) in enumerate([
-                (-142, 490, -392, 644, 16), (-72, 485, -246, 648, 10),
-                (-4, 483, -94, 650, 2), (70, 486, 72, 648, -8),
-                (140, 492, 242, 648, -14), (204, 500, 390, 630, -18),
+                (-136, 489, -368, 644, 14), (-8, 484, -58, 648, 4), (132, 492, 264, 644, -14),
             ])
         ),
         f'</g>'
