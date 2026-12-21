@@ -1393,32 +1393,28 @@ def draw_lake():
 
 
 def reflection_snow_detail():
-    """Echo the snowcap's torn hem, fingers, ribs, and crater in the water."""
+    """Echo the calmer snowcap: soft hollows, ribs, tongues, ledges, and crater."""
     edge = snow_edge()
     out = []
-    # Blue hollows follow the main snow gullies down from the summit.
+    # Three broad blue hollows follow the main snow channels into the water.
     for i, (t, width, op) in enumerate([
-        (0.16, 14, 0.18), (0.31, 12, 0.16), (0.47, 17, 0.20),
-        (0.61, 14, 0.18), (0.75, 18, 0.21), (0.88, 13, 0.16),
+        (0.24, 15, 0.10), (0.56, 17, 0.11), (0.80, 14, 0.09),
     ]):
         bx, by = _edge_at(edge, t)
-        top_x = CX + (t - 0.5) * 88 + (hash01(i, 301, 4200) - 0.5) * 14
-        top_y = PEAK_Y + 42 + hash01(i, 302, 4201) * 78
-        ctrl_x = (top_x + bx) * 0.5 + (hash01(i, 303, 4202) - 0.5) * 12
+        top_x = CX + (t - 0.5) * 86
+        top_y = PEAK_Y + 54 + hash01(i, 302, 4201) * 54
+        ctrl_x = (top_x + bx) * 0.5
         out.append(
             f'<path d="M {top_x:.1f} {top_y:.1f} Q {ctrl_x:.1f} {(top_y + by) * 0.5:.1f} {bx:.1f} {by - 2:.1f} '
-            f'L {bx + width * 0.30:.1f} {by:.1f} Q {ctrl_x + width * 0.46:.1f} {(top_y + by) * 0.5 + 8:.1f} '
+            f'L {bx + width * 0.30:.1f} {by:.1f} Q {ctrl_x + width * 0.44:.1f} {(top_y + by) * 0.5 + 8:.1f} '
             f'{top_x + width * 0.34:.1f} {top_y:.1f} Z" fill="#83a5c0" opacity="{op:.2f}"/>'
         )
-    # Simplified exposed ribs and wind cracks modulate the reflected snow.
+    # Four quiet mirrored ribs keep the reflected snow from going flat.
     ribs = [
-        (CX - 36, PEAK_Y + 38, CX - 52, PEAK_Y + 74, CX - 86, PEAK_Y + 112, 1.9, 0.40),
-        (CX - 18, PEAK_Y + 54, CX - 28, PEAK_Y + 88, CX - 46, PEAK_Y + 126, 1.5, 0.35),
-        (CX + 28, PEAK_Y + 38, CX + 46, PEAK_Y + 72, CX + 78, PEAK_Y + 112, 1.9, 0.42),
-        (CX + 44, PEAK_Y + 56, CX + 72, PEAK_Y + 88, CX + 116, PEAK_Y + 122, 2.1, 0.44),
-        (CX + 8, PEAK_Y + 34, CX + 15, PEAK_Y + 58, CX + 24, PEAK_Y + 86, 1.1, 0.32),
-        (CX - 4, PEAK_Y + 66, CX - 10, PEAK_Y + 96, CX - 24, PEAK_Y + 124, 1.3, 0.34),
-        (CX + 64, PEAK_Y + 78, CX + 92, PEAK_Y + 102, CX + 138, PEAK_Y + 122, 1.4, 0.32),
+        (CX - 34, PEAK_Y + 42, CX - 58, PEAK_Y + 82, CX - 92, PEAK_Y + 116, 1.7, 0.26),
+        (CX - 12, PEAK_Y + 56, CX - 20, PEAK_Y + 92, CX - 36, PEAK_Y + 124, 1.3, 0.22),
+        (CX + 30, PEAK_Y + 44, CX + 56, PEAK_Y + 80, CX + 88, PEAK_Y + 114, 1.8, 0.28),
+        (CX + 52, PEAK_Y + 66, CX + 88, PEAK_Y + 94, CX + 132, PEAK_Y + 120, 1.5, 0.22),
     ]
     for i, (tx, ty, mx, my, bx, by, w, op) in enumerate(ribs):
         ctrl_x = 2 * mx - (tx + bx) * 0.5
@@ -1429,103 +1425,72 @@ def reflection_snow_detail():
             f'stroke-width="{w:.2f}" stroke-linecap="round" opacity="{op:.2f}"/>'
         )
         out.append(
-            f'<path d="M {tx - w * 1.8:.1f} {ty + 2:.1f} Q {ctrl_x - w * 1.8:.1f} {ctrl_y:.1f} {bx - w * 1.6:.1f} {by:.1f}" '
-            f'fill="none" stroke="#ffffff" stroke-width="{w * 0.62:.2f}" stroke-linecap="round" opacity="{op * 0.76:.2f}"/>'
+            f'<path d="M {tx - w * 1.6:.1f} {ty + 2:.1f} Q {ctrl_x - w * 1.6:.1f} {ctrl_y:.1f} {bx - w * 1.4:.1f} {by:.1f}" '
+            f'fill="none" stroke="#ffffff" stroke-width="{w * 0.55:.2f}" stroke-linecap="round" opacity="{op * 0.46:.2f}"/>'
         )
-    # The detached snow fingers trail below the reflected snowline.
-    fingers = [
-        (0.155, 76, 6.2, -8, 0.66), (0.265, 118, 7.6, -11, 0.72),
-        (0.382, 54, 4.4, -5, 0.58), (0.506, 104, 8.0, 2, 0.70),
-        (0.598, 68, 5.0, 6, 0.62), (0.704, 112, 7.0, 10, 0.68),
-        (0.812, 72, 4.6, 14, 0.60), (0.884, 44, 3.4, 7, 0.52),
+    # Broad faded tongues echo the glacier slips above.
+    tongues = [
+        (0.18, 58, 20, -7, 0.34),
+        (0.38, 36, 13, -4, 0.26),
+        (0.56, 76, 25, 4, 0.36),
+        (0.74, 58, 21, 9, 0.32),
+        (0.90, 34, 12, 5, 0.24),
     ]
-    for i, (t, length, w, drift, op) in enumerate(fingers):
+    for i, (t, length, w, drift, op) in enumerate(tongues):
         bx, by = _edge_at(edge, t)
-        ry = by + 1
+        ry = by - 2
         tip_x, tip_y = bx + drift, ry + length
         left = [
-            (bx - w, ry - 2),
-            (bx - w * 0.86 + drift * 0.18, ry + length * 0.28),
-            (bx - w * 0.48 + drift * 0.62, ry + length * 0.64),
-            (tip_x - 0.6, tip_y),
+            (bx - w, ry),
+            (bx - w * 0.90 + drift * 0.28, ry + length * 0.44),
+            (bx - w * 0.50 + drift * 0.74, ry + length * 0.80),
+            (tip_x - 1.0, tip_y),
         ]
         right = [
-            (bx + w, ry - 2),
-            (bx + w * 0.92 + drift * 0.24, ry + length * 0.26),
-            (bx + w * 0.42 + drift * 0.68, ry + length * 0.60),
-            (tip_x + 1.2, tip_y - 3),
+            (tip_x + 1.2, tip_y - 1.5),
+            (bx + w * 0.52 + drift * 0.76, ry + length * 0.78),
+            (bx + w * 0.90 + drift * 0.30, ry + length * 0.42),
+            (bx + w, ry),
         ]
         out.append(
-            f'<path d="{smooth_path(left + list(reversed(right)), closed=True)}" '
-            f'fill="#eaf4fc" opacity="{op:.2f}"/>'
+            f'<path d="{smooth_path(left + right, closed=True)}" fill="#e3f0fa" opacity="{op:.2f}"/>'
         )
-        out.append(
-            f'<path d="{smooth_path(right)}" fill="none" stroke="#7497b5" '
-            f'stroke-width="{0.9 + w * 0.10:.2f}" stroke-linecap="round" opacity="{op * 0.44:.2f}"/>'
-        )
-        out.append(
-            f'<path d="{smooth_path(left)}" fill="none" stroke="#ffffff" '
-            f'stroke-width="{0.9 + w * 0.09:.2f}" stroke-linecap="round" opacity="{op * 0.58:.2f}"/>'
-        )
-        out.append(
-            f'<path d="M {bx - w * 0.24:.1f} {ry + 6:.1f} Q {bx - w * 0.16 + drift * 0.42:.1f} {ry + length * 0.48:.1f} '
-            f'{tip_x:.1f} {tip_y - 6:.1f}" fill="none" stroke="#ffffff" stroke-width="1.0" '
-            f'stroke-linecap="round" opacity="{op * 0.38:.2f}"/>'
-        )
-        if length > 70:
-            out.append(
-                f'<ellipse cx="{tip_x + drift * 0.12 + 1:.1f}" cy="{tip_y + 6:.1f}" '
-                f'rx="{2.0 + w * 0.18:.1f}" ry="1.6" fill="#eaf4fc" opacity="{op * 0.44:.2f}"/>'
-            )
-    # Broken crags interrupt the reflected snowline.
-    crags = [
-        (0.105, 12, 6.5, 0.42, -3), (0.212, 18, 10.5, 0.50, 2),
-        (0.326, 11, 5.5, 0.38, -2), (0.448, 21, 11.5, 0.52, 3),
-        (0.556, 14, 6.5, 0.40, -1), (0.654, 23, 12.5, 0.54, 4),
-        (0.760, 13, 6.0, 0.40, -2), (0.860, 18, 9.5, 0.48, 3),
-        (0.930, 10, 4.6, 0.34, -1),
+    # A few calm ledges interrupt the reflected snowline.
+    ledges = [
+        (0.09, 20, 7.0, 0.28, -2), (0.28, 22, 8.5, 0.32, 2),
+        (0.47, 26, 10.0, 0.34, 3), (0.65, 24, 9.5, 0.32, -1),
+        (0.82, 20, 7.5, 0.28, 2), (0.96, 14, 5.0, 0.22, -1),
     ]
-    for i, (t, w, h, op, lean) in enumerate(crags):
+    for i, (t, w, h, op, lean) in enumerate(ledges):
         bx, by = _edge_at(edge, t)
         bx += lean * 0.6
+        top = [
+            (bx - w, by + 8.0), (bx - w * 0.88, by + 1.5),
+            (bx - w * 0.56, by - h * 0.58), (bx - w * 0.22, by - h * 0.82),
+            (bx + w * 0.08, by - h), (bx + w * 0.42, by - h * 0.68),
+            (bx + w * 0.78, by - h * 0.26), (bx + w, by + 2.0),
+            (bx + w * 0.92, by + 8.5), (bx, by + 10.0),
+        ]
         out.append(
-            f'<path d="M {bx - w * 1.02:.1f} {by + 7:.1f} L {bx - w * 0.76:.1f} {by + 1:.1f} '
-            f'L {bx - w * 0.52:.1f} {by - h * 0.52:.1f} L {bx - w * 0.28:.1f} {by - h * 0.38:.1f} '
-            f'L {bx - w * 0.06:.1f} {by - h * 0.88:.1f} L {bx + w * 0.14:.1f} {by - h:.1f} '
-            f'L {bx + w * 0.38:.1f} {by - h * 0.56:.1f} L {bx + w * 0.66:.1f} {by - h * 0.26:.1f} '
-            f'L {bx + w * 0.98:.1f} {by + 2:.1f} L {bx + w * 1.04:.1f} {by + 8:.1f} '
-            f'L {bx + w * 0.46:.1f} {by + 10:.1f} L {bx - w * 0.48:.1f} {by + 10:.1f} Z" '
-            f'fill="{mix_hex("#30506e", "#456986", hash01(i, 304, 4203))}" opacity="{op:.2f}"/>'
+            f'<path d="M {top[0][0]:.1f} {top[0][1]:.1f} '
+            + " ".join(f"L {px:.1f} {py:.1f}" for px, py in top[1:])
+            + f' Z" fill="{mix_hex("#345673", "#4a6e8c", hash01(i, 304, 4203))}" opacity="{op:.2f}"/>'
         )
-        out.append(
-            f'<path d="M {bx - w * 0.76:.1f} {by + 1:.1f} L {bx - w * 0.52:.1f} {by - h * 0.52:.1f} '
-            f'L {bx - w * 0.28:.1f} {by - h * 0.38:.1f} L {bx - w * 0.06:.1f} {by - h * 0.88:.1f} '
-            f'L {bx + w * 0.14:.1f} {by - h:.1f}" fill="none" stroke="#eaf4fb" '
-            f'stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" opacity="{op * 0.70:.2f}"/>'
-        )
-    # The torn snowline itself reads as a dark rock seam and a pale crest.
+    # The reflected snowline reads as a soft seam, not a bright cut.
     out.append(
-        f'<path d="{smooth_path(edge)}" fill="none" stroke="#315775" stroke-width="2.2" '
-        f'stroke-linecap="round" opacity=".34"/>'
+        f'<path d="{smooth_path(edge)}" fill="none" stroke="#315775" stroke-width="1.8" '
+        f'stroke-linecap="round" opacity=".20"/>'
     )
     out.append(
-        f'<path d="{smooth_path(edge)}" fill="none" stroke="#ffffff" stroke-width="1.1" '
-        f'stroke-linecap="round" opacity=".48" transform="translate(0 -1.4)"/>'
+        f'<path d="{smooth_path(edge)}" fill="none" stroke="#ffffff" stroke-width="0.9" '
+        f'stroke-linecap="round" opacity=".26" transform="translate(0 -1.2)"/>'
     )
-    # The broken crater rim and cornice cap the inverted summit.
+    # The crater echoes as a soft bowl and one quiet rim.
     out.extend([
-        f'<ellipse cx="{CX + 2:.1f}" cy="{PEAK_Y + 8.5:.1f}" rx="24" ry="5.0" fill="#7595b1" opacity=".34"/>',
-        f'<path d="M {CX - 17:.1f} {PEAK_Y + 8.8:.1f} Q {CX - 9:.1f} {PEAK_Y + 3.4:.1f} {CX - 1:.1f} {PEAK_Y + 5.8:.1f} '
-        f'Q {CX + 8:.1f} {PEAK_Y + 2.2:.1f} {CX + 17:.1f} {PEAK_Y + 7.8:.1f}" fill="none" stroke="#fffaf5" '
-        f'stroke-width="2.0" stroke-linecap="round" opacity=".64"/>',
-        f'<path d="M {CX - 15:.1f} {PEAK_Y + 11.4:.1f} Q {CX - 6:.1f} {PEAK_Y + 8.2:.1f} {CX + 2:.1f} {PEAK_Y + 9.4:.1f} '
-        f'Q {CX + 9:.1f} {PEAK_Y + 7.4:.1f} {CX + 16:.1f} {PEAK_Y + 11.8:.1f}" fill="none" stroke="#7495b1" '
-        f'stroke-width="1.5" stroke-linecap="round" opacity=".42"/>',
-        f'<path d="M {CX - 17:.1f} {PEAK_Y + 11:.1f} Q {CX - 18:.1f} {PEAK_Y + 6:.1f} {CX - 11:.1f} {PEAK_Y + 3.6:.1f} '
-        f'Q {CX - 7:.1f} {PEAK_Y + 2.4:.1f} {CX - 4:.1f} {PEAK_Y + 3.0:.1f} '
-        f'Q {CX - 10:.1f} {PEAK_Y + 4.8:.1f} {CX - 12.4:.1f} {PEAK_Y + 7.8:.1f} Z" fill="#ffffff" opacity=".44"/>',
-        f'<path d="M {CX + 12:.1f} {PEAK_Y + 5.8:.1f} Q {CX + 18:.1f} {PEAK_Y + 3.8:.1f} {CX + 24:.1f} {PEAK_Y + 6.2:.1f}" '
-        f'fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity=".28"/>',
+        f'<ellipse cx="{CX + 2:.1f}" cy="{PEAK_Y + 8.2:.1f}" rx="20" ry="4.2" fill="#7595b1" opacity=".24"/>',
+        f'<path d="M {CX - 15:.1f} {PEAK_Y + 8.6:.1f} Q {CX - 7:.1f} {PEAK_Y + 3.8:.1f} {CX + 1:.1f} {PEAK_Y + 6.0:.1f} '
+        f'Q {CX + 8:.1f} {PEAK_Y + 3.2:.1f} {CX + 15:.1f} {PEAK_Y + 8.2:.1f}" fill="none" stroke="#fffaf5" '
+        f'stroke-width="1.6" stroke-linecap="round" opacity=".42"/>',
     ])
     return "".join(out)
 
@@ -1545,9 +1510,9 @@ def draw_reflection():
         f'<mask id="reflect-break" maskUnits="userSpaceOnUse" x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}">'
         f'<rect x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}" fill="url(#reflect-vanish)"/>'
         + "".join(
-            f'<rect x="0" y="{HORIZON + 3 + i * 10.6 + hash01(i, 120, 3620) * 7:.1f}" width="{W}" '
-            f'height="{2.4 + hash01(i, 121, 3621) * 5.8:.1f}" fill="#000" opacity="{0.16 + hash01(i, 122, 3622) * 0.26:.2f}"/>'
-            for i in range(22)
+            f'<rect x="0" y="{HORIZON + 3 + i * 17.2 + hash01(i, 120, 3620) * 8:.1f}" width="{W}" '
+            f'height="{2.0 + hash01(i, 121, 3621) * 4.4:.1f}" fill="#000" opacity="{0.10 + hash01(i, 122, 3622) * 0.14:.2f}"/>'
+            for i in range(14)
         ) +
         f'</mask>'
         f'<linearGradient id="fuji-mirror" gradientUnits="userSpaceOnUse" x1="0" y1="{PEAK_Y}" x2="0" y2="{BASE_Y + 14}">'
