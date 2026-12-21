@@ -308,70 +308,42 @@ def draw_erosion_system():
     out = []
     channels = [
         # top_dx, top_y, base_x, base_y, half_width, bend, tone_op
-        (-142, 490, 228, 644, 15, 21, 0.25),
-        (-108, 487, 300, 636, 12, 16, 0.22),
-        (-72, 485, 374, 648, 17, 13, 0.28),
-        (-38, 483, 448, 638, 11, 8, 0.22),
-        (-4, 483, 526, 650, 16, 3, 0.26),
-        (34, 484, 602, 640, 12, -4, 0.23),
-        (70, 486, 692, 648, 18, -8, 0.28),
-        (104, 489, 780, 638, 12, -12, 0.22),
-        (140, 492, 862, 648, 17, -16, 0.26),
-        (176, 496, 944, 640, 13, -19, 0.22),
-        (204, 500, 1010, 630, 10, -18, 0.20),
+        (-132, 490, 252, 644, 14, 18, 0.19),
+        (-74, 485, 362, 646, 16, 12, 0.22),
+        (-24, 484, 490, 642, 13, 5, 0.20),
+        (36, 484, 610, 644, 15, -5, 0.21),
+        (88, 488, 756, 642, 13, -10, 0.20),
+        (146, 492, 882, 646, 16, -17, 0.22),
+        (200, 498, 1004, 634, 11, -17, 0.18),
     ]
     for i, (dx, ty, bx, by, hw, bend, op) in enumerate(channels):
         tx = CX + dx
         mid_y = (ty + by) * 0.5
         ridge_x = (tx + bx) * 0.5 + bend
-        # Dark trench widening toward the foot.
+        # Dark trench widening gently toward the foot.
         out.append(
             f'<path d="M {tx:.1f} {ty:.1f} Q {ridge_x:.1f} {mid_y - 5:.1f} {bx - hw:.1f} {by:.1f} '
-            f'L {bx + hw:.1f} {by:.1f} Q {ridge_x + hw * 0.42:.1f} {mid_y + 2:.1f} {tx + 1.6:.1f} {ty + 3:.1f} Z" '
+            f'L {bx + hw:.1f} {by:.1f} Q {ridge_x + hw * 0.42:.1f} {mid_y + 4:.1f} {tx + 2.0:.1f} {ty + 3:.1f} Z" '
             f'fill="#122b45" opacity="{op:.2f}"/>'
         )
-        # Sunlit western wall and a feathered inner shadow.
+        # A single sunlit rim keeps the cut legible without hatching.
         out.append(
-            f'<path d="M {tx - 1.6:.1f} {ty + 5:.1f} Q {ridge_x - hw * 0.44:.1f} {mid_y + 1:.1f} {bx - hw - 1.5:.1f} {by - 2:.1f}" '
-            f'fill="none" stroke="#c7deee" stroke-width="{1.1 + (i % 3) * 0.45:.2f}" '
-            f'stroke-linecap="round" opacity="{0.16 + (i % 4) * 0.03:.2f}"/>'
+            f'<path d="M {tx - 2.2:.1f} {ty + 6:.1f} Q {ridge_x - hw * 0.42:.1f} {mid_y + 2:.1f} {bx - hw - 1.5:.1f} {by - 2:.1f}" '
+            f'fill="none" stroke="#c7deee" stroke-width="{1.2 + (i % 2) * 0.4:.2f}" '
+            f'stroke-linecap="round" opacity="{0.17 + (i % 3) * 0.03:.2f}"/>'
         )
-        out.append(
-            f'<path d="M {tx + 2.8:.1f} {ty + 24:.1f} Q {ridge_x + hw * 0.18:.1f} {mid_y + 24:.1f} {bx + hw * 0.25:.1f} {by - 14:.1f}" '
-            f'fill="none" stroke="#0f2942" stroke-width="{1.2 + (i % 2) * 0.5:.2f}" '
-            f'stroke-linecap="round" opacity="{op * 0.72:.3f}"/>'
-        )
-        # One or two short side rills join the main cut.
-        for j in range(2 if i % 3 else 1):
-            u = 0.32 + j * 0.28 + hash01(i, j, 3810) * 0.08
-            cx_ = tx + (bx - tx) * u + bend * 1.2 * u * (1 - u)
-            cy_ = ty + (by - ty) * u
-            side = (-1 if (i + j) % 2 == 0 else 1)
-            span = 16 + hash01(i, j, 3811) * 18
-            out.append(
-                f'<path d="M {cx_ + side * span:.1f} {cy_ - 13:.1f} Q {cx_ + side * span * 0.45:.1f} {cy_ - 2:.1f} '
-                f'{cx_ + side * hw * 0.25:.1f} {cy_ + 3:.1f}" fill="none" stroke="#17324e" '
-                f'stroke-width="{1.3 + hash01(i, j, 3812) * 1.1:.2f}" stroke-linecap="round" opacity="{op * 0.58:.2f}"/>'
-            )
-        # Fan-shaped scree apron collects at the mouth of the larger cuts.
-        if hw >= 12:
-            apex_y = by - 46
-            fan_y = by + 22
-            fw = 24 + hw * 1.35
+        # Fan-shaped scree aprons settle at the mouths of the larger cuts.
+        if hw >= 14:
+            apex_y = by - 42
+            fan_y = by + 18
+            fw = 22 + hw * 1.15
             out.append(
                 f'<path d="M {bx:.1f} {apex_y:.1f} '
-                f'C {bx - fw * 0.14:.1f} {apex_y + 16:.1f} {bx - fw * 0.58:.1f} {apex_y + 36:.1f} {bx - fw:.1f} {fan_y:.1f} '
+                f'C {bx - fw * 0.18:.1f} {apex_y + 16:.1f} {bx - fw * 0.60:.1f} {apex_y + 34:.1f} {bx - fw:.1f} {fan_y:.1f} '
                 f'L {bx + fw * 0.96:.1f} {fan_y + 2:.1f} '
-                f'C {bx + fw * 0.52:.1f} {apex_y + 32:.1f} {bx + fw * 0.12:.1f} {apex_y + 13:.1f} {bx:.1f} {apex_y:.1f} Z" '
-                f'fill="#b9d2e4" opacity="{0.10 + hw * 0.005:.3f}"/>'
+                f'C {bx + fw * 0.54:.1f} {apex_y + 30:.1f} {bx + fw * 0.14:.1f} {apex_y + 12:.1f} {bx:.1f} {apex_y:.1f} Z" '
+                f'fill="#b9d2e4" opacity="{0.09 + hw * 0.004:.3f}"/>'
             )
-            for k in range(3):
-                fx = bx + (k - 1) * fw * 0.42
-                out.append(
-                    f'<path d="M {bx:.1f} {apex_y + 8:.1f} Q {(bx + fx) * 0.5:.1f} {apex_y + 23:.1f} {fx:.1f} {fan_y - 2:.1f}" '
-                    f'fill="none" stroke="{["#e0eef7", "#92b0c9"][k % 2]}" stroke-width="{1.1 + k * 0.25:.2f}" '
-                    f'stroke-linecap="round" opacity="{0.10 + k * 0.03:.2f}"/>'
-                )
     return "".join(out)
 
 
