@@ -997,48 +997,40 @@ def _cloud_lens(cx, cy, width, thick, seed, lobe=1.0):
 
 
 def draw_fuji_atmosphere():
-    """Orographic cloud veils wrap the flanks while a banner trails off the peak."""
+    """Orographic cloud veils wrap the flanks while a soft banner trails off the peak."""
     out = [f'<g class="fuji-air" aria-hidden="true">']
-    # Wind draws a torn banner cloud eastward from just below the crater rim.
+    # Wind draws a gentle banner cloud eastward from just below the crater rim.
     out.extend([
-        f'<path d="M {CX + 13:.1f} {PEAK_Y + 8.5:.1f} Q {CX + 44:.1f} {PEAK_Y - 5:.1f} {CX + 84:.1f} {PEAK_Y - 1:.1f} '
-        f'Q {CX + 122:.1f} {PEAK_Y + 1:.1f} {CX + 166:.1f} {PEAK_Y - 10:.1f} '
+        f'<path d="M {CX + 13:.1f} {PEAK_Y + 8.5:.1f} Q {CX + 44:.1f} {PEAK_Y - 4:.1f} {CX + 84:.1f} {PEAK_Y - 1:.1f} '
+        f'Q {CX + 122:.1f} {PEAK_Y + 1:.1f} {CX + 158:.1f} {PEAK_Y - 7:.1f} '
         f'Q {CX + 122:.1f} {PEAK_Y + 13:.1f} {CX + 82:.1f} {PEAK_Y + 12:.1f} '
-        f'Q {CX + 42:.1f} {PEAK_Y + 14:.1f} {CX + 13:.1f} {PEAK_Y + 8.5:.1f} Z" fill="#fff7f2" opacity=".52"/>',
+        f'Q {CX + 42:.1f} {PEAK_Y + 14:.1f} {CX + 13:.1f} {PEAK_Y + 8.5:.1f} Z" fill="#fff7f2" opacity=".40"/>',
         f'<path d="M {CX + 29:.1f} {PEAK_Y + 13.0:.1f} Q {CX + 66:.1f} {PEAK_Y + 7:.1f} {CX + 104:.1f} {PEAK_Y + 11:.1f} '
-        f'Q {CX + 134:.1f} {PEAK_Y + 10:.1f} {CX + 156:.1f} {PEAK_Y + 5:.1f} '
-        f'Q {CX + 126:.1f} {PEAK_Y + 17:.1f} {CX + 91:.1f} {PEAK_Y + 16:.1f} '
-        f'Q {CX + 57:.1f} {PEAK_Y + 18:.1f} {CX + 29:.1f} {PEAK_Y + 13.0:.1f} Z" fill="#c9d7e4" opacity=".22"/>',
-        f'<path d="M {CX + 22:.1f} {PEAK_Y + 10:.1f} Q {CX + 60:.1f} {PEAK_Y + 1:.1f} {CX + 100:.1f} {PEAK_Y + 3:.1f} '
-        f'Q {CX + 126:.1f} {PEAK_Y + 2:.1f} {CX + 146:.1f} {PEAK_Y - 4:.1f}" fill="none" stroke="#fffdf9" '
-        f'stroke-width="2.2" stroke-linecap="round" opacity=".42"/>',
-        f'<path d="M {CX + 46:.1f} {PEAK_Y + 6.0:.1f} Q {CX + 90:.1f} {PEAK_Y - 1:.1f} {CX + 138:.1f} {PEAK_Y - 5:.1f}" '
-        f'fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity=".34"/>',
+        f'Q {CX + 130:.1f} {PEAK_Y + 10:.1f} {CX + 150:.1f} {PEAK_Y + 6:.1f} '
+        f'Q {CX + 122:.1f} {PEAK_Y + 16:.1f} {CX + 91:.1f} {PEAK_Y + 15:.1f} '
+        f'Q {CX + 57:.1f} {PEAK_Y + 17:.1f} {CX + 29:.1f} {PEAK_Y + 13.0:.1f} Z" fill="#c9d7e4" opacity=".14"/>',
+        f'<path d="M {CX + 24:.1f} {PEAK_Y + 9.4:.1f} Q {CX + 62:.1f} {PEAK_Y + 2:.1f} {CX + 100:.1f} {PEAK_Y + 3.6:.1f} '
+        f'Q {CX + 122:.1f} {PEAK_Y + 3:.1f} {CX + 140:.1f} {PEAK_Y - 2:.1f}" fill="none" stroke="#fffdf9" '
+        f'stroke-width="1.8" stroke-linecap="round" opacity=".26"/>',
     ])
-    # A low veil curls across the western flank and spills toward the centre.
+    # Two low veils curl across the flank shoulders and leave the centre clear.
     banks = [
         # cx, cy, width, thickness, seed, opacity, shadow_op
-        (372, 559, 236, 26, 1.3, 0.42, 0.20),
-        (448, 568, 190, 18, 2.7, 0.32, 0.16),
-        (312, 574, 150, 14, 4.1, 0.24, 0.12),
-        (806, 570, 250, 24, 5.4, 0.38, 0.18),
-        (878, 580, 176, 16, 6.8, 0.28, 0.14),
-        (748, 586, 138, 12, 8.2, 0.20, 0.10),
+        (380, 562, 230, 22, 1.3, 0.30, 0.12),
+        (806, 572, 240, 20, 5.4, 0.26, 0.10),
+        (938, 600, 150, 12, 9.4, 0.16, 0.00),
     ]
     for i, (cx, cy, width, thick, seed, op, sop) in enumerate(banks):
         lens = _cloud_lens(cx, cy, width, thick, seed)
         shadow = _cloud_lens(cx + 5, cy + 6.5, width * 0.96, thick * 0.86, seed + 0.6)
         out.append(f'<path d="{shadow}" fill="#8fa9c1" opacity="{sop:.2f}"/>')
         out.append(f'<path d="{lens}" fill="#fff6f1" opacity="{op:.2f}"/>')
-        out.append(
-            f'<path d="M {cx - width * 0.30:.1f} {cy - thick * 0.12:.1f} Q {cx:.1f} {cy - thick * 0.40:.1f} '
-            f'{cx + width * 0.30:.1f} {cy - thick * 0.16:.1f}" fill="none" stroke="#fffdfa" '
-            f'stroke-width="{1.8 - (i % 3) * 0.25:.2f}" stroke-linecap="round" opacity="{op * 0.72:.2f}"/>'
-        )
-    # A faint blue-grey scarf trails off the far right shoulder.
-    out.append(
-        f'<path d="{_cloud_lens(952, 604, 170, 14, 9.4)}" fill="#eef4f8" opacity=".24"/>'
-    )
+        if i < 2:
+            out.append(
+                f'<path d="M {cx - width * 0.26:.1f} {cy - thick * 0.12:.1f} Q {cx:.1f} {cy - thick * 0.34:.1f} '
+                f'{cx + width * 0.26:.1f} {cy - thick * 0.16:.1f}" fill="none" stroke="#fffdfa" '
+                f'stroke-width="1.5" stroke-linecap="round" opacity="{op * 0.56:.2f}"/>'
+            )
     out.append('</g>')
     return "".join(out)
 
@@ -1129,18 +1121,18 @@ def draw_mountain_mist():
         f'<defs>'
         f'<linearGradient id="mist-veil" gradientUnits="userSpaceOnUse" x1="0" y1="{HORIZON - 96}" x2="0" y2="{HORIZON + 2}">'
         f'<stop offset="0" stop-color="#fbe9e4" stop-opacity="0"/>'
-        f'<stop offset=".46" stop-color="#f9e6e2" stop-opacity=".26"/>'
-        f'<stop offset=".78" stop-color="#f6e3e1" stop-opacity=".20"/>'
+        f'<stop offset=".46" stop-color="#f9e6e2" stop-opacity=".18"/>'
+        f'<stop offset=".78" stop-color="#f6e3e1" stop-opacity=".14"/>'
         f'<stop offset="1" stop-color="#f6e3e1" stop-opacity="0"/>'
         f'</linearGradient>'
         f'<radialGradient id="mist-pool-a" gradientUnits="userSpaceOnUse" cx="340" cy="610" r="280">'
-        f'<stop offset="0" stop-color="#fff3ef" stop-opacity=".30"/>'
-        f'<stop offset=".58" stop-color="#f8e6e3" stop-opacity=".12"/>'
+        f'<stop offset="0" stop-color="#fff3ef" stop-opacity=".22"/>'
+        f'<stop offset=".58" stop-color="#f8e6e3" stop-opacity=".08"/>'
         f'<stop offset="1" stop-color="#f8e6e3" stop-opacity="0"/>'
         f'</radialGradient>'
         f'<radialGradient id="mist-pool-b" gradientUnits="userSpaceOnUse" cx="900" cy="602" r="300">'
-        f'<stop offset="0" stop-color="#fff4f0" stop-opacity=".26"/>'
-        f'<stop offset=".58" stop-color="#f8e7e4" stop-opacity=".10"/>'
+        f'<stop offset="0" stop-color="#fff4f0" stop-opacity=".18"/>'
+        f'<stop offset=".58" stop-color="#f8e7e4" stop-opacity=".06"/>'
         f'<stop offset="1" stop-color="#f8e7e4" stop-opacity="0"/>'
         f'</radialGradient>'
         f'</defs>'
@@ -1149,11 +1141,10 @@ def draw_mountain_mist():
         f'<ellipse cx="340" cy="610" rx="300" ry="42" fill="url(#mist-pool-a)"/>'
         f'<ellipse cx="900" cy="602" rx="320" ry="46" fill="url(#mist-pool-b)"/>'
     ]
-    # Long pale ribbons drift across the lower flanks.
+    # Three pale ribbons drift across the lower flanks.
     ribbons = [
-        (90, 618, 430, 20, 0.24), (460, 630, 520, 18, 0.20),
-        (760, 600, 430, 16, 0.22), (1060, 622, 360, 18, 0.18),
-        (180, 588, 260, 12, 0.16), (880, 574, 260, 11, 0.15),
+        (110, 620, 420, 18, 0.16), (560, 618, 440, 16, 0.13),
+        (1010, 614, 320, 14, 0.12),
     ]
     for i, (x, y, width, thick, op) in enumerate(ribbons):
         top = []
@@ -1166,12 +1157,10 @@ def draw_mountain_mist():
             bottom.append((xx, yy + thick * (0.14 + 0.50 * math.sin(t * math.pi))))
         path = smooth_path(top + list(reversed(bottom)), closed=True)
         out.append(f'<path d="{path}" fill="#fff4ef" opacity="{op:.2f}"/>')
-    for i, (x, y, width) in enumerate([(210, 632, 380), (620, 612, 460), (980, 634, 330)]):
-        out.append(
-            f'<path d="M {x} {y} Q {x + width * 0.25:.1f} {y - 7:.1f} {x + width * 0.5:.1f} {y:.1f} '
-            f'T {x + width:.1f} {y - 3:.1f}" fill="none" stroke="#fff8f3" stroke-width="{2.0 - i * 0.3:.1f}" '
-            f'stroke-linecap="round" opacity="{0.22 - i * 0.03:.2f}"/>'
-        )
+    out.append(
+        f'<path d="M 620 612 Q 735 605 850 612 T 1080 609" fill="none" stroke="#fff8f3" '
+        f'stroke-width="1.6" stroke-linecap="round" opacity=".14"/>'
+    )
     out.append('</g>')
     return "".join(out)
 
