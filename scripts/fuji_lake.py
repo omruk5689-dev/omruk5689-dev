@@ -1030,8 +1030,8 @@ def draw_snow():
         f'</linearGradient>'
         f'<linearGradient id="snow-east" gradientUnits="userSpaceOnUse" x1="{CX - 40}" y1="0" x2="{CX + SNOW_HALF}" y2="0">'
         f'<stop offset="0" stop-color="#8aa9c1" stop-opacity="0"/>'
-        f'<stop offset=".48" stop-color="#8aa9c1" stop-opacity=".10"/>'
-        f'<stop offset="1" stop-color="#718ea8" stop-opacity=".46"/>'
+        f'<stop offset=".48" stop-color="#8aa9c1" stop-opacity=".07"/>'
+        f'<stop offset="1" stop-color="#718ea8" stop-opacity=".32"/>'
         f'</linearGradient>'
         f'<clipPath id="snow-clip"><path d="{cap}"/></clipPath>'
         f'</defs>'
@@ -1039,11 +1039,9 @@ def draw_snow():
         f'<path d="{cap}" fill="url(#snow)"/>'
         f'<g clip-path="url(#snow-clip)">'
         f'<rect x="{CX - 40}" y="{PEAK_Y - 30}" width="{HALF + 80}" height="{cap_h + 80}" fill="url(#snow-east)"/>',
-        # Broad sculpted snow planes: lit western shoulder and cool eastern fall.
-        f'<path d="M {CX - 16} {PEAK_Y + 22} Q {CX - 88} {PEAK_Y + 74} {CX - 168} {SNOWLINE - 16} L {CX - 120} {SNOWLINE - 4} L {CX - 52} {SNOWLINE - 10} Q {CX - 34} {PEAK_Y + 88} {CX - 16} {PEAK_Y + 22} Z" fill="#ffffff" opacity=".24"/>',
-        f'<path d="M {CX + 14} {PEAK_Y + 20} Q {CX + 78} {PEAK_Y + 74} {CX + 164} {SNOWLINE - 18} L {CX + 112} {SNOWLINE - 2} L {CX + 46} {SNOWLINE - 8} Q {CX + 30} {PEAK_Y + 84} {CX + 14} {PEAK_Y + 20} Z" fill="#8eabc4" opacity=".14"/>',
-        f'<path d="M {CX - 8} {PEAK_Y + 34} Q {CX - 56} {PEAK_Y + 96} {CX - 104} {SNOWLINE - 14} L {CX - 84} {SNOWLINE - 8} Q {CX - 42} {PEAK_Y + 96} {CX - 8} {PEAK_Y + 34} Z" fill="#a7c1d6" opacity=".12"/>',
-        f'<path d="M {CX + 10} {PEAK_Y + 40} Q {CX + 56} {PEAK_Y + 98} {CX + 98} {SNOWLINE - 12} L {CX + 78} {SNOWLINE - 8} Q {CX + 38} {PEAK_Y + 100} {CX + 10} {PEAK_Y + 40} Z" fill="#ffffff" opacity=".20"/>',
+        # Two broad sculpted snow planes: lit western shoulder and cool eastern fall.
+        f'<path d="M {CX - 16} {PEAK_Y + 22} Q {CX - 88} {PEAK_Y + 74} {CX - 168} {SNOWLINE - 16} L {CX - 120} {SNOWLINE - 4} L {CX - 52} {SNOWLINE - 10} Q {CX - 34} {PEAK_Y + 88} {CX - 16} {PEAK_Y + 22} Z" fill="#ffffff" opacity=".20"/>',
+        f'<path d="M {CX + 14} {PEAK_Y + 20} Q {CX + 78} {PEAK_Y + 74} {CX + 164} {SNOWLINE - 18} L {CX + 112} {SNOWLINE - 2} L {CX + 46} {SNOWLINE - 8} Q {CX + 30} {PEAK_Y + 84} {CX + 14} {PEAK_Y + 20} Z" fill="#8eabc4" opacity=".10"/>',
         draw_snow_facets(edge, cap_h),
     ] + [
         snow_gullies(edge),
