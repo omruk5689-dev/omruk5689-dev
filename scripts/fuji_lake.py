@@ -503,53 +503,54 @@ def draw_far_ridges():
 
 
 def draw_snow_fingers():
-    """Snow slips below the snowline in a few broad, soft glacier tongues."""
+    """Snow slips below the snowline in a few broad, fading glacier tongues."""
     edge = snow_edge()
-    out = []
+    out = [
+        f'<defs>'
+        f'<linearGradient id="snow-tongue" gradientUnits="userSpaceOnUse" x1="0" y1="{SNOWLINE - 10}" x2="0" y2="{SNOWLINE + 86}">'
+        f'<stop offset="0" stop-color="#f8fcff" stop-opacity=".86"/>'
+        f'<stop offset=".58" stop-color="#eef7fd" stop-opacity=".54"/>'
+        f'<stop offset="1" stop-color="#e8f3fb" stop-opacity="0"/>'
+        f'</linearGradient>'
+        f'</defs>'
+    ]
     tongues = [
         # edge_t, length, root_half_width, drift, opacity
-        (0.18, 58, 15, -6, 0.46),
-        (0.38, 34, 10, -4, 0.34),
-        (0.56, 72, 18, 3, 0.48),
-        (0.74, 56, 15, 8, 0.44),
-        (0.90, 32, 9, 5, 0.32),
+        (0.18, 58, 20, -7, 0.72),
+        (0.38, 36, 13, -4, 0.54),
+        (0.56, 76, 25, 4, 0.78),
+        (0.74, 58, 21, 9, 0.70),
+        (0.90, 34, 12, 5, 0.50),
     ]
     for i, (t, length, w, drift, op) in enumerate(tongues):
         bx, by = _edge_at(edge, t)
-        ry = by + 2
+        ry = by - 2
         tip_x, tip_y = bx + drift, ry + length
         left = [
-            (bx - w, ry - 3),
-            (bx - w * 0.96 + drift * 0.20, ry + length * 0.26),
-            (bx - w * 0.66 + drift * 0.62, ry + length * 0.64),
-            (bx - w * 0.22 + drift * 0.90, ry + length * 0.93),
-            (tip_x, tip_y),
+            (bx - w, ry),
+            (bx - w * 0.90 + drift * 0.28, ry + length * 0.44),
+            (bx - w * 0.50 + drift * 0.74, ry + length * 0.80),
+            (tip_x - 1.0, tip_y),
         ]
         right = [
-            (bx + w, ry - 3),
-            (bx + w * 0.94 + drift * 0.24, ry + length * 0.28),
-            (bx + w * 0.60 + drift * 0.66, ry + length * 0.62),
-            (bx + w * 0.20 + drift * 0.92, ry + length * 0.92),
-            (tip_x + 0.6, tip_y - 2.4),
+            (tip_x + 1.2, tip_y - 1.5),
+            (bx + w * 0.52 + drift * 0.76, ry + length * 0.78),
+            (bx + w * 0.90 + drift * 0.30, ry + length * 0.42),
+            (bx + w, ry),
         ]
         out.append(
-            f'<path d="{smooth_path(left + list(reversed(right)), closed=True)}" '
-            f'fill="#e9f4fc" opacity="{op:.2f}"/>'
+            f'<path d="{smooth_path(left + right, closed=True)}" '
+            f'fill="url(#snow-tongue)" opacity="{op:.2f}"/>'
         )
-        # Soft shaded eastern fold and a gentle lit western shoulder.
+        # Only a soft eastern shade defines the tongue; no hard outline.
         out.append(
-            f'<path d="{smooth_path(right)}" fill="none" stroke="#9ebcd5" '
-            f'stroke-width="{0.9 + w * 0.07:.2f}" stroke-linecap="round" opacity="{op * 0.52:.2f}"/>'
+            f'<path d="{smooth_path(list(reversed(right)))}" fill="none" stroke="#9ebcd5" '
+            f'stroke-width="{0.9 + w * 0.05:.2f}" stroke-linecap="round" opacity="{op * 0.30:.2f}"/>'
         )
         out.append(
-            f'<path d="{smooth_path(left)}" fill="none" stroke="#ffffff" '
-            f'stroke-width="{0.9 + w * 0.06:.2f}" stroke-linecap="round" opacity="{op * 0.68:.2f}"/>'
-        )
-        # A faint inner fold keeps the tongue reading as snow, not a spike.
-        out.append(
-            f'<path d="M {bx - w * 0.34:.1f} {ry + 5:.1f} Q {bx - w * 0.24 + drift * 0.45:.1f} {ry + length * 0.46:.1f} '
-            f'{tip_x - 1.5:.1f} {tip_y - 8:.1f}" fill="none" stroke="#ffffff" '
-            f'stroke-width="{1.0 + (i % 2) * 0.3:.2f}" stroke-linecap="round" opacity="{op * 0.36:.2f}"/>'
+            f'<path d="M {bx - w * 0.30:.1f} {ry + 7:.1f} Q {bx - w * 0.22 + drift * 0.45:.1f} {ry + length * 0.46:.1f} '
+            f'{tip_x - 1.8:.1f} {tip_y - 9:.1f}" fill="none" stroke="#ffffff" '
+            f'stroke-width="{1.0 + (i % 2) * 0.3:.2f}" stroke-linecap="round" opacity="{op * 0.24:.2f}"/>'
         )
     return "".join(out)
 
@@ -805,65 +806,46 @@ def snow_rock_ribs(edge):
 
 
 def snow_outcrops(edge):
-    """Dark broken rock ledges poke through the torn snowline on the spurs."""
+    """A few quiet rock ledges break the snowline on the spurs."""
     out = []
     outcrops = [
         # edge_t, half_width, height, opacity, lean
-        (0.105, 12, 6.5, 0.48, -3), (0.212, 18, 11.0, 0.58, 2),
-        (0.326, 11, 5.5, 0.44, -2), (0.448, 22, 12.5, 0.60, 3),
-        (0.556, 14, 7.0, 0.48, -1), (0.654, 24, 13.5, 0.62, 4),
-        (0.760, 13, 6.5, 0.46, -2), (0.860, 19, 10.5, 0.56, 3),
-        (0.930, 10, 5.0, 0.40, -1), (0.968, 7, 3.6, 0.34, -1),
+        (0.09, 22, 8.0, 0.40, -2), (0.28, 24, 9.5, 0.44, 2),
+        (0.47, 28, 11.5, 0.46, 3), (0.65, 26, 11.0, 0.44, -1),
+        (0.82, 22, 8.5, 0.40, 2), (0.96, 15, 5.5, 0.32, -1),
     ]
     for i, (t, w, h, op, lean) in enumerate(outcrops):
         bx, by = _edge_at(edge, t)
         bx += lean * 0.6
+        # A low rounded crag, not a row of teeth.
         top = [
-            (bx - w * 1.04, by + 7.5),
-            (bx - w * 0.92, by + 1.5),
-            (bx - w * 0.74, by - h * 0.18),
-            (bx - w * 0.58, by - h * 0.48),
-            (bx - w * 0.42, by - h * 0.38),
-            (bx - w * 0.22, by - h * 0.86),
-            (bx - w * 0.04, by - h * 0.76),
-            (bx + w * 0.13, by - h),
-            (bx + w * 0.28, by - h * 0.58),
-            (bx + w * 0.43, by - h * 0.72),
-            (bx + w * 0.62, by - h * 0.32),
-            (bx + w * 0.80, by - h * 0.24),
-            (bx + w * 0.96, by + 2.0),
-            (bx + w * 1.04, by + 8.5),
-            (bx + w * 0.52, by + 10.5),
-            (bx + w * 0.06, by + 8.5),
-            (bx - w * 0.46, by + 11.0),
+            (bx - w, by + 9.0), (bx - w * 0.92, by + 1.5),
+            (bx - w * 0.62, by - h * 0.58), (bx - w * 0.28, by - h * 0.82),
+            (bx + w * 0.04, by - h), (bx + w * 0.38, by - h * 0.72),
+            (bx + w * 0.72, by - h * 0.30), (bx + w * 0.96, by + 2.0),
+            (bx + w, by + 9.5), (bx, by + 12.0),
         ]
-        tone = mix_hex("#31516f", "#486b89", hash01(i, 62, 3321))
+        tone = mix_hex("#3b5d7c", "#527493", hash01(i, 62, 3321))
         out.append(
             f'<path d="M {top[0][0]:.1f} {top[0][1]:.1f} '
             + " ".join(f"L {px:.1f} {py:.1f}" for px, py in top[1:])
             + f' Z" fill="{tone}" opacity="{op:.2f}"/>'
         )
-        # Lit western cliff face and a cooler east wall.
+        # One broad lit plane catches the west light.
         out.append(
-            f'<path d="M {bx - w * 0.58:.1f} {by - h * 0.48:.1f} L {bx - w * 0.22:.1f} {by - h * 0.86:.1f} '
-            f'L {bx + w * 0.13:.1f} {by - h:.1f} L {bx + w * 0.05:.1f} {by - h * 0.38:.1f} '
-            f'L {bx - w * 0.32:.1f} {by - h * 0.28:.1f} Z" fill="#a6c4db" opacity="{op * 0.56:.2f}"/>'
+            f'<path d="M {bx - w * 0.62:.1f} {by - h * 0.58:.1f} L {bx - w * 0.28:.1f} {by - h * 0.82:.1f} '
+            f'L {bx + w * 0.04:.1f} {by - h:.1f} L {bx - w * 0.02:.1f} {by - h * 0.28:.1f} '
+            f'L {bx - w * 0.46:.1f} {by - h * 0.16:.1f} Z" fill="#9ebdd6" opacity="{op * 0.48:.2f}"/>'
+        )
+        # Soft snow lip on the top, fading into the drift.
+        out.append(
+            f'<path d="M {bx - w * 0.92:.1f} {by + 1.5:.1f} L {bx - w * 0.62:.1f} {by - h * 0.58:.1f} '
+            f'L {bx - w * 0.28:.1f} {by - h * 0.82:.1f} L {bx + w * 0.04:.1f} {by - h:.1f}" '
+            f'fill="none" stroke="#f4faff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="{op * 0.78:.2f}"/>'
         )
         out.append(
-            f'<path d="M {bx + w * 0.13:.1f} {by - h:.1f} L {bx + w * 0.43:.1f} {by - h * 0.72:.1f} '
-            f'L {bx + w * 0.62:.1f} {by - h * 0.32:.1f} L {bx + w * 0.42:.1f} {by - h * 0.14:.1f} '
-            f'L {bx + w * 0.08:.1f} {by - h * 0.34:.1f} Z" fill="#17324e" opacity="{op * 0.46:.2f}"/>'
-        )
-        # Snow clings to the top of the ledge before the rock drops away.
-        out.append(
-            f'<path d="M {bx - w * 0.92:.1f} {by + 1.0:.1f} L {bx - w * 0.74:.1f} {by - h * 0.18:.1f} '
-            f'L {bx - w * 0.58:.1f} {by - h * 0.48:.1f} L {bx - w * 0.42:.1f} {by - h * 0.38:.1f} '
-            f'L {bx - w * 0.22:.1f} {by - h * 0.86:.1f}" fill="none" stroke="#f4faff" '
-            f'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="{op * 0.86:.2f}"/>'
-        )
-        out.append(
-            f'<path d="M {bx - w * 0.74:.1f} {by + 9.5:.1f} Q {bx:.1f} {by + 13.0:.1f} {bx + w * 0.78:.1f} {by + 8.8:.1f}" '
-            f'fill="none" stroke="#183450" stroke-width="2.4" stroke-linecap="round" opacity="{op * 0.32:.2f}"/>'
+            f'<path d="M {bx - w * 0.72:.1f} {by + 10.2:.1f} Q {bx:.1f} {by + 13.4:.1f} {bx + w * 0.72:.1f} {by + 9.8:.1f}" '
+            f'fill="none" stroke="#1c3955" stroke-width="2.0" stroke-linecap="round" opacity="{op * 0.26:.2f}"/>'
         )
     return "".join(out)
 
