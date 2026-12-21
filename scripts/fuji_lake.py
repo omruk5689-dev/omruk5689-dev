@@ -415,44 +415,35 @@ def draw_volcanic_strata():
         )
         return q0, qc, q1
 
-    for i in range(22):
-        t = i / 21
-        y_left = 490 + t * 142 + (hash01(i, 51, 3700) - 0.5) * 12
-        y_right = y_left + (hash01(i, 52, 3701) - 0.5) * 18 - 8
-        sag = 14 + hash01(i, 53, 3702) * 18
+    for i in range(12):
+        t = i / 11
+        y_left = 496 + t * 132 + (hash01(i, 51, 3700) - 0.5) * 10
+        y_right = y_left + (hash01(i, 52, 3701) - 0.5) * 14 - 6
+        sag = 16 + hash01(i, 53, 3702) * 16
         x0, x1 = CX - 450, CX + 450
         p0, p1 = (x0, y_left), (x1, y_right)
-        pc = (CX + (hash01(i, 54, 3703) - 0.5) * 50, (y_left + y_right) * 0.5 + sag * 2.0)
-        is_ash = i % 5 == 2
+        pc = (CX + (hash01(i, 54, 3703) - 0.5) * 44, (y_left + y_right) * 0.5 + sag * 2.0)
+        is_ash = i % 4 == 2
         color = "#c6dcec" if is_ash else "#17324f"
-        opacity = (0.10 + hash01(i, 55, 3704) * 0.08) if is_ash else (0.10 + hash01(i, 55, 3704) * 0.11)
-        width = (2.6 + hash01(i, 56, 3705) * 3.8) if is_ash else (1.2 + hash01(i, 56, 3705) * 2.2)
-        # Each seam survives in two or three broken stretches; erosion gaps and
-        # a twin hairline keep the banding from looking like ruled paper.
-        cut = hash01(i, 57, 3706) * 0.22
-        spans = [(cut, cut + 0.30 + hash01(i, 58, 3707) * 0.16)]
-        second_start = spans[0][1] + 0.07 + hash01(i, 59, 3708) * 0.10
-        spans.append((second_start, 0.90 - hash01(i, 60, 3709) * 0.10))
-        if i % 4 == 0:
-            spans.append((0.93, 1.0))
+        opacity = (0.06 + hash01(i, 55, 3704) * 0.05) if is_ash else (0.06 + hash01(i, 55, 3704) * 0.06)
+        width = (2.0 + hash01(i, 56, 3705) * 2.2) if is_ash else (1.0 + hash01(i, 56, 3705) * 1.2)
+        # Each seam survives in two long, quiet stretches with erosion gaps.
+        cut = hash01(i, 57, 3706) * 0.18
+        spans = [(cut, cut + 0.38 + hash01(i, 58, 3707) * 0.16)]
+        second_start = spans[0][1] + 0.08 + hash01(i, 59, 3708) * 0.08
+        spans.append((second_start, 0.90 - hash01(i, 60, 3709) * 0.08))
         for u0, u1 in spans:
             q0, qc, q1 = sub_quad(p0, pc, p1, u0, u1)
             out.append(
                 f'<path d="M {q0[0]:.1f} {q0[1]:.1f} Q {qc[0]:.1f} {qc[1]:.1f} {q1[0]:.1f} {q1[1]:.1f}" '
                 f'fill="none" stroke="{color}" stroke-width="{width:.2f}" stroke-linecap="round" opacity="{opacity:.3f}"/>'
             )
-    # Short ash lenses and scoria patches sit obliquely on the flanks.
+    # A few soft scoria lenses hint at the cone's layered ash without clutter.
     for i, (x, y, rx, ry, tilt, tone, op) in enumerate([
-        (CX - 296, 548, 34, 4.2, -15, "#c5dcec", 0.17),
-        (CX - 208, 594, 28, 3.8, -12, "#17324f", 0.20),
-        (CX - 128, 526, 24, 3.4, -10, "#c5dcec", 0.15),
-        (CX + 144, 572, 30, 3.8, 12, "#c5dcec", 0.16),
-        (CX + 236, 604, 34, 4.4, 15, "#17324f", 0.18),
-        (CX + 318, 560, 26, 3.8, 16, "#c5dcec", 0.15),
-        (CX + 42, 608, 30, 3.6, 5, "#17324f", 0.17),
-        (CX - 62, 566, 22, 3.2, -7, "#17324f", 0.16),
-        (CX - 332, 600, 26, 3.8, -14, "#c5dcec", 0.13),
-        (CX + 372, 608, 22, 3.2, 16, "#17324f", 0.16),
+        (CX - 272, 562, 30, 3.8, -14, "#c5dcec", 0.10),
+        (CX - 106, 536, 22, 3.2, -9, "#17324f", 0.10),
+        (CX + 182, 586, 28, 3.6, 13, "#17324f", 0.10),
+        (CX + 312, 574, 24, 3.4, 15, "#c5dcec", 0.09),
     ]):
         out.append(
             f'<g transform="rotate({tilt} {x} {y})">'
