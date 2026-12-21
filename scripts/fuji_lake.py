@@ -795,21 +795,19 @@ def snow_rock_ribs(edge):
             f'<path d="{smooth_path(right)}" fill="none" stroke="#24425f" '
             f'stroke-width="{0.65 + w * 0.07:.2f}" stroke-linecap="round" opacity="{op * 0.34:.2f}"/>'
         )
-    # Wind cracks and narrow blue crevasses thread the clean snow.
+    # A handful of faint wind hollows soften the snow without drawing cracks.
     for i, (x0, y0, dx, dy, bend, op) in enumerate([
-        (CX - 50, 396, 16, 34, 10, 0.24), (CX - 4, 386, 8, 28, -5, 0.26),
-        (CX + 18, 400, 16, 28, 8, 0.26), (CX + 54, 412, 20, 32, 12, 0.24),
-        (CX + 82, 438, 22, 24, 8, 0.22), (CX - 22, 430, 12, 30, 6, 0.20),
-        (CX - 76, 438, 16, 22, 6, 0.20), (CX + 2, 438, 12, 26, -4, 0.22),
-        (CX + 108, 452, 14, 16, 5, 0.18), (CX - 112, 456, 12, 14, 4, 0.18),
+        (CX - 6, 390, 10, 34, -6, 0.15), (CX + 56, 410, 18, 30, 10, 0.14),
+        (CX - 24, 430, 13, 30, 6, 0.13), (CX + 84, 438, 20, 24, 8, 0.12),
+        (CX - 76, 438, 14, 22, 5, 0.12),
     ]):
         out.append(
             f'<path d="M {x0:.1f} {y0:.1f} Q {x0 + dx * 0.42 + bend:.1f} {y0 + dy * 0.48:.1f} {x0 + dx:.1f} {y0 + dy:.1f}" '
-            f'fill="none" stroke="#769bb9" stroke-width="{1.3 + (i % 3) * 0.45:.2f}" stroke-linecap="round" opacity="{op:.2f}"/>'
+            f'fill="none" stroke="#89abc7" stroke-width="{1.6 + (i % 2) * 0.4:.2f}" stroke-linecap="round" opacity="{op:.2f}"/>'
         )
         out.append(
             f'<path d="M {x0 - 1.8:.1f} {y0 + 2:.1f} Q {x0 + dx * 0.42 + bend - 2:.1f} {y0 + dy * 0.48:.1f} {x0 + dx - 2:.1f} {y0 + dy:.1f}" '
-            f'fill="none" stroke="#ffffff" stroke-width="1.0" stroke-linecap="round" opacity="{op * 0.9:.2f}"/>'
+            f'fill="none" stroke="#ffffff" stroke-width="1.0" stroke-linecap="round" opacity="{op * 0.55:.2f}"/>'
         )
     return "".join(out)
 
