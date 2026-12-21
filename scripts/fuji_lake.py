@@ -1573,61 +1573,61 @@ def draw_reflection():
         f'</g>'
         f'</g>'
         f'</g>'
-        # Broken glints where the snow cap would meet the water.
+        # A few soft glints where the snow cap would meet the water.
         + "".join(
-            f'<path d="M {CX - 150 - hash01(i, 131, 3630) * 40:.1f} {HORIZON + 68 + i * 9.4:.1f} '
-            f'q {60 + hash01(i, 132, 3631) * 40:.1f} {-1.6:.1f} {120 + hash01(i, 133, 3632) * 80:.1f} 0" '
-            f'fill="none" stroke="#e8f4fb" stroke-width="{1.1 + hash01(i, 134, 3633) * 1.2:.1f}" '
-            f'stroke-linecap="round" opacity="{0.07 + hash01(i, 135, 3634) * 0.07:.2f}"/>'
-            for i in range(5)
+            f'<path d="M {CX - 132 - hash01(i, 131, 3630) * 32:.1f} {HORIZON + 74 + i * 14.0:.1f} '
+            f'q {50 + hash01(i, 132, 3631) * 30:.1f} {-1.4:.1f} {100 + hash01(i, 133, 3632) * 56:.1f} 0" '
+            f'fill="none" stroke="#e8f4fb" stroke-width="{1.1 + hash01(i, 134, 3633) * 0.8:.1f}" '
+            f'stroke-linecap="round" opacity="{0.09 + hash01(i, 135, 3634) * 0.05:.2f}"/>'
+            for i in range(3)
         ) +
         f'<rect x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}" fill="url(#reflect-fade)"/>'
     ]
-    # Horizontal strokes follow the inverted cone so the mirror frays.
-    for i in range(22):
-        depth = 6 + i * 5.6 + hash01(i, 143, 3642) * 4
+    # A few horizontal strokes follow the inverted cone so the mirror frays softly.
+    for i in range(11):
+        depth = 8 + i * 10.8 + hash01(i, 143, 3642) * 5
         half = HALF * max(0.08, 1 - depth / 146)
         length = (half * 2) * (0.28 + hash01(i, 144, 3643) * 0.56)
         x0 = CX - half + hash01(i, 145, 3644) * (half * 2 - length)
         y = HORIZON + depth
-        rise = (hash01(i, 146, 3645) - 0.5) * 2.4
+        rise = (hash01(i, 146, 3645) - 0.5) * 2.0
         color = ["#2f5b7e", "#d9ecf5", "#477697", "#eaf5fa"][i % 4]
         out.append(
             f'<path d="M {x0:.1f} {y:.1f} q {length * 0.30:.1f} {rise:.1f} {length * 0.5:.1f} 0 '
             f't {length * 0.5:.1f} 0" fill="none" stroke="{color}" '
-            f'stroke-width="{1.0 + hash01(i, 141, 3640) * 2.8:.1f}" stroke-linecap="round" '
-            f'opacity="{0.10 + hash01(i, 142, 3641) * 0.16:.2f}"/>'
+            f'stroke-width="{1.0 + hash01(i, 141, 3640) * 2.0:.1f}" stroke-linecap="round" '
+            f'opacity="{0.06 + hash01(i, 142, 3641) * 0.07:.2f}"/>'
         )
     # The snow keeps a soft pale column beneath the summit.
-    for i in range(14):
+    for i in range(7):
         out.append(
-            f'<ellipse cx="{CX + (hash01(i, 151, 3650) - 0.5) * 86:.1f}" '
-            f'cy="{HORIZON + 18 + hash01(i, 152, 3651) * 98:.1f}" '
-            f'rx="{42 + hash01(i, 153, 3652) * 64:.1f}" ry="{2.2 + hash01(i, 154, 3653) * 4.8:.1f}" '
-            f'fill="{mix_hex("#dcecf7", "#ffffff", hash01(i, 156, 3655))}" opacity="{0.07 + hash01(i, 155, 3654) * 0.11:.2f}"/>'
+            f'<ellipse cx="{CX + (hash01(i, 151, 3650) - 0.5) * 76:.1f}" '
+            f'cy="{HORIZON + 22 + hash01(i, 152, 3651) * 92:.1f}" '
+            f'rx="{46 + hash01(i, 153, 3652) * 56:.1f}" ry="{2.2 + hash01(i, 154, 3653) * 4.2:.1f}" '
+            f'fill="{mix_hex("#dcecf7", "#ffffff", hash01(i, 156, 3655))}" opacity="{0.05 + hash01(i, 155, 3654) * 0.07:.2f}"/>'
         )
     # The pink bank and its trees smear into soft horizontal colour.
-    for i in range(16):
-        y = HORIZON + 5 + i * 5.2
+    for i in range(8):
+        y = HORIZON + 6 + i * 9.6
         out.append(
-            f'<path d="M 0 {y:.1f} Q 240 {y - 2.5:.1f} 480 {y + 1.5:.1f} T 960 {y - 1.0:.1f} T 1440 {y + 1.5:.1f}" '
-            f'fill="none" stroke="{["#f5cdd7", "#eab3c4", "#f9dde5"][i % 3]}" stroke-width="{3 + hash01(i, 101, 3600) * 7:.1f}" '
-            f'stroke-linecap="round" opacity="{0.14 + hash01(i, 102, 3601) * 0.11:.2f}"/>'
+            f'<path d="M 0 {y:.1f} Q 240 {y - 2.2:.1f} 480 {y + 1.4:.1f} T 960 {y - 0.8:.1f} T 1440 {y + 1.2:.1f}" '
+            f'fill="none" stroke="{["#f5cdd7", "#eab3c4", "#f9dde5"][i % 3]}" stroke-width="{3 + hash01(i, 101, 3600) * 6:.1f}" '
+            f'stroke-linecap="round" opacity="{0.08 + hash01(i, 102, 3601) * 0.06:.2f}"/>'
         )
-    # Ripple cuts break the mirrored cone into moving water.
-    for i in range(64):
-        y = HORIZON + 4 + (hash01(i, 111, 3610) ** 1.3) * 300
+    # Gentle ripple cuts break the mirrored cone into moving water.
+    for i in range(30):
+        y = HORIZON + 4 + (hash01(i, 111, 3610) ** 1.3) * 290
         x = hash01(i, 112, 3611) * (W + 120) - 60
-        length = 20 + hash01(i, 113, 3612) * 170
+        length = 24 + hash01(i, 113, 3612) * 150
         color = "#d9ebf3" if i % 4 else "#2a5478"
         out.append(
-            f'<path d="M {x:.1f} {y:.1f} q {length * 0.24:.1f} {-1.2 - hash01(i, 114, 3613) * 1.8:.1f} {length * 0.5:.1f} 0 t {length * 0.5:.1f} 0" '
-            f'fill="none" stroke="{color}" stroke-width="{0.8 + hash01(i, 115, 3614) * 1.5:.1f}" '
-            f'stroke-linecap="round" opacity="{0.06 + hash01(i, 116, 3615) * 0.10:.2f}"/>'
+            f'<path d="M {x:.1f} {y:.1f} q {length * 0.24:.1f} {-1.1 - hash01(i, 114, 3613) * 1.4:.1f} {length * 0.5:.1f} 0 t {length * 0.5:.1f} 0" '
+            f'fill="none" stroke="{color}" stroke-width="{0.8 + hash01(i, 115, 3614) * 1.3:.1f}" '
+            f'stroke-linecap="round" opacity="{0.05 + hash01(i, 116, 3615) * 0.07:.2f}"/>'
         )
     # A pale column of summit light settles below the peak.
     out.append(
-        f'<ellipse cx="{CX}" cy="{HORIZON + 86}" rx="140" ry="58" fill="#d8ebf3" opacity=".035"/>'
+        f'<ellipse cx="{CX}" cy="{HORIZON + 86}" rx="140" ry="58" fill="#d8ebf3" opacity=".028"/>'
     )
     out.append('</g>')
     return "".join(out)
