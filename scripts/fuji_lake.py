@@ -648,21 +648,21 @@ def draw_fuji_body():
         draw_rock_buttresses(),
         draw_volcanic_strata(),
     ] + [
-        # Deep erosion ravines fan from below the snowline toward the foot.
-        f'<path d="M {CX + (i / 9 - 0.5) * 86:.1f} {PEAK_Y + 92 + hash01(i, 41, 3110) * 34:.1f} '
-        f'Q {CX + (i / 9 - 0.5) * 250 + (hash01(i, 44, 3113) - 0.5) * 24:.1f} {PEAK_Y + 204:.1f} '
-        f'{CX + (i / 9 - 0.5) * 610:.1f} {BASE_Y - 8 - hash01(i, 45, 3114) * 18:.1f}" '
-        f'fill="none" stroke="#22415f" stroke-width="{3.2 + hash01(i, 42, 3111) * 5.6:.1f}" '
-        f'stroke-linecap="round" opacity="{0.045 + hash01(i, 43, 3112) * 0.055:.3f}"/>'
-        for i in range(9)
+        # Deep erosion ravines fan gently from below the snowline toward the foot.
+        f'<path d="M {CX + (i / 3 - 0.5) * 92:.1f} {PEAK_Y + 96 + hash01(i, 41, 3110) * 38:.1f} '
+        f'Q {CX + (i / 3 - 0.5) * 260 + (hash01(i, 44, 3113) - 0.5) * 30:.1f} {PEAK_Y + 212:.1f} '
+        f'{CX + (i / 3 - 0.5) * 560:.1f} {BASE_Y - 10 - hash01(i, 45, 3114) * 14:.1f}" '
+        f'fill="none" stroke="#22415f" stroke-width="{4.6 + hash01(i, 42, 3111) * 3.8:.1f}" '
+        f'stroke-linecap="round" opacity="{0.04 + hash01(i, 43, 3112) * 0.035:.3f}"/>'
+        for i in range(4)
     ] + [
         # Sun catches one wall of each ravine.
-        f'<path d="M {CX + (i / 9 - 0.5) * 86 + 7:.1f} {PEAK_Y + 98 + hash01(i, 41, 3110) * 34:.1f} '
-        f'Q {CX + (i / 9 - 0.5) * 250 + 7 + (hash01(i, 44, 3113) - 0.5) * 24:.1f} {PEAK_Y + 208:.1f} '
-        f'{CX + (i / 9 - 0.5) * 610 + 8:.1f} {BASE_Y - 12 - hash01(i, 45, 3114) * 18:.1f}" '
-        f'fill="none" stroke="#b7d1e3" stroke-width="{1.1 + hash01(i, 46, 3115) * 1.8:.1f}" '
-        f'stroke-linecap="round" opacity="{0.07 + hash01(i, 47, 3116) * 0.07:.3f}"/>'
-        for i in range(9)
+        f'<path d="M {CX + (i / 3 - 0.5) * 92 + 8:.1f} {PEAK_Y + 102 + hash01(i, 41, 3110) * 38:.1f} '
+        f'Q {CX + (i / 3 - 0.5) * 260 + 8 + (hash01(i, 44, 3113) - 0.5) * 30:.1f} {PEAK_Y + 216:.1f} '
+        f'{CX + (i / 3 - 0.5) * 560 + 9:.1f} {BASE_Y - 14 - hash01(i, 45, 3114) * 14:.1f}" '
+        f'fill="none" stroke="#b7d1e3" stroke-width="{1.2 + hash01(i, 46, 3115) * 1.2:.1f}" '
+        f'stroke-linecap="round" opacity="{0.045 + hash01(i, 47, 3116) * 0.035:.3f}"/>'
+        for i in range(4)
     ] + [
         draw_erosion_system(),
     ] + [
