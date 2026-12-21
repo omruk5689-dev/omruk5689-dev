@@ -908,62 +908,46 @@ def _edge_at(edge, t):
 
 
 def draw_snow_facets(edge, cap_h):
-    """Sculpt the cap into radiating arêtes with lit west faces and blue shade."""
+    """Sculpt the cap with a few broad, quiet faces and clean arêtes."""
     tops = [
-        (CX - 34, PEAK_Y + 30), (CX - 26, PEAK_Y + 23), (CX - 16, PEAK_Y + 19),
-        (CX - 4, PEAK_Y + 17), (CX + 9, PEAK_Y + 18), (CX + 22, PEAK_Y + 22),
-        (CX + 35, PEAK_Y + 27), (CX + 45, PEAK_Y + 34),
+        (CX - 32, PEAK_Y + 29), (CX - 15, PEAK_Y + 20), (CX + 4, PEAK_Y + 18),
+        (CX + 22, PEAK_Y + 23), (CX + 40, PEAK_Y + 32), (CX + 54, PEAK_Y + 42),
     ]
-    ts = [0.09, 0.19, 0.30, 0.42, 0.55, 0.68, 0.80, 0.92]
+    ts = [0.08, 0.25, 0.42, 0.62, 0.80, 0.94]
     rays = []
-    for i, (t, top) in enumerate(zip(ts, tops)):
+    for top, t in zip(tops, ts):
         bx, by = _edge_at(edge, t)
-        mid_x = (top[0] + bx) * 0.5 + (bx - CX) * 0.09
-        mid_y = (top[1] + by) * 0.5 + 4
+        mid_x = (top[0] + bx) * 0.5 + (bx - CX) * 0.08
+        mid_y = (top[1] + by) * 0.5 + 5
         rays.append((top, (mid_x, mid_y), (bx, by - 3)))
     out = []
-    # Seven slope sectors wrap from the summit rim to the snowline.
-    sector_fills = [
-        ("#ffffff", 0.26, "#ffffff", 0.18, "#ffffff", 0.26),
-        ("#ffffff", 0.22, "#ffffff", 0.16, "#e8f3fb", 0.20),
-        ("#f7fbff", 0.16, "#ffffff", 0.14, "#d8e9f4", 0.18),
-        ("#eef6fc", 0.12, "#ffffff", 0.10, "#b6d1e5", 0.15),
-        ("#a3c0d7", 0.11, "#7e9fbb", 0.12, "#ffffff", 0.18),
-        ("#8fafc9", 0.16, "#7b9cb8", 0.13, "#ffffff", 0.16),
-        ("#86a7c2", 0.20, "#7697b4", 0.14, "#f5faff", 0.12),
+    # Five calm slope sectors wrap from the summit rim to the snowline.
+    sectors = [
+        ("#ffffff", 0.16, "#ffffff", 0.28),
+        ("#ffffff", 0.12, "#ffffff", 0.24),
+        ("#eaf4fb", 0.08, "#ffffff", 0.20),
+        ("#c5dbeb", 0.09, "#86a6c0", 0.15),
+        ("#9fbbd3", 0.10, "#7d9db8", 0.16),
     ]
-    for j in range(7):
+    for j in range(5):
         (t0, c0, b0), (t1, c1, b1) = rays[j], rays[j + 1]
-        fill, op, streak_fill, streak_op, crest, crest_op = sector_fills[j]
+        fill, op, crest, crest_op = sectors[j]
         out.append(
             f'<path d="M {t0[0]:.1f} {t0[1]:.1f} Q {c0[0]:.1f} {c0[1]:.1f} {b0[0]:.1f} {b0[1]:.1f} '
             f'L {b1[0]:.1f} {b1[1]:.1f} Q {c1[0]:.1f} {c1[1]:.1f} {t1[0]:.1f} {t1[1]:.1f} Z" '
             f'fill="{fill}" opacity="{op:.2f}"/>'
         )
-        # A leaf-shaped drift plane runs down the middle of each slope sector.
-        mx_b = b0[0] * 0.56 + b1[0] * 0.44
-        my_b = b0[1] * 0.56 + b1[1] * 0.44 - 10
-        mx_c = c0[0] * 0.68 + c1[0] * 0.32
-        my_c = c0[1] * 0.68 + c1[1] * 0.32
-        out.append(
-            f'<path d="M {t0[0]:.1f} {t0[1]:.1f} Q {c0[0]:.1f} {c0[1]:.1f} {mx_b:.1f} {my_b:.1f} '
-            f'Q {mx_c:.1f} {my_c:.1f} {t0[0] + 2:.1f} {t0[1] + 2:.1f} Z" '
-            f'fill="{streak_fill}" opacity="{streak_op:.2f}"/>'
-        )
-        # The crest rises from the snowline back toward the summit.
         out.append(
             f'<path d="M {b0[0]:.1f} {b0[1]:.1f} Q {c0[0]:.1f} {c0[1]:.1f} {t0[0]:.1f} {t0[1]:.1f}" '
-            f'fill="none" stroke="{crest}" stroke-width="{1.6 + (j % 3) * 0.45:.2f}" '
+            f'fill="none" stroke="{crest}" stroke-width="{1.5 + (j % 2) * 0.35:.2f}" '
             f'stroke-linecap="round" opacity="{crest_op:.2f}"/>'
         )
-    # Thin blue hollows hug the eastern side of the inner arêtes.
-    for i in range(1, 7):
-        top, ctrl, bot = rays[i]
-        out.append(
-            f'<path d="M {top[0] + 1.8:.1f} {top[1] + 2:.1f} Q {ctrl[0] + 6.5:.1f} {ctrl[1] + 2:.1f} '
-            f'{bot[0] + 4.0:.1f} {bot[1]:.1f} Q {ctrl[0] + 13:.1f} {ctrl[1] + 4:.1f} {top[0] + 4.8:.1f} {top[1] + 4:.1f} Z" '
-            f'fill="#6f91af" opacity="{0.08 + (i % 3) * 0.025:.3f}"/>'
-        )
+    # One final quiet arête closes the eastern edge.
+    top, ctrl, bot = rays[-1]
+    out.append(
+        f'<path d="M {bot[0]:.1f} {bot[1]:.1f} Q {ctrl[0]:.1f} {ctrl[1]:.1f} {top[0]:.1f} {top[1]:.1f}" '
+        f'fill="none" stroke="#7d9db8" stroke-width="1.4" stroke-linecap="round" opacity=".14"/>'
+    )
     return "".join(out)
 
 
