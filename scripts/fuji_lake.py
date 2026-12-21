@@ -503,60 +503,54 @@ def draw_far_ridges():
 
 
 def draw_snow_fingers():
-    """Snow drains below the torn snowline in long fingers along the gullies."""
+    """Snow slips below the snowline in a few broad, soft glacier tongues."""
     edge = snow_edge()
     out = []
-    fingers = [
+    tongues = [
         # edge_t, length, root_half_width, drift, opacity
-        (0.155, 76, 6.2, -8, 0.70),
-        (0.265, 118, 7.6, -11, 0.76),
-        (0.382, 54, 4.4, -5, 0.62),
-        (0.506, 104, 8.0, 2, 0.76),
-        (0.598, 68, 5.0, 6, 0.66),
-        (0.704, 112, 7.0, 10, 0.74),
-        (0.812, 72, 4.6, 14, 0.64),
-        (0.884, 44, 3.4, 7, 0.58),
+        (0.18, 58, 15, -6, 0.46),
+        (0.38, 34, 10, -4, 0.34),
+        (0.56, 72, 18, 3, 0.48),
+        (0.74, 56, 15, 8, 0.44),
+        (0.90, 32, 9, 5, 0.32),
     ]
-    for i, (t, length, w, drift, op) in enumerate(fingers):
+    for i, (t, length, w, drift, op) in enumerate(tongues):
         bx, by = _edge_at(edge, t)
-        ry = by + 1
+        ry = by + 2
         tip_x, tip_y = bx + drift, ry + length
         left = [
-            (bx - w, ry - 2),
-            (bx - w * 0.86 + drift * 0.18, ry + length * 0.28),
-            (bx - w * 0.48 + drift * 0.62, ry + length * 0.64),
-            (tip_x - 0.6, tip_y),
+            (bx - w, ry - 3),
+            (bx - w * 0.96 + drift * 0.20, ry + length * 0.26),
+            (bx - w * 0.66 + drift * 0.62, ry + length * 0.64),
+            (bx - w * 0.22 + drift * 0.90, ry + length * 0.93),
+            (tip_x, tip_y),
         ]
         right = [
-            (bx + w, ry - 2),
-            (bx + w * 0.92 + drift * 0.24, ry + length * 0.26),
-            (bx + w * 0.42 + drift * 0.68, ry + length * 0.60),
-            (tip_x + 1.2, tip_y - 3),
+            (bx + w, ry - 3),
+            (bx + w * 0.94 + drift * 0.24, ry + length * 0.28),
+            (bx + w * 0.60 + drift * 0.66, ry + length * 0.62),
+            (bx + w * 0.20 + drift * 0.92, ry + length * 0.92),
+            (tip_x + 0.6, tip_y - 2.4),
         ]
         out.append(
             f'<path d="{smooth_path(left + list(reversed(right)), closed=True)}" '
-            f'fill="#eef7fd" opacity="{op:.2f}"/>'
+            f'fill="#e9f4fc" opacity="{op:.2f}"/>'
         )
-        # The eastern wall stays in cool shadow; a bright crest catches the light.
+        # Soft shaded eastern fold and a gentle lit western shoulder.
         out.append(
-            f'<path d="{smooth_path(right)}" fill="none" stroke="#9bbbd3" '
-            f'stroke-width="{0.9 + w * 0.12:.2f}" stroke-linecap="round" opacity="{op * 0.46:.2f}"/>'
+            f'<path d="{smooth_path(right)}" fill="none" stroke="#9ebcd5" '
+            f'stroke-width="{0.9 + w * 0.07:.2f}" stroke-linecap="round" opacity="{op * 0.52:.2f}"/>'
         )
         out.append(
             f'<path d="{smooth_path(left)}" fill="none" stroke="#ffffff" '
-            f'stroke-width="{0.9 + w * 0.10:.2f}" stroke-linecap="round" opacity="{op * 0.72:.2f}"/>'
+            f'stroke-width="{0.9 + w * 0.06:.2f}" stroke-linecap="round" opacity="{op * 0.68:.2f}"/>'
         )
+        # A faint inner fold keeps the tongue reading as snow, not a spike.
         out.append(
-            f'<path d="M {bx - w * 0.30:.1f} {ry + 5:.1f} Q {bx - w * 0.24 + drift * 0.45:.1f} {ry + length * 0.48:.1f} '
-            f'{tip_x - 0.4:.1f} {tip_y - 5:.1f}" fill="none" stroke="#ffffff" '
-            f'stroke-width="{1.0 + (i % 3) * 0.3:.2f}" stroke-linecap="round" opacity="{op * 0.48:.2f}"/>'
+            f'<path d="M {bx - w * 0.34:.1f} {ry + 5:.1f} Q {bx - w * 0.24 + drift * 0.45:.1f} {ry + length * 0.46:.1f} '
+            f'{tip_x - 1.5:.1f} {tip_y - 8:.1f}" fill="none" stroke="#ffffff" '
+            f'stroke-width="{1.0 + (i % 2) * 0.3:.2f}" stroke-linecap="round" opacity="{op * 0.36:.2f}"/>'
         )
-        # A detached bead of snow lingers just past the longest fingers.
-        if length > 70:
-            out.append(
-                f'<ellipse cx="{tip_x + drift * 0.14 + 1:.1f}" cy="{tip_y + 7:.1f}" '
-                f'rx="{2.0 + w * 0.22:.1f}" ry="{1.2 + (i % 2) * 0.5:.1f}" fill="#eef7fd" opacity="{op * 0.52:.2f}"/>'
-            )
     return "".join(out)
 
 
@@ -695,24 +689,22 @@ def draw_fuji_body():
 
 
 def snow_edge():
-    """A torn snowline: long fingers slide down the gullies, rock spurs hold."""
+    """A calm torn snowline: a few broad lobes where snow slips onto the spurs."""
     edge = []
-    notches = [
-        (0.045, 0.034, 10), (0.155, 0.046, 17), (0.265, 0.056, 22),
-        (0.382, 0.040, 12), (0.506, 0.060, 26), (0.598, 0.044, 15),
-        (0.704, 0.062, 28), (0.812, 0.046, 17), (0.884, 0.036, 11),
-        (0.958, 0.030, 8),
+    lobes = [
+        (0.18, 0.092, 13), (0.38, 0.078, 8), (0.56, 0.098, 16),
+        (0.74, 0.082, 13), (0.90, 0.058, 7),
     ]
-    for i in range(76):
-        t = i / 75
+    for i in range(60):
+        t = i / 59
         dip = 0.0
-        for c, w, depth in notches:
+        for c, w, depth in lobes:
             dip += depth * math.exp(-((t - c) / w) ** 2)
-        # Fine chatter keeps the snow from reading as a scalloped hem.
-        dip += 2.0 * math.sin(t * 23.0 + 0.4) + 1.0 * math.sin(t * 47.0 + 1.7)
-        dip += 0.75 * math.sin(t * 83.0 + 2.3) + (hash01(i, 5, 3201) - 0.5) * 1.8
+        # Slow swell and a whisper of grain keep the hem natural, not scalloped.
+        dip += 1.5 * math.sin(t * 9.0 + 0.5) + 0.6 * math.sin(t * 19.0 + 1.4)
+        dip += (hash01(i, 5, 3201) - 0.5) * 1.4
         x = CX - SNOW_HALF + 2 * SNOW_HALF * t
-        y = SNOWLINE + 8 - 16 * t + dip + (hash01(i, 4, 3200) - 0.5) * 2.0
+        y = SNOWLINE + 7 - 13 * t + dip + (hash01(i, 4, 3200) - 0.5) * 1.4
         edge.append((x, y))
     return edge
 
@@ -1022,17 +1014,6 @@ def draw_snow():
         draw_summit_crater(),
         f'</g>',
         f'<path d="M {CX - 186:.1f} {SNOWLINE + 6:.1f} Q {CX - 133:.1f} {SNOWLINE - 6:.1f} {CX - 62:.1f} {SNOWLINE - 3:.1f}" fill="none" stroke="#ffe7dc" stroke-width="2.6" stroke-linecap="round" opacity=".30"/>',
-    ] + [
-        f'<path d="M {fx:.1f} {edge[min(63, max(0, round((fx - (CX - SNOW_HALF)) / (2 * SNOW_HALF) * 63)))][1] + 1:.1f} '
-        f'q {-fw * 0.4:.1f} {fl * 0.45:.1f} 0 {fl:.1f} q {fw * 0.4:.1f} {-fl * 0.45:.1f} 0 {-fl:.1f} Z" '
-        f'fill="#eaf4fb" opacity="{fo:.2f}"/>'
-        for fx, fw, fl, fo in [
-            (CX - 153, 5.2, 34, 0.28), (CX - 112, 3.4, 22, 0.18),
-            (CX - 82, 4.0, 24, 0.22), (CX - 20, 5.8, 42, 0.26),
-            (CX + 24, 3.6, 20, 0.18), (CX + 62, 4.4, 29, 0.22),
-            (CX + 96, 3.5, 19, 0.16), (CX + 131, 4.8, 36, 0.20),
-            (CX + 175, 3.3, 19, 0.16),
-        ]
     ])
 
 
