@@ -681,16 +681,10 @@ def draw_fuji_body():
         f'<path d="{organic_blob(x - rx * 0.12, y - ry * 0.22, rx * 0.54, ry * 0.42, 3150 + i, 10, 0.2, 4)}" fill="#ffffff" opacity="{op * 0.60:.2f}"/>'
         f'</g>'
         for i, (x, y, rx, ry, ang, op) in enumerate([
-            (CX - 178, SNOWLINE + 72, 40, 7.5, -24, 0.32),
-            (CX - 94, SNOWLINE + 112, 31, 6.2, -28, 0.28),
-            (CX + 142, SNOWLINE + 76, 35, 7.0, 24, 0.30),
-            (CX + 82, SNOWLINE + 118, 25, 5.4, 28, 0.26),
-            (CX - 242, SNOWLINE + 126, 26, 5.2, -18, 0.24),
-            (CX + 220, SNOWLINE + 122, 28, 5.4, 18, 0.24),
-            (CX - 26, SNOWLINE + 152, 22, 4.6, -16, 0.22),
-            (CX + 42, SNOWLINE + 184, 18, 4.0, 16, 0.20),
-            (CX - 152, SNOWLINE + 184, 17, 3.8, -20, 0.18),
-            (CX + 162, SNOWLINE + 190, 15, 3.6, 20, 0.18),
+            (CX - 178, SNOWLINE + 72, 40, 7.5, -24, 0.24),
+            (CX - 94, SNOWLINE + 112, 31, 6.2, -28, 0.18),
+            (CX + 142, SNOWLINE + 76, 35, 7.0, 24, 0.22),
+            (CX + 82, SNOWLINE + 118, 25, 5.4, 28, 0.16),
         ])
     ] + [
         f'<rect x="{CX - HALF}" y="{BASE_Y - 132}" width="{HALF * 2}" height="152" fill="url(#fuji-foot)"/>',
