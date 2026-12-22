@@ -1149,35 +1149,50 @@ def draw_snow_facets(edge, cap_h):
 
 
 def draw_summit_crater():
-    """A calm crater bowl, a broken rim, and a soft snow cornice crown Fuji."""
+    """A wind-scoured crater bowl, broken rock rim, and snow cornice crown Fuji."""
     return "".join([
-        # Shallow shaded bowl.
-        f'<path d="M {CX - 15:.1f} {PEAK_Y + 7.4:.1f} Q {CX + 1:.1f} {PEAK_Y + 1.2:.1f} {CX + 17:.1f} {PEAK_Y + 7.8:.1f} '
-        f'Q {CX + 3:.1f} {PEAK_Y + 13.4:.1f} {CX - 15:.1f} {PEAK_Y + 7.4:.1f} Z" fill="#9bb9d1" opacity=".26"/>',
-        f'<ellipse cx="{CX + 3:.1f}" cy="{PEAK_Y + 6.2:.1f}" rx="9.6" ry="2.3" fill="#6b8ca9" opacity=".34"/>',
-        # One low rock tooth breaks the eastern lip.
-        f'<path d="M {CX + 7.0:.1f} {PEAK_Y + 3.4:.1f} L {CX + 10.4:.1f} {PEAK_Y + 1.6:.1f} L {CX + 14.2:.1f} {PEAK_Y + 4.4:.1f} '
-        f'L {CX + 13.8:.1f} {PEAK_Y + 7.2:.1f} L {CX + 9.2:.1f} {PEAK_Y + 5.4:.1f} Z" fill="#4a6b89" opacity=".46"/>',
+        # Wide shallow depression around the summit bowl.
+        f'<path d="M {CX - 19:.1f} {PEAK_Y + 8.2:.1f} Q {CX - 13:.1f} {PEAK_Y + 2.2:.1f} {CX - 2:.1f} {PEAK_Y + 1.6:.1f} '
+        f'Q {CX + 11:.1f} {PEAK_Y + 1.0:.1f} {CX + 19:.1f} {PEAK_Y + 8.4:.1f} '
+        f'Q {CX + 10:.1f} {PEAK_Y + 14.8:.1f} {CX - 2:.1f} {PEAK_Y + 14.0:.1f} '
+        f'Q {CX - 13:.1f} {PEAK_Y + 13.6:.1f} {CX - 19:.1f} {PEAK_Y + 8.2:.1f} Z" fill="#9fbbd2" opacity=".30"/>',
+        # Deeper crater floor, offset into the shaded eastern half.
+        f'<ellipse cx="{CX + 3.2:.1f}" cy="{PEAK_Y + 7.2:.1f}" rx="10.8" ry="2.8" fill="#6484a0" opacity=".38"/>',
+        f'<path d="M {CX - 2:.1f} {PEAK_Y + 6.8:.1f} Q {CX + 3:.1f} {PEAK_Y + 4.7:.1f} {CX + 9:.1f} {PEAK_Y + 6.4:.1f} '
+        f'Q {CX + 5:.1f} {PEAK_Y + 8.6:.1f} {CX - 2:.1f} {PEAK_Y + 6.8:.1f} Z" fill="#496986" opacity=".36"/>',
+        # Sunlit inner west wall catches the light.
+        f'<path d="M {CX - 12:.1f} {PEAK_Y + 8.4:.1f} Q {CX - 10:.1f} {PEAK_Y + 5.2:.1f} {CX - 4:.1f} {PEAK_Y + 5.0:.1f} '
+        f'Q {CX - 6:.1f} {PEAK_Y + 7.6:.1f} {CX - 8:.1f} {PEAK_Y + 9.8:.1f} Z" fill="#ffffff" opacity=".46"/>',
+        # Jagged eastern rim rocks: one larger tooth and a broken companion.
+        f'<path d="M {CX + 6.2:.1f} {PEAK_Y + 3.6:.1f} L {CX + 9.8:.1f} {PEAK_Y + 1.2:.1f} '
+        f'L {CX + 13.4:.1f} {PEAK_Y + 3.8:.1f} L {CX + 15.2:.1f} {PEAK_Y + 6.6:.1f} '
+        f'L {CX + 11.6:.1f} {PEAK_Y + 5.8:.1f} L {CX + 8.8:.1f} {PEAK_Y + 6.6:.1f} Z" fill="#456784" opacity=".52"/>',
+        f'<path d="M {CX + 13.6:.1f} {PEAK_Y + 5.8:.1f} L {CX + 16.6:.1f} {PEAK_Y + 5.0:.1f} '
+        f'L {CX + 18.0:.1f} {PEAK_Y + 7.8:.1f} L {CX + 15.0:.1f} {PEAK_Y + 8.8:.1f} Z" fill="#567691" opacity=".42"/>',
+        f'<path d="M {CX - 13.2:.1f} {PEAK_Y + 7.2:.1f} L {CX - 10.6:.1f} {PEAK_Y + 4.6:.1f} '
+        f'L {CX - 8.8:.1f} {PEAK_Y + 6.4:.1f} L {CX - 10.4:.1f} {PEAK_Y + 8.8:.1f} Z" fill="#4e6e8b" opacity=".34"/>',
         # Torn back rim catches the western light.
-        f'<path d="M {CX - 15:.1f} {PEAK_Y + 7.0:.1f} Q {CX - 10:.1f} {PEAK_Y + 2.8:.1f} {CX - 3:.1f} {PEAK_Y + 2.0:.1f} '
-        f'Q {CX + 4:.1f} {PEAK_Y + 1.4:.1f} {CX + 10:.1f} {PEAK_Y + 2.8:.1f} '
-        f'Q {CX + 13.5:.1f} {PEAK_Y + 4.0:.1f} {CX + 15.8:.1f} {PEAK_Y + 6.8:.1f}" '
-        f'fill="none" stroke="#fffaf5" stroke-width="1.8" stroke-linecap="round" opacity=".72"/>',
-        # Soft shadow line under the lip.
-        f'<path d="M {CX - 12.4:.1f} {PEAK_Y + 10.0:.1f} Q {CX - 4:.1f} {PEAK_Y + 7.4:.1f} {CX + 4:.1f} {PEAK_Y + 8.0:.1f} '
-        f'Q {CX + 10:.1f} {PEAK_Y + 7.6:.1f} {CX + 15.4:.1f} {PEAK_Y + 9.8:.1f}" '
-        f'fill="none" stroke="#83a3be" stroke-width="1.3" stroke-linecap="round" opacity=".32"/>',
+        f'<path d="M {CX - 15.6:.1f} {PEAK_Y + 7.2:.1f} Q {CX - 10.4:.1f} {PEAK_Y + 2.8:.1f} {CX - 3.2:.1f} {PEAK_Y + 2.0:.1f} '
+        f'Q {CX + 3.6:.1f} {PEAK_Y + 1.4:.1f} {CX + 9.2:.1f} {PEAK_Y + 2.8:.1f} '
+        f'Q {CX + 13.4:.1f} {PEAK_Y + 4.0:.1f} {CX + 16.2:.1f} {PEAK_Y + 7.0:.1f}" '
+        f'fill="none" stroke="#fffaf5" stroke-width="1.9" stroke-linecap="round" opacity=".76"/>',
+        # Soft shadow under the lip.
+        f'<path d="M {CX - 12.8:.1f} {PEAK_Y + 10.4:.1f} Q {CX - 4:.1f} {PEAK_Y + 7.8:.1f} {CX + 4:.1f} {PEAK_Y + 8.4:.1f} '
+        f'Q {CX + 10:.1f} {PEAK_Y + 8.0:.1f} {CX + 16.0:.1f} {PEAK_Y + 10.2:.1f}" '
+        f'fill="none" stroke="#7d9eba" stroke-width="1.4" stroke-linecap="round" opacity=".34"/>',
         # A gentle snow cornice curls over the western lip.
-        f'<path d="M {CX - 17.2:.1f} {PEAK_Y + 10.2:.1f} Q {CX - 18.0:.1f} {PEAK_Y + 6.2:.1f} {CX - 12.4:.1f} {PEAK_Y + 3.2:.1f} '
-        f'Q {CX - 9.0:.1f} {PEAK_Y + 2.0:.1f} {CX - 6.0:.1f} {PEAK_Y + 2.3:.1f} '
-        f'Q {CX - 10.8:.1f} {PEAK_Y + 4.0:.1f} {CX - 12.8:.1f} {PEAK_Y + 7.3:.1f} Z" fill="#ffffff" opacity=".46"/>',
-        # Two soft snow folds ease the crater into the face below.
-        f'<path d="M {CX - 5:.1f} {PEAK_Y + 10.0:.1f} Q {CX - 6:.1f} {PEAK_Y + 16.0:.1f} {CX - 9:.1f} {PEAK_Y + 21.0:.1f}" '
-        f'fill="none" stroke="#6d8fab" stroke-width="1.3" stroke-linecap="round" opacity=".28"/>',
-        f'<path d="M {CX + 9.0:.1f} {PEAK_Y + 10.4:.1f} Q {CX + 11.0:.1f} {PEAK_Y + 15.6:.1f} {CX + 13.6:.1f} {PEAK_Y + 19.6:.1f}" '
-        f'fill="none" stroke="#6486a4" stroke-width="1.2" stroke-linecap="round" opacity=".24"/>',
-        f'<path d="M {CX - 19.0:.1f} {PEAK_Y + 11.6:.1f} Q {CX - 21.6:.1f} {PEAK_Y + 15.8:.1f} {CX - 25.2:.1f} {PEAK_Y + 19.0:.1f}" '
-        f'fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity=".38"/>',
+        f'<path d="M {CX - 17.8:.1f} {PEAK_Y + 10.6:.1f} Q {CX - 18.6:.1f} {PEAK_Y + 6.0:.1f} {CX - 12.8:.1f} {PEAK_Y + 3.0:.1f} '
+        f'Q {CX - 9.2:.1f} {PEAK_Y + 1.8:.1f} {CX - 6.0:.1f} {PEAK_Y + 2.2:.1f} '
+        f'Q {CX - 11.0:.1f} {PEAK_Y + 4.0:.1f} {CX - 13.2:.1f} {PEAK_Y + 7.4:.1f} Z" fill="#ffffff" opacity=".52"/>',
+        # Wind drifts spill from the crater onto the face below.
+        f'<path d="M {CX - 5:.1f} {PEAK_Y + 10.4:.1f} Q {CX - 6.6:.1f} {PEAK_Y + 16.0:.1f} {CX - 9.8:.1f} {PEAK_Y + 21.6:.1f}" '
+        f'fill="none" stroke="#6a8dab" stroke-width="1.4" stroke-linecap="round" opacity=".30"/>',
+        f'<path d="M {CX + 8.8:.1f} {PEAK_Y + 10.8:.1f} Q {CX + 11.4:.1f} {PEAK_Y + 16.0:.1f} {CX + 14.2:.1f} {PEAK_Y + 20.2:.1f}" '
+        f'fill="none" stroke="#6083a1" stroke-width="1.3" stroke-linecap="round" opacity=".27"/>',
+        f'<path d="M {CX + 1.6:.1f} {PEAK_Y + 11.2:.1f} Q {CX + 3.0:.1f} {PEAK_Y + 15.4:.1f} {CX + 6.2:.1f} {PEAK_Y + 18.4:.1f}" '
+        f'fill="none" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round" opacity=".38"/>',
+        f'<path d="M {CX - 19.6:.1f} {PEAK_Y + 11.8:.1f} Q {CX - 22.2:.1f} {PEAK_Y + 15.8:.1f} {CX - 25.6:.1f} {PEAK_Y + 19.2:.1f}" '
+        f'fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity=".40"/>',
     ])
 
 
