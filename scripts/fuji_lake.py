@@ -720,46 +720,81 @@ def _treeline_y(x):
 
 
 def draw_forested_foot():
-    """Lake-facing lower slopes sink into a hazy blue-green forest belt."""
+    """Lake-facing lower slopes sink into layered, hazy blue-green forest."""
     pts = []
-    for i in range(41):
-        x = CX - 436 + i * 872 / 40
-        pts.append((x, _treeline_y(x) + (hash01(i, 181, 3860) - 0.5) * 5.5))
+    for i in range(52):
+        x = CX - 436 + i * 872 / 51
+        pts.append((x, _treeline_y(x) + (hash01(i, 181, 3860) - 0.5) * 6.5))
     canopy = smooth_path(pts) + f' L {CX + 448} {BASE_Y + 24} L {CX - 448} {BASE_Y + 24} Z'
     out = [
         f'<defs>'
         f'<linearGradient id="fuji-forest" gradientUnits="userSpaceOnUse" x1="0" y1="570" x2="0" y2="{BASE_Y + 20}">'
-        f'<stop offset="0" stop-color="#5f8e8e" stop-opacity="0"/>'
-        f'<stop offset=".16" stop-color="#4a7b7e" stop-opacity=".42"/>'
-        f'<stop offset=".48" stop-color="#376875" stop-opacity=".68"/>'
-        f'<stop offset="1" stop-color="#2a5065" stop-opacity=".84"/>'
+        f'<stop offset="0" stop-color="#679191" stop-opacity="0"/>'
+        f'<stop offset=".15" stop-color="#4d7c7e" stop-opacity=".46"/>'
+        f'<stop offset=".46" stop-color="#376876" stop-opacity=".72"/>'
+        f'<stop offset=".78" stop-color="#2b5468" stop-opacity=".82"/>'
+        f'<stop offset="1" stop-color="#24485e" stop-opacity=".86"/>'
         f'</linearGradient>'
         f'</defs>'
         f'<path d="{canopy}" fill="url(#fuji-forest)"/>',
     ]
-    # Broad soft crowns build the forested lower slope in a few calm ranks.
-    tones = ["#3d7076", "#4d8181", "#2e5a6a", "#5d8f8b", "#376874"]
-    for i in range(62):
-        y = 584 + (hash01(i, 191, 3870) ** 0.86) * 60
-        left, right = flank_span(y)
-        lo, hi = left + 18, right - 18
-        if hi <= lo:
+
+    def rank(count, y0, y1, dark, mid, light, alpha, rx_lo, rx_hi, ry_lo, ry_hi, seed):
+        for i in range(count):
+            frac = (i + 0.5 + (hash01(i, 1, seed) - 0.5) * 0.7) / count
+            y = y0 + max(0.0, min(1.0, frac)) * (y1 - y0)
+            left, right = flank_span(y)
+            lo, hi = left + 10, right - 10
+            if hi <= lo:
+                continue
+            x = lo + hash01(i, 2, seed) * (hi - lo)
+            rx = rx_lo + hash01(i, 3, seed) * (rx_hi - rx_lo)
+            ry = ry_lo + hash01(i, 4, seed) * (ry_hi - ry_lo)
+            tone = mix_hex(dark, mid, hash01(i, 5, seed))
+            out.append(
+                f'<path d="{organic_blob(x + rx * 0.10, y + ry * 0.42, rx * 0.88, ry * 0.62, seed + 10 + i, 8, 0.20, 4)}" '
+                f'fill="#1c3b51" opacity="{alpha * 0.34:.2f}"/>'
+            )
+            out.append(
+                f'<path d="{organic_blob(x, y, rx, ry, seed + 100 + i, 10, 0.22, 5)}" '
+                f'fill="{tone}" opacity="{alpha * 0.78:.2f}"/>'
+            )
+            out.append(
+                f'<path d="{organic_blob(x - rx * 0.20, y - ry * 0.30, rx * 0.54, ry * 0.44, seed + 200 + i, 9, 0.20, 4)}" '
+                f'fill="{light}" opacity="{alpha * (0.26 + hash01(i, 6, seed) * 0.14):.2f}"/>'
+            )
+
+    # Back rank of crowns softens the upper treeline.
+    rank(46, 582, 606, "#4c747d", "#58868a", "#8fb0a8", 0.58, 5.5, 10.0, 2.4, 4.4, 3860)
+    # A ragged rank of firs picks out the treeline against the bare rock.
+    for i in range(48):
+        x = CX - 408 + i * 816 / 47 + (hash01(i, 196, 3876) - 0.5) * 11
+        if hash01(i, 195, 3875) < 0.10:
             continue
-        x = lo + hash01(i, 192, 3871) * (hi - lo)
-        rx = 6.0 + hash01(i, 193, 3872) * 5.5
-        ry = 2.6 + hash01(i, 194, 3873) * 3.0
-        tone = tones[i % len(tones)]
-        op = 0.22 + hash01(i, 195, 3874) * 0.18
-        out.append(
-            f'<path d="{organic_blob(x, y, rx, ry, 3875 + i, 8, 0.2, 4)}" fill="{tone}" opacity="{op:.2f}"/>'
-        )
-    # A sparse rank of firs picks out the ragged upper treeline against the rock.
+        y = _treeline_y(x) + 2 + hash01(i, 197, 3877) * 3.4
+        h = 4.6 + hash01(i, 198, 3878) * 5.4 + (2.2 if i % 7 == 0 else 0)
+        tone = mix_hex("#294f60", "#4f7c80", hash01(i, 199, 3879))
+        out.append(_conifer(x + 0.9, y, h, "#23485b", 0.28 + hash01(i, 200, 3880) * 0.12))
+        out.append(_conifer(x, y, h * 0.94, tone, 0.42 + hash01(i, 200, 3881) * 0.18))
+    # Mid slope crowns and scattered interior firs deepen the forest.
+    rank(58, 598, 626, "#37626d", "#4a7b7d", "#7ba49b", 0.72, 7.0, 12.5, 3.0, 5.2, 3885)
     for i in range(28):
-        x = CX - 402 + i * 804 / 27 + (hash01(i, 196, 3876) - 0.5) * 13
-        y = _treeline_y(x) + 2 + hash01(i, 197, 3877) * 3.0
-        h = 4.8 + hash01(i, 198, 3878) * 4.8
-        tone = mix_hex("#2e5a67", "#4c7a80", hash01(i, 199, 3879))
-        out.append(_conifer(x, y, h, tone, 0.38 + hash01(i, 200, 3880) * 0.18))
+        y = 598 + hash01(i, 211, 3895) * 34
+        left, right = flank_span(y)
+        if right - left < 40:
+            continue
+        x = left + 16 + hash01(i, 212, 3896) * (right - left - 32)
+        h = 5.0 + hash01(i, 213, 3897) * 4.2
+        tone = mix_hex("#264b5f", "#416f77", hash01(i, 214, 3898))
+        out.append(_conifer(x, y, h, tone, 0.36 + hash01(i, 215, 3899) * 0.16))
+        out.append(_conifer(x - 0.8, y - 0.6, h * 0.72, "#6b9791", 0.16))
+    # Front rank sits darker and denser toward the foot of the cone.
+    rank(62, 614, 642, "#284f62", "#3b6c73", "#6a988f", 0.84, 8.5, 14.5, 3.2, 5.6, 3905)
+    # A thin veil of valley haze settles over the lowest trunks.
+    out.append(
+        f'<rect x="{CX - 448}" y="{BASE_Y - 28}" width="{448 * 2}" height="42" '
+        f'fill="#f4e1dd" opacity=".10"/>'
+    )
     return "".join(out)
 
 
