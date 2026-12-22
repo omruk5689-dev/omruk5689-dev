@@ -614,55 +614,90 @@ def draw_far_ridges():
 
 
 def draw_snow_fingers():
-    """Snow slips below the snowline in a few broad, fading glacier tongues."""
+    """Glacier tongues spill below the snowline with flow lines and crevasses."""
     edge = snow_edge()
     out = [
         f'<defs>'
-        f'<linearGradient id="snow-tongue" gradientUnits="userSpaceOnUse" x1="0" y1="{SNOWLINE - 10}" x2="0" y2="{SNOWLINE + 86}">'
-        f'<stop offset="0" stop-color="#f8fcff" stop-opacity=".86"/>'
-        f'<stop offset=".58" stop-color="#eef7fd" stop-opacity=".54"/>'
-        f'<stop offset="1" stop-color="#e8f3fb" stop-opacity="0"/>'
+        f'<linearGradient id="snow-tongue" gradientUnits="userSpaceOnUse" x1="0" y1="{SNOWLINE - 10}" x2="0" y2="{SNOWLINE + 102}">'
+        f'<stop offset="0" stop-color="#fbfdff" stop-opacity=".90"/>'
+        f'<stop offset=".42" stop-color="#eef7fd" stop-opacity=".66"/>'
+        f'<stop offset=".78" stop-color="#dfeef9" stop-opacity=".34"/>'
+        f'<stop offset="1" stop-color="#d5e7f4" stop-opacity="0"/>'
         f'</linearGradient>'
         f'</defs>'
     ]
     tongues = [
         # edge_t, length, root_half_width, drift, opacity
-        (0.18, 58, 20, -7, 0.72),
-        (0.38, 36, 13, -4, 0.54),
-        (0.56, 76, 25, 4, 0.78),
-        (0.74, 58, 21, 9, 0.70),
-        (0.90, 34, 12, 5, 0.50),
+        (0.10, 52, 19, -6, 0.68),
+        (0.25, 82, 26, 6, 0.80),
+        (0.40, 44, 16, -4, 0.56),
+        (0.55, 94, 29, 6, 0.84),
+        (0.70, 66, 23, 10, 0.72),
+        (0.84, 44, 16, 7, 0.54),
+        (0.94, 28, 10, 3, 0.40),
     ]
+    steps = [0.0, 0.16, 0.34, 0.52, 0.70, 0.86, 1.0]
+    wprof = [0.88, 1.0, 0.88, 0.74, 0.60, 0.42, 0.10]
     for i, (t, length, w, drift, op) in enumerate(tongues):
         bx, by = _edge_at(edge, t)
         ry = by - 2
-        tip_x, tip_y = bx + drift, ry + length
-        left = [
-            (bx - w, ry),
-            (bx - w * 0.90 + drift * 0.28, ry + length * 0.44),
-            (bx - w * 0.50 + drift * 0.74, ry + length * 0.80),
-            (tip_x - 1.0, tip_y),
-        ]
-        right = [
-            (tip_x + 1.2, tip_y - 1.5),
-            (bx + w * 0.52 + drift * 0.76, ry + length * 0.78),
-            (bx + w * 0.90 + drift * 0.30, ry + length * 0.42),
-            (bx + w, ry),
-        ]
+        center, left, right = [], [], []
+        for k, (s, wf) in enumerate(zip(steps, wprof)):
+            py = ry + length * s
+            wig = math.sin(s * math.pi * 1.5 + i * 1.1) * w * 0.10
+            px = bx + drift * (s ** 1.25) + wig
+            ww = w * wf * (0.90 + hash01(i, k, 3365) * 0.20)
+            center.append((px, py))
+            left.append((px - ww, py + math.sin(s * math.pi) * 1.2))
+            right.append((px + ww, py + math.sin(s * math.pi) * 1.2))
         out.append(
-            f'<path d="{smooth_path(left + right, closed=True)}" '
+            f'<path d="{smooth_path(left + list(reversed(right)), closed=True)}" '
             f'fill="url(#snow-tongue)" opacity="{op:.2f}"/>'
         )
-        # Only a soft eastern shade defines the tongue; no hard outline.
+        # Soft eastern shade and bright western spine define the ice flow.
         out.append(
-            f'<path d="{smooth_path(list(reversed(right)))}" fill="none" stroke="#9ebcd5" '
-            f'stroke-width="{0.9 + w * 0.05:.2f}" stroke-linecap="round" opacity="{op * 0.30:.2f}"/>'
+            f'<path d="{smooth_path(list(reversed(right)))}" fill="none" stroke="#8fb0ca" '
+            f'stroke-width="{0.9 + w * 0.055:.2f}" stroke-linecap="round" opacity="{op * 0.36:.2f}"/>'
         )
+        spine = [(px - w * 0.26, py) for px, py in center[1:-1]]
         out.append(
-            f'<path d="M {bx - w * 0.30:.1f} {ry + 7:.1f} Q {bx - w * 0.22 + drift * 0.45:.1f} {ry + length * 0.46:.1f} '
-            f'{tip_x - 1.8:.1f} {tip_y - 9:.1f}" fill="none" stroke="#ffffff" '
-            f'stroke-width="{1.0 + (i % 2) * 0.3:.2f}" stroke-linecap="round" opacity="{op * 0.24:.2f}"/>'
+            f'<path d="{smooth_path(spine)}" fill="none" stroke="#ffffff" '
+            f'stroke-width="{1.0 + (i % 2) * 0.35:.2f}" stroke-linecap="round" opacity="{op * 0.34:.2f}"/>'
         )
+        # A central blue flow channel and curved crevasses give the ice grain.
+        inner = [(px + w * 0.12 * math.sin(k * 0.8 + i), py) for k, (px, py) in enumerate(center[2:-1], 2)]
+        if len(inner) >= 2:
+            out.append(
+                f'<path d="{smooth_path(inner)}" fill="none" stroke="#7093b0" '
+                f'stroke-width="{0.9 + w * 0.03:.2f}" stroke-linecap="round" opacity="{op * 0.20:.2f}"/>'
+            )
+        for k in range(4 + (i % 2)):
+            s = 0.20 + k * 0.14 + hash01(i, k, 3366) * 0.05
+            if s > 0.82:
+                continue
+            cidx = s * (len(center) - 1)
+            c0 = center[int(cidx)]
+            c1 = center[min(len(center) - 1, int(cidx) + 1)]
+            cx = c0[0] + (c1[0] - c0[0]) * (cidx - int(cidx))
+            cy = c0[1] + (c1[1] - c0[1]) * (cidx - int(cidx))
+            span = w * (0.40 - s * 0.22) * (0.8 + hash01(i, k, 3367) * 0.4)
+            tilt = (hash01(i, k, 3368) - 0.5) * 3.2
+            out.append(
+                f'<path d="M {cx - span:.1f} {cy + tilt:.1f} Q {cx:.1f} {cy - 2.2:.1f} {cx + span:.1f} {cy - tilt:.1f}" '
+                f'fill="none" stroke="#7d9fbb" stroke-width="0.9" stroke-linecap="round" opacity="{op * 0.30:.2f}"/>'
+            )
+            out.append(
+                f'<path d="M {cx - span * 0.76:.1f} {cy + tilt + 1.6:.1f} Q {cx:.1f} {cy - 0.2:.1f} {cx + span * 0.76:.1f} {cy - tilt + 1.6:.1f}" '
+                f'fill="none" stroke="#ffffff" stroke-width="0.8" stroke-linecap="round" opacity="{op * 0.28:.2f}"/>'
+            )
+        # A detached snow patch lingers below the longer tongues.
+        if length > 60:
+            px = bx + drift * 1.05 + (hash01(i, 71, 3369) - 0.5) * 8
+            py = ry + length + 5
+            out.append(
+                f'<path d="{organic_blob(px, py, w * 0.22, 2.6, 3370 + i, 9, 0.20, 4)}" '
+                f'fill="#eef7fd" opacity="{op * 0.34:.2f}"/>'
+            )
     return "".join(out)
 
 
@@ -818,22 +853,24 @@ def draw_fuji_body():
 
 
 def snow_edge():
-    """A calm torn snowline: a few broad lobes where snow slips onto the spurs."""
+    """A torn alpine snowline with broad lobes and fine wind-broken grain."""
     edge = []
     lobes = [
-        (0.18, 0.092, 13), (0.38, 0.078, 8), (0.56, 0.098, 16),
-        (0.74, 0.082, 13), (0.90, 0.058, 7),
+        (0.09, 0.052, 6), (0.22, 0.078, 13), (0.38, 0.064, 9),
+        (0.53, 0.088, 17), (0.68, 0.076, 13), (0.83, 0.062, 10),
+        (0.94, 0.042, 5),
     ]
-    for i in range(60):
-        t = i / 59
+    for i in range(76):
+        t = i / 75
         dip = 0.0
         for c, w, depth in lobes:
-            dip += depth * math.exp(-((t - c) / w) ** 2)
+            dip += depth * math.exp(-((t - c) / w) ** 2) * (0.90 + 0.18 * math.sin(c * 19.0))
         # Slow swell and a whisper of grain keep the hem natural, not scalloped.
-        dip += 1.5 * math.sin(t * 9.0 + 0.5) + 0.6 * math.sin(t * 19.0 + 1.4)
-        dip += (hash01(i, 5, 3201) - 0.5) * 1.4
+        dip += 1.8 * math.sin(t * 9.0 + 0.5) + 0.8 * math.sin(t * 21.0 + 1.4)
+        dip += 0.45 * math.sin(t * 43.0 + 0.9)
+        dip += (hash01(i, 5, 3201) - 0.5) * 1.2
         x = CX - SNOW_HALF + 2 * SNOW_HALF * t
-        y = SNOWLINE + 7 - 13 * t + dip + (hash01(i, 4, 3200) - 0.5) * 1.4
+        y = SNOWLINE + 7 - 13 * t + dip + (hash01(i, 4, 3200) - 0.5) * 1.5
         edge.append((x, y))
     return edge
 
