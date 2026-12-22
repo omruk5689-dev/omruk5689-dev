@@ -2864,11 +2864,9 @@ def season_overlay(season):
                 f'stroke-width="{3.4 + hash01(i, 416, 7105) * 3.2:.1f}" stroke-linecap="round" opacity=".14"/>'
             )
         out.append('</g>')
-        # Snow settles on the crowns of the far-bank grove and the pagoda roofs.
-        for i in range(46):
-            x = 142 + i * 25.6 + (hash01(i, 421, 7110) - 0.5) * 12
-            if 1088 < x < 1144:
-                continue
+        # Snow settles across the whole length of the far-bank grove.
+        for i in range(54):
+            x = 142 + i * 24.8 + (hash01(i, 421, 7110) - 0.5) * 12
             y = water - 14 - hash01(i, 422, 7111) * 13
             rx = 7 + hash01(i, 423, 7112) * 9
             ry = 2.2 + hash01(i, 424, 7113) * 2.2
@@ -2878,11 +2876,18 @@ def season_overlay(season):
             out.append(
                 f'<path d="{organic_blob(x - rx * 0.12, y - ry * 0.35, rx * 0.56, ry * 0.42, 7185 + i, 8, 0.16, 4)}" fill="#ffffff" opacity="{0.30 + hash01(i, 426, 7115) * 0.22:.2f}"/>'
             )
-        # A thin cap of snow rests on each pagoda roof.
-        for i, (y, half) in enumerate([(water - 31, 34), (water - 49, 29), (water - 66, 24), (water - 82, 19), (water - 97, 14)]):
+        # Taller eastern crowns catch an extra tuck of snow.
+        for i, (x, y, rx, ry) in enumerate([
+            (1038, water - 26, 12, 3.4), (1074, water - 34, 14, 3.8),
+            (1106, water - 39, 15, 3.6), (1138, water - 28, 12, 3.4),
+            (1170, water - 36, 14, 3.6), (1206, water - 42, 16, 4.0),
+            (1276, water - 35, 13, 3.4), (1342, water - 37, 15, 3.8),
+        ]):
             out.append(
-                f'<path d="M {1116 - half} {y} Q 1116 {y - 5} {1116 + half} {y}" fill="none" stroke="#f8fcff" '
-                f'stroke-width="{2.0 - i * 0.18:.1f}" stroke-linecap="round" opacity="{0.72 - i * 0.06:.2f}"/>'
+                f'<path d="{organic_blob(x, y, rx, ry, 7250 + i, 9, 0.16, 4)}" fill="#f8fcff" opacity=".62"/>'
+            )
+            out.append(
+                f'<path d="{organic_blob(x - 2.4, y - 1.4, rx * 0.52, ry * 0.42, 7270 + i, 8, 0.16, 4)}" fill="#ffffff" opacity=".46"/>'
             )
         # Frost rims the near bank and dusts the moss.
         out.append(f'<path d="{bank_edge}" fill="none" stroke="#f2f8fc" stroke-width="5" stroke-linecap="round" opacity=".55"/>')
