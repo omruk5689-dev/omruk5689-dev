@@ -443,39 +443,68 @@ def draw_volcanic_strata():
         )
         return q0, qc, q1
 
-    for i in range(12):
-        t = i / 11
-        y_left = 496 + t * 132 + (hash01(i, 51, 3700) - 0.5) * 10
+    for i in range(18):
+        t = i / 17
+        y_left = 492 + t * 142 + (hash01(i, 51, 3700) - 0.5) * 10
         y_right = y_left + (hash01(i, 52, 3701) - 0.5) * 14 - 6
-        sag = 16 + hash01(i, 53, 3702) * 16
+        sag = 14 + hash01(i, 53, 3702) * 18
         x0, x1 = CX - 450, CX + 450
         p0, p1 = (x0, y_left), (x1, y_right)
-        pc = (CX + (hash01(i, 54, 3703) - 0.5) * 44, (y_left + y_right) * 0.5 + sag * 2.0)
-        is_ash = i % 4 == 2
-        color = "#c6dcec" if is_ash else "#17324f"
-        opacity = (0.06 + hash01(i, 55, 3704) * 0.05) if is_ash else (0.06 + hash01(i, 55, 3704) * 0.06)
-        width = (2.0 + hash01(i, 56, 3705) * 2.2) if is_ash else (1.0 + hash01(i, 56, 3705) * 1.2)
-        # Each seam survives in two long, quiet stretches with erosion gaps.
-        cut = hash01(i, 57, 3706) * 0.18
-        spans = [(cut, cut + 0.38 + hash01(i, 58, 3707) * 0.16)]
-        second_start = spans[0][1] + 0.08 + hash01(i, 59, 3708) * 0.08
-        spans.append((second_start, 0.90 - hash01(i, 60, 3709) * 0.08))
+        pc = (CX + (hash01(i, 54, 3703) - 0.5) * 64, (y_left + y_right) * 0.5 + sag * 2.0)
+        kind = i % 5
+        is_ash = kind in (1, 2, 4)
+        if kind == 1:
+            color = "#c9deed"
+        elif kind == 2:
+            color = "#a9bfd4"
+        elif kind == 4:
+            color = "#d8e7f1"
+        else:
+            color = "#17324f"
+        opacity = (0.045 + hash01(i, 55, 3704) * 0.050) if is_ash else (0.055 + hash01(i, 55, 3704) * 0.055)
+        width = (1.8 + hash01(i, 56, 3705) * 2.5) if is_ash else (1.0 + hash01(i, 56, 3705) * 1.4)
+        # Each seam survives in two or three stretches with eroded gaps.
+        cut = 0.03 + hash01(i, 57, 3706) * 0.14
+        first_len = 0.24 + hash01(i, 58, 3707) * 0.20
+        gap = 0.05 + hash01(i, 59, 3708) * 0.08
+        second_len = 0.22 + hash01(i, 60, 3709) * 0.18
+        spans = [(cut, cut + first_len),
+                 (cut + first_len + gap, min(0.97, cut + first_len + gap + second_len))]
+        if i % 4 == 0:
+            third = spans[1][1] + 0.06 + hash01(i, 61, 3710) * 0.05
+            if third < 0.86:
+                spans.append((third, min(0.98, third + 0.07 + hash01(i, 62, 3711) * 0.10)))
         for u0, u1 in spans:
             q0, qc, q1 = sub_quad(p0, pc, p1, u0, u1)
             out.append(
                 f'<path d="M {q0[0]:.1f} {q0[1]:.1f} Q {qc[0]:.1f} {qc[1]:.1f} {q1[0]:.1f} {q1[1]:.1f}" '
                 f'fill="none" stroke="{color}" stroke-width="{width:.2f}" stroke-linecap="round" opacity="{opacity:.3f}"/>'
             )
-    # A few soft scoria lenses hint at the cone's layered ash without clutter.
-    for i, (x, y, rx, ry, tilt, tone, op) in enumerate([
-        (CX - 272, 562, 30, 3.8, -14, "#c5dcec", 0.10),
-        (CX - 106, 536, 22, 3.2, -9, "#17324f", 0.10),
-        (CX + 182, 586, 28, 3.6, 13, "#17324f", 0.10),
-        (CX + 312, 574, 24, 3.4, 15, "#c5dcec", 0.09),
-    ]):
+            # A faint offset rim gives the thicker ash layers shallow relief.
+            if is_ash and width > 2.8:
+                off = 1.6 if kind != 2 else -1.2
+                s0, sc, s1 = sub_quad(p0, pc, p1, u0 + 0.01, u1 - 0.01)
+                out.append(
+                    f'<path d="M {s0[0]:.1f} {s0[1] + off:.1f} Q {sc[0]:.1f} {sc[1] + off:.1f} {s1[0]:.1f} {s1[1] + off:.1f}" '
+                    f'fill="none" stroke="#15314c" stroke-width="{width * 0.55:.2f}" stroke-linecap="round" opacity="{opacity * 0.34:.3f}"/>'
+                )
+    # Soft scoria lenses and ash pockets hint at the cone's layered surface.
+    lenses = [
+        (CX - 284, 560, 32, 3.8, -14, "#c5dcec", 0.09),
+        (CX - 186, 592, 36, 3.4, -17, "#17324f", 0.08),
+        (CX - 106, 536, 23, 3.2, -9, "#17324f", 0.09),
+        (CX + 38, 578, 26, 3.0, -3, "#c5dcec", 0.075),
+        (CX + 182, 586, 30, 3.6, 13, "#17324f", 0.09),
+        (CX + 250, 548, 24, 3.0, 10, "#c5dcec", 0.075),
+        (CX + 312, 574, 26, 3.4, 15, "#c5dcec", 0.075),
+    ]
+    for i, (x, y, rx, ry, tilt, tone, op) in enumerate(lenses):
         out.append(
             f'<g transform="rotate({tilt} {x} {y})">'
-            f'<path d="{organic_blob(x, y, rx, ry, 3720 + i, 12, 0.2, 4)}" fill="{tone}" opacity="{op:.2f}"/></g>'
+            f'<path d="{organic_blob(x + 1.6, y + 1.2, rx * 1.02, ry * 0.92, 3720 + i, 12, 0.2, 4)}" fill="#122d48" opacity="{op * 0.60:.3f}"/>'
+            f'<path d="{organic_blob(x, y, rx, ry, 3720 + i, 12, 0.2, 4)}" fill="{tone}" opacity="{op:.3f}"/>'
+            f'<path d="{organic_blob(x - rx * 0.18, y - ry * 0.25, rx * 0.46, ry * 0.36, 3740 + i, 10, 0.18, 4)}" fill="#e8f2f9" opacity="{op * 0.40:.3f}"/>'
+            f'</g>'
         )
     return "".join(out)
 
