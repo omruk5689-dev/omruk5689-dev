@@ -984,45 +984,70 @@ def _edge_at(edge, t):
 
 
 def draw_snow_facets(edge, cap_h):
-    """Sculpt the cap with a few broad, quiet faces and clean arêtes."""
+    """Sculpt the cap with sunlit western faces and cool eastern arêtes."""
     tops = [
-        (CX - 32, PEAK_Y + 29), (CX - 15, PEAK_Y + 20), (CX + 4, PEAK_Y + 18),
-        (CX + 22, PEAK_Y + 23), (CX + 40, PEAK_Y + 32), (CX + 54, PEAK_Y + 42),
+        (CX - 44, PEAK_Y + 32), (CX - 32, PEAK_Y + 23), (CX - 16, PEAK_Y + 16),
+        (CX + 2, PEAK_Y + 15), (CX + 20, PEAK_Y + 20), (CX + 36, PEAK_Y + 28),
+        (CX + 50, PEAK_Y + 38), (CX + 59, PEAK_Y + 45),
     ]
-    ts = [0.08, 0.25, 0.42, 0.62, 0.80, 0.94]
+    ts = [0.015, 0.17, 0.32, 0.48, 0.64, 0.80, 0.92, 1.0]
     rays = []
-    for top, t in zip(tops, ts):
+    for j, (top, t) in enumerate(zip(tops, ts)):
         bx, by = _edge_at(edge, t)
-        mid_x = (top[0] + bx) * 0.5 + (bx - CX) * 0.08
-        mid_y = (top[1] + by) * 0.5 + 5
-        rays.append((top, (mid_x, mid_y), (bx, by - 3)))
+        mid_x = (top[0] + bx) * 0.5 + (bx - CX) * 0.10 + (hash01(j, 81, 3360) - 0.5) * 8
+        mid_y = (top[1] + by) * 0.5 + 4 + hash01(j, 82, 3361) * 4
+        rays.append((top, (mid_x, mid_y), (bx, by - 2)))
     out = []
-    # Five calm slope sectors wrap from the summit rim to the snowline.
+    # Seven slope sectors wrap from the summit rim to the snowline.
     sectors = [
-        ("#ffffff", 0.16, "#ffffff", 0.28),
-        ("#ffffff", 0.12, "#ffffff", 0.24),
-        ("#eaf4fb", 0.08, "#ffffff", 0.20),
-        ("#c5dbeb", 0.09, "#86a6c0", 0.15),
-        ("#9fbbd3", 0.10, "#7d9db8", 0.16),
+        ("#fff9f1", 0.34, "#fffdf8", 0.34, False),
+        ("#fffdfa", 0.24, "#fffdf8", 0.28, False),
+        ("#f7fbff", 0.16, "#ffffff", 0.20, False),
+        ("#e9f3fb", 0.16, "#b9d3e6", 0.16, False),
+        ("#d5e5f2", 0.20, "#7f9fbb", 0.18, True),
+        ("#b9d2e6", 0.25, "#6f90ad", 0.22, True),
+        ("#9cb9d2", 0.22, "#6385a4", 0.24, True),
     ]
-    for j in range(5):
+    for j in range(7):
         (t0, c0, b0), (t1, c1, b1) = rays[j], rays[j + 1]
-        fill, op, crest, crest_op = sectors[j]
+        fill, op, crest, crest_op, shaded = sectors[j]
         out.append(
             f'<path d="M {t0[0]:.1f} {t0[1]:.1f} Q {c0[0]:.1f} {c0[1]:.1f} {b0[0]:.1f} {b0[1]:.1f} '
             f'L {b1[0]:.1f} {b1[1]:.1f} Q {c1[0]:.1f} {c1[1]:.1f} {t1[0]:.1f} {t1[1]:.1f} Z" '
             f'fill="{fill}" opacity="{op:.2f}"/>'
         )
+        off = -1.8 if shaded else 1.8
+        rim = "#ffffff" if shaded else "#6f91af"
+        rim_op = crest_op * 0.75
+        out.append(
+            f'<path d="M {b0[0] + off:.1f} {b0[1]:.1f} Q {c0[0] + off:.1f} {c0[1]:.1f} {t0[0] + off:.1f} {t0[1]:.1f}" '
+            f'fill="none" stroke="{rim}" stroke-width="1.2" stroke-linecap="round" opacity="{rim_op:.2f}"/>'
+        )
         out.append(
             f'<path d="M {b0[0]:.1f} {b0[1]:.1f} Q {c0[0]:.1f} {c0[1]:.1f} {t0[0]:.1f} {t0[1]:.1f}" '
-            f'fill="none" stroke="{crest}" stroke-width="{1.5 + (j % 2) * 0.35:.2f}" '
+            f'fill="none" stroke="{crest}" stroke-width="{1.45 + (j % 2) * 0.35:.2f}" '
             f'stroke-linecap="round" opacity="{crest_op:.2f}"/>'
         )
-    # One final quiet arête closes the eastern edge.
+        # A faint secondary furrow slides down each larger face.
+        if j in (1, 2, 4, 5):
+            fa = 0.26 + hash01(j, 83, 3362) * 0.12
+            fb = 0.78 - hash01(j, 84, 3363) * 0.10
+            p0 = ((1 - fa) ** 2 * t0[0] + 2 * (1 - fa) * fa * c0[0] + fa ** 2 * b0[0],
+                  (1 - fa) ** 2 * t0[1] + 2 * (1 - fa) * fa * c0[1] + fa ** 2 * b0[1])
+            p1 = ((1 - fb) ** 2 * t1[0] + 2 * (1 - fb) * fb * c1[0] + fb ** 2 * b1[0],
+                  (1 - fb) ** 2 * t1[1] + 2 * (1 - fb) * fb * c1[1] + fb ** 2 * b1[1])
+            mx = (p0[0] + p1[0]) * 0.5 + (5 if j < 3 else -5)
+            my = (p0[1] + p1[1]) * 0.5 + 3
+            out.append(
+                f'<path d="M {p0[0]:.1f} {p0[1]:.1f} Q {mx:.1f} {my:.1f} {p1[0]:.1f} {p1[1]:.1f}" '
+                f'fill="none" stroke="{("#ffffff" if j < 4 else "#7999b5")}" '
+                f'stroke-width="{1.1 + (j % 2) * 0.3:.2f}" stroke-linecap="round" opacity=".16"/>'
+            )
+    # A cool shadow closes the eastern edge.
     top, ctrl, bot = rays[-1]
     out.append(
         f'<path d="M {bot[0]:.1f} {bot[1]:.1f} Q {ctrl[0]:.1f} {ctrl[1]:.1f} {top[0]:.1f} {top[1]:.1f}" '
-        f'fill="none" stroke="#7d9db8" stroke-width="1.4" stroke-linecap="round" opacity=".14"/>'
+        f'fill="none" stroke="#587c9c" stroke-width="1.7" stroke-linecap="round" opacity=".22"/>'
     )
     return "".join(out)
 
@@ -1067,25 +1092,32 @@ def draw_snow():
     return "".join([
         f'<defs>'
         f'<linearGradient id="snow" gradientUnits="userSpaceOnUse" x1="0" y1="{PEAK_Y}" x2="0" y2="{SNOWLINE + 40}">'
-        f'<stop offset="0" stop-color="#ffffff"/>'
-        f'<stop offset=".42" stop-color="#f9fcff"/>'
-        f'<stop offset=".78" stop-color="#e3eef8"/>'
-        f'<stop offset="1" stop-color="#c6d9e9"/>'
+        f'<stop offset="0" stop-color="#fffdfa"/>'
+        f'<stop offset=".36" stop-color="#fbfdff"/>'
+        f'<stop offset=".72" stop-color="#e4eff8"/>'
+        f'<stop offset="1" stop-color="#c2d6e8"/>'
         f'</linearGradient>'
         f'<linearGradient id="snow-east" gradientUnits="userSpaceOnUse" x1="{CX - 40}" y1="0" x2="{CX + SNOW_HALF}" y2="0">'
-        f'<stop offset="0" stop-color="#8aa9c1" stop-opacity="0"/>'
-        f'<stop offset=".48" stop-color="#8aa9c1" stop-opacity=".07"/>'
-        f'<stop offset="1" stop-color="#718ea8" stop-opacity=".32"/>'
+        f'<stop offset="0" stop-color="#7f9eb9" stop-opacity="0"/>'
+        f'<stop offset=".46" stop-color="#7f9eb9" stop-opacity=".08"/>'
+        f'<stop offset="1" stop-color="#63829e" stop-opacity=".40"/>'
+        f'</linearGradient>'
+        f'<linearGradient id="snow-west" gradientUnits="userSpaceOnUse" x1="{CX - SNOW_HALF}" y1="0" x2="{CX + 10}" y2="0">'
+        f'<stop offset="0" stop-color="#ffe9d8" stop-opacity=".23"/>'
+        f'<stop offset=".52" stop-color="#fff2e7" stop-opacity=".10"/>'
+        f'<stop offset="1" stop-color="#fff2e7" stop-opacity="0"/>'
         f'</linearGradient>'
         f'<clipPath id="snow-clip"><path d="{cap}"/></clipPath>'
         f'</defs>'
         f'<g clip-path="url(#fuji-clip)">'
         f'<path d="{cap}" fill="url(#snow)"/>'
         f'<g clip-path="url(#snow-clip)">'
-        f'<rect x="{CX - 40}" y="{PEAK_Y - 30}" width="{HALF + 80}" height="{cap_h + 80}" fill="url(#snow-east)"/>',
-        # Two broad sculpted snow planes: lit western shoulder and cool eastern fall.
-        f'<path d="M {CX - 16} {PEAK_Y + 22} Q {CX - 88} {PEAK_Y + 74} {CX - 168} {SNOWLINE - 16} L {CX - 120} {SNOWLINE - 4} L {CX - 52} {SNOWLINE - 10} Q {CX - 34} {PEAK_Y + 88} {CX - 16} {PEAK_Y + 22} Z" fill="#ffffff" opacity=".20"/>',
-        f'<path d="M {CX + 14} {PEAK_Y + 20} Q {CX + 78} {PEAK_Y + 74} {CX + 164} {SNOWLINE - 18} L {CX + 112} {SNOWLINE - 2} L {CX + 46} {SNOWLINE - 8} Q {CX + 30} {PEAK_Y + 84} {CX + 14} {PEAK_Y + 20} Z" fill="#8eabc4" opacity=".10"/>',
+        f'<rect x="{CX - 40}" y="{PEAK_Y - 30}" width="{HALF + 80}" height="{cap_h + 80}" fill="url(#snow-east)"/>'
+        f'<rect x="{CX - SNOW_HALF}" y="{PEAK_Y - 30}" width="{SNOW_HALF + 30}" height="{cap_h + 80}" fill="url(#snow-west)"/>',
+        # Two broad sculpted snow planes: warm lit west and cool shaded east.
+        f'<path d="M {CX - 16} {PEAK_Y + 22} Q {CX - 88} {PEAK_Y + 74} {CX - 168} {SNOWLINE - 16} L {CX - 120} {SNOWLINE - 4} L {CX - 52} {SNOWLINE - 10} Q {CX - 34} {PEAK_Y + 88} {CX - 16} {PEAK_Y + 22} Z" fill="#fffaf3" opacity=".25"/>',
+        f'<path d="M {CX + 14} {PEAK_Y + 20} Q {CX + 78} {PEAK_Y + 74} {CX + 164} {SNOWLINE - 18} L {CX + 112} {SNOWLINE - 2} L {CX + 46} {SNOWLINE - 8} Q {CX + 30} {PEAK_Y + 84} {CX + 14} {PEAK_Y + 20} Z" fill="#7e9db8" opacity=".16"/>',
+        f'<path d="M {CX + 26} {PEAK_Y + 22} Q {CX + 36} {PEAK_Y + 60} {CX + 22} {PEAK_Y + 94} Q {CX + 4} {PEAK_Y + 120} {CX + 10} {SNOWLINE - 14} L {CX - 10} {SNOWLINE - 18} Q {CX - 16} {PEAK_Y + 104} {CX - 2} {PEAK_Y + 76} Q {CX - 4} {PEAK_Y + 48} {CX + 8} {PEAK_Y + 20} Z" fill="#86a5bf" opacity=".08"/>',
         draw_snow_facets(edge, cap_h),
     ] + [
         snow_gullies(edge),
