@@ -304,46 +304,100 @@ def flank_span(y):
 
 
 def draw_erosion_system():
-    """Branching gullies cut to the foot and spill pale scree fans below."""
+    """Meandering meltwater gullies cut to the foot and spill pale scree fans."""
     out = []
     channels = [
-        # top_dx, top_y, base_x, base_y, half_width, bend, tone_op
-        (-132, 490, 252, 644, 14, 18, 0.19),
-        (-74, 485, 362, 646, 16, 12, 0.22),
-        (-24, 484, 490, 642, 13, 5, 0.20),
-        (36, 484, 610, 644, 15, -5, 0.21),
-        (88, 488, 756, 642, 13, -10, 0.20),
-        (146, 492, 882, 646, 16, -17, 0.22),
-        (200, 498, 1004, 634, 11, -17, 0.18),
+        # top_dx, top_y, base_x, base_y, base_half_width, bend, tone_op
+        (-136, 492, 248, 644, 13, 20, 0.17),
+        (-78, 486, 354, 647, 15, 14, 0.20),
+        (-26, 484, 476, 643, 12, 6, 0.18),
+        (34, 485, 604, 645, 14, -5, 0.19),
+        (86, 488, 744, 643, 12, -11, 0.18),
+        (144, 492, 878, 647, 15, -19, 0.20),
+        (198, 498, 1002, 636, 11, -18, 0.16),
+        (238, 510, 1072, 618, 8, -13, 0.12),
     ]
+    us = [0.0, 0.14, 0.29, 0.44, 0.59, 0.74, 0.88, 1.0]
+    wprof = [0.12, 0.30, 0.50, 0.68, 0.82, 0.93, 1.0, 1.08]
+
+    def bezier_pt(p0, c1, c2, p3, u):
+        a, b, c, d = (1 - u) ** 3, 3 * (1 - u) ** 2 * u, 3 * (1 - u) * u ** 2, u ** 3
+        return (a * p0[0] + b * c1[0] + c * c2[0] + d * p3[0],
+                a * p0[1] + b * c1[1] + c * c2[1] + d * p3[1])
+
     for i, (dx, ty, bx, by, hw, bend, op) in enumerate(channels):
         tx = CX + dx
-        mid_y = (ty + by) * 0.5
-        ridge_x = (tx + bx) * 0.5 + bend
+        p0, p3 = (tx, ty), (bx, by)
+        c1 = (tx + (bx - tx) * 0.22 + bend * 0.35, ty + (by - ty) * 0.34)
+        c2 = (tx + (bx - tx) * 0.76 + bend * 0.72, ty + (by - ty) * 0.73)
+        center = [bezier_pt(p0, c1, c2, p3, u) for u in us]
+        left = []
+        right = []
+        for k, (u, wf) in enumerate(zip(us, wprof)):
+            px, py = center[k]
+            hw_k = hw * wf * (0.86 + hash01(i, k, 3780) * 0.28)
+            left.append((px - hw_k, py))
+            right.append((px + hw_k * 0.92, py))
         # Dark trench widening gently toward the foot.
         out.append(
-            f'<path d="M {tx:.1f} {ty:.1f} Q {ridge_x:.1f} {mid_y - 5:.1f} {bx - hw:.1f} {by:.1f} '
-            f'L {bx + hw:.1f} {by:.1f} Q {ridge_x + hw * 0.42:.1f} {mid_y + 4:.1f} {tx + 2.0:.1f} {ty + 3:.1f} Z" '
-            f'fill="#122b45" opacity="{op:.2f}"/>'
+            f'<path d="{smooth_path(left + list(reversed(right)), closed=True)}" '
+            f'fill="#112a44" opacity="{op:.2f}"/>'
         )
-        # A single sunlit rim keeps the cut legible without hatching.
+        # A dark core traces where meltwater has cut deepest.
+        core = [center[k] for k in (1, 2, 3, 4, 5, 6)]
         out.append(
-            f'<path d="M {tx - 2.2:.1f} {ty + 6:.1f} Q {ridge_x - hw * 0.42:.1f} {mid_y + 2:.1f} {bx - hw - 1.5:.1f} {by - 2:.1f}" '
-            f'fill="none" stroke="#c7deee" stroke-width="{1.2 + (i % 2) * 0.4:.2f}" '
-            f'stroke-linecap="round" opacity="{0.17 + (i % 3) * 0.03:.2f}"/>'
+            f'<path d="{smooth_path(core)}" fill="none" stroke="#0c2239" '
+            f'stroke-width="{max(1.2, hw * 0.26):.1f}" stroke-linecap="round" opacity="{op * 0.48:.3f}"/>'
         )
+        # Sunlit western wall keeps the cut legible without hatching.
+        out.append(
+            f'<path d="{smooth_path(left)}" fill="none" stroke="#d3e6f1" '
+            f'stroke-width="{1.1 + (i % 3) * 0.25:.2f}" stroke-linecap="round" opacity="{0.17 + (i % 3) * 0.025:.2f}"/>'
+        )
+        # A secondary split joins the main cut from the upper flank.
+        if i in (0, 1, 2, 4, 5, 6):
+            side = -1 if i % 2 == 0 else 1
+            join = bezier_pt(p0, c1, c2, p3, 0.62)
+            start = (tx + side * (8 + hash01(i, 11, 3781) * 13),
+                     ty + (by - ty) * 0.16 + hash01(i, 12, 3782) * 14)
+            ctrl = (start[0] + side * (4 + hw * 0.35), start[1] + (join[1] - start[1]) * 0.54)
+            out.append(
+                f'<path d="M {start[0]:.1f} {start[1]:.1f} Q {ctrl[0]:.1f} {ctrl[1]:.1f} '
+                f'{join[0] + side * 2.4:.1f} {join[1]:.1f}" fill="none" stroke="#112a44" '
+                f'stroke-width="{1.4 + hw * 0.06:.1f}" stroke-linecap="round" opacity="{op * 0.78:.2f}"/>'
+            )
+            out.append(
+                f'<path d="M {start[0] - 1.2:.1f} {start[1] + 1:.1f} Q {ctrl[0] - 1.2:.1f} {ctrl[1]:.1f} '
+                f'{join[0] - 1.2:.1f} {join[1]:.1f}" fill="none" stroke="#d3e6f1" '
+                f'stroke-width="0.9" stroke-linecap="round" opacity="{op * 0.72:.2f}"/>'
+            )
         # Fan-shaped scree aprons settle at the mouths of the larger cuts.
-        if hw >= 14:
-            apex_y = by - 42
-            fan_y = by + 18
-            fw = 22 + hw * 1.15
+        if hw >= 12:
+            apex_y = by - 46
+            fan_y = by + 19
+            fw = 25 + hw * 1.45
             out.append(
                 f'<path d="M {bx:.1f} {apex_y:.1f} '
-                f'C {bx - fw * 0.18:.1f} {apex_y + 16:.1f} {bx - fw * 0.60:.1f} {apex_y + 34:.1f} {bx - fw:.1f} {fan_y:.1f} '
-                f'L {bx + fw * 0.96:.1f} {fan_y + 2:.1f} '
-                f'C {bx + fw * 0.54:.1f} {apex_y + 30:.1f} {bx + fw * 0.14:.1f} {apex_y + 12:.1f} {bx:.1f} {apex_y:.1f} Z" '
-                f'fill="#b9d2e4" opacity="{0.09 + hw * 0.004:.3f}"/>'
+                f'C {bx - fw * 0.16:.1f} {apex_y + 15:.1f} {bx - fw * 0.55:.1f} {apex_y + 34:.1f} {bx - fw:.1f} {fan_y:.1f} '
+                f'Q {bx:.1f} {fan_y + 5:.1f} {bx + fw * 1.04:.1f} {fan_y + 1:.1f} '
+                f'C {bx + fw * 0.58:.1f} {apex_y + 31:.1f} {bx + fw * 0.15:.1f} {apex_y + 13:.1f} {bx:.1f} {apex_y:.1f} Z" '
+                f'fill="#bcd4e5" opacity="{0.075 + hw * 0.0035:.3f}"/>'
             )
+            # Shallow distributary rills and pebbles give each fan grain.
+            for k in range(4):
+                spread = (k - 1.5) * 0.38
+                out.append(
+                    f'<path d="M {bx + spread * 3:.1f} {apex_y + 8:.1f} '
+                    f'Q {bx + spread * fw * 0.55:.1f} {apex_y + 28:.1f} {bx + spread * fw:.1f} {fan_y - 2:.1f}" '
+                    f'fill="none" stroke="#e0edf4" stroke-width="0.8" stroke-linecap="round" opacity=".11"/>'
+                )
+            for k in range(5):
+                px = bx + (hash01(i, k, 3784) - 0.5) * fw * 1.55
+                py = fan_y - 6 + hash01(i, k, 3785) * 10
+                out.append(
+                    f'<ellipse cx="{px:.1f}" cy="{py:.1f}" rx="{1.4 + hash01(i, k, 3786) * 2.2:.1f}" '
+                    f'ry="{0.7 + hash01(i, k, 3787) * 0.7:.1f}" fill="#e7f1f7" opacity=".16"/>'
+                )
     return "".join(out)
 
 
