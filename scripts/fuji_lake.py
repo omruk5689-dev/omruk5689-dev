@@ -348,52 +348,80 @@ def draw_erosion_system():
 
 
 def draw_rock_buttresses():
-    """Long erosion ribs split Fuji's rock face into lit and shadowed walls."""
+    """Curved erosion ribs split Fuji's rock face into lit and shadowed walls."""
     out = []
     buttresses = [
         # top_x, top_y, base_x, base_y, half_width, bend, light, shadow
-        (480, 488, 248, 638, 17, 15, 0.16, 0.20),
-        (522, 484, 342, 644, 20, 12, 0.18, 0.22),
-        (574, 479, 454, 644, 18, 8, 0.17, 0.21),
-        (638, 478, 620, 642, 16, -3, 0.14, 0.18),
-        (690, 482, 764, 644, 19, -8, 0.16, 0.21),
-        (748, 490, 904, 642, 20, -15, 0.18, 0.22),
-        (790, 498, 1014, 628, 15, -13, 0.15, 0.20),
+        (484, 490, 236, 640, 24, 17, 0.14, 0.20),
+        (532, 484, 326, 646, 28, 13, 0.16, 0.22),
+        (582, 479, 438, 645, 24, 8, 0.15, 0.20),
+        (638, 477, 584, 644, 21, -2, 0.12, 0.18),
+        (696, 482, 748, 645, 25, -9, 0.15, 0.21),
+        (754, 489, 892, 643, 28, -15, 0.16, 0.22),
+        (802, 498, 1024, 632, 21, -16, 0.13, 0.19),
+        (514, 508, 282, 633, 13, 10, 0.09, 0.12),
+        (612, 501, 506, 638, 12, 4, 0.08, 0.11),
+        (724, 504, 822, 636, 13, -7, 0.09, 0.12),
+        (782, 516, 958, 618, 12, -9, 0.08, 0.11),
     ]
+    us = [0.0, 0.16, 0.33, 0.50, 0.67, 0.84, 1.0]
+    widths = [0.14, 0.36, 0.62, 0.84, 0.96, 1.0, 0.82]
     for i, (tx, ty, bx, by, w, bend, lop, sop) in enumerate(buttresses):
-        mid_y = (ty + by) * 0.5
         ridge_mid_x = (tx + bx) * 0.5 + bend
-        # The crest bows with the concave flank instead of falling as a straight ray.
-        crest = f"M {tx:.1f} {ty:.1f} Q {ridge_mid_x:.1f} {mid_y - 7:.1f} {bx:.1f} {by:.1f}"
-        lit = (
-            f'<path d="M {tx:.1f} {ty:.1f} Q {ridge_mid_x:.1f} {mid_y - 7:.1f} {bx:.1f} {by:.1f} '
-            f'L {bx - w:.1f} {by + 5:.1f} Q {ridge_mid_x - w * 1.15:.1f} {mid_y + 6:.1f} {tx - 2.5:.1f} {ty + 2:.1f} Z" '
-            f'fill="#b6d1e4" opacity="{lop:.2f}"/>'
-        )
-        shadow = (
-            f'<path d="M {tx:.1f} {ty:.1f} Q {ridge_mid_x:.1f} {mid_y - 7:.1f} {bx:.1f} {by:.1f} '
-            f'L {bx + w * 1.05:.1f} {by + 5:.1f} Q {ridge_mid_x + w * 1.30:.1f} {mid_y + 8:.1f} {tx + 2.0:.1f} {ty + 2:.1f} Z" '
-            f'fill="#17314d" opacity="{sop:.2f}"/>'
-        )
-        out.append(lit + shadow)
+        ridge_mid_y = (ty + by) * 0.5 - 5
+        ctrl_x = 2 * ridge_mid_x - (tx + bx) * 0.5
+        ctrl_y = 2 * ridge_mid_y - (ty + by) * 0.5
+        crest_pts, left, right = [], [], []
+        for k, (u, wf) in enumerate(zip(us, widths)):
+            px = (1 - u) ** 2 * tx + 2 * (1 - u) * u * ctrl_x + u ** 2 * bx
+            py = (1 - u) ** 2 * ty + 2 * (1 - u) * u * ctrl_y + u ** 2 * by
+            # Uneven shoulders keep each crest from reading as a straight ray.
+            shoulder = 1.0 + 0.16 * math.sin(k * 1.7 + i * 0.9)
+            lw = w * wf * shoulder * (0.88 + hash01(i, k, 3760) * 0.24)
+            rw = w * wf * shoulder * (0.88 + hash01(i, k, 3761) * 0.24)
+            jl = (hash01(i, k, 3762) - 0.5) * 2.0
+            jr = (hash01(i, k, 3763) - 0.5) * 2.0
+            crest_pts.append((px, py))
+            left.append((px - lw, py + jl))
+            right.append((px + rw, py + jr))
+        lit = smooth_path([(tx, ty)] + list(reversed(left)) + [(bx, by)], closed=True)
+        shadow = smooth_path([(tx, ty)] + right + [(bx, by)], closed=True)
+        out.append(f'<path d="{lit}" fill="#c5ddec" opacity="{lop:.2f}"/>')
+        out.append(f'<path d="{shadow}" fill="#112b47" opacity="{sop:.2f}"/>')
         out.append(
-            f'<path d="{crest}" fill="none" stroke="#dceaf4" stroke-width="{1.2 + (i % 3) * 0.35:.2f}" '
-            f'stroke-linecap="round" opacity="{0.15 + (i % 4) * 0.025:.3f}"/>'
+            f'<path d="{smooth_path(crest_pts)}" fill="none" stroke="#e2eff7" '
+            f'stroke-width="{1.0 + (i % 4) * 0.22:.2f}" stroke-linecap="round" opacity="{0.17 + (i % 3) * 0.03:.2f}"/>'
         )
-    # A few broken cliff bands step across the upper rock face below the snow.
+        # A short sunlit rib branches off the upper shoulder.
+        if i < 7:
+            sx, sy = crest_pts[2]
+            out.append(
+                f'<path d="M {sx:.1f} {sy:.1f} q {-w * 0.52:.1f} {(by - ty) * 0.14:.1f} '
+                f'{-w * 0.84:.1f} {(by - ty) * 0.34:.1f}" fill="none" stroke="#d3e6f1" '
+                f'stroke-width="1.0" stroke-linecap="round" opacity=".13"/>'
+            )
+    # Broken cliff ledges step across the upper rock face below the snow.
     for i, (x, y, w, h, lean, op) in enumerate([
-        (504, 522, 28, 8, 5, 0.16), (588, 514, 32, 8, 1, 0.15),
-        (684, 530, 27, 7, -5, 0.15), (786, 520, 24, 7, -6, 0.13),
+        (496, 526, 36, 9, 5, 0.17), (584, 518, 40, 9, 1, 0.16),
+        (678, 532, 35, 8, -4, 0.15), (786, 523, 30, 8, -6, 0.14),
+        (838, 548, 22, 6, -5, 0.11),
     ]):
-        top = f"M {x - w:.1f} {y + h * 0.4:.1f} L {x - w * 0.3:.1f} {y - h * 0.2:.1f} L {x + w * 0.5:.1f} {y:.1f} L {x + w:.1f} {y + h * 0.65:.1f}"
+        top = [
+            (x - w, y + h * 0.46), (x - w * 0.74, y + h * 0.10),
+            (x - w * 0.36, y - h * 0.18), (x + w * 0.02, y - h * 0.02),
+            (x + w * 0.42, y - h * 0.14), (x + w * 0.78, y + h * 0.22),
+            (x + w, y + h * 0.62),
+        ]
+        bottom = [
+            (x + w * 0.64, y + h + lean * 0.18), (x + w * 0.12, y + h * 0.86),
+            (x - w * 0.44, y + h * 0.80), (x - w * 0.82, y + h * 0.82),
+        ]
         out.append(
-            f'<path d="{top} L {x + w * 0.52:.1f} {y + h + lean * 0.2:.1f} L {x - w * 0.42:.1f} {y + h * 0.85:.1f} Z" '
-            f'fill="#1b3855" opacity="{op:.2f}"/>'
+            f'<path d="{smooth_path(top + bottom, closed=True)}" fill="#193652" opacity="{op:.2f}"/>'
         )
         out.append(
-            f'<path d="M {x - w * 0.85:.1f} {y + h * 0.32:.1f} L {x - w * 0.3:.1f} {y - h * 0.16:.1f} '
-            f'L {x + w * 0.46:.1f} {y + h * 0.05:.1f}" fill="none" stroke="#c7dfee" '
-            f'stroke-width="1.0" stroke-linecap="round" opacity="{op * 0.66:.2f}"/>'
+            f'<path d="{smooth_path(top)}" fill="none" stroke="#cce2ef" '
+            f'stroke-width="1.0" stroke-linecap="round" opacity="{op * 0.72:.2f}"/>'
         )
     return "".join(out)
 
@@ -628,9 +656,15 @@ def draw_fuji_body():
         f'<stop offset="1" stop-color="#7197b6"/>'
         f'</linearGradient>'
         f'<linearGradient id="fuji-east" gradientUnits="userSpaceOnUse" x1="{CX - 40}" y1="0" x2="{CX + HALF}" y2="0">'
-        f'<stop offset="0" stop-color="#1b3450" stop-opacity="0"/>'
-        f'<stop offset=".55" stop-color="#1b3450" stop-opacity=".04"/>'
-        f'<stop offset="1" stop-color="#1b3450" stop-opacity=".20"/>'
+        f'<stop offset="0" stop-color="#102a45" stop-opacity="0"/>'
+        f'<stop offset=".42" stop-color="#112c47" stop-opacity=".06"/>'
+        f'<stop offset=".78" stop-color="#122e4a" stop-opacity=".18"/>'
+        f'<stop offset="1" stop-color="#0f2841" stop-opacity=".27"/>'
+        f'</linearGradient>'
+        f'<linearGradient id="fuji-sun" gradientUnits="userSpaceOnUse" x1="{CX - HALF}" y1="0" x2="{CX + 20}" y2="0">'
+        f'<stop offset="0" stop-color="#ffe8d9" stop-opacity=".23"/>'
+        f'<stop offset=".48" stop-color="#f6dfdc" stop-opacity=".12"/>'
+        f'<stop offset="1" stop-color="#ffe9dc" stop-opacity="0"/>'
         f'</linearGradient>'
         f'<linearGradient id="fuji-foot" gradientUnits="userSpaceOnUse" x1="0" y1="{BASE_Y - 132}" x2="0" y2="{BASE_Y + 10}">'
         f'<stop offset="0" stop-color="#f8e1dc" stop-opacity="0"/>'
@@ -641,10 +675,21 @@ def draw_fuji_body():
         f'</defs>'
         f'<path d="{body}" fill="url(#fuji-rock)"/>'
         f'<g clip-path="url(#fuji-clip)">'
-        f'<rect x="{CX - 80}" y="{PEAK_Y - 20}" width="{HALF + 120}" height="{BASE_Y - PEAK_Y + 50}" fill="url(#fuji-east)"/>',
-        # Two broad painted planes: warm light on the western face, cool shadow east.
-        f'<path d="M {CX - 14} {PEAK_Y + 26} L {CX - 152} {PEAK_Y + 180} L {CX - 328} {BASE_Y - 4} L {CX - 436} {BASE_Y - 4} L {CX - 238} {PEAK_Y + 202} Z" fill="#9cbdd4" opacity=".19"/>',
-        f'<path d="M {CX + 24} {PEAK_Y + 30} L {CX + 170} {PEAK_Y + 190} L {CX + 364} {BASE_Y - 2} L {CX + 440} {BASE_Y - 2} L {CX + 252} {PEAK_Y + 178} Z" fill="#1c3652" opacity=".17"/>',
+        f'<rect x="{CX - 80}" y="{PEAK_Y - 20}" width="{HALF + 120}" height="{BASE_Y - PEAK_Y + 50}" fill="url(#fuji-east)"/>'
+        f'<rect x="{CX - HALF}" y="{PEAK_Y - 10}" width="{HALF + 60}" height="{BASE_Y - PEAK_Y + 40}" fill="url(#fuji-sun)"/>',
+        # Soft directional planes: warm morning light west, cool shadow east.
+        f'<path d="M {CX - 18} {PEAK_Y + 46} Q {CX - 104} {PEAK_Y + 142} {CX - 238} {PEAK_Y + 228} '
+        f'Q {CX - 330} {PEAK_Y + 270} {CX - 434} {BASE_Y - 2} L {CX - 388} {BASE_Y - 2} '
+        f'Q {CX - 288} {PEAK_Y + 236} {CX - 154} {PEAK_Y + 166} Q {CX - 70} {PEAK_Y + 102} {CX - 18} {PEAK_Y + 46} Z" '
+        f'fill="#d3e4f0" opacity=".14"/>',
+        f'<path d="M {CX + 18} {PEAK_Y + 44} Q {CX + 112} {PEAK_Y + 146} {CX + 246} {PEAK_Y + 228} '
+        f'Q {CX + 338} {PEAK_Y + 272} {CX + 442} {BASE_Y - 2} L {CX + 398} {BASE_Y - 2} '
+        f'Q {CX + 304} {PEAK_Y + 246} {CX + 168} {PEAK_Y + 168} Q {CX + 78} {PEAK_Y + 102} {CX + 18} {PEAK_Y + 44} Z" '
+        f'fill="#102944" opacity=".16"/>',
+        f'<path d="M {CX - 2} {PEAK_Y + 58} Q {CX + 16} {PEAK_Y + 166} {CX + 92} {PEAK_Y + 238} '
+        f'Q {CX + 148} {PEAK_Y + 286} {CX + 208} {BASE_Y - 4} L {CX + 78} {BASE_Y - 4} '
+        f'Q {CX + 32} {PEAK_Y + 284} {CX - 24} {PEAK_Y + 208} Q {CX - 28} {PEAK_Y + 132} {CX - 2} {PEAK_Y + 58} Z" '
+        f'fill="#0d2741" opacity=".10"/>',
         draw_rock_buttresses(),
         draw_volcanic_strata(),
     ] + [
@@ -1165,6 +1210,65 @@ def draw_mountain_mist():
     return "".join(out)
 
 
+def _grove_tree(x, base, h, spread, seed, palette, opacity=1.0, flowers=0):
+    """A small flowering tree: curved trunk, branches, and a layered crown."""
+    shadow, mid, light, pale = palette
+    lean = (hash01(seed, 1, 3441) - 0.5) * spread * 0.34
+    top = base - h
+    trunk_top = top + h * 0.30
+    out = [
+        f'<path d="M {x:.1f} {base:.1f} Q {x + lean * 0.35:.1f} {base - h * 0.50:.1f} {x + lean:.1f} {trunk_top:.1f}" '
+        f'fill="none" stroke="#393037" stroke-width="{max(1.1, min(3.0, h * 0.070)):.2f}" stroke-linecap="round" opacity="{0.80 * opacity:.2f}"/>'
+    ]
+    left_x, left_y = x + lean * 0.35 - spread * 0.48, top + h * 0.45
+    right_x, right_y = x + lean * 0.55 + spread * 0.50, top + h * 0.42
+    out.append(
+        f'<path d="M {x + lean * 0.45:.1f} {base - h * 0.56:.1f} Q {(x + left_x) * 0.5:.1f} {left_y - h * 0.08:.1f} {left_x:.1f} {left_y:.1f} '
+        f'M {x + lean * 0.58:.1f} {base - h * 0.64:.1f} Q {(x + right_x) * 0.5:.1f} {right_y - h * 0.10:.1f} {right_x:.1f} {right_y:.1f}" '
+        f'fill="none" stroke="#393037" stroke-width="{max(0.7, min(1.5, h * 0.036)):.2f}" stroke-linecap="round" opacity="{0.66 * opacity:.2f}"/>'
+    )
+    clusters = [
+        (left_x, left_y, spread * 0.46, h * 0.21),
+        (right_x, right_y, spread * 0.47, h * 0.21),
+        (x + lean * 0.80 + (hash01(seed, 2, 3441) - 0.5) * spread * 0.10,
+         top + h * 0.29, spread * 0.66, h * 0.26),
+    ]
+    for j, (cx, cy, rx, ry) in enumerate(clusters):
+        out.append(
+            f'<path d="{organic_blob(cx + rx * 0.12, cy + ry * 0.32, rx * 0.86, ry * 0.72, 3720 + seed * 11 + j, 10, 0.18, 4)}" '
+            f'fill="{shadow}" opacity="{0.44 * opacity:.2f}"/>'
+        )
+        out.append(
+            f'<path d="{organic_blob(cx, cy, rx, ry, 3600 + seed * 11 + j, 12, 0.19, 5)}" '
+            f'fill="{mid}" opacity="{0.92 * opacity:.2f}"/>'
+        )
+        out.append(
+            f'<path d="{organic_blob(cx - rx * 0.23, cy - ry * 0.29, rx * 0.57, ry * 0.47, 3650 + seed * 11 + j, 10, 0.16, 4)}" '
+            f'fill="{light}" opacity="{0.68 * opacity:.2f}"/>'
+        )
+        if j == 2:
+            out.append(
+                f'<path d="{organic_blob(cx - rx * 0.04, cy - ry * 0.48, rx * 0.34, ry * 0.28, 3690 + seed, 9, 0.16, 4)}" '
+                f'fill="{pale}" opacity="{0.50 * opacity:.2f}"/>'
+            )
+    # A few fresh green shoots and open flower dots break up the blossom.
+    if seed % 3 == 0:
+        lx = x + lean * 0.4 + (hash01(seed, 5, 3442) - 0.5) * spread
+        ly = top + h * (0.46 + hash01(seed, 6, 3443) * 0.18)
+        out.append(
+            f'<path d="{organic_blob(lx, ly, spread * 0.22, h * 0.10, 3740 + seed, 9, 0.2, 4)}" '
+            f'fill="{mix_hex("#6f8a63", "#a2b486", hash01(seed, 7, 3444))}" opacity="{0.52 * opacity:.2f}"/>'
+        )
+    for k in range(flowers):
+        fx = x + lean * 0.6 + (hash01(seed, k, 3445) - 0.5) * spread * 1.16
+        fy = top + h * (0.24 + hash01(seed, k, 3446) * 0.46)
+        out.append(
+            f'<circle cx="{fx:.1f}" cy="{fy:.1f}" r="{0.7 + hash01(seed, k, 3447) * 0.7:.2f}" '
+            f'fill="{mix_hex("#fff2f6", "#f7c5d7", hash01(seed, k, 3448))}" opacity="{0.58 * opacity:.2f}"/>'
+        )
+    return "".join(out)
+
+
 def draw_far_shore():
     # Everything on the bank hangs off the waterline so the horizon can move.
     water = HORIZON
@@ -1175,9 +1279,9 @@ def draw_far_shore():
         f'<stop offset=".5" stop-color="#415e76"/>'
         f'<stop offset="1" stop-color="#2f4b64"/>'
         f'</linearGradient>'
-        f'<linearGradient id="shore-haze" gradientUnits="userSpaceOnUse" x1="0" y1="{water - 46}" x2="0" y2="{water + 14}">'
+        f'<linearGradient id="shore-haze" gradientUnits="userSpaceOnUse" x1="0" y1="{water - 52}" x2="0" y2="{water + 14}">'
         f'<stop offset="0" stop-color="#f7dfdc" stop-opacity="0"/>'
-        f'<stop offset="1" stop-color="#f7dfdc" stop-opacity=".35"/>'
+        f'<stop offset="1" stop-color="#f7dfdc" stop-opacity=".30"/>'
         f'</linearGradient>'
         f'</defs>'
         f'<path d="M 0 {water - 4} Q 240 {water - 16} 480 {water - 8} T 960 {water - 11} T 1440 {water - 6} L 1440 {water + 16} L 0 {water + 16} Z" fill="url(#shore)"/>'
@@ -1193,87 +1297,45 @@ def draw_far_shore():
         out.append(
             f'<path d="{smooth_path(trees)} L 1440 {water} L 0 {water} Z" fill="{mix_hex("#35526b", "#6d8ca1", 0.25 + layer * 0.2)}" opacity="{0.55 - layer * 0.16:.2f}"/>'
         )
-    # Small dark trunks give the distant grove a little structure.
-    for i in range(34):
-        x = 10 + hash01(i, 51, 3410) * (W - 20)
-        h = 8 + hash01(i, 52, 3411) * 20
+    # Rounded crowns textured into the blue forest soften its silhouette.
+    for i in range(48):
+        x = -12 + i * 31 + (hash01(i, 61, 3402) - 0.5) * 18
+        y = water - 15 - hash01(i, 62, 3403) * 14
+        rx = 7 + hash01(i, 63, 3404) * 9
+        ry = 3.6 + hash01(i, 64, 3405) * 4.4
+        tone = mix_hex("#35556e", "#7393a7", hash01(i, 65, 3406))
         out.append(
-            f'<path d="M {x:.1f} {water - 2} Q {x + (hash01(i, 53, 3412) - 0.5) * 3:.1f} {water - 2 - h * 0.55:.1f} {x + (hash01(i, 54, 3413) - 0.5) * 5:.1f} {water - 2 - h:.1f}" '
-            f'fill="none" stroke="#2f4960" stroke-width="{0.7 + hash01(i, 55, 3414) * 0.9:.1f}" stroke-linecap="round" opacity=".58"/>'
+            f'<path d="{organic_blob(x, y, rx, ry, 3420 + i, 10, 0.20, 5)}" fill="{tone}" opacity="{0.32 + hash01(i, 66, 3407) * 0.22:.2f}"/>'
         )
-    # A continuous ribbon of spring blossom runs the length of the far bank.
-    tones = ["#f8d2df", "#f3b6cb", "#ea9eb9", "#fbe4eb", "#e9a7bf"]
-    for i in range(132):
-        x = -8 + i * 11 + (hash01(i, 61, 3420) - 0.5) * 8
-        back = i % 3 == 0
-        y = (water - 19 if back else water - 14) - hash01(i, 62, 3421) * 7
-        rx = (7 + hash01(i, 63, 3422) * 11) * (0.8 if back else 1.0)
-        ry = (3.2 + hash01(i, 64, 3423) * 4.6) * (0.8 if back else 1.0)
-        tone = tones[i % 4]
+    # A distant row of muted cherries builds the back of the grove.
+    muted = ("#c4839b", "#e3a5ba", "#f3cfdb", "#f9e1e9")
+    fresh = ("#c17f98", "#e5a6bb", "#f5d2dc", "#fbe4eb")
+    for i in range(25):
+        x = -16 + i * 60 + (hash01(i, 71, 3430) - 0.5) * 26
+        h = 17 + hash01(i, 72, 3431) * 13
+        spread = h * (0.82 + hash01(i, 73, 3432) * 0.20)
         out.append(
-            f'<path d="{organic_blob(x, y, rx, ry, 3424 + i, 11, 0.18, 4)}" fill="{tone}" opacity="{0.6 + hash01(i, 65, 3425) * 0.28:.2f}"/>'
+            _grove_tree(x, water - 3, h, spread, 100 + i,
+                        muted if i % 2 else fresh, opacity=0.72, flowers=0)
         )
-        if i % 5 == 0:
-            out.append(
-                f'<path d="{organic_blob(x + 2, y - 4, rx * 0.55, ry * 0.6, 3524 + i, 9, 0.2, 4)}" fill="#fff0f5" opacity=".45"/>'
-            )
-    # Scattered orchard trees give the bank a broken, living skyline.
-    for i in range(24):
-        x = 28 + i * 59 + (hash01(i, 71, 3430) - 0.5) * 28
-        h = 12 + hash01(i, 72, 3431) * 22
-        base = water - 3 - hash01(i, 73, 3432) * 4
-        out.append(
-            f'<path d="M {x:.1f} {base:.1f} Q {x - 1.5:.1f} {base - h * 0.5:.1f} {x + 1.5:.1f} {base - h:.1f}" '
-            f'fill="none" stroke="#3b3037" stroke-width="{1.2 + hash01(i, 74, 3433) * 1.1:.1f}" stroke-linecap="round" opacity=".72"/>'
-        )
-        for j in range(3):
-            ox = (j - 1) * 7 + (hash01(i, j, 3434) - 0.5) * 5
-            oy = -h + 2 + (j % 2) * 4
-            out.append(
-                f'<path d="{organic_blob(x + ox, base + oy, 8 + hash01(i, j, 3435) * 6, 4 + hash01(i, j, 3436) * 3.5, 3440 + i * 5 + j, 10, 0.18, 4)}" '
-                f'fill="{tones[(i + j) % 4]}" opacity="{0.62 + hash01(i, j, 3437) * 0.24:.2f}"/>'
-            )
-    # A taller stand of cherries lifts the eastern grove above the ribbon.
-    tall_cherries = [
-        (1036, 22, 1.0), (1072, 28, 1.25), (1104, 34, 1.48),
-        (1136, 24, 1.1), (1168, 31, 1.38), (1204, 37, 1.52),
-        (1240, 23, 1.04), (1274, 30, 1.32), (1310, 22, 1.0),
-        (1340, 32, 1.35), (1374, 20, 0.95), (1402, 26, 1.15),
+    # The front row carries the blossom with varied height and trunk lean.
+    palettes = [
+        ("#c47994", "#eaa5bc", "#f6cddb", "#fbe4ec"),
+        ("#cb809a", "#efafc4", "#f9d6e2", "#fdeaf0"),
+        ("#c87b96", "#e89eb7", "#f5c7d7", "#fae0e9"),
+        ("#cf839d", "#f0b1c7", "#f9d4e0", "#fce7ee"),
     ]
-    for i, (x, h, s) in enumerate(tall_cherries):
-        lean = (hash01(i, 81, 3445) - 0.5) * 9
+    for i in range(30):
+        x = -10 + i * 50 + (hash01(i, 81, 3433) - 0.5) * 24
+        east = max(0.0, min(1.0, (x - 980) / 110))
+        h = 18 + hash01(i, 82, 3434) * 11 + east * (7 + hash01(i, 83, 3435) * 8)
+        h += 4 * math.exp(-((x - 1190) / 110) ** 2) * hash01(i, 84, 3436)
+        spread = h * (0.86 + hash01(i, 85, 3437) * 0.22)
+        base = water - 1 - hash01(i, 86, 3438) * 2
         out.append(
-            f'<path d="M {x:.1f} {water} Q {x + lean * 0.35:.1f} {water - h * 0.52:.1f} {x + lean:.1f} {water - h:.1f}" '
-            f'fill="none" stroke="#3b3037" stroke-width="{1.8 + s * 0.6:.1f}" stroke-linecap="round" opacity=".8"/>'
-        )
-        out.append(
-            f'<path d="M {x + lean * 0.4:.1f} {water - h * 0.58:.1f} q {-7 * s:.1f} {-4 * s:.1f} {-13 * s:.1f} {-6 * s:.1f} '
-            f'M {x + lean * 0.55:.1f} {water - h * 0.72:.1f} q {8 * s:.1f} {-3 * s:.1f} {14 * s:.1f} {-8 * s:.1f}" '
-            f'fill="none" stroke="#3b3037" stroke-width="{1.0 + s * 0.35:.1f}" stroke-linecap="round" opacity=".68"/>'
-        )
-        for j, (oxf, oyf, rxf, ryf) in enumerate([
-            (-0.80, -0.82, 0.82, 0.54), (0.72, -0.90, 0.78, 0.50),
-            (-0.05, -1.08, 0.76, 0.48), (0.28, -0.66, 0.72, 0.46),
-        ]):
-            cx = x + oxf * 11 * s + lean * 0.4
-            cy = water + oyf * h * 0.86 + 2
-            out.append(
-                f'<path d="{organic_blob(cx, cy, 10.5 * s * rxf, 5.8 * s * ryf, 3450 + i * 9 + j, 11, 0.20, 5)}" '
-                f'fill="{tones[(i + j) % 4]}" opacity="{0.70 + 0.06 * ((i + j) % 3):.2f}"/>'
-            )
-            out.append(
-                f'<path d="{organic_blob(cx - 2.2 * s, cy - 2.0 * s, 5.4 * s * rxf, 2.9 * s * ryf, 3560 + i * 9 + j, 9, 0.18, 4)}" '
-                f'fill="#fbe6ed" opacity=".38"/>'
-            )
-    # A paler back rank lifts the blossom line above the far-bank grove.
-    for i in range(54):
-        x = -6 + i * 27 + (hash01(i, 66, 3426) - 0.5) * 18
-        y = water - 25 - hash01(i, 67, 3427) * 9
-        rx = 8 + hash01(i, 68, 3428) * 9
-        ry = 3.6 + hash01(i, 69, 3429) * 3.4
-        out.append(
-            f'<path d="{organic_blob(x, y, rx, ry, 3540 + i, 10, 0.2, 4)}" '
-            f'fill="{tones[(i + 2) % 5]}" opacity="{0.34 + hash01(i, 70, 3439) * 0.24:.2f}"/>'
+            _grove_tree(x, base, h, spread, 200 + i,
+                        palettes[i % len(palettes)], opacity=0.98,
+                        flowers=3 + i % 3)
         )
     # Haze softens the grove along the far bank.
     out.append(f'<rect x="0" y="{water - 40}" width="{W}" height="60" fill="url(#shore-haze)"/>')
