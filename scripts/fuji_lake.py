@@ -915,12 +915,14 @@ def snow_rock_ribs(edge):
     out = []
     ribs = [
         # top_x, top_y, mid_x, mid_y, bot_x, bot_y, half_width, op
-        (CX - 40, 392, CX - 66, 428, CX - 94, 464, 2.0, 0.40),
-        (CX - 20, 398, CX - 31, 438, CX - 50, 476, 1.4, 0.34),
-        (CX + 28, 390, CX + 44, 422, CX + 72, 460, 2.2, 0.42),
-        (CX + 48, 414, CX + 82, 442, CX + 120, 472, 2.2, 0.40),
-        (CX + 4, 394, CX + 10, 434, CX + 18, 478, 1.4, 0.34),
-        (CX - 52, 422, CX - 78, 450, CX - 110, 474, 1.5, 0.34),
+        (CX - 42, 391, CX - 68, 428, CX - 96, 465, 2.2, 0.42),
+        (CX - 20, 398, CX - 32, 438, CX - 52, 477, 1.5, 0.35),
+        (CX + 28, 389, CX + 45, 422, CX + 73, 461, 2.4, 0.44),
+        (CX + 49, 413, CX + 84, 442, CX + 122, 473, 2.3, 0.41),
+        (CX + 4, 394, CX + 11, 434, CX + 19, 479, 1.5, 0.35),
+        (CX - 53, 421, CX - 80, 450, CX - 112, 475, 1.6, 0.35),
+        (CX + 18, 405, CX + 24, 434, CX + 39, 468, 1.1, 0.29),
+        (CX - 33, 414, CX - 48, 440, CX - 65, 461, 1.0, 0.27),
     ]
     for i, (tx, ty, mx, my, bx, by, w, op) in enumerate(ribs):
         ctrl_x = 2 * mx - (tx + bx) * 0.5
@@ -940,24 +942,45 @@ def snow_rock_ribs(edge):
             left.append((px - lw + (hash01(i, k, 3357) - 0.5) * w * 0.20, py))
             right.append((px + rw + (hash01(i, k, 3358) - 0.5) * w * 0.20, py))
         base_tone = mix_hex("#567a98", "#3c5f7f", hash01(i, 71, 3350))
+        # A short branch spur exposes a second rock tooth beside the main rib.
+        if i < 6:
+            sx, sy = curve_pt(0.50)
+            side = -1 if i % 2 else 1
+            ex = sx + side * (w * 2.3 + 3.2)
+            ey = sy + (by - ty) * 0.18
+            out.append(
+                f'<path d="M {sx:.1f} {sy + 1:.1f} Q {(sx + ex) * 0.5:.1f} {sy + 2:.1f} {ex:.1f} {ey:.1f} '
+                f'Q {sx + side * w * 0.6:.1f} {ey + 3:.1f} {sx:.1f} {sy + 7:.1f} Z" '
+                f'fill="{base_tone}" opacity="{op * 0.78:.2f}"/>'
+            )
         out.append(
             f'<path d="{smooth_path(left + list(reversed(right)), closed=True)}" '
             f'fill="{base_tone}" opacity="{op:.2f}"/>'
         )
-        # Soft lit and shaded edges keep each rib quiet against the snow.
+        # A narrow sunlit edge and shaded wall give each rib rock volume.
         out.append(
-            f'<path d="{smooth_path(left)}" fill="none" stroke="#d4e4f1" '
-            f'stroke-width="{0.7 + w * 0.09:.2f}" stroke-linecap="round" opacity="{op * 0.44:.2f}"/>'
+            f'<path d="{smooth_path(left)}" fill="none" stroke="#e0edf6" '
+            f'stroke-width="{0.9 + w * 0.10:.2f}" stroke-linecap="round" opacity="{op * 0.58:.2f}"/>'
         )
         out.append(
-            f'<path d="{smooth_path(right)}" fill="none" stroke="#24425f" '
-            f'stroke-width="{0.65 + w * 0.07:.2f}" stroke-linecap="round" opacity="{op * 0.34:.2f}"/>'
+            f'<path d="{smooth_path(right)}" fill="none" stroke="#1f3d59" '
+            f'stroke-width="{0.75 + w * 0.08:.2f}" stroke-linecap="round" opacity="{op * 0.44:.2f}"/>'
         )
-    # A handful of faint wind hollows soften the snow without drawing cracks.
+        # One dark fracture down the middle of the larger ribs.
+        if i < 5:
+            p0 = curve_pt(0.30)
+            p1 = curve_pt(0.68)
+            out.append(
+                f'<path d="M {p0[0] + 0.4:.1f} {p0[1]:.1f} Q {(p0[0] + p1[0]) * 0.5 + 1.2:.1f} '
+                f'{(p0[1] + p1[1]) * 0.5:.1f} {p1[0] - 0.2:.1f} {p1[1]:.1f}" '
+                f'fill="none" stroke="#31536f" stroke-width="0.8" stroke-linecap="round" opacity="{op * 0.50:.2f}"/>'
+            )
+    # Wind hollows soften the snow without drawing hard cracks.
     for i, (x0, y0, dx, dy, bend, op) in enumerate([
         (CX - 6, 390, 10, 34, -6, 0.15), (CX + 56, 410, 18, 30, 10, 0.14),
         (CX - 24, 430, 13, 30, 6, 0.13), (CX + 84, 438, 20, 24, 8, 0.12),
-        (CX - 76, 438, 14, 22, 5, 0.12),
+        (CX - 76, 438, 14, 22, 5, 0.12), (CX + 112, 431, 15, 20, 6, 0.11),
+        (CX - 108, 445, 13, 18, -4, 0.10),
     ]):
         out.append(
             f'<path d="M {x0:.1f} {y0:.1f} Q {x0 + dx * 0.42 + bend:.1f} {y0 + dy * 0.48:.1f} {x0 + dx:.1f} {y0 + dy:.1f}" '
@@ -971,47 +994,83 @@ def snow_rock_ribs(edge):
 
 
 def snow_outcrops(edge):
-    """A few quiet rock ledges break the snowline on the spurs."""
+    """Fractured rock ledges and their snow lips break the ragged snowline."""
     out = []
     outcrops = [
         # edge_t, half_width, height, opacity, lean
-        (0.09, 22, 8.0, 0.40, -2), (0.28, 24, 9.5, 0.44, 2),
-        (0.47, 28, 11.5, 0.46, 3), (0.65, 26, 11.0, 0.44, -1),
-        (0.82, 22, 8.5, 0.40, 2), (0.96, 15, 5.5, 0.32, -1),
+        (0.07, 22, 7.0, 0.36, -2), (0.21, 25, 9.4, 0.44, 2),
+        (0.35, 19, 7.8, 0.40, 1), (0.49, 29, 12.2, 0.48, 3),
+        (0.64, 25, 10.8, 0.45, -1), (0.78, 21, 8.8, 0.41, 2),
+        (0.92, 15, 5.6, 0.32, -1),
     ]
     for i, (t, w, h, op, lean) in enumerate(outcrops):
         bx, by = _edge_at(edge, t)
         bx += lean * 0.6
-        # A low rounded crag, not a row of teeth.
         top = [
-            (bx - w, by + 9.0), (bx - w * 0.92, by + 1.5),
-            (bx - w * 0.62, by - h * 0.58), (bx - w * 0.28, by - h * 0.82),
-            (bx + w * 0.04, by - h), (bx + w * 0.38, by - h * 0.72),
-            (bx + w * 0.72, by - h * 0.30), (bx + w * 0.96, by + 2.0),
+            (bx - w, by + 9.0), (bx - w * 0.96, by + 3.0),
+            (bx - w * 0.72, by - h * 0.35), (bx - w * 0.58, by - h * 0.62),
+            (bx - w * 0.34, by - h * 0.90), (bx - w * 0.10, by - h),
+            (bx + w * 0.18, by - h * 0.76), (bx + w * 0.44, by - h * 0.60),
+            (bx + w * 0.68, by - h * 0.30), (bx + w * 0.90, by + 2.0),
             (bx + w, by + 9.5), (bx, by + 12.0),
         ]
-        tone = mix_hex("#3b5d7c", "#527493", hash01(i, 62, 3321))
+        tone = mix_hex("#385a78", "#50718f", hash01(i, 62, 3321))
         out.append(
             f'<path d="M {top[0][0]:.1f} {top[0][1]:.1f} '
             + " ".join(f"L {px:.1f} {py:.1f}" for px, py in top[1:])
             + f' Z" fill="{tone}" opacity="{op:.2f}"/>'
         )
-        # One broad lit plane catches the west light.
+        # Sunlit western plane and cool eastern wall.
         out.append(
-            f'<path d="M {bx - w * 0.62:.1f} {by - h * 0.58:.1f} L {bx - w * 0.28:.1f} {by - h * 0.82:.1f} '
-            f'L {bx + w * 0.04:.1f} {by - h:.1f} L {bx - w * 0.02:.1f} {by - h * 0.28:.1f} '
-            f'L {bx - w * 0.46:.1f} {by - h * 0.16:.1f} Z" fill="#9ebdd6" opacity="{op * 0.48:.2f}"/>'
-        )
-        # Soft snow lip on the top, fading into the drift.
-        out.append(
-            f'<path d="M {bx - w * 0.92:.1f} {by + 1.5:.1f} L {bx - w * 0.62:.1f} {by - h * 0.58:.1f} '
-            f'L {bx - w * 0.28:.1f} {by - h * 0.82:.1f} L {bx + w * 0.04:.1f} {by - h:.1f}" '
-            f'fill="none" stroke="#f4faff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="{op * 0.78:.2f}"/>'
+            f'<path d="M {bx - w * 0.58:.1f} {by - h * 0.62:.1f} L {bx - w * 0.34:.1f} {by - h * 0.90:.1f} '
+            f'L {bx - w * 0.10:.1f} {by - h:.1f} L {bx + w * 0.02:.1f} {by - h * 0.66:.1f} '
+            f'L {bx - w * 0.10:.1f} {by - h * 0.22:.1f} L {bx - w * 0.48:.1f} {by - h * 0.14:.1f} Z" '
+            f'fill="#b4cfe1" opacity="{op * 0.58:.2f}"/>'
         )
         out.append(
-            f'<path d="M {bx - w * 0.72:.1f} {by + 10.2:.1f} Q {bx:.1f} {by + 13.4:.1f} {bx + w * 0.72:.1f} {by + 9.8:.1f}" '
-            f'fill="none" stroke="#1c3955" stroke-width="2.0" stroke-linecap="round" opacity="{op * 0.26:.2f}"/>'
+            f'<path d="M {bx + w * 0.18:.1f} {by - h * 0.76:.1f} L {bx + w * 0.44:.1f} {by - h * 0.60:.1f} '
+            f'L {bx + w * 0.68:.1f} {by - h * 0.30:.1f} L {bx + w * 0.90:.1f} {by + 2.0:.1f} '
+            f'L {bx + w * 0.34:.1f} {by + 7.0:.1f} L {bx + w * 0.14:.1f} {by - h * 0.34:.1f} Z" '
+            f'fill="#234563" opacity="{op * 0.56:.2f}"/>'
         )
+        # One strata seam and a bright snow lip along the crest.
+        out.append(
+            f'<path d="M {bx - w * 0.50:.1f} {by - h * 0.22:.1f} Q {bx - w * 0.06:.1f} {by - h * 0.34:.1f} '
+            f'{bx + w * 0.38:.1f} {by - h * 0.12:.1f}" fill="none" stroke="#1b3b57" '
+            f'stroke-width="1.1" stroke-linecap="round" opacity="{op * 0.42:.2f}"/>'
+        )
+        out.append(
+            f'<path d="M {bx - w * 0.52:.1f} {by - h * 0.30:.1f} Q {bx - w * 0.08:.1f} {by - h * 0.42:.1f} '
+            f'{bx + w * 0.30:.1f} {by - h * 0.22:.1f}" fill="none" stroke="#e4f0f7" '
+            f'stroke-width="0.9" stroke-linecap="round" opacity="{op * 0.48:.2f}"/>'
+        )
+        out.append(
+            f'<path d="M {bx - w * 0.96:.1f} {by + 3.0:.1f} L {bx - w * 0.72:.1f} {by - h * 0.35:.1f} '
+            f'L {bx - w * 0.58:.1f} {by - h * 0.62:.1f} L {bx - w * 0.34:.1f} {by - h * 0.90:.1f} '
+            f'L {bx - w * 0.10:.1f} {by - h:.1f} L {bx + w * 0.18:.1f} {by - h * 0.76:.1f} '
+            f'L {bx + w * 0.44:.1f} {by - h * 0.60:.1f}" '
+            f'fill="none" stroke="#f6fbff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="{op * 0.82:.2f}"/>'
+        )
+        out.append(
+            f'<path d="M {bx - w * 0.76:.1f} {by + 10.2:.1f} Q {bx:.1f} {by + 13.6:.1f} {bx + w * 0.74:.1f} {by + 9.8:.1f}" '
+            f'fill="none" stroke="#173450" stroke-width="2.0" stroke-linecap="round" opacity="{op * 0.32:.2f}"/>'
+        )
+        # A small broken tooth shoulders the larger ledges.
+        if i in (1, 3, 5):
+            side = 1 if i % 2 else -1
+            ox = bx + side * w * 0.95
+            ow = w * 0.34
+            oh = h * 0.52
+            out.append(
+                f'<path d="M {ox - ow:.1f} {by + 8:.1f} L {ox - ow * 0.45:.1f} {by - oh * 0.78:.1f} '
+                f'L {ox + ow * 0.12:.1f} {by - oh:.1f} L {ox + ow * 0.66:.1f} {by - oh * 0.44:.1f} '
+                f'L {ox + ow:.1f} {by + 8:.1f} Z" fill="{tone}" opacity="{op * 0.90:.2f}"/>'
+            )
+            out.append(
+                f'<path d="M {ox - ow * 0.45:.1f} {by - oh * 0.78:.1f} L {ox + ow * 0.12:.1f} {by - oh:.1f} '
+                f'L {ox + ow * 0.30:.1f} {by - oh * 0.30:.1f} L {ox - ow * 0.18:.1f} {by - oh * 0.34:.1f} Z" '
+                f'fill="#b4cfe1" opacity="{op * 0.42:.2f}"/>'
+            )
     return "".join(out)
 
 
