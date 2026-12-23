@@ -3235,12 +3235,116 @@ def build_scene_tail():
     return draw_water_detail() + draw_near_shore() + draw_atmosphere()
 
 
+AUTUMN_LEAF_KINDS = ("maple", "ginkgo", "oak", "elm")
+
+_AUTUMN_LEAF_SHAPES = {
+    "maple": {
+        "main": ("M 0 9 L -3.4 4 L -9 5.4 L -6.6 0 L -11.8 -3.2 L -5.6 -5 "
+                 "L -7.6 -10.6 L -2.6 -7.4 L 0 -12.8 L 2.6 -7.4 L 7.6 -10.6 "
+                 "L 5.6 -5 L 11.8 -3.2 L 6.6 0 L 9 5.4 L 3.4 4 Z"),
+        "light": ("M 0 9 L -3.4 4 L -9 5.4 L -6.6 0 L -11.8 -3.2 L -5.6 -5 "
+                  "L -7.6 -10.6 L -2.6 -7.4 L 0 -12.8 Z"),
+        "stem": "M 0 8.5 Q 0.4 11 1.4 13.2",
+        "veins": [
+            "M 0 8.6 L 0 -11.4",
+            "M 0 6.6 L -5.6 -4.2", "M 0 6.6 L 5.6 -4.2",
+            "M 0 7.6 L -3.8 2.8", "M 0 7.6 L 3.8 2.8",
+        ],
+    },
+    "ginkgo": {
+        "main": ("M 0 6 L -10.6 -3.4 Q -11.4 -7.2 -6.4 -8.2 Q -2.8 -8.8 -0.7 -6.2 "
+                 "L 0 -5 L 0.7 -6.2 Q 2.8 -8.8 6.4 -8.2 Q 11.4 -7.2 10.6 -3.4 Z"),
+        "light": ("M 0 6 L 0.7 -6.2 Q 2.8 -8.8 6.4 -8.2 Q 11.4 -7.2 10.6 -3.4 Z"),
+        "stem": "M 0 5.6 Q 0.2 9.2 0.8 12.6",
+        "veins": [
+            "M 0 5.0 L -8.8 -4.4", "M 0 5.0 L -6.2 -7.0",
+            "M 0 5.0 L -3.2 -7.3", "M 0 5.0 L -0.7 -5.2",
+            "M 0 5.0 L 0.7 -5.2", "M 0 5.0 L 3.2 -7.3",
+            "M 0 5.0 L 6.2 -7.0", "M 0 5.0 L 8.8 -4.4",
+        ],
+    },
+    "oak": {
+        "main": ("M 0 9.5 Q -4.4 8.6 -5.2 5.2 Q -8.8 4.8 -8.0 1.2 Q -10.4 -1.6 -7.2 -3.8 "
+                 "Q -8.4 -7.2 -4.4 -7.8 Q -3.6 -11.2 -1.0 -11.6 Q 0 -13.2 1.0 -11.6 "
+                 "Q 3.6 -11.2 4.4 -7.8 Q 8.4 -7.2 7.2 -3.8 Q 10.4 -1.6 8.0 1.2 "
+                 "Q 8.8 4.8 5.2 5.2 Q 4.4 8.6 0 9.5 Z"),
+        "light": ("M -0.8 -10.6 Q -3.2 -10 -3.8 -7.2 Q -7 -6.6 -6.2 -3.6 "
+                  "Q -8.4 -1.6 -6.2 0.8 Q -7.2 3.6 -4.2 4.4 Q -3.2 7 -0.8 8.4 Z"),
+        "stem": "M 0 9.5 Q 0.4 12 1.2 13.4",
+        "veins": [
+            "M 0 11 L 0 -10.6",
+            "M 0 -6.8 L -4.6 -7.2", "M 0 -6.8 L 4.6 -7.2",
+            "M 0 -3.0 L -7.0 -3.4", "M 0 -3.0 L 7.0 -3.4",
+            "M 0 1.0 L -6.6 1.4", "M 0 1.0 L 6.6 1.4",
+            "M 0 5.0 L -4.2 5.0", "M 0 5.0 L 4.2 5.0",
+        ],
+    },
+    "elm": {
+        "main": ("M 0 9.2 L -2.0 7.8 L -4.6 6.4 L -4.0 4.8 L -6.4 3.2 L -5.4 1.6 "
+                 "L -7.0 -0.4 L -5.8 -1.8 L -6.4 -4.2 L -4.8 -5.0 L -4.4 -7.4 "
+                 "L -2.8 -7.4 L -1.8 -9.8 L -0.6 -9.6 L 0 -12.2 L 0.6 -9.6 "
+                 "L 1.8 -9.8 L 2.8 -7.4 L 4.4 -7.4 L 4.8 -5.0 L 6.4 -4.2 L 5.8 -1.8 "
+                 "L 7.0 -0.4 L 5.4 1.6 L 6.4 3.2 L 4.0 4.8 L 4.6 6.4 L 2.0 7.8 Z"),
+        "light": ("M 0 9.2 L -2.0 7.8 L -4.6 6.4 L -4.0 4.8 L -6.4 3.2 L -5.4 1.6 "
+                  "L -7.0 -0.4 L -5.8 -1.8 L -6.4 -4.2 L -4.8 -5.0 L -4.4 -7.4 "
+                  "L -2.8 -7.4 L -1.8 -9.8 L -0.6 -9.6 L 0 -12.2 Z"),
+        "stem": "M 0 9.2 Q 0.4 11.2 1.3 12.8",
+        "veins": [
+            "M 0 10.4 L 0 -11.4",
+            "M 0 5.4 L -5.4 2.8", "M 0 5.4 L 5.4 2.8",
+            "M 0 1.8 L -6.2 -1.2", "M 0 1.8 L 6.2 -1.2",
+            "M 0 -2.2 L -5.4 -4.6", "M 0 -2.2 L 5.4 -4.6",
+            "M 0 -6.2 L -3.6 -8.0", "M 0 -6.2 L 3.6 -8.0",
+        ],
+    },
+}
+
+
+def _autumn_leaf(kind, x, y, size, angle, tone, opacity=1.0, squash=1.0, shadow=True):
+    """A shaded, veined maple, ginkgo, oak, or elm leaf at screen scale."""
+    shape = _AUTUMN_LEAF_SHAPES[kind]
+    sc = size / 24.0
+    light = mix_hex(tone, "#ffe2a4", 0.46)
+    vein = mix_hex(tone, "#61291b", 0.58)
+    parts = [
+        f'<g transform="translate({x:.1f} {y:.1f}) rotate({angle:.1f}) scale({sc:.3f} {sc * squash:.3f})" opacity="{opacity:.2f}">'
+    ]
+    if shadow:
+        parts.append(
+            f'<path d="{shape["stem"]}" transform="translate(1.2 1.2)" fill="none" stroke="#4a2118" '
+            f'stroke-width="1.5" stroke-linecap="round" opacity=".22"/>'
+        )
+        parts.append(
+            f'<path d="{shape["main"]}" transform="translate(1.4 1.6)" fill="#53261a" opacity=".22"/>'
+        )
+    parts.append(
+        f'<path d="{shape["stem"]}" fill="none" stroke="{vein}" stroke-width="1.3" stroke-linecap="round" opacity=".82"/>'
+    )
+    parts.append(f'<path d="{shape["main"]}" fill="{tone}"/>')
+    parts.append(f'<path d="{shape["light"]}" fill="{light}" opacity=".46"/>')
+    parts.append(
+        f'<path d="{shape["main"]}" fill="none" stroke="{vein}" stroke-width="0.7" stroke-linejoin="round" opacity=".42"/>'
+    )
+    for d in shape["veins"]:
+        parts.append(
+            f'<path d="{d}" fill="none" stroke="{vein}" stroke-width="0.8" stroke-linecap="round" opacity=".58"/>'
+        )
+    parts.append('</g>')
+    return "".join(parts)
+
+
+AUTUMN_LEAF_TONES = [
+    "#e9a03f", "#c65f34", "#f3c466", "#a9472e", "#d97d3b", "#b8542f", "#e8b54d",
+]
+
+
 def autumn_leaves():
-    """Loose leaves catch the gold in the boughs and spiral down."""
-    out = ['<g class="autumn-leaves" opacity=".82">']
+    """Loose maple, ginkgo, oak, and elm leaves catch the gold and spiral down."""
+    out = ['<g class="autumn-leaves" opacity=".86">']
+    kinds = AUTUMN_LEAF_KINDS
     for layer in range(3):
         out.append(f'<g class="leaf-drift d{layer}">')
-        for i in range(layer, 84, 3):
+        for i in range(layer, 88, 3):
             zone = i % 3
             if zone == 0:
                 x = 12 + hash01(i, 471, 7300) * (W - 24)
@@ -3251,29 +3355,51 @@ def autumn_leaves():
             else:
                 x = 1160 + hash01(i, 471, 7300) * 278
                 y = 160 + hash01(i, 472, 7301) * 404
-            scale = 0.45 + hash01(i, 473, 7302) * 0.72
+            kind = kinds[(i * 3 + layer) % len(kinds)]
+            size = 8.4 + hash01(i, 473, 7302) * 7.4
             angle = hash01(i, 474, 7303) * 360
-            tone = ["#e9a03f", "#c65f34", "#f3c466", "#a9472e", "#d97d3b"][i % 5]
+            tone = AUTUMN_LEAF_TONES[(i + layer) % len(AUTUMN_LEAF_TONES)]
             out.append(
-                f'<g transform="translate({x:.1f} {y:.1f}) rotate({angle:.0f}) scale({scale:.2f})" opacity="{0.34 + hash01(i, 475, 7304) * 0.34:.2f}">'
-                f'<path d="M 0 0 Q 4 -6 10 -4 Q 13 3 5 6 Q 0 7 -2 3 Z" fill="{tone}"/>'
-                f'<path d="M 1 2 Q 5 1 9 -2" fill="none" stroke="#7a3b26" stroke-width="0.55" stroke-linecap="round" opacity=".55"/>'
-                f'</g>'
+                _autumn_leaf(kind, x, y, size, angle, tone,
+                             0.42 + hash01(i, 475, 7304) * 0.36,
+                             squash=0.72 + hash01(i, 476, 7305) * 0.28)
             )
-        for i in range(layer, 30, 3):
+        for i in range(layer, 34, 3):
             x = 30 + hash01(i, 481, 7310) * (W - 60)
             y = 300 + hash01(i, 482, 7311) * 570
-            scale = 0.55 + hash01(i, 483, 7312) * 0.72
+            kind = kinds[(i * 3 + layer + 1) % len(kinds)]
+            size = 9.4 + hash01(i, 483, 7312) * 8.2
             angle = hash01(i, 484, 7313) * 360
-            tone = ["#e9a03f", "#c65f34", "#f3c466", "#a9472e"][i % 4]
+            tone = AUTUMN_LEAF_TONES[(i * 2 + layer) % len(AUTUMN_LEAF_TONES)]
             out.append(
-                f'<g transform="translate({x:.1f} {y:.1f}) rotate({angle:.0f}) scale({scale:.2f})" opacity="{0.44 + hash01(i, 485, 7314) * 0.32:.2f}">'
-                f'<path d="M 0 0 Q 4 -6 10 -4 Q 13 3 5 6 Q 0 7 -2 3 Z" fill="{tone}"/>'
-                f'<path d="M 1 2 Q 5 1 9 -2 M 1 4 Q 4 4 7 2" fill="none" stroke="#7a3b26" stroke-width="0.5" stroke-linecap="round" opacity=".5"/>'
-                f'</g>'
+                _autumn_leaf(kind, x, y, size, angle, tone,
+                             0.52 + hash01(i, 485, 7314) * 0.34,
+                             squash=0.68 + hash01(i, 486, 7315) * 0.32)
             )
         out.append('</g>')
     out.append('</g>')
+    return "".join(out)
+
+
+def autumn_floaters():
+    """Four kinds of fallen leaves drift on the lake in autumn."""
+    out = []
+    for i in range(34):
+        x = hash01(i, 401, 7000) * W
+        y = 80 + hash01(i, 402, 7001) * (H - 160)
+        size = 7.5 + hash01(i, 403, 7002) * 5.5
+        angle = 60 + (hash01(i, 405, 7004) - 0.5) * 110
+        kind = AUTUMN_LEAF_KINDS[i % len(AUTUMN_LEAF_KINDS)]
+        tone = AUTUMN_LEAF_TONES[i % len(AUTUMN_LEAF_TONES)]
+        out.append(
+            f'<ellipse cx="{x:.1f}" cy="{y + size * 0.26:.1f}" rx="{size * 0.62:.1f}" '
+            f'ry="{size * 0.15:.1f}" fill="#6b3d2a" opacity=".16"/>'
+        )
+        out.append(
+            _autumn_leaf(kind, x, y, size, angle, tone,
+                         0.58 + hash01(i, 406, 7005) * 0.28,
+                         squash=0.58, shadow=False)
+        )
     return "".join(out)
 
 
@@ -3418,16 +3544,7 @@ def season_overlay(season):
             f'<rect x="0" y="0" width="{W}" height="{HORIZON}" fill="url(#autumn-air)"/>'
             f'<rect x="0" y="0" width="{W}" height="{HORIZON}" fill="url(#autumn-glow)"/>'
             f'<rect x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}" fill="url(#autumn-water)"/>',
-        ] + [
-            petal(hash01(i, 401, 7000) * W,
-                  80 + hash01(i, 402, 7001) * (H - 160),
-                  4 + hash01(i, 403, 7002) * 4,
-                  2 + hash01(i, 404, 7003) * 2,
-                  hash01(i, 405, 7004) * 360,
-                  ["#e8873f", "#c9563c", "#e6b356", "#a9442f"][i % 4],
-                  0.5 + hash01(i, 406, 7005) * 0.3)
-            for i in range(34)
-        ] + [autumn_leaves()])
+        ] + [autumn_floaters(), autumn_leaves()])
     if season == "winter":
         water = HORIZON
         edge = [
