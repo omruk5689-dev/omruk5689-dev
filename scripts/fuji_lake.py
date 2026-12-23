@@ -1911,6 +1911,56 @@ def reflection_snow_detail():
             + " ".join(f"L {px:.1f} {py:.1f}" for px, py in top[1:])
             + f' Z" fill="{mix_hex("#345673", "#4a6e8c", hash01(i, 304, 4203))}" opacity="{op:.2f}"/>'
         )
+    # Broad mirrored faces echo the sunlit and shaded sectors of the cap.
+    sectors = [
+        (0.03, 0.30, "#557a9d", 0.10), (0.25, 0.51, "#7a9bb9", 0.085),
+        (0.47, 0.71, "#ffffff", 0.09), (0.65, 0.89, "#6085a6", 0.10),
+        (0.85, 0.99, "#ffffff", 0.07),
+    ]
+    for i, (t0, t1, tone, op) in enumerate(sectors):
+        mid = (t0 + t1) * 0.5
+        apex = (CX + (mid - 0.5) * 34, PEAK_Y + 20 + hash01(i, 305, 4204) * 16)
+        rim = []
+        for k in range(6):
+            t = t0 + (t1 - t0) * k / 5
+            ex, ey = _edge_at(edge, t)
+            rim.append((ex, ey - 1.0))
+        left_mid = ((apex[0] + rim[0][0]) * 0.5 - 8, (apex[1] + rim[0][1]) * 0.5 + 2)
+        right_mid = ((apex[0] + rim[-1][0]) * 0.5 + 8, (apex[1] + rim[-1][1]) * 0.5 + 2)
+        sector = smooth_path([apex, left_mid] + rim + [right_mid], closed=True)
+        out.append(f'<path d="{sector}" fill="{tone}" opacity="{op:.3f}"/>')
+    # Blue wind furrows run out of the reflected summit like the gullies above.
+    for i, (t, w, op) in enumerate([
+        (0.12, 2.2, 0.14), (0.26, 2.6, 0.15), (0.42, 2.0, 0.12),
+        (0.57, 2.8, 0.16), (0.72, 2.4, 0.15), (0.86, 2.1, 0.13),
+    ]):
+        bx, by = _edge_at(edge, t)
+        tx = CX + (t - 0.5) * 52 + (hash01(i, 306, 4205) - 0.5) * 10
+        ty = PEAK_Y + 26 + hash01(i, 307, 4206) * 26
+        mx = (tx + bx) * 0.5 + (hash01(i, 308, 4207) - 0.5) * 12
+        my = (ty + by) * 0.5 + 4
+        out.append(
+            f'<path d="M {tx:.1f} {ty:.1f} Q {mx:.1f} {my:.1f} {bx:.1f} {by - 4:.1f}" '
+            f'fill="none" stroke="#4d7295" stroke-width="{w:.1f}" stroke-linecap="round" opacity="{op:.2f}"/>'
+        )
+        out.append(
+            f'<path d="M {tx + 1.6:.1f} {ty + 1:.1f} Q {mx + 1.8:.1f} {my + 1:.1f} {bx + 1.8:.1f} {by - 4:.1f}" '
+            f'fill="none" stroke="#ffffff" stroke-width="{w * 0.5:.1f}" stroke-linecap="round" opacity="{op * 0.46:.2f}"/>'
+        )
+    # Small dark outcrops speckle the reflected snowline hem.
+    for i, t in enumerate([0.11, 0.23, 0.36, 0.50, 0.64, 0.78, 0.90]):
+        bx, by = _edge_at(edge, t)
+        w = 3.2 + hash01(i, 309, 4208) * 4.2
+        h = 2.0 + hash01(i, 310, 4209) * 3.0
+        out.append(
+            f'<path d="M {bx - w:.1f} {by - h * 0.4:.1f} L {bx - w * 0.2:.1f} {by - h:.1f} '
+            f'L {bx + w * 0.7:.1f} {by - h * 0.3:.1f} L {bx + w:.1f} {by + h * 0.8:.1f} '
+            f'L {bx - w * 0.4:.1f} {by + h * 0.7:.1f} Z" fill="#355675" opacity=".26"/>'
+        )
+        out.append(
+            f'<path d="M {bx - w * 0.2:.1f} {by - h:.1f} L {bx + w * 0.4:.1f} {by - h * 0.2:.1f}" '
+            f'fill="none" stroke="#ffffff" stroke-width="0.7" stroke-linecap="round" opacity=".20"/>'
+        )
     # The reflected snowline reads as a soft seam, not a bright cut.
     out.append(
         f'<path d="{smooth_path(edge)}" fill="none" stroke="#315775" stroke-width="1.8" '
@@ -1965,6 +2015,55 @@ def reflection_slices():
     return "".join(defs), "".join(uses)
 
 
+def reflection_shore_detail():
+    """Soft inverted crowns, trunks, and bloom colour under the far bank."""
+    out = []
+    # A low dark band of inverted grove hangs from the waterline.
+    top, bottom = [], []
+    samples = 48
+    for k in range(samples + 1):
+        x = -20 + (W + 40) * k / samples
+        dip = 4.5 + 4.5 * math.sin(x / 74.0 + 0.6) + 2.6 * math.sin(x / 29.0 - 1.1)
+        dip += (hash01(k, 71, 3661) - 0.5) * 3.4
+        top.append((x, HORIZON + 0.5))
+        bottom.append((x, HORIZON + max(2.0, dip)))
+    band = smooth_path(top + list(reversed(bottom)), closed=True)
+    out.append(f'<path d="{band}" fill="#294b60" opacity=".26"/>')
+    # Individual crowns hang a little deeper below the bank.
+    for i in range(34):
+        x = -10 + i * 44 + (hash01(i, 72, 3662) - 0.5) * 20
+        rx = 10 + hash01(i, 73, 3663) * 10
+        ry = 4.0 + hash01(i, 74, 3664) * 3.8
+        y = HORIZON + 4 + hash01(i, 75, 3665) * 6
+        tone = mix_hex("#28495e", "#5d7f93", hash01(i, 76, 3666))
+        out.append(
+            f'<path d="{organic_blob(x, y, rx, ry, 3670 + i, 10, 0.22, 5)}" fill="{tone}" '
+            f'opacity="{0.16 + hash01(i, 77, 3667) * 0.16:.2f}"/>'
+        )
+    # Dark trunk strokes and a few brighter bloom smears anchor the mirror.
+    for i in range(22):
+        x = 14 + hash01(i, 82, 3672) * (W - 28)
+        length = 5 + hash01(i, 83, 3673) * 11
+        lean = (hash01(i, 84, 3674) - 0.5) * 2.0
+        drift = (hash01(i, 85, 3675) - 0.5) * 2.4
+        out.append(
+            f'<path d="M {x:.1f} {HORIZON} q {lean:.1f} {length * 0.5:.1f} {drift:.1f} {length:.1f}" '
+            f'fill="none" stroke="#234358" stroke-width="{0.7 + hash01(i, 86, 3676) * 0.5:.2f}" '
+            f'stroke-linecap="round" opacity=".20"/>'
+        )
+    blossoms = ("#d98fa9", "#eeb2c6", "#f7d2df")
+    for i in range(18):
+        x = 24 + i * 78 + (hash01(i, 92, 3682) - 0.5) * 34
+        y = HORIZON + 7 + hash01(i, 93, 3683) * 8
+        rx = 12 + hash01(i, 94, 3684) * 16
+        ry = 2.6 + hash01(i, 95, 3685) * 2.8
+        out.append(
+            f'<path d="{organic_blob(x, y, rx, ry, 3690 + i, 10, 0.16, 5)}" '
+            f'fill="{blossoms[i % 3]}" opacity="{0.14 + hash01(i, 96, 3686) * 0.13:.2f}"/>'
+        )
+    return "".join(out)
+
+
 def draw_reflection():
     mountain = mountain_path()
     cap = snow_cap_path()
@@ -1980,10 +2079,10 @@ def draw_reflection():
         f'<stop offset="1" stop-color="#2b5368"/>'
         f'</linearGradient>'
         f'<linearGradient id="mirror-snow" gradientUnits="userSpaceOnUse" x1="0" y1="{PEAK_Y}" x2="0" y2="{SNOWLINE + 24}">'
-        f'<stop offset="0" stop-color="#ffffff" stop-opacity=".92"/>'
-        f'<stop offset=".45" stop-color="#f1f8fd" stop-opacity=".78"/>'
-        f'<stop offset=".82" stop-color="#cfe3f2" stop-opacity=".56"/>'
-        f'<stop offset="1" stop-color="#a9c7de" stop-opacity=".34"/>'
+        f'<stop offset="0" stop-color="#d9e9f4" stop-opacity=".82"/>'
+        f'<stop offset=".45" stop-color="#c6dced" stop-opacity=".68"/>'
+        f'<stop offset=".82" stop-color="#a8c8e0" stop-opacity=".48"/>'
+        f'<stop offset="1" stop-color="#89aecb" stop-opacity=".28"/>'
         f'</linearGradient>'
         f'<linearGradient id="mirror-forest" gradientUnits="userSpaceOnUse" x1="0" y1="574" x2="0" y2="{BASE_Y + 16}">'
         f'<stop offset="0" stop-color="#4f7d7f" stop-opacity="0"/>'
@@ -2034,6 +2133,7 @@ def draw_reflection():
         f'</defs>'
         f'<g clip-path="url(#water-clip)">'
         f'{slice_uses}'
+        + reflection_shore_detail()
         # A few soft glints where the snow cap would meet the water.
         + "".join(
             f'<path d="M {CX - 132 - hash01(i, 131, 3630) * 32:.1f} {HORIZON + 74 + i * 14.0:.1f} '
