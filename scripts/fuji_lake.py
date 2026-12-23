@@ -1354,68 +1354,131 @@ def draw_foot_spurs():
     out = [
         f'<defs>'
         f'<linearGradient id="spur-back" gradientUnits="userSpaceOnUse" x1="0" y1="592" x2="0" y2="{HORIZON + 8}">'
-        f'<stop offset="0" stop-color="#6d90a9" stop-opacity=".66"/>'
-        f'<stop offset=".48" stop-color="#4c718c" stop-opacity=".80"/>'
-        f'<stop offset="1" stop-color="#31546e" stop-opacity=".88"/>'
+        f'<stop offset="0" stop-color="#7594ac" stop-opacity=".64"/>'
+        f'<stop offset=".44" stop-color="#4f738d" stop-opacity=".80"/>'
+        f'<stop offset="1" stop-color="#2f526c" stop-opacity=".88"/>'
         f'</linearGradient>'
         f'<linearGradient id="spur-near" gradientUnits="userSpaceOnUse" x1="0" y1="614" x2="0" y2="{HORIZON + 8}">'
-        f'<stop offset="0" stop-color="#41657f" stop-opacity=".84"/>'
-        f'<stop offset="1" stop-color="#264963" stop-opacity=".94"/>'
+        f'<stop offset="0" stop-color="#456982" stop-opacity=".82"/>'
+        f'<stop offset=".55" stop-color="#355a74" stop-opacity=".90"/>'
+        f'<stop offset="1" stop-color="#23465f" stop-opacity=".95"/>'
         f'</linearGradient>'
         f'<linearGradient id="spur-haze" gradientUnits="userSpaceOnUse" x1="0" y1="{HORIZON - 70}" x2="0" y2="{HORIZON + 4}">'
         f'<stop offset="0" stop-color="#f8e4df" stop-opacity="0"/>'
-        f'<stop offset=".62" stop-color="#f8e4df" stop-opacity=".16"/>'
-        f'<stop offset="1" stop-color="#f8e4df" stop-opacity=".34"/>'
+        f'<stop offset=".62" stop-color="#f8e4df" stop-opacity=".14"/>'
+        f'<stop offset="1" stop-color="#f8e4df" stop-opacity=".30"/>'
+        f'</linearGradient>'
+        f'<linearGradient id="spur-light" gradientUnits="userSpaceOnUse" x1="0" y1="596" x2="0" y2="{HORIZON}">'
+        f'<stop offset="0" stop-color="#ffe9dc" stop-opacity=".30"/>'
+        f'<stop offset="1" stop-color="#ffe9dc" stop-opacity="0"/>'
         f'</linearGradient>'
         f'</defs>'
         f'<path d="{back_path}" fill="url(#spur-back)"/>',
     ]
-    # Two nearer spurs shoulder in from the lake sides, leaving the middle open.
-    near_specs = [
-        [(-44, 652), (18, 642), (92, 634), (154, 623), (216, 627), (282, 640), (354, 650), (440, 654)],
-        [(770, 654), (840, 641), (908, 631), (972, 621), (1032, 616), (1090, 623), (1154, 634), (1226, 629), (1296, 638), (1374, 644), (1482, 650)],
-    ]
+
     def ridge_y(points, x):
         for (x0, y0), (x1, y1) in zip(points, points[1:]):
             if x0 <= x <= x1:
                 return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
         return points[-1][1]
 
-    # Tiny firs soften the skyline of the nearer spurs.
+    # Warm light catches the west-facing shoulders of the back spurs.
+    for i, (x0, x1, drop) in enumerate([
+        (18, 236, 26), (842, 1014, 28), (1070, 1190, 20), (1270, 1420, 18),
+    ]):
+        top_pts = [(x, ridge_y(back, x) + 1.0) for x in (
+            x0 + (x1 - x0) * k / 6 for k in range(7))]
+        bottom_pts = [(x + 8 + k * 2.2, y + drop * (1 - k / 8))
+                      for k, (x, y) in enumerate(reversed(top_pts))]
+        lit_path = smooth_path(top_pts + bottom_pts, closed=True)
+        out.append(f'<path d="{lit_path}" fill="url(#spur-light)" opacity="{0.62 - i * 0.06:.2f}"/>')
+    # Soft shaded folds fall away from each ridge crest.
+    for i, (x0, x1, drop, op) in enumerate([
+        (78, 178, 34, 0.16), (104, 168, 26, 0.12),
+        (880, 982, 34, 0.16), (1150, 1264, 26, 0.13),
+        (1290, 1396, 22, 0.11), (864, 930, 22, 0.10),
+    ]):
+        top_pts = [(x, ridge_y(back, x) + 3.0) for x in (
+            x0 + (x1 - x0) * k / 5 for k in range(6))]
+        bottom_pts = [(x + 12, y + drop) for x, y in reversed(top_pts)]
+        out.append(
+            f'<path d="{smooth_path(top_pts + bottom_pts, closed=True)}" '
+            f'fill="#1e405b" opacity="{op:.2f}"/>'
+        )
+    # Two nearer spurs shoulder in from the lake sides, leaving the middle open.
+    near_specs = [
+        [(-44, 652), (18, 642), (92, 634), (154, 623), (216, 627), (282, 640), (354, 650), (440, 654)],
+        [(770, 654), (840, 641), (908, 631), (972, 621), (1032, 616), (1090, 623), (1154, 634), (1226, 629), (1296, 638), (1374, 644), (1482, 650)],
+    ]
     for i, pts in enumerate(near_specs):
         path = smooth_path(pts) + f' L {pts[-1][0]} {HORIZON + 8} L {pts[0][0]} {HORIZON + 8} Z'
         out.append(f'<path d="{path}" fill="url(#spur-near)"/>')
+        # A lit western face and a soft shaded hollow give each spur volume.
         crest = smooth_path(pts)
         out.append(
-            f'<path d="{crest}" fill="none" stroke="#bcd5e4" stroke-width="{1.5 - i * 0.15:.2f}" '
-            f'stroke-linecap="round" opacity=".28"/>'
+            f'<path d="{crest}" fill="none" stroke="#c9dfeb" stroke-width="{1.5 - i * 0.15:.2f}" '
+            f'stroke-linecap="round" opacity=".32"/>'
         )
-        for k in range(14):
-            x = pts[0][0] + 12 + hash01(k, i, 3920) * (pts[-1][0] - pts[0][0] - 24)
-            y = ridge_y(pts, x) + 1.4 + hash01(k, i, 3921) * 3.4
-            h = 4.2 + hash01(k, i, 3922) * 4.4
-            tone = mix_hex("#2b5067", "#4a7482", hash01(k, i, 3923))
-            out.append(_conifer(x, y, h, tone, 0.44 + hash01(k, i, 3924) * 0.18))
+        peak_idx = max(range(1, len(pts) - 1), key=lambda k: -pts[k][1])
+        px, py = pts[peak_idx]
+        out.append(
+            f'<path d="M {px:.1f} {py + 2:.1f} Q {px + 20:.1f} {py + 8:.1f} {px + 44:.1f} {py + 22:.1f} '
+            f'Q {px + 18:.1f} {py + 15:.1f} {px - 2:.1f} {py + 12:.1f} Z" '
+            f'fill="#1b3c56" opacity=".22"/>'
+        )
+        out.append(
+            f'<path d="M {px - 2:.1f} {py + 3:.1f} Q {px - 22:.1f} {py + 10:.1f} {px - 48:.1f} {py + 24:.1f}" '
+            f'fill="none" stroke="#e1eef5" stroke-width="1.2" stroke-linecap="round" opacity=".22"/>'
+        )
+        # Clustered tree clumps mix firs and rounded broadleaf crowns.
+        for k in range(22):
+            x = pts[0][0] + 8 + hash01(k, i, 3920) * (pts[-1][0] - pts[0][0] - 16)
+            y = ridge_y(pts, x) + 1.4 + hash01(k, i, 3921) * 5.0
+            h = 4.0 + hash01(k, i, 3922) * 4.6
+            tone = mix_hex("#294e65", "#4c7784", hash01(k, i, 3923))
+            op = 0.40 + hash01(k, i, 3924) * 0.22
+            if k % 4 == 2:
+                out.append(
+                    f'<path d="{organic_blob(x, y - h * 0.35, h * 0.52, h * 0.38, 3935 + i * 40 + k, 9, 0.2, 4)}" '
+                    f'fill="#3f6a78" opacity="{op * 0.86:.2f}"/>'
+                )
+                out.append(
+                    f'<path d="{organic_blob(x - h * 0.12, y - h * 0.50, h * 0.32, h * 0.22, 3945 + i * 40 + k, 8, 0.18, 4)}" '
+                    f'fill="#6c9397" opacity="{op * 0.46:.2f}"/>'
+                )
+            else:
+                out.append(_conifer(x, y, h, tone, op))
     # A sparse rank of firs rides the longer back spurs.
-    for k in range(18):
+    for k in range(26):
         if k % 2 == 0:
             x = 136 + hash01(k, 3, 3930) * 188
         else:
             x = 862 + hash01(k, 4, 3931) * 444
-        y = ridge_y(back, x) + 1.4 + hash01(k, 5, 3932) * 3.0
-        h = 3.8 + hash01(k, 6, 3933) * 3.8
-        tone = mix_hex("#3a6279", "#5b8592", hash01(k, 7, 3934))
-        out.append(_conifer(x, y, h, tone, 0.34 + hash01(k, 8, 3935) * 0.16))
-    # A few soft gullies score the faces of the back spurs.
+        y = ridge_y(back, x) + 1.4 + hash01(k, 5, 3932) * 3.2
+        h = 3.6 + hash01(k, 6, 3933) * 4.0
+        tone = mix_hex("#3a6279", "#5f8a95", hash01(k, 7, 3934))
+        out.append(_conifer(x, y, h, tone, 0.32 + hash01(k, 8, 3935) * 0.17))
+    # Meandering gullies score the faces of the back spurs.
     for i, (x0, y0, x1, y1) in enumerate([
-        (164, 620, 202, 640), (272, 618, 300, 640),
-        (874, 624, 902, 644), (1002, 604, 1010, 632),
-        (1144, 622, 1168, 642), (1288, 626, 1318, 641),
+        (164, 620, 202, 640), (272, 618, 300, 640), (60, 628, 88, 642),
+        (874, 624, 902, 644), (1002, 600, 1014, 632),
+        (1144, 622, 1168, 642), (1288, 624, 1322, 641), (1378, 632, 1408, 644),
     ]):
         out.append(
-            f'<path d="M {x0} {y0} Q {(x0 + x1) * 0.5 + 5:.1f} {(y0 + y1) * 0.5:.1f} {x1} {y1}" '
-            f'fill="none" stroke="#2c4d66" stroke-width="{1.5 + i % 2 * 0.4:.2f}" '
-            f'stroke-linecap="round" opacity=".16"/>'
+            f'<path d="M {x0} {y0} Q {(x0 + x1) * 0.5 + 6:.1f} {(y0 + y1) * 0.5 - 2:.1f} {x1} {y1}" '
+            f'fill="none" stroke="#284962" stroke-width="{1.6 + i % 2 * 0.5:.2f}" '
+            f'stroke-linecap="round" opacity=".17"/>'
+        )
+        out.append(
+            f'<path d="M {x0 - 1.5} {y0 + 1:.1f} Q {(x0 + x1) * 0.5 + 4.5:.1f} {(y0 + y1) * 0.5 - 1:.1f} {x1 - 1.2:.1f} {y1:.1f}" '
+            f'fill="none" stroke="#cfe2ec" stroke-width="0.9" stroke-linecap="round" opacity=".15"/>'
+        )
+    # Low alluvial fans ease the spurs into the valley floor.
+    for i, (x, y, w) in enumerate([(212, 640, 58), (944, 634, 64), (1196, 640, 46)]):
+        out.append(
+            f'<path d="M {x:.1f} {y - 10:.1f} Q {x - w * 0.4:.1f} {y:.1f} {x - w:.1f} {y + 10:.1f} '
+            f'L {x + w:.1f} {y + 11:.1f} Q {x + w * 0.38:.1f} {y + 1:.1f} {x:.1f} {y - 10:.1f} Z" '
+            f'fill="#c6dbe8" opacity=".10"/>'
         )
     out.append(f'<rect x="0" y="{HORIZON - 70}" width="{W}" height="74" fill="url(#spur-haze)"/>')
     return "".join(out)
@@ -1427,42 +1490,68 @@ def draw_mountain_mist():
         f'<defs>'
         f'<linearGradient id="mist-veil" gradientUnits="userSpaceOnUse" x1="0" y1="{HORIZON - 96}" x2="0" y2="{HORIZON + 2}">'
         f'<stop offset="0" stop-color="#fbe9e4" stop-opacity="0"/>'
-        f'<stop offset=".46" stop-color="#f9e6e2" stop-opacity=".18"/>'
-        f'<stop offset=".78" stop-color="#f6e3e1" stop-opacity=".14"/>'
+        f'<stop offset=".44" stop-color="#f9e6e2" stop-opacity=".17"/>'
+        f'<stop offset=".74" stop-color="#f6e3e1" stop-opacity=".13"/>'
         f'<stop offset="1" stop-color="#f6e3e1" stop-opacity="0"/>'
         f'</linearGradient>'
         f'<radialGradient id="mist-pool-a" gradientUnits="userSpaceOnUse" cx="340" cy="610" r="280">'
-        f'<stop offset="0" stop-color="#fff3ef" stop-opacity=".22"/>'
+        f'<stop offset="0" stop-color="#fff3ef" stop-opacity=".24"/>'
         f'<stop offset=".58" stop-color="#f8e6e3" stop-opacity=".08"/>'
         f'<stop offset="1" stop-color="#f8e6e3" stop-opacity="0"/>'
         f'</radialGradient>'
         f'<radialGradient id="mist-pool-b" gradientUnits="userSpaceOnUse" cx="900" cy="602" r="300">'
-        f'<stop offset="0" stop-color="#fff4f0" stop-opacity=".18"/>'
+        f'<stop offset="0" stop-color="#fff4f0" stop-opacity=".20"/>'
         f'<stop offset=".58" stop-color="#f8e7e4" stop-opacity=".06"/>'
         f'<stop offset="1" stop-color="#f8e7e4" stop-opacity="0"/>'
+        f'</radialGradient>'
+        f'<radialGradient id="mist-pool-c" gradientUnits="userSpaceOnUse" cx="620" cy="624" r="240">'
+        f'<stop offset="0" stop-color="#fff1ec" stop-opacity=".15"/>'
+        f'<stop offset="1" stop-color="#f8e6e3" stop-opacity="0"/>'
         f'</radialGradient>'
         f'</defs>'
         f'<g class="mountain-mist" aria-hidden="true">'
         f'<rect x="0" y="{HORIZON - 96}" width="{W}" height="98" fill="url(#mist-veil)"/>'
         f'<ellipse cx="340" cy="610" rx="300" ry="42" fill="url(#mist-pool-a)"/>'
         f'<ellipse cx="900" cy="602" rx="320" ry="46" fill="url(#mist-pool-b)"/>'
+        f'<ellipse cx="620" cy="624" rx="260" ry="26" fill="url(#mist-pool-c)"/>'
     ]
-    # Three pale ribbons drift across the lower flanks.
+    # Layered ribbons drift across the lower flanks, each with a cool underside.
     ribbons = [
-        (110, 620, 420, 18, 0.16), (560, 618, 440, 16, 0.13),
-        (1010, 614, 320, 14, 0.12),
+        (92, 618, 430, 18, 0.17, 0), (528, 622, 470, 16, 0.14, 1),
+        (986, 612, 350, 15, 0.13, 0), (168, 634, 300, 11, 0.12, 1),
+        (760, 636, 290, 10, 0.10, 0),
     ]
-    for i, (x, y, width, thick, op) in enumerate(ribbons):
-        top = []
-        bottom = []
-        for j in range(7):
-            t = j / 6
-            xx = x + width * t
-            yy = y + math.sin(t * math.pi * 2 + i * 1.3) * thick * 0.24
-            top.append((xx, yy - thick * (0.18 + 0.82 * math.sin(t * math.pi))))
-            bottom.append((xx, yy + thick * (0.14 + 0.50 * math.sin(t * math.pi))))
+    for i, (x, y, width, thick, op, flip) in enumerate(ribbons):
+        top, bottom = [], []
+        for j in range(9):
+            t = j / 8
+            # Tapered, undulating veil: thin at both tips, fuller off-centre.
+            env = math.sin(t * math.pi) ** 0.85
+            xx = x + width * t + math.sin(t * 5.1 + i * 1.1) * 5.0
+            yy = y + math.sin(t * math.pi * 2 + i * 1.3) * thick * 0.22 - (t - 0.38) * thick * 0.30
+            top.append((xx, yy - thick * env * (0.72 + 0.28 * math.sin(t * 7.0 + i))))
+            bottom.append((xx + 3.0, yy + thick * env * (0.42 + 0.16 * math.cos(t * 6.0 + i))))
         path = smooth_path(top + list(reversed(bottom)), closed=True)
         out.append(f'<path d="{path}" fill="#fff4ef" opacity="{op:.2f}"/>')
+        # Soft shaded lower lip and a bright top filament.
+        out.append(
+            f'<path d="{smooth_path(bottom)}" fill="none" stroke="#b9cedd" '
+            f'stroke-width="{1.0 + (i % 2) * 0.35:.2f}" stroke-linecap="round" opacity="{op * 0.66:.2f}"/>'
+        )
+        out.append(
+            f'<path d="{smooth_path([(px, py + 2.2) for px, py in top])}" fill="none" stroke="#fffdfa" '
+            f'stroke-width="1.1" stroke-linecap="round" opacity="{op * 0.88:.2f}"/>'
+        )
+    # Thin curling tendrils lift off the main banks.
+    for i, (x, y, dx, dy, bend, op) in enumerate([
+        (368, 602, 96, -12, 12, 0.17), (714, 604, 84, -9, -10, 0.14),
+        (1128, 598, 74, -10, 8, 0.12), (264, 590, 58, -8, -6, 0.11),
+    ]):
+        out.append(
+            f'<path d="M {x} {y} Q {x + dx * 0.46:.1f} {y + dy * 0.30 + bend:.1f} {x + dx:.1f} {y + dy:.1f}" '
+            f'fill="none" stroke="#fff7f2" stroke-width="{1.8 + (i % 2) * 0.6:.2f}" '
+            f'stroke-linecap="round" opacity="{op:.2f}"/>'
+        )
     out.append(
         f'<path d="M 620 612 Q 735 605 850 612 T 1080 609" fill="none" stroke="#fff8f3" '
         f'stroke-width="1.6" stroke-linecap="round" opacity=".14"/>'
