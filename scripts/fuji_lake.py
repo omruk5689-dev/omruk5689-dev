@@ -2363,25 +2363,46 @@ def draw_blossom_masses():
 
 def _flower_symbols():
     out = ['<defs>']
-    for name, petal_fill, center in [
-        ("blossom-a", "#fbe7ee", "#f7d68a"),
-        ("blossom-b", "#f6bfd3", "#f9e3a0"),
-        ("blossom-c", "#ea94b4", "#f7d68a"),
-        ("blossom-d", "#fde4ec", "#f6d38a"),
-    ]:
+    variants = [
+        ("blossom-a", "#fbdde8", "#fff0f5", "#eaa0ba", "#f6d27c"),
+        ("blossom-b", "#f5bfd3", "#fbdce8", "#e08eaf", "#f7dd97"),
+        ("blossom-c", "#e99ab8", "#f4bcd2", "#d27497", "#f3cf88"),
+        ("blossom-d", "#fff0f5", "#fffafc", "#f0b4c9", "#f8df9d"),
+        ("blossom-e", "#dd86a5", "#eda6c1", "#c6648a", "#edc47e"),
+    ]
+    for name, mid, pale, deep, center in variants:
         out.append(f'<g id="{name}">')
         for k in range(5):
+            rot = f'transform="rotate({k * 72})"'
+            # Sakura petal with a soft notch at the tip.
             out.append(
-                f'<ellipse cx="0" cy="-4.1" rx="2.55" ry="4.15" fill="{petal_fill}" transform="rotate({k * 72})"/>'
+                f'<path d="M 0 -0.8 Q -2.65 -1.9 -2.55 -4.7 Q -1.85 -6.85 -0.45 -6.55 '
+                f'L 0 -5.72 L 0.45 -6.55 Q 1.85 -6.85 2.55 -4.7 Q 2.65 -1.9 0 -0.8 Z" '
+                f'fill="{mid}" {rot}/>'
             )
             out.append(
-                f'<ellipse cx="0" cy="-2.4" rx="1.35" ry="2.35" fill="#ffffff" opacity=".30" transform="rotate({k * 72})"/>'
+                f'<path d="M 0 -1.5 Q -1.8 -2.5 -1.65 -4.55 Q -1.2 -5.85 -0.3 -5.6 '
+                f'L 0 -5.0 L 0.3 -5.6 Q 1.2 -5.85 1.65 -4.55 Q 1.8 -2.5 0 -1.5 Z" '
+                f'fill="{pale}" opacity=".72" {rot}/>'
             )
-        out.append(f'<circle r="1.35" fill="{center}"/>')
-        for k in range(5):
-            ang = math.radians(k * 72 + 36)
-            out.append(f'<circle cx="{math.cos(ang) * 2.05:.2f}" cy="{math.sin(ang) * 2.05:.2f}" r="0.32" fill="#cf8746" opacity=".72"/>')
-        out.append(f'<circle r="0.55" fill="#b96f48" opacity=".55"/>')
+            out.append(
+                f'<path d="M 0 -2.3 Q -0.85 -3.2 -0.75 -4.55" fill="none" stroke="{deep}" '
+                f'stroke-width=".52" stroke-linecap="round" opacity=".36" {rot}/>'
+            )
+        # Rosy throat, golden eye, and a ring of stamens.
+        out.append(f'<circle r="1.85" fill="{deep}" opacity=".70"/>')
+        out.append(f'<circle r="1.15" fill="{center}"/>')
+        for k in range(7):
+            ang = math.radians(k * 51.4 + 12)
+            r1 = 2.45 + 0.5 * (k % 2)
+            x0, y0 = math.cos(ang) * 0.95, math.sin(ang) * 0.95
+            x1, y1 = math.cos(ang) * r1, math.sin(ang) * r1
+            out.append(
+                f'<path d="M {x0:.2f} {y0:.2f} L {x1:.2f} {y1:.2f}" stroke="#d79b55" '
+                f'stroke-width=".38" stroke-linecap="round" opacity=".70"/>'
+            )
+            out.append(f'<circle cx="{x1:.2f}" cy="{y1:.2f}" r=".44" fill="#c8863e" opacity=".80"/>')
+        out.append(f'<circle r=".52" fill="#b06f42" opacity=".55"/>')
         out.append('</g>')
     out.append('</defs>')
     return "".join(out)
@@ -2406,17 +2427,28 @@ def draw_blossom_detail():
         f'<rect x="1120" y="120" width="400" height="520" fill="url(#canopy-deep)"/>',
     ]
     # A dense veil of small five-petal flowers across the crown.
-    variants = ["blossom-a", "blossom-b", "blossom-a", "blossom-c", "blossom-d"]
+    variants = ["blossom-a", "blossom-b", "blossom-a", "blossom-c",
+                "blossom-d", "blossom-e", "blossom-b", "blossom-d"]
     for i, (cx, cy, rx, ry) in enumerate(CANOPY_CLUMPS):
-        for j in range(34):
+        for j in range(42):
             angle = hash01(i, j, 5100) * math.tau
-            radius = math.sqrt(hash01(i, j, 5101)) * 0.92
+            radius = math.sqrt(hash01(i, j, 5101)) * 0.94
             x = cx + math.cos(angle) * rx * radius
             y = cy + math.sin(angle) * ry * radius
-            scale = 0.30 + hash01(i, j, 5102) * 0.50
+            scale = 0.34 + hash01(i, j, 5102) * 0.54
             rot = hash01(i, j, 5103) * 360
-            variant = variants[(i + j) % len(variants)]
-            op = 0.32 + hash01(i, j, 5104) * 0.36
+            # Shaded lower faces carry deeper blossoms; crowns stay pale.
+            shade_bias = min(1.0, max(0.0, (y - (cy - ry)) / (2 * ry + 1e-6)))
+            if shade_bias > 0.62 and i % 2 == 0:
+                variant = ["blossom-c", "blossom-e", "blossom-b"][(i + j) % 3]
+            else:
+                variant = variants[(i * 3 + j) % len(variants)]
+            op = 0.48 + hash01(i, j, 5104) * 0.42
+            if j % 2 == 0 and scale > 0.48:
+                out.append(
+                    f'<ellipse cx="{x + 1.0:.1f}" cy="{y + 1.4:.1f}" rx="{scale * 4.6:.1f}" ry="{scale * 3.8:.1f}" '
+                    f'fill="#c26f91" opacity=".16"/>'
+                )
             out.append(
                 f'<use href="#{variant}" transform="translate({x:.1f} {y:.1f}) scale({scale:.2f}) rotate({rot:.1f})" opacity="{op:.2f}"/>'
             )
@@ -2431,14 +2463,24 @@ def draw_blossom_detail():
         (1420, 200, 1.2), (1440, 330, 1.15), (1390, 460, 1.1), (1310, 560, 1.0),
         (1244, 598, 0.96), (1398, 548, 0.98),
         (858, 282, 0.98), (1024, 244, 0.94), (1128, 286, 0.92),
+        (66, 78, 1.06), (206, 54, 1.08), (474, 44, 1.06), (694, 52, 1.04),
+        (934, 62, 1.08), (1184, 76, 1.1), (1372, 98, 1.12),
+        (48, 228, 1.08), (76, 362, 1.02), (1394, 268, 1.08),
+        (1422, 394, 1.06), (1352, 524, 1.02),
     ]
     for i, (x, y, s) in enumerate(edge):
         variant = variants[(i + 1) % len(variants)]
+        # A shady twin beside each bright bloom builds a small spray.
+        if i % 3 == 0:
+            out.append(
+                f'<use href="#{variants[(i + 4) % len(variants)]}" '
+                f'transform="translate({x + 7} {y + 5}) scale({s * 0.78:.2f}) rotate({(i * 71 + 30) % 360})" opacity=".70"/>'
+            )
         out.append(
-            f'<use href="#{variant}" transform="translate({x} {y}) scale({s:.2f}) rotate({(i * 47) % 360})" opacity="{0.46 + hash01(i, 151, 5110) * 0.28:.2f}"/>'
+            f'<use href="#{variant}" transform="translate({x} {y}) scale({s:.2f}) rotate({(i * 47) % 360})" opacity="{0.62 + hash01(i, 151, 5110) * 0.28:.2f}"/>'
         )
-    # Dark buds and a few loose petals sit between the open flowers.
-    for i in range(90):
+    # Dark buds, calyxes, and loose petals sit between the open flowers.
+    for i in range(120):
         if i % 3 == 2:
             x = 1240 + hash01(i, 161, 5120) * 250
             y = 140 + hash01(i, 162, 5121) * 430
@@ -2448,6 +2490,10 @@ def draw_blossom_detail():
         out.append(
             f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{0.9 + hash01(i, 163, 5122) * 1.4:.1f}" fill="#cf7899" opacity="{0.30 + hash01(i, 164, 5123) * 0.34:.2f}"/>'
         )
+        if i % 5 == 0:
+            out.append(
+                f'<circle cx="{x + 1.6:.1f}" cy="{y + 1.2:.1f}" r="{0.7 + hash01(i, 165, 5124) * 0.6:.1f}" fill="#8f9e6f" opacity=".40"/>'
+            )
     # Redraw the upper boughs so the branch skeleton survives the blossom veil.
     for points, w0, w1, seed in UPPER_BRANCHES:
         body, spine = tapered_limb(points, w0 * 0.88, w1, seed + 2)
@@ -2633,28 +2679,44 @@ def draw_low_blossoms():
         (1362, 602, 12, 8), (1240, 580, 10, 7),
     ]
     for i, (cx, cy, rx, ry) in enumerate(clumps):
+        # Airy sprays: a soft rosy base, overlapping lobes, then crisp blooms.
         out.append(
-            f'<path d="{organic_blob(cx, cy, rx, ry, 5300 + i, 12, 0.18, 4)}" fill="#f2b3c8" opacity=".84"/>'
+            f'<path d="{organic_blob(cx, cy, rx, ry, 5300 + i, 12, 0.18, 4)}" fill="#f0aec5" opacity=".58"/>'
         )
-        out.append(
-            f'<path d="{organic_blob(cx + rx * 0.18, cy + ry * 0.28, rx * 0.70, ry * 0.44, 5400 + i, 10, 0.18, 4)}" fill="#d987a5" opacity=".18"/>'
-        )
-        out.append(
-            f'<path d="{organic_blob(cx - rx * 0.16, cy - ry * 0.24, rx * 0.52, ry * 0.36, 5350 + i, 10, 0.18, 4)}" fill="#fbe4ed" opacity=".48"/>'
-        )
-        for j in range(6):
-            x = cx + (hash01(i, j, 5410) - 0.5) * rx * 1.55
-            y = cy + (hash01(i, j, 5411) - 0.5) * ry * 1.55
-            variant = ["blossom-a", "blossom-b", "blossom-c"][(i + j) % 3]
+        for k in range(3):
+            ang = hash01(i, k, 5430) * math.tau
+            rad = 0.32 + hash01(i, k, 5431) * 0.34
+            lx = cx + math.cos(ang) * rx * rad
+            ly = cy + math.sin(ang) * ry * rad
             out.append(
-                f'<use href="#{variant}" transform="translate({x:.1f} {y:.1f}) scale({0.38 + hash01(i, j, 5412) * 0.34:.2f}) rotate({hash01(i, j, 5413) * 360:.0f})" opacity="{0.46 + hash01(i, j, 5414) * 0.32:.2f}"/>'
+                f'<path d="{organic_blob(lx, ly, rx * 0.54, ry * 0.54, 5440 + i * 5 + k, 10, 0.18, 4)}" '
+                f'fill="{mix_hex("#f4b9ce", "#fbe0ea", hash01(i, k, 5432))}" opacity=".62"/>'
             )
-        for j in range(2):
-            x = cx + (hash01(i, j, 5420) - 0.5) * rx * 1.1
-            y = cy + ry * 0.68 + hash01(i, j, 5421) * 5
+        out.append(
+            f'<path d="{organic_blob(cx + rx * 0.18, cy + ry * 0.28, rx * 0.70, ry * 0.44, 5400 + i, 10, 0.18, 4)}" fill="#cf7fa0" opacity=".24"/>'
+        )
+        out.append(
+            f'<path d="{organic_blob(cx - rx * 0.16, cy - ry * 0.24, rx * 0.52, ry * 0.36, 5350 + i, 10, 0.18, 4)}" fill="#fbe4ed" opacity=".44"/>'
+        )
+        for j in range(9):
+            x = cx + (hash01(i, j, 5410) - 0.5) * rx * 1.72
+            y = cy + (hash01(i, j, 5411) - 0.5) * ry * 1.72
+            variant = ["blossom-a", "blossom-b", "blossom-a", "blossom-c",
+                       "blossom-d", "blossom-e"][(i * 2 + j) % 6]
+            scale = 0.36 + hash01(i, j, 5412) * 0.40
             out.append(
-                f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{0.9 + hash01(i, j, 5422) * 0.7:.1f}" fill="#d67f9f" opacity=".64"/>'
+                f'<use href="#{variant}" transform="translate({x:.1f} {y:.1f}) scale({scale:.2f}) rotate({hash01(i, j, 5413) * 360:.0f})" opacity="{0.58 + hash01(i, j, 5414) * 0.34:.2f}"/>'
             )
+        for j in range(3):
+            x = cx + (hash01(i, j, 5420) - 0.5) * rx * 1.25
+            y = cy + (hash01(i, j, 5423) - 0.5) * ry * 1.1
+            ang = 20 + hash01(i, j, 5424) * 140
+            out.append(
+                f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{1.2 + hash01(i, j, 5425) * 0.6:.1f}" '
+                f'ry="{2.4 + hash01(i, j, 5426) * 0.9:.1f}" transform="rotate({ang:.0f} {x:.1f} {y:.1f})" '
+                f'fill="{mix_hex("#e588a7", "#f7bfd2", hash01(i, j, 5422))}" opacity=".82"/>'
+            )
+            out.append(f'<circle cx="{x:.1f}" cy="{y - 2.0:.1f}" r="0.62" fill="#b25f80" opacity=".52"/>')
         if i % 2 == 0:
             px = cx + (hash01(i, 5510, 5511) - 0.5) * rx * 1.8
             py = cy + ry + 8 + hash01(i, 5512, 5513) * 14
