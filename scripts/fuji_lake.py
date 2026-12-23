@@ -1723,50 +1723,107 @@ def draw_lake():
     out = [
         f'<defs>'
         f'<linearGradient id="water" gradientUnits="userSpaceOnUse" x1="0" y1="{HORIZON}" x2="0" y2="{H}">'
-        f'<stop offset="0" stop-color="#b7d1df"/>'
-        f'<stop offset=".08" stop-color="#8fb6cd"/>'
-        f'<stop offset=".30" stop-color="#5d8fb3"/>'
-        f'<stop offset=".62" stop-color="#3b6e98"/>'
-        f'<stop offset=".86" stop-color="#29577e"/>'
-        f'<stop offset="1" stop-color="#21486b"/>'
+        f'<stop offset="0" stop-color="#c6dde8"/>'
+        f'<stop offset=".06" stop-color="#a6c7db"/>'
+        f'<stop offset=".18" stop-color="#7aa8c5"/>'
+        f'<stop offset=".38" stop-color="#588cb1"/>'
+        f'<stop offset=".62" stop-color="#3e7199"/>'
+        f'<stop offset=".82" stop-color="#2d5b82"/>'
+        f'<stop offset="1" stop-color="#1e4365"/>'
         f'</linearGradient>'
-        f'<linearGradient id="water-warm" gradientUnits="userSpaceOnUse" x1="0" y1="{HORIZON}" x2="0" y2="{HORIZON + 150}">'
-        f'<stop offset="0" stop-color="#f6cdd0" stop-opacity=".42"/>'
-        f'<stop offset=".48" stop-color="#e8bfca" stop-opacity=".16"/>'
+        f'<linearGradient id="water-warm" gradientUnits="userSpaceOnUse" x1="0" y1="{HORIZON}" x2="0" y2="{HORIZON + 170}">'
+        f'<stop offset="0" stop-color="#f8d2d0" stop-opacity=".46"/>'
+        f'<stop offset=".40" stop-color="#ecc3cb" stop-opacity=".20"/>'
         f'<stop offset="1" stop-color="#e8bfca" stop-opacity="0"/>'
         f'</linearGradient>'
-        f'<linearGradient id="water-foot" gradientUnits="userSpaceOnUse" x1="0" y1="{H - 220}" x2="0" y2="{H}">'
-        f'<stop offset="0" stop-color="#173b5c" stop-opacity="0"/>'
-        f'<stop offset="1" stop-color="#173b5c" stop-opacity=".34"/>'
+        f'<linearGradient id="water-sky" gradientUnits="userSpaceOnUse" x1="0" y1="{HORIZON}" x2="0" y2="{HORIZON + 96}">'
+        f'<stop offset="0" stop-color="#e7f2f7" stop-opacity=".34"/>'
+        f'<stop offset=".55" stop-color="#d5e7f1" stop-opacity=".12"/>'
+        f'<stop offset="1" stop-color="#d5e7f1" stop-opacity="0"/>'
+        f'</linearGradient>'
+        f'<linearGradient id="water-east" gradientUnits="userSpaceOnUse" x1="760" y1="0" x2="1440" y2="0">'
+        f'<stop offset="0" stop-color="#ffe9da" stop-opacity="0"/>'
+        f'<stop offset=".62" stop-color="#ffe6d8" stop-opacity=".055"/>'
+        f'<stop offset="1" stop-color="#ffe0d2" stop-opacity=".10"/>'
+        f'</linearGradient>'
+        f'<linearGradient id="water-west" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="700" y2="0">'
+        f'<stop offset="0" stop-color="#103655" stop-opacity=".17"/>'
+        f'<stop offset=".55" stop-color="#123a5b" stop-opacity=".07"/>'
+        f'<stop offset="1" stop-color="#123a5b" stop-opacity="0"/>'
+        f'</linearGradient>'
+        f'<linearGradient id="water-foot" gradientUnits="userSpaceOnUse" x1="0" y1="{H - 230}" x2="0" y2="{H}">'
+        f'<stop offset="0" stop-color="#123354" stop-opacity="0"/>'
+        f'<stop offset="1" stop-color="#0f2c4a" stop-opacity=".40"/>'
         f'</linearGradient>'
         f'</defs>'
         f'<rect x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}" fill="url(#water)"/>'
-        f'<rect x="0" y="{HORIZON}" width="{W}" height="180" fill="url(#water-warm)"/>'
-        f'<rect x="0" y="{H - 220}" width="{W}" height="220" fill="url(#water-foot)"/>'
+        f'<rect x="0" y="{HORIZON}" width="{W}" height="170" fill="url(#water-warm)"/>'
+        f'<rect x="0" y="{HORIZON}" width="{W}" height="98" fill="url(#water-sky)"/>'
+        f'<rect x="760" y="{HORIZON}" width="680" height="{H - HORIZON}" fill="url(#water-east)"/>'
+        f'<rect x="0" y="{HORIZON}" width="700" height="{H - HORIZON}" fill="url(#water-west)"/>'
+        f'<rect x="0" y="{H - 230}" width="{W}" height="230" fill="url(#water-foot)"/>'
     ]
-    # Broken surface bands keep the water from reading as a flat fill.
-    band_colors = ["#b9d5e2", "#8db5cc", "#6b9bb9", "#4d80a6"]
-    for i in range(30):
-        y = HORIZON + 14 + i * 13.2 + hash01(i, 81, 3500) * 9
+    # Broad glassy washes mirror soft cloudlight across the surface.
+    for i, (cx, cy, rx, ry, tone, op) in enumerate([
+        (1064, 676, 300, 26, "#fff0e6", 0.10),
+        (280, 698, 320, 24, "#d8ecf5", 0.075),
+        (760, 742, 380, 32, "#cfe6f2", 0.055),
+        (1180, 806, 300, 34, "#bcd9e9", 0.045),
+        (220, 858, 300, 36, "#d7ebf4", 0.040),
+    ]):
+        out.append(
+            f'<path d="{organic_blob(cx, cy, rx, ry, 3460 + i, 16, 0.10, 5)}" fill="{tone}" opacity="{op:.3f}"/>'
+        )
+    # Perspective swell bands: fine and dense at the horizon, broad and deep near us.
+    for i in range(44):
+        f = i / 43
+        depth = f ** 1.56
+        y = HORIZON + 5 + depth * (H - HORIZON - 16)
+        scale = 0.32 + depth
+        length = 120 + scale * 520
         x = hash01(i, 85, 3504) * (W + 240) - 120
-        length = 110 + hash01(i, 86, 3505) * 320
-        amp = 0.8 + hash01(i, 82, 3501) * 2.0
+        amp = 0.7 + scale * 2.6
+        thickness = 1.8 + scale * 8.6
+        hshade = hash01(i, 83, 3502)
+        if depth < 0.10:
+            tone = mix_hex("#d8ebf4", "#aacadf", hshade) if i % 3 else "#9dc1d8"
+            op = 0.065 + hshade * 0.045
+        elif depth < 0.34:
+            tone = mix_hex("#a9cadf", "#6596ba", hshade) if i % 3 else "#5a8cb1"
+            op = 0.055 + hshade * 0.045
+        elif depth < 0.70:
+            tone = mix_hex("#6d9ec1", "#3b6e98", hshade) if i % 3 else "#376a94"
+            op = 0.050 + hshade * 0.042
+        else:
+            tone = mix_hex("#3d7099", "#1d456c", hshade) if i % 3 else "#1b4167"
+            op = 0.050 + hshade * 0.042
         out.append(
             f'<path d="M {x:.1f} {y:.1f} q {length * 0.25:.1f} {-amp:.1f} {length * 0.5:.1f} 0 t {length * 0.5:.1f} 0" '
-            f'fill="none" stroke="{band_colors[i % len(band_colors)]}" stroke-width="{3 + hash01(i, 83, 3502) * 8:.1f}" '
-            f'stroke-linecap="round" opacity="{0.025 + hash01(i, 84, 3503) * 0.035:.3f}"/>'
+            f'fill="none" stroke="{tone}" stroke-width="{thickness:.1f}" '
+            f'stroke-linecap="round" opacity="{op:.3f}"/>'
         )
-    # Fine surface lines and a pale waterline.
-    for i in range(54):
-        y = HORIZON + 8 + hash01(i, 91, 3510) * (H - HORIZON - 20)
+    # Fine perspective lines follow the same depth gradient.
+    for i in range(76):
+        depth = hash01(i, 91, 3510) ** 1.60
+        y = HORIZON + 7 + depth * (H - HORIZON - 15)
         x = hash01(i, 92, 3511) * (W + 100) - 50
-        length = 28 + hash01(i, 93, 3512) * 150
+        length = 22 + hash01(i, 93, 3512) * (180 * (0.4 + depth))
         out.append(
-            f'<path d="M {x:.1f} {y:.1f} q {length * 0.25:.1f} {-1 - hash01(i, 94, 3513) * 1.6:.1f} {length * 0.5:.1f} 0 t {length * 0.5:.1f} 0" '
-            f'fill="none" stroke="#d8ebf3" stroke-width="{0.7 + hash01(i, 95, 3514) * 1.2:.1f}" '
-            f'stroke-linecap="round" opacity="{0.05 + hash01(i, 96, 3515) * 0.08:.2f}"/>'
+            f'<path d="M {x:.1f} {y:.1f} q {length * 0.25:.1f} {-0.7 - (0.6 + depth) * hash01(i, 94, 3513):.1f} {length * 0.5:.1f} 0 t {length * 0.5:.1f} 0" '
+            f'fill="none" stroke="{mix_hex("#e1f0f7", "#9fc5dd", hash01(i, 96, 3515))}" '
+            f'stroke-width="{0.5 + depth * 1.1:.2f}" stroke-linecap="round" '
+            f'opacity="{0.045 + hash01(i, 97, 3516) * 0.07:.3f}"/>'
         )
-    out.append(f'<path d="M 0 {HORIZON} H {W}" stroke="#fbe7e3" stroke-width="2" opacity=".45"/>')
+    # The far waterline carries a warm bright edge with a cool trough below it.
+    out.append(f'<path d="M 0 {HORIZON} H {W}" stroke="#fdebe3" stroke-width="2.2" opacity=".52"/>')
+    out.append(
+        f'<path d="M 0 {HORIZON + 2.4} Q 360 {HORIZON + 1.4} 720 {HORIZON + 2.8} T 1440 {HORIZON + 2.2}" '
+        f'fill="none" stroke="#f7d9d4" stroke-width="1.4" opacity=".22"/>'
+    )
+    out.append(
+        f'<path d="M 0 {HORIZON + 5.2} Q 420 {HORIZON + 6.4} 860 {HORIZON + 4.6} T 1440 {HORIZON + 5.6}" '
+        f'fill="none" stroke="#447a9f" stroke-width="2.4" opacity=".16"/>'
+    )
     return "".join(out)
 
 
