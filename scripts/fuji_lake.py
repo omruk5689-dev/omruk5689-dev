@@ -1987,15 +1987,15 @@ def reflection_slices():
         HORIZON + 40, HORIZON + 51, HORIZON + 63, HORIZON + 76, HORIZON + 90,
         HORIZON + 105, HORIZON + 122, HORIZON + 152,
     ]
-    shifts = [-1.6, 2.2, -2.6, 1.8, 3.2, -3.6, 2.4, -4.2, 4.6, -5.0, 4.4, -3.4]
+    shifts = [-2.4, 3.0, -3.6, 2.6, 4.2, -4.8, 3.2, -5.4, 5.8, -6.2, 5.4, -4.4]
     defs, uses = [], []
     samples = 8
     for i in range(len(bounds) - 1):
-        gap = 0.0 if i == 0 else 0.75 + 0.11 * i
+        gap = 0.0 if i == 0 else 0.9 + 0.16 * i
         y0 = bounds[i] + gap
         y1 = bounds[i + 1]
-        amp_top = 0.0 if i == 0 else 0.55 + 0.16 * i
-        amp_bot = 0.65 + 0.18 * i
+        amp_top = 0.0 if i == 0 else 0.60 + 0.18 * i
+        amp_bot = 0.70 + 0.20 * i
         phase = 0.9 + i * 0.7
         top_pts, bot_pts = [], []
         for k in range(samples + 1):
@@ -2013,6 +2013,98 @@ def reflection_slices():
             f'</g>'
         )
     return "".join(defs), "".join(uses)
+
+
+def _reflection_orig_y(y):
+    return (HORIZON * 1.44 - y) / 0.44
+
+
+def reflection_ragged_edges():
+    """Water bites into the mirrored cone so its silhouette frays with ripples."""
+    out = []
+    for i in range(15):
+        yr = HORIZON + 6 + i * 9.2 + hash01(i, 161, 3671) * 3.4
+        orig_y = _reflection_orig_y(yr)
+        if orig_y < PEAK_Y - 4 or orig_y > BASE_Y + 10:
+            continue
+        lx, rx = flank_span(orig_y)
+        depth = min(1.0, (yr - HORIZON) / 128.0)
+        water_tone = mix_hex("#7aa8c6", "#3c6e96", depth)
+        for side, ex in ((-1, lx), (1, rx)):
+            wobble = (hash01(i, 4 if side < 0 else 5, 3673) - 0.5) * 8
+            rx_w = 10 + depth * 18 + hash01(i, 6 if side < 0 else 7, 3674) * 10
+            ry_w = 1.0 + depth * 1.4
+            cx = ex + side * (rx_w * 0.22) + wobble
+            out.append(
+                f'<ellipse cx="{cx:.1f}" cy="{yr:.1f}" rx="{rx_w:.1f}" ry="{ry_w:.1f}" '
+                f'fill="{water_tone}" opacity="{0.30 + depth * 0.12:.2f}"/>'
+            )
+            # A small bright chip sits just outside the softened edge.
+            chip_x = ex + side * (rx_w * 0.72)
+            out.append(
+                f'<path d="M {chip_x - rx_w * 0.42:.1f} {yr + 0.6:.1f} '
+                f'q {rx_w * 0.42:.1f} {-1.0 - depth:.1f} {rx_w * 0.84:.1f} 0" '
+                f'fill="none" stroke="#e2f1f8" stroke-width="{0.7 + depth * 0.6:.2f}" '
+                f'stroke-linecap="round" opacity="{0.14 + depth * 0.12:.2f}"/>'
+            )
+    return "".join(out)
+
+
+def reflection_wash():
+    """Broken wash under the far bank and dashed shimmer across the mirror."""
+    out = []
+    # Restless water picks out the foot of the grove in short bright and dark ticks.
+    for i in range(26):
+        y = HORIZON + 1.4 + hash01(i, 171, 3681) ** 1.25 * 14
+        x = hash01(i, 172, 3682) * (W + 60) - 30
+        length = 22 + hash01(i, 173, 3683) * 88
+        bright = i % 3 != 0
+        tone = "#f8ebe4" if bright else "#2b4f68"
+        out.append(
+            f'<path d="M {x:.1f} {y:.1f} q {length * 0.28:.1f} {-0.5:.1f} {length * 0.56:.1f} 0 '
+            f't {length * 0.44:.1f} 0" fill="none" stroke="{tone}" '
+            f'stroke-width="{0.8 + hash01(i, 174, 3684) * 1.1:.2f}" stroke-linecap="round" '
+            f'opacity="{(0.13 if bright else 0.08) + hash01(i, 175, 3685) * 0.10:.3f}"/>'
+        )
+    # Dashed glints skip down the inverted cone, breaking as the water widens.
+    for i in range(26):
+        depth = hash01(i, 181, 3691) ** 1.18
+        y = HORIZON + 5 + depth * 112
+        orig_y = _reflection_orig_y(y)
+        if orig_y < PEAK_Y - 2 or orig_y > BASE_Y + 10:
+            continue
+        lx, rx = flank_span(orig_y)
+        width = max(8.0, rx - lx)
+        x = lx + hash01(i, 182, 3692) * width
+        length = (10 + hash01(i, 183, 3693) * 34) * (0.55 + depth * 0.6)
+        if i % 4 == 0:
+            # Two-part dash: split around a small trough.
+            gap = 3 + hash01(i, 184, 3694) * 5
+            seg = length * (0.38 + hash01(i, 185, 3695) * 0.18)
+            out.append(
+                f'<path d="M {x:.1f} {y:.1f} q {seg * 0.3:.1f} {-0.8:.1f} {seg * 0.6:.1f} 0" '
+                f'fill="none" stroke="#eef8fc" stroke-width="{0.75 + depth * 0.6:.2f}" '
+                f'stroke-linecap="round" opacity="{0.16 + depth * 0.12:.2f}"/>'
+            )
+            out.append(
+                f'<path d="M {x + seg + gap:.1f} {y + 0.6:.1f} q {seg * 0.3:.1f} {-0.7:.1f} {seg * 0.6:.1f} 0" '
+                f'fill="none" stroke="#f9f3e6" stroke-width="{0.65 + depth * 0.5:.2f}" '
+                f'stroke-linecap="round" opacity="{0.13 + depth * 0.10:.2f}"/>'
+            )
+        else:
+            out.append(
+                f'<path d="M {x:.1f} {y:.1f} q {length * 0.3:.1f} {-0.9 - depth * 0.8:.1f} {length * 0.6:.1f} 0" '
+                f'fill="none" stroke="#eaf6fc" stroke-width="{0.7 + depth * 0.65:.2f}" '
+                f'stroke-linecap="round" opacity="{0.12 + depth * 0.12:.2f}"/>'
+            )
+        # Soft dark trough just under the glint anchors it to the surface.
+        if i % 2 == 0:
+            out.append(
+                f'<path d="M {x + length * 0.08:.1f} {y + 1.6:.1f} h {length * 0.6:.1f}" '
+                f'stroke="#254e73" stroke-width="{0.6 + depth * 0.5:.2f}" stroke-linecap="round" '
+                f'opacity="{0.05 + depth * 0.05:.3f}"/>'
+            )
+    return "".join(out)
 
 
 def reflection_shore_detail():
@@ -2133,16 +2225,10 @@ def draw_reflection():
         f'</defs>'
         f'<g clip-path="url(#water-clip)">'
         f'{slice_uses}'
+        + reflection_ragged_edges()
+        + reflection_wash()
         + reflection_shore_detail()
-        # A few soft glints where the snow cap would meet the water.
-        + "".join(
-            f'<path d="M {CX - 132 - hash01(i, 131, 3630) * 32:.1f} {HORIZON + 74 + i * 14.0:.1f} '
-            f'q {50 + hash01(i, 132, 3631) * 30:.1f} {-1.4:.1f} {100 + hash01(i, 133, 3632) * 56:.1f} 0" '
-            f'fill="none" stroke="#e8f4fb" stroke-width="{1.1 + hash01(i, 134, 3633) * 0.8:.1f}" '
-            f'stroke-linecap="round" opacity="{0.09 + hash01(i, 135, 3634) * 0.05:.2f}"/>'
-            for i in range(3)
-        ) +
-        f'<rect x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}" fill="url(#reflect-fade)"/>'
+        + f'<rect x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}" fill="url(#reflect-fade)"/>'
     ]
     # A few horizontal strokes follow the inverted cone so the mirror frays softly.
     for i in range(11):
