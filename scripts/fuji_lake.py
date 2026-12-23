@@ -1930,26 +1930,48 @@ def reflection_snow_detail():
     return "".join(out)
 
 
+def reflection_slices():
+    """Cut the mirrored mountain into ripple-shifted horizontal bands."""
+    bounds = [
+        HORIZON, HORIZON + 6, HORIZON + 13, HORIZON + 21, HORIZON + 30,
+        HORIZON + 40, HORIZON + 51, HORIZON + 63, HORIZON + 76, HORIZON + 90,
+        HORIZON + 105, HORIZON + 122, HORIZON + 152,
+    ]
+    shifts = [-1.6, 2.2, -2.6, 1.8, 3.2, -3.6, 2.4, -4.2, 4.6, -5.0, 4.4, -3.4]
+    defs, uses = [], []
+    samples = 8
+    for i in range(len(bounds) - 1):
+        gap = 0.0 if i == 0 else 0.75 + 0.11 * i
+        y0 = bounds[i] + gap
+        y1 = bounds[i + 1]
+        amp_top = 0.0 if i == 0 else 0.55 + 0.16 * i
+        amp_bot = 0.65 + 0.18 * i
+        phase = 0.9 + i * 0.7
+        top_pts, bot_pts = [], []
+        for k in range(samples + 1):
+            x = -60 + (W + 120) * k / samples
+            wt = 0.66 * math.sin(x / 190.0 + phase + i * 0.4) + 0.34 * math.sin(x / 83.0 - phase * 1.3)
+            wb = 0.68 * math.sin(x / 170.0 - phase * 0.8 + i * 0.5) + 0.32 * math.sin(x / 71.0 + phase * 1.1)
+            top_pts.append((x, y0 + amp_top * wt))
+            bot_pts.append((x, y1 + amp_bot * wb))
+        path = smooth_path(top_pts + list(reversed(bot_pts)), closed=True)
+        defs.append(f'<clipPath id="reflect-slice-{i}"><path d="{path}"/></clipPath>')
+        shift = shifts[i % len(shifts)]
+        uses.append(
+            f'<g clip-path="url(#reflect-slice-{i})">'
+            f'<use href="#fuji-reflection-art" transform="translate({shift:.1f} 0)"/>'
+            f'</g>'
+        )
+    return "".join(defs), "".join(uses)
+
+
 def draw_reflection():
     mountain = mountain_path()
     cap = snow_cap_path()
+    slice_defs, slice_uses = reflection_slices()
     out = [
         f'<defs>'
         f'<clipPath id="water-clip"><rect x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}"/></clipPath>'
-        f'<linearGradient id="reflect-vanish" gradientUnits="userSpaceOnUse" x1="0" y1="{HORIZON}" x2="0" y2="{HORIZON + 225}">'
-        f'<stop offset="0" stop-color="#ffffff"/>'
-        f'<stop offset=".46" stop-color="#f2f2f2"/>'
-        f'<stop offset=".80" stop-color="#adadad"/>'
-        f'<stop offset="1" stop-color="#1a1a1a"/>'
-        f'</linearGradient>'
-        f'<mask id="reflect-break" maskUnits="userSpaceOnUse" x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}">'
-        f'<rect x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}" fill="url(#reflect-vanish)"/>'
-        + "".join(
-            f'<rect x="0" y="{HORIZON + 3 + i * 17.2 + hash01(i, 120, 3620) * 8:.1f}" width="{W}" '
-            f'height="{2.0 + hash01(i, 121, 3621) * 4.4:.1f}" fill="#000" opacity="{0.10 + hash01(i, 122, 3622) * 0.14:.2f}"/>'
-            for i in range(14)
-        ) +
-        f'</mask>'
         f'<linearGradient id="fuji-mirror" gradientUnits="userSpaceOnUse" x1="0" y1="{PEAK_Y}" x2="0" y2="{BASE_Y + 14}">'
         f'<stop offset="0" stop-color="#2c4b6d"/>'
         f'<stop offset=".34" stop-color="#376184"/>'
@@ -1974,10 +1996,11 @@ def draw_reflection():
         f'<stop offset=".62" stop-color="#2c5a80" stop-opacity=".22"/>'
         f'<stop offset="1" stop-color="#22496c" stop-opacity=".36"/>'
         f'</linearGradient>'
+        f'{slice_defs}'
         f'</defs>'
-        f'<g clip-path="url(#water-clip)">'
-        f'<g mask="url(#reflect-break)">'
-        f'<g transform="translate(0,{HORIZON * 1.44:.1f}) scale(1,-0.44)" opacity=".88">'
+        f'<defs>'
+        f'<g id="fuji-reflection-art">'
+        f'<g transform="translate(0,{HORIZON * 1.44:.1f}) scale(1,-0.44)" opacity=".86">'
         f'<g clip-path="url(#fuji-clip)">'
         f'<path d="{mountain}" fill="url(#fuji-mirror)"/>',
         # Two broad mirrored light planes give the cone its volume in the water.
@@ -2008,6 +2031,9 @@ def draw_reflection():
         f'</g>'
         f'</g>'
         f'</g>'
+        f'</defs>'
+        f'<g clip-path="url(#water-clip)">'
+        f'{slice_uses}'
         # A few soft glints where the snow cap would meet the water.
         + "".join(
             f'<path d="M {CX - 132 - hash01(i, 131, 3630) * 32:.1f} {HORIZON + 74 + i * 14.0:.1f} '
