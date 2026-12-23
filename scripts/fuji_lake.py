@@ -2408,6 +2408,64 @@ def _flower_symbols():
     return "".join(out)
 
 
+def _cherry_leaf(x, y, length, width, angle, dark, light, curl=0.0, opacity=1.0):
+    """A fresh serrated cherry leaf with a midrib, lateral veins, and a petiole."""
+    teeth = 5 if length >= 9.5 else 4
+    n = teeth * 2
+    ts = [0.035 + 0.925 * (k / n) for k in range(n + 1)]
+
+    def spine(t):
+        return curl * t * t
+
+    def half_w(t):
+        return width * 0.5 * (math.sin(math.pi * min(1.0, max(0.0, t))) ** 0.80) * (1.0 - 0.08 * t)
+
+    top, bottom = [], []
+    for k, t in enumerate(ts):
+        # Alternating tooth tips and notches give the edge a fine serration.
+        if k == 0 or k == n:
+            tooth = 1.0
+        else:
+            tooth = 1.15 if k % 2 == 1 else 0.91
+        px = length * t
+        sy = spine(t)
+        w = half_w(t) * tooth
+        top.append((px, sy - w))
+        bottom.append((px, sy + w))
+    outline = smooth_path(top + list(reversed(bottom[1:-1])), closed=True)
+    mid = [(length * t, spine(t)) for t in (0.0, 0.18, 0.38, 0.60, 0.82, 1.0)]
+    lit_half = smooth_path(top + list(reversed(mid)), closed=True)
+    midrib = smooth_path(mid)
+    veins = []
+    for ti, tv in enumerate((0.13, 0.27, 0.41, 0.55, 0.69)):
+        sx = length * tv
+        sy = spine(tv)
+        t2 = min(0.93, tv + 0.17 + 0.025 * (ti % 2))
+        ex = length * t2
+        ey = spine(t2)
+        for side in (-1, 1):
+            edge_y = ey + side * half_w(t2) * 0.86
+            cx = sx + (ex - sx) * 0.56
+            cy = sy + (edge_y - sy) * 0.24
+            veins.append(
+                f'<path d="M {sx:.2f} {sy:.2f} Q {cx:.2f} {cy:.2f} {ex:.2f} {edge_y:.2f}" '
+                f'fill="none" stroke="{light if side < 0 else dark}" stroke-width="{max(0.42, length * 0.035):.2f}" '
+                f'stroke-linecap="round" opacity=".52"/>'
+            )
+    return (
+        f'<g transform="translate({x:.1f} {y:.1f}) rotate({angle:.1f})" opacity="{opacity:.2f}">'
+        f'<path d="M {-length * 0.18:.2f} {0.6:.2f} Q {-length * 0.07:.2f} {-0.4:.2f} 0 0" fill="none" '
+        f'stroke="#5a6b45" stroke-width="{max(0.5, length * 0.055):.2f}" stroke-linecap="round" opacity=".72"/>'
+        f'<path d="{outline}" fill="{dark}"/>'
+        f'<path d="{lit_half}" fill="{light}" opacity=".74"/>'
+        f'<path d="{outline}" fill="none" stroke="#3f5736" stroke-width="0.42" stroke-linejoin="round" opacity=".38"/>'
+        f'{"".join(veins)}'
+        f'<path d="{midrib}" fill="none" stroke="#e0ecc4" stroke-width="{max(0.5, length * 0.048):.2f}" '
+        f'stroke-linecap="round" opacity=".56"/>'
+        f'</g>'
+    )
+
+
 def draw_blossom_detail():
     out = [
         _flower_symbols(),
@@ -2532,15 +2590,28 @@ def draw_blossom_detail():
             f'transform="rotate({ang:.0f} {x:.1f} {y:.1f})" fill="{mix_hex("#e88aa8", "#f5b7cb", hash01(i, 196, 5155))}" opacity=".8"/>'
         )
         out.append(f'<circle cx="{x:.1f}" cy="{y - 2.6:.1f}" r="0.8" fill="#b25f80" opacity=".5"/>')
-    for i in range(22):
-        x = hash01(i, 201, 5160) * W
-        y = 70 + hash01(i, 202, 5161) * 160
-        dx = (hash01(i, 203, 5162) - 0.5) * 10
-        out.append(
-            f'<path d="M {x:.1f} {y:.1f} q {dx * 0.4:.1f} 5 {dx:.1f} 9 q {-3 - dx * 0.2:.1f} -2 {-dx:.1f} -9 Z" '
-            f'fill="{mix_hex("#7f9a63", "#a9bf86", hash01(i, 204, 5163))}" opacity="{0.35 + hash01(i, 205, 5164) * 0.3:.2f}"/>'
-        )
-    # Fans of young leaves sprout along the crown and side rails.
+    # Loose sprays of new leaves break up the open blossom faces.
+    for i in range(34):
+        x = 18 + hash01(i, 201, 5160) * (W - 36)
+        y = 66 + hash01(i, 202, 5161) * 168
+        if 520 < x < 920 and y > 120:
+            continue
+        for j in range(2):
+            length = 6.5 + hash01(i, j, 5165) * 4.8
+            angle = hash01(i, j, 5166) * 360
+            dark = mix_hex("#557348", "#6c8852", hash01(i, j, 5167))
+            light = mix_hex("#95ae66", "#b8c583", hash01(i, j, 5168))
+            out.append(
+                _cherry_leaf(
+                    x + (hash01(i, j, 5169) - 0.5) * 12,
+                    y + (hash01(i, j, 5170) - 0.5) * 10,
+                    length, length * (0.44 + hash01(i, j, 5171) * 0.10),
+                    angle, dark, light,
+                    curl=(hash01(i, j, 5172) - 0.5) * length * 0.14,
+                    opacity=0.62 + hash01(i, j, 5173) * 0.26,
+                )
+            )
+    # Fans of young serrated leaves sprout along the crown and side rails.
     leaf_sites = [
         (36, 60), (96, 118), (170, 74), (244, 102), (320, 60), (398, 88),
         (470, 58), (544, 82), (620, 52), (692, 78), (770, 54), (846, 82),
@@ -2550,21 +2621,39 @@ def draw_blossom_detail():
         (58, 548), (1410, 188), (1378, 250), (1428, 314), (1364, 368),
         (1410, 438), (1348, 498), (1390, 560), (1300, 578),
         (870, 250), (1030, 222), (1124, 268), (770, 210),
+        # Extra sprays tuck against the boughs and dangling blossom.
+        (188, 168), (352, 142), (514, 164), (1048, 184), (1164, 212),
+        (1262, 230), (1342, 268), (1402, 316), (1330, 420), (1312, 522),
+        (1264, 564), (1204, 572), (884, 226), (1014, 206), (1104, 238),
+        (766, 198), (116, 220), (148, 310), (66, 396), (94, 458),
+        (22, 490), (40, 582), (130, 574), (1384, 566), (1226, 606),
+        (996, 120), (586, 118), (284, 112),
     ]
     for i, (bx, by) in enumerate(leaf_sites):
         base_angle = hash01(i, 6101, 6102) * 360
-        for j in range(3):
-            angle = base_angle + (j - 1) * 34 + (hash01(i, j, 6103) - 0.5) * 18
-            length = 5.2 + hash01(i, j, 6104) * 4.8
-            width = 1.7 + hash01(i, j, 6105) * 1.2
-            tone = mix_hex("#789461", "#a9bf86", hash01(i, j, 6106))
-            ox = (hash01(i, j, 6107) - 0.5) * 10
-            oy = (hash01(i, j, 6108) - 0.5) * 8
+        for j in range(4):
+            angle = base_angle + (j - 1.5) * 30 + (hash01(i, j, 6103) - 0.5) * 16
+            length = 7.2 + hash01(i, j, 6104) * 7.0
+            width = length * (0.42 + hash01(i, j, 6105) * 0.10)
+            dark = mix_hex("#4f6d43", "#6b8751", hash01(i, j, 6106))
+            light = mix_hex("#8fa75f", "#b7c581", hash01(i, j, 6112))
+            ox = (hash01(i, j, 6107) - 0.5) * 13
+            oy = (hash01(i, j, 6108) - 0.5) * 10
             out.append(
-                f'<g transform="translate({bx + ox:.1f} {by + oy:.1f}) rotate({angle:.0f})" opacity="{0.56 + hash01(i, j, 6109) * 0.22:.2f}">'
-                f'<path d="M 0 0 Q {length * 0.36:.1f} {-width:.1f} {length:.1f} 0 Q {length * 0.36:.1f} {width:.1f} 0 0 Z" fill="{tone}"/>'
-                f'<path d="M 0.8 0 Q {length * 0.5:.1f} {-width * 0.18:.1f} {length * 0.84:.1f} 0" fill="none" stroke="#4f6848" stroke-width="0.55" stroke-linecap="round" opacity=".52"/>'
-                f'</g>'
+                _cherry_leaf(
+                    bx + ox, by + oy, length, width, angle, dark, light,
+                    curl=(hash01(i, j, 6113) - 0.5) * length * 0.16,
+                    opacity=0.66 + hash01(i, j, 6109) * 0.26,
+                )
+            )
+        # One soft shadow leaf sits beneath each fan for depth.
+        if i % 2 == 0:
+            out.append(
+                _cherry_leaf(
+                    bx + 2, by + 2.5, 8.5, 3.7, base_angle + 132,
+                    "#48623e", "#5f7a49",
+                    curl=0.6, opacity=0.52,
+                )
             )
     # Extra tight buds cluster near the outer silhouette and branch ends.
     bud_sites = [
@@ -2721,6 +2810,41 @@ def draw_low_blossoms():
             px = cx + (hash01(i, 5510, 5511) - 0.5) * rx * 1.8
             py = cy + ry + 8 + hash01(i, 5512, 5513) * 14
             out.append(petal(px, py, 4.2, 1.8, 40 + hash01(i, 5514, 5515) * 80, "#f7c9d9", 0.62))
+    # Fresh leaves nestle among the hanging sprays and along their stems.
+    for i, (cx, cy, rx, ry) in enumerate(clumps):
+        if i % 2 == 0:
+            for j in range(2):
+                lx = cx + (hash01(i, j, 5520) - 0.5) * rx * 1.55
+                ly = cy + (hash01(i, j, 5521) - 0.5) * ry * 1.2
+                length = 7.4 + hash01(i, j, 5523) * 4.6
+                dark = mix_hex("#557348", "#708c56", hash01(i, j, 5524))
+                light = mix_hex("#98b069", "#bcc986", hash01(i, j, 5525))
+                out.append(
+                    _cherry_leaf(
+                        lx, ly, length, length * (0.42 + hash01(i, j, 5529) * 0.08),
+                        hash01(i, j, 5522) * 360, dark, light,
+                        curl=(hash01(i, j, 5526) - 0.5) * 1.6,
+                        opacity=0.68 + hash01(i, j, 5527) * 0.24,
+                    )
+                )
+    for i, points in enumerate(stems):
+        for j, idx in enumerate((1, len(points) - 2)):
+            if (i + j) % 2:
+                continue
+            x, y = points[idx]
+            p0 = points[max(0, idx - 1)]
+            p1 = points[min(len(points) - 1, idx + 1)]
+            tangent = math.degrees(math.atan2(p1[1] - p0[1], p1[0] - p0[0]))
+            angle = tangent + (62 if (i + j) % 4 == 0 else -62)
+            length = 6.8 + hash01(i, j, 5530) * 3.8
+            out.append(
+                _cherry_leaf(
+                    x + 1.5, y - 0.8, length, length * 0.46, angle,
+                    mix_hex("#557348", "#6e8a54", hash01(i, j, 5531)),
+                    mix_hex("#95ae66", "#b9c682", hash01(i, j, 5532)),
+                    curl=0.5 if j == 0 else -0.5, opacity=0.72,
+                )
+            )
     return "".join(out)
 
 
