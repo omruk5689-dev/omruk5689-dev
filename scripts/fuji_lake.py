@@ -3305,6 +3305,13 @@ def draw_near_shore():
     ]
     edge_path = smooth_path(edge)
     bank = edge_path + " L 1480 980 L -40 980 Z"
+
+    def edge_y(x):
+        for (x0, y0), (x1, y1) in zip(edge, edge[1:]):
+            if x0 <= x <= x1:
+                return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+        return edge[-1][1]
+
     out = [
         f'<defs>'
         f'<linearGradient id="near-bank" gradientUnits="userSpaceOnUse" x1="0" y1="900" x2="0" y2="960">'
@@ -3321,6 +3328,30 @@ def draw_near_shore():
     ]
     # Pebbles and moss, clipped to the bank.
     out.append('<g clip-path="url(#near-clip)">')
+    # Soft moss and soil sweeps keep the bank face from reading as flat green.
+    for i in range(22):
+        x = -20 + hash01(i, 371, 6490) * (W + 40)
+        y = 914 + hash01(i, 372, 6491) * 52
+        rx = 34 + hash01(i, 373, 6492) * 92
+        ry = 4 + hash01(i, 374, 6493) * 10
+        tone = mix_hex("#243329", "#60774f", hash01(i, 375, 6494))
+        out.append(
+            f'<path d="{organic_blob(x, y, rx, ry, 6495 + i, 12, 0.18, 5)}" fill="{tone}" '
+            f'opacity="{0.16 + hash01(i, 376, 6495) * 0.16:.2f}"/>'
+        )
+    # Wet shingle just below the waterline, then a damp shadow seam.
+    out.append(
+        f'<path d="{edge_path}" fill="none" stroke="#8a8d74" stroke-width="8" '
+        f'stroke-linecap="round" opacity=".40" transform="translate(0 3.4)"/>'
+    )
+    out.append(
+        f'<path d="{edge_path}" fill="none" stroke="#74816a" stroke-width="4" '
+        f'stroke-linecap="round" opacity=".35" transform="translate(0 10)"/>'
+    )
+    out.append(
+        f'<path d="{edge_path}" fill="none" stroke="#1d2a22" stroke-width="6" '
+        f'stroke-linecap="round" opacity=".26" transform="translate(0 17)"/>'
+    )
     # A worn footpath follows the crown of the bank.
     out.append(f'<path d="M -20 922 Q 210 908 430 924 T 880 916 Q 1120 906 1460 916" fill="none" stroke="#8d9983" stroke-width="9" stroke-linecap="round" opacity=".16"/>')
     out.append(f'<path d="M -20 922 Q 210 908 430 924 T 880 916 Q 1120 906 1460 916" fill="none" stroke="#b7c6b0" stroke-width="3.4" stroke-linecap="round" opacity=".18"/>')
@@ -3337,7 +3368,23 @@ def draw_near_shore():
             out.append(
                 f'<path d="{organic_blob(x - rx * 0.2, y - ry * 0.3, rx * 0.42, ry * 0.3, 6510 + i, 8, 0.2, 4)}" fill="#c3cdb8" opacity=".22"/>'
             )
-    # Grass and a few tiny flowers.
+        if i % 5 == 0:
+            # A pebble resting in a soft socket shadow.
+            out.append(
+                f'<ellipse cx="{x + rx * 0.16:.1f}" cy="{y + ry * 0.72:.1f}" rx="{rx * 0.94:.1f}" ry="{ry * 0.55:.1f}" '
+                f'fill="#1e2b23" opacity=".18"/>'
+            )
+    # Fine wet grit speckles gather along the shingle rim.
+    for i in range(66):
+        x = hash01(i, 391, 6510) * (W + 30) - 15
+        y = edge_y(x) + 1.5 + hash01(i, 392, 6511) ** 1.6 * 9
+        rx = 1.0 + hash01(i, 393, 6512) * 2.8
+        tone = mix_hex("#7d8770", "#b8c0a6", hash01(i, 394, 6513))
+        out.append(
+            f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{rx:.1f}" ry="{rx * 0.42:.1f}" '
+            f'fill="{tone}" opacity="{0.30 + hash01(i, 395, 6514) * 0.30:.2f}"/>'
+        )
+    # Grass blades gather in tufts and a few tiny flowers.
     for i in range(38):
         x = hash01(i, 311, 6420) * W
         y = 918 + hash01(i, 312, 6421) * 40
@@ -3348,6 +3395,19 @@ def draw_near_shore():
             f'fill="none" stroke="{mix_hex("#52684c", "#8fa273", hash01(i, 315, 6424))}" stroke-width="{0.7 + hash01(i, 316, 6425) * 1.0:.1f}" '
             f'stroke-linecap="round" opacity=".72"/>'
         )
+    for i in range(15):
+        cx = 30 + hash01(i, 321, 6520) * (W - 60)
+        cy = 926 + hash01(i, 322, 6521) * 26
+        for j in range(5):
+            lean = (j - 2) * 2.6 + (hash01(i, j, 6522) - 0.5) * 3.4
+            h = 8 + hash01(i, j, 6523) * 12
+            base_x = cx + (j - 2) * 1.5
+            out.append(
+                f'<path d="M {base_x:.1f} {cy:.1f} Q {base_x + lean * 0.35:.1f} {cy - h * 0.6:.1f} '
+                f'{base_x + lean:.1f} {cy - h:.1f}" fill="none" '
+                f'stroke="{mix_hex("#455d43", "#8ca270", hash01(i, j, 6524))}" '
+                f'stroke-width="{0.8 + hash01(i, j, 6525) * 0.6:.1f}" stroke-linecap="round" opacity=".78"/>'
+            )
     for i in range(10):
         x = 80 + hash01(i, 321, 6430) * (W - 160)
         y = 924 + hash01(i, 322, 6431) * 30
@@ -3370,27 +3430,64 @@ def draw_near_shore():
             )
             out.append(f'<ellipse cx="{x + j * 2 + 2 - j:.1f}" cy="{y - 19:.1f}" rx="1.4" ry="2.2" fill="#a9b58f" opacity=".6"/>')
     out.append('</g>')
-    # A few larger wet stones break the top edge.
+    # A soft lap shadow and broken foam tickle the waterline before the stones.
+    out.append(
+        f'<path d="{edge_path}" fill="none" stroke="#1c3d5c" stroke-width="3.0" '
+        f'stroke-linecap="round" opacity=".20" transform="translate(0 -1.6)"/>'
+    )
+    for i in range(18):
+        x = 36 + hash01(i, 341, 6450) * (W - 72)
+        y = edge_y(x) - 2.2 + hash01(i, 342, 6451) * 2.2
+        span = 12 + hash01(i, 343, 6452) * 26
+        if i % 5 == 0:
+            out.append(
+                f'<ellipse cx="{x:.1f}" cy="{y - 0.6:.1f}" rx="{span * 0.72:.1f}" ry="1.4" '
+                f'fill="none" stroke="#dceef6" stroke-width="0.8" opacity=".20"/>'
+            )
+        else:
+            out.append(
+                f'<path d="M {x - span:.1f} {y:.1f} q {span * 0.5:.1f} {-2.2:.1f} {span:.1f} -0.2 '
+                f't {span:.1f} 0.2" fill="none" stroke="#eaf3e9" '
+                f'stroke-width="{1.0 + hash01(i, 344, 6453) * 0.8:.1f}" stroke-linecap="round" '
+                f'opacity="{0.18 + hash01(i, 345, 6454) * 0.15:.2f}"/>'
+            )
+    # A few larger wet stones break the top edge, with moss and wet sheen.
     for i, (x, y, rx, ry) in enumerate([
-        (300, 938, 17, 8), (420, 928, 11, 6), (760, 928, 14, 7),
-        (1040, 930, 19, 9), (1200, 914, 15, 7), (1340, 906, 11, 6),
+        (86, 944, 21, 10), (300, 938, 17, 8), (420, 928, 11, 6),
+        (760, 928, 14, 7), (1040, 930, 19, 9), (1200, 914, 15, 7),
+        (1340, 906, 11, 6), (1380, 938, 22, 10),
     ]):
         out.append(
             f'<ellipse cx="{x - 3}" cy="{y + 3}" rx="{rx * 1.08:.1f}" ry="{ry * 0.55:.1f}" fill="#1d3c58" opacity=".22"/>'
         )
+        if i % 2 == 0:
+            out.append(
+                f'<ellipse cx="{x}" cy="{y + ry * 0.8:.1f}" rx="{rx * 1.24:.1f}" ry="{ry * 0.42:.1f}" '
+                f'fill="none" stroke="#dceef5" stroke-width="0.85" opacity=".20"/>'
+            )
         out.append(
             f'<path d="{organic_blob(x, y, rx, ry, 6440 + i, 10, 0.16, 5)}" fill="{mix_hex("#606d5b", "#8e9983", hash01(i, 331, 6441))}" opacity=".92"/>'
         )
         out.append(
             f'<path d="{organic_blob(x - rx * 0.15, y - ry * 0.35, rx * 0.55, ry * 0.34, 6460 + i, 8, 0.18, 4)}" fill="#b8c2ad" opacity=".38"/>'
         )
-    # Small arcs of foam where the lake laps the stones.
-    for i, x in enumerate([220, 560, 900, 1120, 1380]):
-        y = 930 - 8 * math.sin(i * 1.1) + hash01(i, 341, 6450) * 6
+        # Thin wet glint along the crown and a moss cushion on some stones.
         out.append(
-            f'<path d="M {x - 22} {y:.1f} q 11 {-3.2:.1f} 22 0 t 22 0" fill="none" stroke="#eaf3e9" '
-            f'stroke-width="{1.1 + hash01(i, 342, 6451) * 0.8:.1f}" stroke-linecap="round" opacity="{0.18 + hash01(i, 343, 6452) * 0.14:.2f}"/>'
+            f'<path d="M {x - rx * 0.70:.1f} {y - ry * 0.16:.1f} Q {x - rx * 0.30:.1f} {y - ry * 0.94:.1f} '
+            f'{x + rx * 0.36:.1f} {y - ry * 0.62:.1f}" fill="none" stroke="#eef5e8" '
+            f'stroke-width="1.1" stroke-linecap="round" opacity=".40"/>'
         )
+        if i % 3 == 0:
+            out.append(
+                f'<path d="{organic_blob(x - rx * 0.22, y - ry * 0.56, rx * 0.42, ry * 0.30, 6480 + i, 8, 0.22, 4)}" '
+                f'fill="{mix_hex("#5f7a4b", "#8aa266", hash01(i, 332, 6442))}" opacity=".68"/>'
+            )
+    # Fine grit and bead-like bubbles sit where water meets the shingle.
+    for i in range(26):
+        x = 28 + hash01(i, 351, 6460) * (W - 56)
+        y = edge_y(x) - 1.4 - hash01(i, 352, 6461) * 2.6
+        r = 0.6 + hash01(i, 353, 6462) * 1.1
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="#f2faf8" opacity="{0.22 + hash01(i, 354, 6463) * 0.20:.2f}"/>')
     # A couple of reed clumps lean over the water.
     for i, (bx, by, s) in enumerate([(208, 934, 1.0), (1116, 918, 0.8)]):
         out.append(f'<g class="reed-clump c{i}">')
@@ -3408,6 +3505,25 @@ def draw_near_shore():
         x = 60 + hash01(i, 351, 6470) * (W - 120)
         y = 936 + hash01(i, 352, 6471) * 18
         out.append(petal(x, y, 4 + hash01(i, 353, 6472) * 3, 1.7, hash01(i, 354, 6473) * 360, "#f7cede", 0.62))
+    # Dark foreground grass frames the lower corners in front of the bank.
+    for side, cx0 in ((1, 26), (-1, 1414)):
+        for j in range(9):
+            bx = cx0 + side * j * 4.8 + (hash01(side + 2, j, 6530) - 0.5) * 5
+            h = 26 + hash01(side + 2, j, 6531) * 36
+            lean = side * (2 + j * 1.4) + (hash01(side + 2, j, 6532) - 0.5) * 7
+            tipx = bx + lean
+            tipy = H + 4 - h
+            tone = mix_hex("#2a4435", "#5e7a54", hash01(side + 2, j, 6533))
+            out.append(
+                f'<path d="M {bx:.1f} {H + 4} Q {bx + lean * 0.28:.1f} {H + 4 - h * 0.55:.1f} '
+                f'{tipx:.1f} {tipy:.1f}" fill="none" stroke="{tone}" '
+                f'stroke-width="{1.3 + hash01(side + 2, j, 6534) * 1.0:.1f}" stroke-linecap="round" opacity=".82"/>'
+            )
+            if j in (2, 5):
+                out.append(
+                    f'<ellipse cx="{tipx:.1f}" cy="{tipy + 5:.1f}" rx="1.7" ry="5.4" '
+                    f'transform="rotate({side * 10} {tipx:.1f} {tipy:.1f})" fill="#6b5a3e" opacity=".66"/>'
+                )
     # Two small butterflies work the shoreline.
     for i, (bx, by, ang) in enumerate([(346, 902, -18), (1180, 888, 14)]):
         out.append(f'<g transform="translate({bx} {by}) rotate({ang})">')
