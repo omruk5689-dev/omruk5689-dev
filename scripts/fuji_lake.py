@@ -2161,36 +2161,64 @@ def draw_cherry_branches():
     return "".join(out)
 
 
+def _canopy_lobes(cx, cy, rx, ry, seed, count=7):
+    """Deterministic sub-lobes spread across a blossom cluster for layering."""
+    lobes = []
+    for k in range(count):
+        ang = hash01(seed, k, 4081) * math.tau
+        rad = math.sqrt(hash01(seed, k, 4082)) * 0.74
+        x = cx + math.cos(ang) * rx * rad
+        y = cy + math.sin(ang) * ry * rad * 0.86
+        rr = 0.36 + hash01(seed, k, 4083) * 0.28
+        lobes.append((x, y, rx * rr, ry * rr, rad))
+    # Larger lobes form the body first; smaller ones catch light on top.
+    lobes.sort(key=lambda item: -item[2] * item[3])
+    return lobes
+
+
 def draw_canopy_depth():
     """A deeper layer of blossom sits behind the main canopy for volume."""
     out = [
         f'<defs>'
         f'<linearGradient id="canopy-depth" gradientUnits="userSpaceOnUse" x1="0" y1="-20" x2="0" y2="620">'
-        f'<stop offset="0" stop-color="#dc94af"/>'
-        f'<stop offset=".48" stop-color="#d184a3"/>'
-        f'<stop offset="1" stop-color="#c97796"/>'
+        f'<stop offset="0" stop-color="#d889a7"/>'
+        f'<stop offset=".48" stop-color="#cc7c9c"/>'
+        f'<stop offset="1" stop-color="#be6e90"/>'
+        f'</linearGradient>'
+        f'<linearGradient id="canopy-deep-lobe" gradientUnits="userSpaceOnUse" x1="0" y1="-20" x2="0" y2="620">'
+        f'<stop offset="0" stop-color="#e6a2bb"/>'
+        f'<stop offset=".55" stop-color="#d58aa7"/>'
+        f'<stop offset="1" stop-color="#c57495"/>'
         f'</linearGradient>'
         f'</defs>'
     ]
     for i, (cx, cy, rx, ry) in enumerate(CANOPY_CLUMPS):
+        # Soft shadowed body offset down and right, then smaller depth lobes.
         out.append(
-            f'<path d="{organic_blob(cx + rx * 0.08, cy + ry * 0.22, rx * 1.06, ry * 0.98, 3800 + i, 18, 0.12, 6)}" '
-            f'fill="url(#canopy-depth)" opacity=".80"/>'
+            f'<path d="{organic_blob(cx + rx * 0.10, cy + ry * 0.20, rx * 1.04, ry * 0.96, 3800 + i, 18, 0.13, 6)}" '
+            f'fill="url(#canopy-depth)" opacity=".82"/>'
         )
-    # Dark pockets between the clumps give the crown depth without hard edges.
+        for k, (lx, ly, lrx, lry, rad) in enumerate(_canopy_lobes(cx + rx * 0.06, cy + ry * 0.12, rx, ry, 3810 + i, 5)):
+            lit = max(0.0, 1.0 - (ly - (cy - ry)) / (2 * ry + 1e-6))
+            tone = mix_hex("#c57495", "#e2a0b9", lit * 0.78)
+            out.append(
+                f'<path d="{organic_blob(lx, ly, lrx * 0.94, lry * 0.92, 3830 + i * 7 + k, 11, 0.17, 5)}" '
+                f'fill="{tone}" opacity="{0.42 + hash01(i, k, 4090) * 0.20:.2f}"/>'
+            )
+    # Deep pockets between the clumps give the crown shadowed cavities.
     pockets = [
-        (24, 98, 96, 46), (206, 92, 88, 40), (386, 82, 74, 34),
-        (596, 84, 76, 34), (806, 86, 80, 36), (1004, 94, 82, 38),
-        (1192, 106, 88, 42), (1384, 118, 92, 46),
-        (76, 250, 68, 52), (1384, 308, 66, 58), (1328, 456, 60, 48),
-        (1186, 584, 46, 34), (42, 394, 46, 38),
+        (24, 108, 96, 44), (206, 100, 88, 38), (386, 92, 74, 32),
+        (596, 94, 76, 32), (806, 96, 80, 34), (1004, 104, 82, 36),
+        (1192, 116, 88, 40), (1384, 128, 92, 44),
+        (76, 260, 68, 50), (1384, 318, 66, 56), (1328, 466, 60, 46),
+        (1186, 592, 46, 32), (42, 404, 46, 36),
     ]
     for i, (cx, cy, rx, ry) in enumerate(pockets):
         out.append(
-            f'<path d="{organic_blob(cx, cy, rx, ry, 3860 + i, 14, 0.16, 5)}" fill="#c47495" opacity=".42"/>'
+            f'<path d="{organic_blob(cx, cy, rx, ry, 3860 + i, 14, 0.16, 5)}" fill="#b9678a" opacity=".40"/>'
         )
         out.append(
-            f'<path d="{organic_blob(cx + rx * 0.16, cy + ry * 0.20, rx * 0.66, ry * 0.52, 3880 + i, 12, 0.16, 4)}" fill="#ba6a8b" opacity=".30"/>'
+            f'<path d="{organic_blob(cx + rx * 0.16, cy + ry * 0.20, rx * 0.66, ry * 0.52, 3880 + i, 12, 0.16, 4)}" fill="#ae5d80" opacity=".28"/>'
         )
     return "".join(out)
 
@@ -2199,9 +2227,9 @@ def draw_canopy_base():
     out = [
         f'<defs>'
         f'<linearGradient id="blossom-base" gradientUnits="userSpaceOnUse" x1="0" y1="-20" x2="0" y2="600">'
-        f'<stop offset="0" stop-color="#f9d3e0"/>'
-        f'<stop offset=".46" stop-color="#f3b3cb"/>'
-        f'<stop offset="1" stop-color="#e394af"/>'
+        f'<stop offset="0" stop-color="#f9d5e1"/>'
+        f'<stop offset=".46" stop-color="#f2b0c9"/>'
+        f'<stop offset="1" stop-color="#e091ad"/>'
         f'</linearGradient>'
         f'</defs>'
     ]
@@ -2209,18 +2237,40 @@ def draw_canopy_base():
         out.append(
             f'<path d="{organic_blob(cx, cy, rx, ry, 4000 + i, 18, 0.10, 6)}" fill="url(#blossom-base)" opacity=".97"/>'
         )
-    # A soft underside and a few warm crowns give the mass volume.
+        # Overlapping blossom lobes model each cluster as a rounded, lit mass.
+        shade = min(1.0, max(0.0, (cy + 26) / 640))
+        for k, (lx, ly, lrx, lry, rad) in enumerate(_canopy_lobes(cx, cy, rx, ry, 4010 + i, 7)):
+            # Light falls from the upper left; lower-right lobes sink into rose.
+            diag = (lx - cx) / (rx + 1e-6) * 0.42 + (ly - cy) / (ry + 1e-6) * 0.58
+            lit = min(1.0, max(0.0, 0.52 - diag * 0.72))
+            base_tone = mix_hex("#e39ab5", "#f8d3e0", 0.30 + lit * 0.62)
+            base_tone = mix_hex(base_tone, "#d987a6", shade * 0.16)
+            out.append(
+                f'<path d="{organic_blob(lx, ly, lrx, lry * 0.94, 4110 + i * 9 + k, 13, 0.13, 5)}" '
+                f'fill="{base_tone}" opacity="{0.52 + lit * 0.24:.2f}"/>'
+            )
+            if lit > 0.56:
+                out.append(
+                    f'<path d="{organic_blob(lx - lrx * 0.24, ly - lry * 0.30, lrx * 0.54, lry * 0.44, 4150 + i * 9 + k, 10, 0.15, 4)}" '
+                    f'fill="{mix_hex("#fce9f0", "#fff3f7", hash01(i, k, 4091))}" opacity="{0.28 + (lit - 0.56) * 0.42:.2f}"/>'
+                )
+            if diag > 0.18:
+                out.append(
+                    f'<path d="{organic_blob(lx + lrx * 0.20, ly + lry * 0.28, lrx * 0.62, lry * 0.42, 4190 + i * 9 + k, 12, 0.15, 4)}" '
+                    f'fill="#c97a9b" opacity="{0.14 + diag * 0.14:.2f}"/>'
+                )
+    # Soft under-shadows and warm crowns give the canopy its overall volume.
     for i, (cx, cy, rx, ry) in enumerate(CANOPY_CLUMPS):
         if cy < 220:
             continue
         out.append(
-            f'<path d="{organic_blob(cx + rx * 0.12, cy + ry * 0.34, rx * 0.72, ry * 0.40, 4200 + i, 14, 0.14, 5)}" fill="#c97796" opacity=".16"/>'
+            f'<path d="{organic_blob(cx + rx * 0.12, cy + ry * 0.34, rx * 0.72, ry * 0.40, 4200 + i, 14, 0.14, 5)}" fill="#bf6f90" opacity=".17"/>'
         )
     for i, (cx, cy, rx, ry) in enumerate(CANOPY_CLUMPS):
         if cy > 260:
             continue
         out.append(
-            f'<path d="{organic_blob(cx - rx * 0.10, cy - ry * 0.28, rx * 0.62, ry * 0.42, 4300 + i, 14, 0.14, 5)}" fill="#fbe2ea" opacity=".34"/>'
+            f'<path d="{organic_blob(cx - rx * 0.10, cy - ry * 0.28, rx * 0.62, ry * 0.42, 4300 + i, 14, 0.14, 5)}" fill="#fbe4ec" opacity=".30"/>'
         )
     # Keep a few dark boughs visible through the blossom.
     for points, w0, w1, seed in BRANCHES[:5]:
