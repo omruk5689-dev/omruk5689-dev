@@ -2096,11 +2096,11 @@ def reflection_slices():
     defs, uses = [], []
     samples = 8
     for i in range(len(bounds) - 1):
-        gap = 0.0 if i == 0 else 0.9 + 0.16 * i
+        gap = 0.0 if i == 0 else 0.08 + 0.22 * hash01(i, 167, 3690)
         y0 = bounds[i] + gap
         y1 = bounds[i + 1]
-        amp_top = 0.0 if i == 0 else 0.60 + 0.18 * i
-        amp_bot = 0.70 + 0.20 * i
+        amp_top = 0.0 if i == 0 else 0.48 + 0.16 * i
+        amp_bot = 0.62 + 0.18 * i
         phase = 0.9 + i * 0.7
         top_pts, bot_pts = [], []
         for k in range(samples + 1):
