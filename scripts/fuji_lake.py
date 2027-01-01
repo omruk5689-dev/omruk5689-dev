@@ -159,6 +159,25 @@ def cloud_bank(cx, cy, scale, seed, light, mid, shade, opacity=1.0):
             f'<path d="{organic_blob(x, y, (24 + hash01(i, seed, 1202) * 24) * scale, (10 + hash01(i, seed, 1203) * 8) * scale, seed * 31 + i, 10, 0.12, 4)}" '
             f'fill="#ffffff" opacity=".38"/>'
         )
+    # Soft pockets under the crown make the bank feel billowed, not cut out.
+    for i in range(4):
+        x = cx + (-82 + i * 49) * scale
+        y = cy + (16 + (i % 2) * 7) * scale
+        out.append(
+            f'<path d="{organic_blob(x, y, (34 + hash01(i, seed, 1204) * 18) * scale, (9 + hash01(i, seed, 1205) * 5) * scale, seed * 37 + i, 11, 0.16, 4)}" '
+            f'fill="{shade}" opacity=".22"/>'
+        )
+    # A few loose puffs fray the silhouette where the light hits the rim.
+    wisps = [
+        (-168, -12, 34, 14, 0.58, mid), (-124, -46, 28, 14, 0.46, light),
+        (156, -18, 30, 13, 0.52, light), (190, 2, 26, 10, 0.42, mid),
+        (-58, -68, 32, 13, 0.40, light), (72, -64, 28, 12, 0.38, light),
+    ]
+    for i, (dx, dy, rx, ry, op, fill) in enumerate(wisps):
+        out.append(
+            f'<path d="{organic_blob(cx + dx * scale, cy + dy * scale, rx * scale, ry * scale, seed * 43 + i, 9, 0.20, 4)}" '
+            f'fill="{fill}" opacity="{op:.2f}"/>'
+        )
     out.append(
         f'<path d="{organic_blob(cx + 30 * scale, cy + 38 * scale, 150 * scale, 20 * scale, seed + 9, 13, 0.15, 4)}" fill="{shade}" opacity=".22"/>'
     )
@@ -196,6 +215,10 @@ def draw_clouds():
         cloud_ribbon(240, 150, 420, 3.4, 4.2, "#fff4f5", 0.13),
         cloud_ribbon(660, 110, 360, 2.8, 1.8, "#fdeef1", 0.11),
         cloud_ribbon(1020, 166, 300, 3.0, 2.9, "#fff0f0", 0.10),
+        cloud_ribbon(112, 208, 252, 5.4, 0.9, "#fff5f6", 0.12),
+        cloud_ribbon(1168, 130, 236, 6.2, 3.1, "#fff4ef", 0.11),
+        cloud_ribbon(514, 68, 294, 4.8, 2.0, "#fceef2", 0.10),
+        cloud_ribbon(736, 146, 196, 4.0, 3.8, "#fff6f4", 0.09),
     ]
     # Two small flocks cross the open sky above the saddle.
     flocks = [
