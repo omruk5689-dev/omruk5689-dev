@@ -7,7 +7,7 @@ import math
 import re
 from pathlib import Path
 
-from art_common import hash01, mix_hex, organic_blob, petal, smooth_path, tapered_limb
+from art_common import hash01, mix_hex, organic_blob, petal, resample, smooth_path, tapered_limb
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUT = ROOT / "assets" / "fuji-lake.svg"
@@ -2601,10 +2601,49 @@ def draw_cherry_branches():
         f'</linearGradient>'
         f'</defs>'
     ]
-    for points, w0, w1, seed in BRANCHES + UPPER_BRANCHES:
+    for bi, (points, w0, w1, seed) in enumerate(BRANCHES + UPPER_BRANCHES):
         body, spine = tapered_limb(points, w0, w1, seed)
         out.append(f'<path d="{body}" fill="url(#bark)"/>')
         out.append(f'<path d="{spine}" fill="none" stroke="#7b5960" stroke-width="{1.4 + w0 * 0.04:.1f}" stroke-linecap="round" opacity=".25"/>')
+        if w0 < 7:
+            continue
+        samples = resample(points, steps=8)
+        # Short lenticels follow the grain of each heavier limb.
+        stride = max(3, len(samples) // 10)
+        for k in range(4, len(samples) - 4, stride):
+            px, py = samples[k]
+            qx, qy = samples[min(len(samples) - 1, k + 1)]
+            tang = math.degrees(math.atan2(qy - py, qx - px))
+            rad = math.radians(tang)
+            off = (hash01(bi, k, 3991) - 0.5) * w0 * 0.55
+            ox = px - math.sin(rad) * off
+            oy = py + math.cos(rad) * off
+            mark_len = 3.5 + hash01(bi, k, 3992) * 8.5
+            light = hash01(bi, k, 3993) > 0.48
+            out.append(
+                f'<path d="M {ox - math.cos(rad) * mark_len * 0.5:.1f} {oy - math.sin(rad) * mark_len * 0.5:.1f} '
+                f'q {math.cos(rad) * mark_len * 0.1:.1f} {math.sin(rad) * mark_len * 0.1:.1f} '
+                f'{math.cos(rad) * mark_len:.1f} {math.sin(rad) * mark_len:.1f}" fill="none" '
+                f'stroke="{("#8a656a" if light else "#24171d")}" '
+                f'stroke-width="{0.6 + hash01(bi, k, 3994) * 0.7:.2f}" stroke-linecap="round" '
+                f'opacity="{0.16 + hash01(bi, k, 3995) * 0.16:.2f}"/>'
+            )
+        # A couple of old pruning knots sit on the thickest boughs.
+        if bi in (0, 1, 2, 11, 12):
+            k = len(samples) * (42 + bi * 7) // 100
+            k = max(3, min(len(samples) - 3, k))
+            kx, ky = samples[k]
+            qx, qy = samples[k + 1]
+            ang = math.degrees(math.atan2(qy - ky, qx - kx))
+            kr = 2.6 + w0 * 0.10
+            out.append(
+                f'<ellipse cx="{kx:.1f}" cy="{ky:.1f}" rx="{kr:.1f}" ry="{kr * 0.56:.1f}" '
+                f'transform="rotate({ang:.0f} {kx:.1f} {ky:.1f})" fill="#2a1c22" opacity=".46"/>'
+            )
+            out.append(
+                f'<ellipse cx="{kx - 0.6:.1f}" cy="{ky - 0.5:.1f}" rx="{kr * 0.45:.1f}" ry="{kr * 0.25:.1f}" '
+                f'transform="rotate({ang:.0f} {kx:.1f} {ky:.1f})" fill="#8d676c" opacity=".20"/>'
+            )
     # Fine twigs keep the boughs from ending in blunt tips.
     for i, (x, y, dx, dy) in enumerate([
         (1450, 168, 26, 10), (1340, 220, 18, 26),
