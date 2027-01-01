@@ -2470,34 +2470,90 @@ CANOPY_CLUMPS = [
 def draw_boats():
     """Three small boats drift freely on the open water below the mountain."""
     water = HORIZON
-    out = []
     boats = [
         (884, water + 9, 34, 8.5, -3.0),
         (988, water + 15, 26, 6.5, 2.5),
         (1036, water + 7, 30, 7.0, -1.5),
     ]
+    out = [
+        f'<defs>'
+        f'<linearGradient id="boat-hull" x1="0" y1="0" x2="0" y2="1">'
+        f'<stop offset="0" stop-color="#6d5040"/>'
+        f'<stop offset=".48" stop-color="#4a362c"/>'
+        f'<stop offset="1" stop-color="#2d211d"/>'
+        f'</linearGradient>'
+        f'<linearGradient id="boat-sail" x1="0" y1="0" x2="1" y2="1">'
+        f'<stop offset="0" stop-color="#f7eedf"/>'
+        f'<stop offset=".58" stop-color="#e4d3b9"/>'
+        f'<stop offset="1" stop-color="#c8b193"/>'
+        f'</linearGradient>'
+        f'</defs>'
+    ]
     for i, (x, y, length, depth, tilt) in enumerate(boats):
         out.append(f'<g transform="rotate({tilt:.1f} {x + length / 2:.1f} {y:.1f})">')
-        # A dark wooden hull with a warm inner rim.
+        # A broken shadow of the hull hangs just below the waterline.
         out.append(
-            f'<path d="M {x} {y} Q {x + length * 0.24:.1f} {y + depth:.1f} {x + length * 0.5:.1f} {y + depth:.1f} '
-            f'Q {x + length * 0.76:.1f} {y + depth:.1f} {x + length} {y} '
-            f'Q {x + length * 0.5:.1f} {y + depth * 0.34:.1f} {x} {y} Z" fill="#4a362c" opacity=".95"/>'
+            f'<path d="M {x + 2:.1f} {y + depth + 1.8:.1f} Q {x + length * 0.24:.1f} {y + depth + 2.8:.1f} '
+            f'{x + length * 0.5:.1f} {y + depth + 2.9:.1f} Q {x + length * 0.76:.1f} {y + depth + 2.7:.1f} '
+            f'{x + length - 2:.1f} {y + depth + 1.5:.1f} Q {x + length * 0.52:.1f} {y + depth + 5.2:.1f} '
+            f'{x + 2:.1f} {y + depth + 1.8:.1f} Z" fill="#173651" opacity=".22"/>'
+        )
+        # Upturned stem and stern give the skiff a carved profile.
+        out.append(
+            f'<path d="M {x - 0.6:.1f} {y - 1.4:.1f} Q {x - 0.2:.1f} {y + 2.0:.1f} {x + 2.4:.1f} {y + 3.2:.1f} '
+            f'Q {x + length * 0.28:.1f} {y + depth:.1f} {x + length * 0.5:.1f} {y + depth:.1f} '
+            f'Q {x + length * 0.76:.1f} {y + depth:.1f} {x + length - 2.6:.1f} {y + 2.8:.1f} '
+            f'Q {x + length + 0.2:.1f} {y + 1.6:.1f} {x + length + 0.8:.1f} {y - 1.2:.1f} '
+            f'L {x + length - 1.4:.1f} {y - 0.4:.1f} '
+            f'Q {x + length * 0.52:.1f} {y + depth * 0.34:.1f} {x + 1.4:.1f} {y - 0.4:.1f} Z" '
+            f'fill="url(#boat-hull)" opacity=".96"/>'
+        )
+        # Warm gunwale and a dark inner lip read as depth along the hull.
+        out.append(
+            f'<path d="M {x - 0.2:.1f} {y - 0.9:.1f} Q {x + length * 0.5:.1f} {y + depth * 0.29:.1f} '
+            f'{x + length + 0.2:.1f} {y - 0.7:.1f}" fill="none" stroke="#b68d67" '
+            f'stroke-width="1.15" stroke-linecap="round" opacity=".68"/>'
         )
         out.append(
-            f'<path d="M {x + 2} {y + 0.4} Q {x + length * 0.5:.1f} {y + depth * 0.28:.1f} {x + length - 2} {y + 0.4}" '
-            f'fill="none" stroke="#9a7352" stroke-width="1.1" stroke-linecap="round" opacity=".62"/>'
+            f'<path d="M {x + 2.6:.1f} {y + 1.2:.1f} Q {x + length * 0.5:.1f} {y + depth * 0.48:.1f} '
+            f'{x + length - 2.8:.1f} {y + 1.4:.1f}" fill="none" stroke="#281d19" '
+            f'stroke-width="1.3" stroke-linecap="round" opacity=".38"/>'
+        )
+        # Two small thwarts and a keel plank catch the light inside.
+        for t in (0.30, 0.64):
+            bx = x + length * t
+            by = y + depth * (0.24 + (t - 0.30) * 0.14)
+            out.append(
+                f'<path d="M {bx - 2.2:.1f} {by:.1f} l 5.2 0.7" stroke="#241914" '
+                f'stroke-width="1.6" stroke-linecap="round" opacity=".55"/>'
+            )
+            out.append(
+                f'<path d="M {bx - 1.8:.1f} {by - 0.5:.1f} l 4.4 0.55" stroke="#c49a70" '
+                f'stroke-width="0.7" stroke-linecap="round" opacity=".50"/>'
+            )
+        out.append(
+            f'<path d="M {x + length * 0.18:.1f} {y + depth * 0.60:.1f} Q {x + length * 0.5:.1f} '
+            f'{y + depth * 0.78:.1f} {x + length * 0.84:.1f} {y + depth * 0.58:.1f}" fill="none" '
+            f'stroke="#8d684b" stroke-width="0.7" stroke-linecap="round" opacity=".34"/>'
         )
         if i == 1:
+            mx = x + length * 0.55
+            my = y - 0.6
+            # A short mast, curved cream sail, and shadowed leech.
+            out.append(f'<path d="M {mx:.1f} {my:.1f} v -24" stroke="#453229" stroke-width="1.25" stroke-linecap="round" opacity=".86"/>')
             out.append(
-                f'<path d="M {x + length * 0.55:.1f} {y} v -20" stroke="#453229" stroke-width="1.2" stroke-linecap="round" opacity=".85"/>'
+                f'<path d="M {mx + 0.4:.1f} {my - 22.6:.1f} Q {mx + 10.8:.1f} {my - 14.2:.1f} '
+                f'{mx + 9.4:.1f} {my - 4.0:.1f} L {mx + 0.4:.1f} {my - 4.8:.1f} Z" '
+                f'fill="url(#boat-sail)" opacity=".86"/>'
             )
             out.append(
-                f'<path d="M {x + length * 0.55:.1f} {y - 18} q 8 2 10 8 l -10 -2 Z" fill="#d7c8b1" opacity=".55"/>'
+                f'<path d="M {mx + 5.6:.1f} {my - 19.0:.1f} Q {mx + 8.2:.1f} {my - 13.0:.1f} {mx + 7.6:.1f} {my - 4.4:.1f}" '
+                f'fill="none" stroke="#9d876d" stroke-width="0.7" stroke-linecap="round" opacity=".45"/>'
             )
+            out.append(f'<path d="M {mx:.1f} {my - 23.6:.1f} L {x + 2:.1f} {y + 0.8:.1f}" stroke="#59463a" stroke-width="0.45" opacity=".38"/>')
         out.append('</g>')
-        # A soft dark seat in the water and a pale ripple along the hull.
-        out.append(f'<ellipse cx="{x + length / 2:.1f}" cy="{y + depth + 2.5:.1f}" rx="{length * 0.54:.1f}" ry="1.8" fill="#1d3c58" opacity=".3"/>')
+        # A soft seat in the water and a pale ripple along the hull.
+        out.append(f'<ellipse cx="{x + length / 2:.1f}" cy="{y + depth + 2.5:.1f}" rx="{length * 0.56:.1f}" ry="1.9" fill="#1d3c58" opacity=".28"/>')
         out.append(
             f'<path d="M {x + 2} {y + depth + 1.5:.1f} Q {x + length * 0.5:.1f} {y + depth + 3.2:.1f} {x + length - 2} {y + depth + 1.2:.1f}" '
             f'fill="none" stroke="#d9eaf1" stroke-width="0.9" stroke-linecap="round" opacity=".34"/>'
