@@ -4249,6 +4249,50 @@ def spring_petal_rafts():
     return "".join(out)
 
 
+def summer_dragonflies():
+    """Dragonflies patrol the warm shallows while summer is on screen."""
+    out = ['<g class="summer-dragonflies" aria-hidden="true">']
+    specs = [
+        (268, 790, 1.00, -16, 0),
+        (1112, 748, 0.85, 12, 1),
+        (610, 856, 0.80, -5, 2),
+        (930, 874, 0.72, 7, 3),
+    ]
+    for i, (x, y, sc, ang, cls) in enumerate(specs):
+        out.append(f'<g class="dragonfly d{cls}"><g transform="translate({x} {y}) rotate({ang}) scale({sc})">')
+        # Two pairs of glassy wings with faint leading veins.
+        for side in (-1, 1):
+            out.append(
+                f'<path d="M 2 {side * 1.2:.1f} Q -5 {side * 14:.1f} -14 {side * 15:.1f} '
+                f'Q -17 {side * 7:.1f} -5 {side * 0.8:.1f} Z" fill="#eefaff" opacity=".58" '
+                f'stroke="#8bb9c8" stroke-width=".55" stroke-linejoin="round"/>'
+            )
+            out.append(
+                f'<path d="M -2 {side * 2.2:.1f} Q -8 {side * 10.5:.1f} -13 {side * 12:.1f}" '
+                f'fill="none" stroke="#7ba9b8" stroke-width=".42" stroke-linecap="round" opacity=".55"/>'
+            )
+            out.append(
+                f'<path d="M 2.5 {side * 1:.1f} Q -2 {side * 7:.1f} -6 {side * 8:.1f} '
+                f'Q -8 {side * 3.6:.1f} -2 {side * 0.6:.1f} Z" fill="#f6fdff" opacity=".42" '
+                f'stroke="#9cc4d0" stroke-width=".45" stroke-linejoin="round"/>'
+            )
+        # Slender segmented abdomen, thorax, and bright eyes.
+        out.append(
+            f'<path d="M -19 0 Q -12 -1.4 -2 -1.5 L 4 -1.3 Q 5.6 0 4 1.3 L -2 1.5 '
+            f'Q -12 1.4 -19 0 Z" fill="{["#3b7b88", "#356f7e", "#4a8893", "#2f6876"][i]}" opacity=".92"/>'
+        )
+        for k in range(5):
+            sx = -15 + k * 3.4
+            out.append(f'<path d="M {sx:.1f} -1.1 v 2.2" stroke="#1f4652" stroke-width=".65" opacity=".55"/>')
+        out.append(f'<ellipse cx="2.2" cy="0" rx="3.2" ry="2.0" fill="#4f8f99" opacity=".96"/>')
+        out.append(f'<circle cx="5.7" cy="0" r="2.1" fill="#2d5e6b"/>')
+        out.append(f'<circle cx="6.4" cy="-0.7" r="0.75" fill="#c8eef2" opacity=".8"/>')
+        out.append(f'<circle cx="6.4" cy="0.7" r="0.65" fill="#c8eef2" opacity=".6"/>')
+        out.append('</g></g>')
+    out.append('</g>')
+    return "".join(out)
+
+
 def summer_flock():
     """A small flock crosses the open sky while summer is on screen."""
     out = ['<g class="summer-flock" aria-hidden="true">']
@@ -4483,6 +4527,7 @@ def season_overlay(season):
             f'<rect x="0" y="0" width="{W}" height="{HORIZON}" fill="url(#summer-sun)"/>'
             f'<rect x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}" fill="url(#summer-water)"/>',
             summer_seeds(),
+            summer_dragonflies(),
             summer_flock(),
         ])
     return ""
@@ -4536,6 +4581,16 @@ SEASON_CSS = """<style>
 @keyframes reed-sway {
   from { transform: rotate(-1.6deg); }
   to { transform: rotate(2deg); }
+}
+.summer-dragonflies { pointer-events: none; }
+.dragonfly { animation: dragonfly-hover 7s ease-in-out infinite alternate; }
+.dragonfly.d1 { animation-duration: 9s; animation-direction: alternate-reverse; animation-delay: -2s; }
+.dragonfly.d2 { animation-duration: 8s; animation-delay: -4s; }
+.dragonfly.d3 { animation-duration: 11s; animation-direction: alternate-reverse; animation-delay: -1s; }
+@keyframes dragonfly-hover {
+  0% { transform: translate(0, 0) rotate(-3deg); }
+  50% { transform: translate(10px, -7px) rotate(3deg); }
+  100% { transform: translate(-4px, -2px) rotate(-2deg); }
 }
 .summer-flock { animation: summer-flock 40s linear infinite; }
 @keyframes summer-flock {
@@ -4659,7 +4714,7 @@ SEASON_CSS = """<style>
   .season-part { animation: none !important; }
   .season-sweep { display: none !important; }
   .season-breath, .turn-mist { display: none !important; }
-  .cloud-drift, .sun-breath, .shimmer-drift, .summer-flock, .reed-clump, .summit-plume { animation: none !important; }
+  .cloud-drift, .sun-breath, .shimmer-drift, .summer-flock, .reed-clump, .summit-plume, .dragonfly { animation: none !important; }
   .petal-drift, .seed-drift, .leaf-drift, .snow-drift { animation: none !important; }
 }
 </style>"""
