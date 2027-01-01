@@ -1819,6 +1819,31 @@ def draw_far_shore():
             f'stroke="#efb9cb" stroke-width="{0.7 + hash01(i, 114, 3501) * 0.6:.1f}" stroke-linecap="round" '
             f'opacity="{0.12 + hash01(i, 115, 3502) * 0.10:.2f}"/>'
         )
+    # Water-rounded stones and low sedge break up the grove's waterline.
+    for i in range(24):
+        x = 22 + hash01(i, 121, 3504) * (W - 44)
+        y = water + 0.4 + hash01(i, 122, 3505) * 3.4
+        rx = 1.6 + hash01(i, 123, 3506) * 3.4
+        ry = rx * (0.34 + hash01(i, 124, 3507) * 0.24)
+        tone = mix_hex("#5b7474", "#a6b4a9", hash01(i, 125, 3508))
+        out.append(
+            f'<path d="{organic_blob(x, y, rx, ry, 3510 + i, 9, 0.18, 4)}" '
+            f'fill="{tone}" opacity="{0.46 + hash01(i, 126, 3509) * 0.30:.2f}"/>'
+        )
+    for i, (bx, height) in enumerate([
+        (128, 7), (286, 9), (418, 6), (522, 8), (688, 7), (814, 10),
+        (944, 7), (1066, 9), (1182, 8), (1306, 10), (1394, 7),
+    ]):
+        for j in range(4):
+            lean = (j - 1.5) * 2.3 + (hash01(i, j, 3520) - 0.5) * 2.0
+            h = height * (0.62 + hash01(i, j, 3521) * 0.55)
+            tone = mix_hex("#4d6948", "#8ca271", hash01(i, j, 3522))
+            out.append(
+                f'<path d="M {bx + (j - 1.5) * 1.1:.1f} {water - 0.5:.1f} '
+                f'Q {bx + lean * 0.35:.1f} {water - h * 0.55:.1f} {bx + lean:.1f} {water - h:.1f}" '
+                f'fill="none" stroke="{tone}" stroke-width="{0.65 + hash01(i, j, 3523) * 0.40:.2f}" '
+                f'stroke-linecap="round" opacity=".72"/>'
+            )
     # A thin bright rim where the grove meets the lake.
     out.append(f'<path d="M 200 {water - 2} Q 430 {water - 5} 620 {water - 3} T 1040 {water - 2}" fill="none" stroke="#dfe9ec" stroke-width="1.1" opacity=".55"/>')
     return "".join(out)
