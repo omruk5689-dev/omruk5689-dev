@@ -586,6 +586,41 @@ def draw_volcanic_strata():
     return "".join(out)
 
 
+def draw_flank_grain():
+    """Ash streaks and pumice flecks keep the rock face from looking too smooth."""
+    out = []
+    for i in range(26):
+        y0 = 506 + hash01(i, 361, 3790) * 96
+        lx, rx = flank_span(y0)
+        if rx - lx < 48:
+            continue
+        x0 = lx + 18 + hash01(i, 362, 3791) * (rx - lx - 36)
+        drop = 16 + hash01(i, 363, 3792) * 34
+        dx = (hash01(i, 364, 3793) - 0.5) * 18 + (x0 - CX) * 0.06
+        light = i % 3 != 0
+        out.append(
+            f'<path d="M {x0:.1f} {y0:.1f} Q {x0 + dx * 0.45:.1f} {y0 + drop * 0.55:.1f} '
+            f'{x0 + dx:.1f} {y0 + drop:.1f}" fill="none" '
+            f'stroke="{("#cfe2ef" if light else "#173451")}" '
+            f'stroke-width="{0.8 + hash01(i, 365, 3794) * 1.3:.2f}" stroke-linecap="round" '
+            f'opacity="{0.055 + hash01(i, 366, 3795) * 0.065:.3f}"/>'
+        )
+    for i in range(72):
+        y = 500 + hash01(i, 371, 3800) * 126
+        lx, rx = flank_span(y)
+        if rx - lx < 52:
+            continue
+        x = lx + 14 + hash01(i, 372, 3801) * (rx - lx - 28)
+        rx_dot = 0.7 + hash01(i, 373, 3802) * 1.7
+        ry_dot = rx_dot * (0.42 + hash01(i, 374, 3803) * 0.30)
+        tone = mix_hex("#c7ddea", "#1b3955", hash01(i, 375, 3804))
+        out.append(
+            f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{rx_dot:.2f}" ry="{ry_dot:.2f}" '
+            f'fill="{tone}" opacity="{0.09 + hash01(i, 376, 3805) * 0.13:.3f}"/>'
+        )
+    return "".join(out)
+
+
 def draw_far_ridges():
     """Soft blue foothills behind Fuji give the horizon a second layer."""
     back = [
@@ -904,6 +939,7 @@ def draw_fuji_body():
         f'fill="#0d2741" opacity=".10"/>',
         draw_rock_buttresses(),
         draw_volcanic_strata(),
+        draw_flank_grain(),
     ] + [
         # Deep erosion ravines fan gently from below the snowline toward the foot.
         f'<path d="M {CX + (i / 3 - 0.5) * 92:.1f} {PEAK_Y + 96 + hash01(i, 41, 3110) * 38:.1f} '
