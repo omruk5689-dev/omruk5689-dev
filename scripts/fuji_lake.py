@@ -724,6 +724,42 @@ def draw_snow_fingers():
     return "".join(out)
 
 
+def draw_meltwater_runoff():
+    """Thin wet threads carry meltwater from the snow tongues down the cone."""
+    edge = snow_edge()
+    runoffs = [
+        # edge_t, tongue_length, drop, drift, width, opacity
+        (0.25, 82, 74, 10, 1.7, 0.18), (0.40, 44, 52, -6, 1.2, 0.13),
+        (0.55, 94, 88, 12, 1.9, 0.20), (0.70, 66, 66, 15, 1.5, 0.16),
+        (0.84, 44, 48, 9, 1.2, 0.13), (0.94, 28, 34, 4, 0.9, 0.10),
+    ]
+    out = []
+    for i, (t, tongue, drop, drift, width, op) in enumerate(runoffs):
+        bx, by = _edge_at(edge, t)
+        sx = bx + drift * 0.85
+        sy = by + tongue * 0.72
+        ex = sx + drift * 1.15 + (hash01(i, 281, 3390) - 0.5) * 12
+        ey = sy + drop + hash01(i, 282, 3391) * 24
+        cx = sx + (ex - sx) * 0.35 + (hash01(i, 283, 3392) - 0.5) * 9
+        cy = sy + (ey - sy) * 0.55
+        out.append(
+            f'<path d="M {sx:.1f} {sy:.1f} Q {cx:.1f} {cy:.1f} {ex:.1f} {ey:.1f}" '
+            f'fill="none" stroke="#1f3e5a" stroke-width="{width:.2f}" stroke-linecap="round" '
+            f'opacity="{op * 0.52:.3f}"/>'
+        )
+        out.append(
+            f'<path d="M {sx - width * 0.8:.1f} {sy + 1:.1f} Q {cx - width * 0.8:.1f} {cy:.1f} '
+            f'{ex - width * 0.8:.1f} {ey - 1:.1f}" fill="none" stroke="#d8eaf6" '
+            f'stroke-width="{width * 0.42:.2f}" stroke-linecap="round" opacity="{op * 0.78:.3f}"/>'
+        )
+        # Damp patch where the thin stream soaks into the ash.
+        out.append(
+            f'<path d="{organic_blob(ex, ey + 3, 6 + width * 2.6, 2.4 + width * 0.6, 3394 + i, 9, 0.18, 4)}" '
+            f'fill="#274a66" opacity="{op * 0.48:.3f}"/>'
+        )
+    return "".join(out)
+
+
 def _conifer(x, y, h, fill, op):
     """A tiny tiered fir silhouette for the far treeline and foothill spurs."""
     w = h * 0.40
@@ -889,6 +925,7 @@ def draw_fuji_body():
     ] + [
         # Snow fingers drain below the snowline and fade into the rock.
         draw_snow_fingers(),
+        draw_meltwater_runoff(),
         # Lingering snowfields soften the lower gullies.
     ] + [
         f'<g transform="rotate({ang} {x} {y})">'
