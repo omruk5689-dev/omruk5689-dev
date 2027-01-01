@@ -4209,6 +4209,46 @@ def spring_petals():
     return "".join(out)
 
 
+def spring_petal_rafts():
+    """Loose rafts of fallen petals gather in the calm pockets of the lake."""
+    out = []
+    rafts = [
+        (318, 754, 22), (592, 824, 27), (842, 736, 19),
+        (1036, 862, 25), (452, 906, 20), (1218, 788, 18),
+    ]
+    tones = ("#f8d1df", "#f5bfd3", "#fde8ef", "#f1acc5")
+    for i, (cx, cy, spread) in enumerate(rafts):
+        out.append(
+            f'<ellipse cx="{cx + 2:.1f}" cy="{cy + 4.2:.1f}" rx="{spread * 1.15:.1f}" ry="{spread * 0.34:.1f}" '
+            f'fill="#1d466b" opacity=".12"/>'
+        )
+        out.append(
+            f'<ellipse cx="{cx:.1f}" cy="{cy + 3:.1f}" rx="{spread * 1.34:.1f}" ry="{spread * 0.42:.1f}" '
+            f'fill="none" stroke="#e8f4f9" stroke-width="0.9" opacity=".24"/>'
+        )
+        out.append(
+            f'<ellipse cx="{cx - 2:.1f}" cy="{cy + 1.4:.1f}" rx="{spread * 0.72:.1f}" ry="{spread * 0.20:.1f}" '
+            f'fill="none" stroke="#d4e8f2" stroke-width="0.75" opacity=".20"/>'
+        )
+        for j in range(9):
+            ang = hash01(i, j, 7810) * math.tau
+            rad = math.sqrt(hash01(i, j, 7811)) * spread * 0.74
+            x = cx + math.cos(ang) * rad
+            y = cy + math.sin(ang) * rad * 0.34
+            size = 3.4 + hash01(i, j, 7812) * 2.8
+            tilt = hash01(i, j, 7813) * 360
+            out.append(
+                petal(x, y, size, size * 0.42, tilt, tones[(i + j) % len(tones)],
+                      0.56 + hash01(i, j, 7814) * 0.26)
+            )
+            if j == 0:
+                out.append(
+                    f'<path d="M {x - 4:.1f} {y - 1:.1f} q 4 -.9 8 0" fill="none" '
+                    f'stroke="#fff5f8" stroke-width="0.65" stroke-linecap="round" opacity=".32"/>'
+                )
+    return "".join(out)
+
+
 def summer_flock():
     """A small flock crosses the open sky while summer is on screen."""
     out = ['<g class="summer-flock" aria-hidden="true">']
@@ -4253,7 +4293,7 @@ def summit_plume():
 def season_overlay(season):
     """Season-specific light and weather laid over the finished scene."""
     if season == "spring":
-        return spring_petals()
+        return spring_petals() + spring_petal_rafts()
     if season == "autumn":
         return "".join([
             f'<defs>'
