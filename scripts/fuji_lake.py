@@ -3276,6 +3276,38 @@ def draw_water_detail():
                 f'fill="none" stroke="#d9ecf5" stroke-width="{0.5 + depth * 0.45:.2f}" stroke-linecap="round" '
                 f'opacity="{0.10 + depth * 0.07:.3f}"/>'
             )
+    # Cat's-paws: loose ruffles where a light breeze crosses the open lake.
+    for pi, (pcx, pcy, prx, pry, tilt, op) in enumerate([
+        (246, 772, 196, 34, -0.10, 0.20),
+        (966, 804, 172, 30, 0.06, 0.18),
+        (486, 886, 184, 32, 0.03, 0.15),
+    ]):
+        for i in range(18):
+            u = hash01(i, 271 + pi, 6380) * 2 - 1
+            v = hash01(i, 272 + pi, 6381) * 2 - 1
+            if u * u + v * v > 1.0:
+                continue
+            x = pcx + u * prx + v * pry * tilt
+            y = pcy + v * pry
+            patch_len = 12 + hash01(i, 273 + pi, 6382) * 30
+            tone = "#d6eaf5" if i % 3 == 0 else "#245175"
+            out.append(
+                f'<path d="M {x - patch_len * 0.5:.1f} {y:.1f} q {patch_len * 0.25:.1f} '
+                f'{-1.2 - hash01(i, 274 + pi, 6383) * 1.4:.1f} {patch_len * 0.5:.1f} 0 '
+                f't {patch_len * 0.5:.1f} 0" fill="none" stroke="{tone}" '
+                f'stroke-width="{0.6 + hash01(i, 275 + pi, 6384) * 0.9:.2f}" stroke-linecap="round" '
+                f'opacity="{op * (0.55 + hash01(i, 276 + pi, 6385) * 0.65):.3f}"/>'
+            )
+    # A few tiny dark troughs under the ruffles anchor them to the surface.
+    for i, (x, y, span) in enumerate([
+        (204, 781, 38), (286, 766, 44), (964, 803, 34), (1018, 811, 30),
+        (430, 893, 42), (524, 881, 36),
+    ]):
+        out.append(
+            f'<path d="M {x - span * 0.5:.1f} {y:.1f} q {span * 0.25:.1f} 1.4 {span * 0.5:.1f} 0 '
+            f't {span * 0.5:.1f} 0" fill="none" stroke="#1c4569" stroke-width="1.2" '
+            f'stroke-linecap="round" opacity=".12"/>'
+        )
     # Boat wakes: soft rings around each hull and a faint trailing V.
     boats_water = [
         (884 + 17, 648 + 9 + 11.0, 34, -1),
