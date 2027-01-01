@@ -2169,7 +2169,7 @@ def reflection_wash():
             f'<path d="M {x:.1f} {y:.1f} q {length * 0.28:.1f} {-0.5:.1f} {length * 0.56:.1f} 0 '
             f't {length * 0.44:.1f} 0" fill="none" stroke="{tone}" '
             f'stroke-width="{0.8 + hash01(i, 174, 3684) * 1.1:.2f}" stroke-linecap="round" '
-            f'opacity="{(0.13 if bright else 0.08) + hash01(i, 175, 3685) * 0.10:.3f}"/>'
+            f'opacity="{(0.085 if bright else 0.055) + hash01(i, 175, 3685) * 0.075:.3f}"/>'
         )
     # Dashed glints skip down the inverted cone, breaking as the water widens.
     for i in range(26):
@@ -2292,6 +2292,11 @@ def draw_reflection():
         f'<stop offset=".62" stop-color="#2c5a80" stop-opacity=".22"/>'
         f'<stop offset="1" stop-color="#22496c" stop-opacity=".36"/>'
         f'</linearGradient>'
+        f'<linearGradient id="mirror-veil" gradientUnits="userSpaceOnUse" x1="0" y1="{HORIZON}" x2="0" y2="{HORIZON + 164}">'
+        f'<stop offset="0" stop-color="#a6c8dc" stop-opacity=".20"/>'
+        f'<stop offset=".38" stop-color="#83aec9" stop-opacity=".10"/>'
+        f'<stop offset="1" stop-color="#5f8fb0" stop-opacity="0"/>'
+        f'</linearGradient>'
         f'{slice_defs}'
         f'</defs>'
         f'<defs>'
@@ -2330,6 +2335,7 @@ def draw_reflection():
         f'</defs>'
         f'<g clip-path="url(#water-clip)">'
         f'{slice_uses}'
+        f'<rect x="0" y="{HORIZON}" width="{W}" height="164" fill="url(#mirror-veil)"/>'
         + reflection_ragged_edges()
         + reflection_wash()
         + reflection_shore_detail()
