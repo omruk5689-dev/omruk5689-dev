@@ -4137,6 +4137,40 @@ def autumn_floaters():
     return "".join(out)
 
 
+def autumn_leaf_rafts():
+    """Fallen leaves collect in the quiet corners of the autumn lake."""
+    out = []
+    rafts = [
+        (352, 764, 18), (604, 846, 22), (884, 780, 16),
+        (1108, 872, 20), (472, 908, 16), (1250, 806, 15),
+    ]
+    kinds = AUTUMN_LEAF_KINDS
+    for i, (cx, cy, spread) in enumerate(rafts):
+        out.append(
+            f'<ellipse cx="{cx + 2:.1f}" cy="{cy + 4.0:.1f}" rx="{spread * 1.18:.1f}" ry="{spread * 0.32:.1f}" '
+            f'fill="#4a2b20" opacity=".12"/>'
+        )
+        out.append(
+            f'<ellipse cx="{cx:.1f}" cy="{cy + 2.6:.1f}" rx="{spread * 1.36:.1f}" ry="{spread * 0.40:.1f}" '
+            f'fill="none" stroke="#f0dfc7" stroke-width="0.85" opacity=".22"/>'
+        )
+        for j in range(7):
+            ang = hash01(i, j, 7020) * math.tau
+            rad = math.sqrt(hash01(i, j, 7021)) * spread * 0.72
+            x = cx + math.cos(ang) * rad
+            y = cy + math.sin(ang) * rad * 0.32
+            size = 7.2 + hash01(i, j, 7022) * 4.2
+            tilt = 50 + (hash01(i, j, 7023) - 0.5) * 120
+            kind = kinds[(i * 2 + j) % len(kinds)]
+            tone = AUTUMN_LEAF_TONES[(i + j * 2) % len(AUTUMN_LEAF_TONES)]
+            out.append(
+                _autumn_leaf(kind, x, y, size, tilt, tone,
+                             0.62 + hash01(i, j, 7024) * 0.24,
+                             squash=0.56, shadow=False)
+            )
+    return "".join(out)
+
+
 def winter_icicles():
     """Small glassy icicles hang from the snow-laden boughs."""
     out = []
@@ -4362,7 +4396,7 @@ def season_overlay(season):
             f'<rect x="0" y="0" width="{W}" height="{HORIZON}" fill="url(#autumn-air)"/>'
             f'<rect x="0" y="0" width="{W}" height="{HORIZON}" fill="url(#autumn-glow)"/>'
             f'<rect x="0" y="{HORIZON}" width="{W}" height="{H - HORIZON}" fill="url(#autumn-water)"/>',
-        ] + [autumn_floaters(), autumn_leaves()])
+        ] + [autumn_floaters(), autumn_leaf_rafts(), autumn_leaves()])
     if season == "winter":
         water = HORIZON
         edge = [
