@@ -4786,6 +4786,13 @@ SEASON_CSS = """<style>
 
 SEASON_FALLBACK_OPACITY = {"spring": 1, "summer": 0, "autumn": 0, "winter": 0}
 
+SEASON_META = {
+    "spring": ("spring", "cherry branches in bloom and petals drifting on the water"),
+    "summer": ("summer", "leafy green branches and dragonflies skimming the shallows"),
+    "autumn": ("autumn", "gold and red foliage and fallen leaves drifting on the water"),
+    "winter": ("winter", "snowy branches, a frosty shore, and falling snow"),
+}
+
 
 def season_group(body, season, kind):
     prefix = f"{season}-{kind}"
@@ -4804,10 +4811,11 @@ def build_card():
     overlays = "".join(season_group(season_overlay(season), season, "overlay") for season in SEASONS)
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
-        f'role="img" aria-label="A painted lake below Mount Fuji, changing through spring, summer, autumn, and winter.">'
-        '<title>Fuji through the four seasons</title>'
-        '<desc>A Ghibli-inspired painted landscape: Mount Fuji above an open lake and far-bank grove, '
-        'framed by full cherry boughs, showing spring blossom, summer green, autumn gold, and winter snow.</desc>'
+        f'role="img" aria-label="A painted view of Mount Fuji above a lake, changing through spring, summer, autumn, and winter.">'
+        '<title>Mount Fuji through the four seasons</title>'
+        '<desc>A painted landscape of Mount Fuji above a lake and a cherry-lined far shore, '
+        'framed by overhanging branches. The scene moves through spring blossom, summer green, '
+        'autumn leaves, and winter snow.</desc>'
         f'{SEASON_CSS}'
         f'{build_scene_head()}'
         f'{shores}'
@@ -4826,13 +4834,13 @@ def build_card():
 
 
 def build_svg(season="spring"):
+    label, detail = SEASON_META[season]
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
-        f'role="img" aria-label="A painted spring lake below Mount Fuji, framed by overhanging cherry boughs.">'
-        '<title>Fuji over a spring lake</title>'
-        '<desc>A Ghibli-inspired painted landscape: Mount Fuji slightly left of center above an '
-        'open lake and far-bank grove, framed by overhanging cherry boughs, with a shallow rippled '
-        'reflection and petals drifting over the water.</desc>'
+        f'role="img" aria-label="A painted view of Mount Fuji above a lake in {label}, framed by overhanging branches.">'
+        f'<title>Mount Fuji over a lake in {label}</title>'
+        f'<desc>A painted landscape of Mount Fuji slightly left of center above a lake and a '
+        f'cherry-lined far shore, with {detail}.</desc>'
         f'{build_scene(season)}'
         '</svg>'
     )
