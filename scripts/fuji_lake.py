@@ -1073,6 +1073,11 @@ def snow_rock_ribs(edge):
             left.append((px - lw + (hash01(i, k, 3357) - 0.5) * w * 0.20, py))
             right.append((px + rw + (hash01(i, k, 3358) - 0.5) * w * 0.20, py))
         base_tone = mix_hex("#567a98", "#3c5f7f", hash01(i, 71, 3350))
+        # A soft cast shadow on the snow gives each rib some height.
+        out.append(
+            f'<path d="{smooth_path(left + list(reversed(right)), closed=True)}" '
+            f'fill="#567a9b" opacity="{op * 0.22:.2f}" transform="translate(2.4 1.6)"/>'
+        )
         # A short branch spur exposes a second rock tooth beside the main rib.
         if i < 6:
             sx, sy = curve_pt(0.50)
@@ -1090,8 +1095,8 @@ def snow_rock_ribs(edge):
         )
         # A narrow sunlit edge and shaded wall give each rib rock volume.
         out.append(
-            f'<path d="{smooth_path(left)}" fill="none" stroke="#e0edf6" '
-            f'stroke-width="{0.9 + w * 0.10:.2f}" stroke-linecap="round" opacity="{op * 0.58:.2f}"/>'
+            f'<path d="{smooth_path(left)}" fill="none" stroke="#eaf4fb" '
+            f'stroke-width="{1.0 + w * 0.12:.2f}" stroke-linecap="round" opacity="{op * 0.66:.2f}"/>'
         )
         out.append(
             f'<path d="{smooth_path(right)}" fill="none" stroke="#1f3d59" '
@@ -1146,6 +1151,10 @@ def snow_outcrops(edge):
             (bx + w, by + 9.5), (bx, by + 12.0),
         ]
         tone = mix_hex("#385a78", "#50718f", hash01(i, 62, 3321))
+        out.append(
+            f'<ellipse cx="{bx + 3.0:.1f}" cy="{by + 10.4:.1f}" rx="{w * 0.88:.1f}" ry="2.7" '
+            f'fill="#6e8eab" opacity="{op * 0.24:.2f}"/>'
+        )
         out.append(
             f'<path d="M {top[0][0]:.1f} {top[0][1]:.1f} '
             + " ".join(f"L {px:.1f} {py:.1f}" for px, py in top[1:])
