@@ -4516,6 +4516,36 @@ def season_overlay(season):
                 f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{4 + hash01(i, 433, 7122) * 12:.1f}" ry="{1.4 + hash01(i, 434, 7123) * 2.6:.1f}" '
                 f'fill="#eef7fd" opacity="{0.20 + hash01(i, 435, 7124) * 0.22:.2f}"/>'
             )
+        # A thin shelf of ice reaches out from the shingle and snow rests on the stones.
+        out.append(f'<path d="{bank_edge}" fill="none" stroke="#d9eaf5" stroke-width="7" stroke-linecap="round" opacity=".20" transform="translate(0 -3.4)"/>')
+        out.append(f'<path d="{bank_edge}" fill="none" stroke="#f8fcff" stroke-width="2.2" stroke-linecap="round" opacity=".46" transform="translate(0 -4.4)"/>')
+        def edge_y(x):
+            for (x0, y0), (x1, y1) in zip(edge, edge[1:]):
+                if x0 <= x <= x1:
+                    return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+            return edge[-1][1]
+        for i in range(18):
+            x = 18 + hash01(i, 436, 7126) * (W - 36)
+            y = edge_y(x) - 1.8 - hash01(i, 437, 7127) * 4.2
+            rx = 8 + hash01(i, 438, 7128) * 17
+            ry = 1.3 + hash01(i, 439, 7129) * 1.8
+            out.append(
+                f'<path d="{organic_blob(x, y, rx, ry, 7330 + i, 10, 0.16, 4)}" '
+                f'fill="#e8f4fb" opacity="{0.24 + hash01(i, 440, 7130) * 0.18:.2f}"/>'
+            )
+        for i, (x, y, rx, ry) in enumerate([
+            (86, 944, 21, 10), (300, 938, 17, 8), (420, 928, 11, 6),
+            (760, 928, 14, 7), (1040, 930, 19, 9), (1200, 914, 15, 7),
+            (1340, 906, 11, 6), (1380, 938, 22, 10),
+        ]):
+            out.append(
+                f'<path d="{organic_blob(x, y - ry * 0.42, rx * 0.86, ry * 0.55, 7350 + i, 9, 0.16, 4)}" '
+                f'fill="#f3f9fe" opacity=".88"/>'
+            )
+            out.append(
+                f'<path d="{organic_blob(x - rx * 0.12, y - ry * 0.58, rx * 0.44, ry * 0.26, 7370 + i, 8, 0.18, 4)}" '
+                f'fill="#ffffff" opacity=".62"/>'
+            )
         out.append(winter_icicles())
         out.append(summit_plume())
         # Soft snowflakes drift through the whole frame.
